@@ -8,6 +8,7 @@ function menus339(){
  return groups.map(([head,rows])=>'<h3>'+head+'</h3><div class="menu339">'+rows.map(([id,t,n])=>'<button class="flat" data-modal="'+id+'">'+t+'<small>'+n+'</small></button>').join('')+'</div>').join('')+'<button class="flat home339" data-action="home">回主選單</button>'
 }
 function nav339(){
+ if(s.arc)return '<button class="flat" data-modal="journal337">旅途手記</button><button class="flat" data-modal="saves">存讀檔</button><button class="flat" data-modal="settings">設定</button><button class="flat" data-action="home">主選單</button>';
  const ready=proof337.filter(([id,,, ,l,r])=>!s.flags[id]&&l(s)&&r(s)).length;
  return '<button class="flat" data-modal="bag">背包</button><button class="flat gold2" data-modal="journal337">手記'+(ready?'<span class="tally339" aria-label="可連線 '+ready+' 組">'+ready+'</span>':'')+'</button><button class="flat" data-modal="saves">存讀檔</button><button class="flat" data-modal="more339" aria-haspopup="dialog">選單</button>'
 }

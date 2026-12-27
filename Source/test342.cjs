@@ -64,6 +64,9 @@ async function test(){
  const player=fs.readFileSync('../App/game.html','utf8');
  for(const q of [...Object.values(plan.aliases),...plan.connections.map(x=>x[0])]){
   if(['第一位守夢人','鐘樓倒塌'].includes(q))continue;
+  // Names from the playable story are allowed in the script but not the opening album.
+  assert(!JSON.stringify(now.tabs).includes(q),'Early reveal in chapter gallery: '+q);
+  if(['蠟腔騎士長','縫腹之王','父親的婚禮請柬','替人做夢的修女'].includes(q))continue;
   assert(!player.includes(q),'Author reference in chapter build: '+q)
  }
  assert.equal(full.tabs.cast.find(x=>x.name==='瓦倫・灰原').alias,'縫腹之王');
@@ -71,6 +74,6 @@ async function test(){
  assert(!now.cast.get('lily').alias);
  assert(editor.kit.core.includes('function collect342('));
  assert(fs.readFileSync('../App/editor.html','utf8').includes('data-do="review342"'));
- console.log('v3.6.0 gallery passed:',now.rows.length,'chapter records,',full.rows.length,'author records, all details, look changes, links, filters, CGs, movies and editor.');
+ console.log('v3.7.0 gallery passed:',now.rows.length,'chapter records,',full.rows.length,'author records, all details, look changes, links, filters, CGs, movies and editor.');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

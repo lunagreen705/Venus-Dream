@@ -20,12 +20,23 @@ function loadContent(){
   labels:Object.fromEntries(catalog.map(r=>[r.id,r.labels])),
   choiceIds:Object.fromEntries(catalog.map(r=>[r.id,r.choiceIds]))
  };
- return {content,presentation,catalog,edition,author:collect('author')}
+ const author=collect('author'),j=content.journey;
+ j.routes=author.canon.endings.map(({id,name,tag,companions})=>{
+  if(!j.epilogues[id])throw Error('缺少終局 '+id);
+  return {id,name:name.split('. ')[1].split('(')[0],tag,companions}
+ });
+ j.bosses=author.canon.bosses.map(({name,hp,poise})=>({name:name.split('（')[0],hp,poise}));
+ return {content,presentation,catalog,edition,author}
 }
 function validate(data){
  const {scenes,systems}=data;
  const ids=new Set(),keys=new Set(),catalog=[];
  const check=(test,msg)=>{if(!test)throw Error('Content / '+msg)};
+ const j=data.journey;
+ check(j.seasons.length===4&&j.tales.length===8&&j.tales.every(r=>r.length===8),'四季地方故事');
+ check(j.trials.length===3&&j.trials.every(r=>r[2].length===2&&r[2].every(k=>j.exhibits[k])),'公審證物');
+ check(new Set(j.art).size===j.art.length&&Object.keys(j.backgrounds).every(k=>j.art.includes('bg_'+k)),'場景資產');
+ for(const key of j.art)check(/^(?:p\d{3}[a-z]*|bg_[a-z0-9_]+)$/.test(key)&&fs.existsSync(path.resolve(root,'../Assets/Art',key+'.png')),'缺少圖片 '+key);
  const contexts=new Set(['place','places','hours','situations','short','rain','headlines','hasPrayer335','patrol','trusted','final','siegeTrial','witness','siteArt','canTrade','canDream']);
  const operators=new Set(['!','===','<','>','>=','<=','+','-','includes','%','&&','||']);
  function expression(v,loc){

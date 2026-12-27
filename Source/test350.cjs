@@ -114,7 +114,7 @@ async function check(){
  const C=ed.canon350,E=ed.evaluateArc350;
  assert.deepEqual([C.layers.length,C.powers.length,C.orders.length,C.armies.length,C.seals.length,C.villains.length,C.bosses.length,C.endings.length],[4,5,18,12,5,6,9,10]);
  assert.equal(ed.upperAudit338(ed.p).length,0);ed.action('upper338','');assert.match(ed.pop.innerHTML,/十二國軍制/);assert.match(ed.pop.innerHTML,/推演同意分數/);
- const game=fs.readFileSync('../App/game.html','utf8');assert(!/canon350=|evaluateArc350|奧古斯都容器|mortal_venus_post_weir/.test(game));
+ const game=fs.readFileSync('../App/game.html','utf8');assert(!/canon350=|evaluateArc350|奧古斯都容器/.test(game));
  const future={honestReunion:true,weirDestroyed:true,autonomyIntact:true,sheAgrees:true,throne:true,action:'release'};
  assert.equal(E(invite,future).id,'pure_love');assert.equal(E(rain,future).id,null);assert.equal(E(end,future).Arc2_WorldSeed.eligible,false);
  const scenarios=[{settled:true,action:'stay'},{stance:'save',action:'replace',cassius:true},{honestReunion:true,stance:'aid',weirDestroyed:false,action:'close',sheAgrees:true},future,{action:'burn',throne:true},{action:'return',stance:'war',weirDestroyed:false},{intercepted:true,hidden:{des:80}},{religionFounded:true,action:'crown',ignoredStop:true},{action:'rule',regentDeal:true,hidden:{pol:40}},{specimen:true,vessel:true,action:'research'}];

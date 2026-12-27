@@ -12,7 +12,7 @@ async function test(){
  const player=fs.readFileSync('../App/game.html','utf8'),web=e.makeGame(e.p,null,sources),review=e.makeGame(e.p,{mode:'gallery342',plan342:plan,appendix343:later},sources);
  const pack=Buffer.from(await(await e.winPack()).arrayBuffer());
  const embedded=src=>new Set([...src.matchAll(/--look-(p[0-9a-z]+):url\(data:image\/png;base64,/g)].map(m=>m[1]));
- const chapter=embedded(web),full=embedded(review);
+ const used=require('../Content/story/journey.json').art;const chapter=embedded(web),full=embedded(review);
  const images=new Set(),codes=new Set();
  for(const [i,[no,key,name,ref,opts]] of cards.entries()){
   const row=a.tabs.cast[11+i];
@@ -25,8 +25,8 @@ async function test(){
    codes.add(id);images.add(bytes.toString('base64'));
    assert(g.tiny342('portrait:'+id).includes('var(--look-'+id+')'));
    assert(full.has(id));
-   assert.equal(chapter.has(id),!!key);assert.equal(player.includes(v+path),!!key);
-   assert.equal(pack.includes(Buffer.from(path)),!!key);
+   const shipped=!!key||used.includes(id);assert.equal(chapter.has(id),shipped);assert.equal(player.includes(v+path),shipped);
+   assert.equal(pack.includes(Buffer.from(path)),shipped);
    assert.equal((key?e.kit.pics.cast:e.kit.extended343)[id].split(',')[1],bytes.toString('base64'));
    if(key)assert(e.builtins3().some(r=>r.code===id&&r.name.includes(name)));
    if(suffix)assert(row.variants.some(x=>x[1]==='portrait:'+id));

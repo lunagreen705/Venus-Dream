@@ -6,6 +6,10 @@ function write337(x){
  journal337(x);
  const p=profile337();
  const add=(k,v)=>{if(v&&!p[k].includes(v))p[k].push(v)};
+ if(x.arc?.final){
+  add('ends',arcBook.routes.find(r=>r.id===x.arc.final).name);
+  if(x.WorldState.difficulty==='iron_blood')p.iron_blood=true
+ }
  if(x.node==='end'){
   add('ends',x.ending);
   if(x.WorldState.difficulty==='iron_blood'&&x.Knowledge.ch1_ending)p.iron_blood=true
@@ -40,6 +44,7 @@ function chronicle337(){
  return '<h3>時序分歧樹</h3><p>'+esc(p.ends.join(' · ')||'完成任一結局後可回溯。')+'</p><div class="branch337">'+links.join('')+'</div><p>'+(p.iron_blood?'血與鐵徽記　·　':'')+'歷次旅程　街巷便條 '+p.streets.length+' / 26　·　遭遇 '+p.routes.length+'　·　人物頁 '+p.cards.length+'</p><div class="branch337">'+p.routes.map(t=>{const [,r,k]=t.split('_');return '<span>'+esc(desc[r])+' · '+esc(out[k])+'</span>'}).join('')+'</div><details><summary>留存的街巷便條</summary>'+p.streets.map(t=>{const [,id,k]=t.split('_'),row=streets[id];return row?'<p>'+esc(row[3]+'　'+row[k==='a'?9:10])+'</p>':''}).join('')+'</details>'
 }
 function journalPage337(s){
+ if(s.arc)return arcJournal(s);
  const f=s.flags,k=relation337(s),words={'權力的觀察者':'誰下令？現在出錢的又是誰？','自守的異端':'對方沒答應的事，誰替他答應了？','孤絕的朝聖者':'怎樣能一個人辦完，不欠下人情？','有牽掛的信徒':'走得太久，留座的人會不會白等？','無饜的追尋者':'若停留一天，會錯過她嗎？','虔誠的狂信者':'眼前的偶然，能證明她來過嗎？','懷疑的朝聖者':'誰能獨立證實第二份證詞？'};
  const plates=board339(s,filter339);
  const strands=Object.entries(peers337).map(([id,code])=>{

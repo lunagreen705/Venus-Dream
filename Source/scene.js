@@ -1,6 +1,7 @@
 // Keep navigation and all response handlers in the original game. Share the story view
 // between game, editor preview and web release.
 function scenePage(sc){
+ if(s.arc)return arcPage(sc);
  const duel=s.node==='battle',last=s.node==='end';
  const party=s.flags.registered&&!last?partyLine(s):'';
  const talk='<article class="panel dialog" aria-live="polite"><div class="speaker">'+esc(sc.speaker)+'<button class="flat recap" data-modal="reading">回顧</button></div>'+paper339(sc.text)+(sc.voice?'<div class="voice">'+esc(sc.voice)+'</div>':'')+rollMarkup()+resultStrip()+'</article>';
