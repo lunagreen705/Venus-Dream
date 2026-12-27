@@ -1,0 +1,1888 @@
+{
+  "format": "venus-studio-2",
+  "id": "tideStudio",
+  "title": "潮音渡口",
+  "actors": [
+    {
+      "id": "lorin",
+      "name": "洛茵修女",
+      "base": "nun010",
+      "bio": "洛茵・淺溪，二十四歲。替陌生人守夢，一晚兩枚銀幣。腰間掛著一把空鑰匙，習慣把受託者的名字寫在左掌。",
+      "faces": [],
+      "profile": {
+        "role": "守夢修女",
+        "recruit": true,
+        "min": 2,
+        "fee": 0,
+        "requires": "z2_vow",
+        "move": "守夜禱文",
+        "aid": "heal",
+        "amount": 8,
+        "join": "「大家都忙著查大案，只有你肯花一個時段陪一個脫鞋的孩子。帶我一起走吧，我不收銀幣。」",
+        "end": "洛茵把你的名字寫在左手掌心，握住了。",
+        "plan": [
+          {
+            "site": "temple",
+            "task": "替陌生人守夢"
+          },
+          {
+            "site": "z2_port",
+            "task": "尋找無人認領的小船"
+          },
+          {
+            "site": "z2_port",
+            "task": "收起河燈"
+          },
+          {
+            "site": "inn",
+            "task": "交還夢箋"
+          },
+          {
+            "site": "temple",
+            "task": "抄錄名冊"
+          },
+          {
+            "site": "gate",
+            "task": "替旅人送行"
+          }
+        ]
+      }
+    },
+    {
+      "id": "milo",
+      "name": "米洛",
+      "base": "boy011",
+      "bio": "怕黑的孩子。進門前，記得先把鞋子脫掉。",
+      "faces": [],
+      "profile": {
+        "role": "夜裡的訪客",
+        "recruit": false,
+        "min": 0,
+        "fee": 0,
+        "requires": "",
+        "move": "晚安",
+        "aid": "focus",
+        "amount": 1,
+        "join": "",
+        "end": "",
+        "plan": [
+          {
+            "site": "",
+            "task": "休息"
+          },
+          {
+            "site": "",
+            "task": "休息"
+          },
+          {
+            "site": "",
+            "task": "休息"
+          },
+          {
+            "site": "",
+            "task": "休息"
+          },
+          {
+            "site": "",
+            "task": "休息"
+          },
+          {
+            "site": "",
+            "task": "休息"
+          }
+        ]
+      }
+    }
+  ],
+  "patches": [],
+  "events": [
+    {
+      "id": "vow",
+      "title": "借一晚的夢",
+      "place": "temple",
+      "start": 0,
+      "stop": 3,
+      "when": [],
+      "nodes": [
+        {
+          "id": "lamp",
+          "title": "掌心的名字",
+          "text": "「你今晚有約嗎？」\n\n修女攤開左手。墨水在汗裡暈開，兩個名字的最後一筆，黏在了一起。\n\n「我一不小心，答應了兩個人。」\n「今夜兩扇門都等著我。那位太太半年前就付過銀幣。你若沒空，米洛就得一個人等到天亮。」",
+          "choices": [
+            {
+              "text": "「分一個給我吧。」",
+              "to": "key",
+              "fx": [],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "細看她掌心下方的字跡。",
+              "to": "name",
+              "fx": [],
+              "time": 0,
+              "when": [],
+              "stat": "wis",
+              "skill": "調查",
+              "dc": 12,
+              "fail": "key",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "「讓我想想，晚點再來。」",
+              "to": "cancel",
+              "fx": [],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "lorin",
+          "art": "chapel",
+          "bg": "",
+          "face": "",
+          "voice": "要是今晚夢見了別人，還能見到她嗎？"
+        },
+        {
+          "id": "name",
+          "title": "沒乾的墨",
+          "text": "你認得第一個名字。今早在西街，寫這個名字的女人還在窗邊曬衣裳。\n\n「半年前，她就把這一晚的銀幣交給我了。」修女輕輕握拳。「她怕死的那天，剛巧沒人有空。」",
+          "choices": [
+            {
+              "text": "記下預約人的名字。",
+              "to": "key",
+              "fx": [
+                {
+                  "type": "secret",
+                  "key": "活人預約的守夢人",
+                  "value": 1,
+                  "op": ">="
+                },
+                {
+                  "type": "rel",
+                  "key": "lorin",
+                  "value": 1,
+                  "op": ">="
+                }
+              ],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "lorin",
+          "art": "chapel",
+          "bg": "",
+          "face": "",
+          "voice": ""
+        },
+        {
+          "id": "key",
+          "title": "一把空鑰匙",
+          "text": "「這孩子叫米洛。他怕黑，你替他留一盞燈就好。」\n\n她解下腰間的黃銅鑰匙，擱在信封上。「它開不了鎖。拿在手裡，門外的人就知道屋裡有人醒著。」",
+          "choices": [
+            {
+              "text": "替米洛守一夜。",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "tag",
+                  "key": "替米洛開門",
+                  "value": 1,
+                  "op": ">="
+                },
+                {
+                  "type": "rel",
+                  "key": "lorin",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "gold",
+                  "key": "",
+                  "value": 4,
+                  "op": ">="
+                },
+                {
+                  "type": "memory",
+                  "key": "z2_vow",
+                  "op": "=",
+                  "value": 1
+                }
+              ],
+              "time": 1,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "把信封退回去。",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "h",
+                  "key": "des",
+                  "value": 1,
+                  "op": ">="
+                }
+              ],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "lorin",
+          "art": "chapel",
+          "bg": "",
+          "face": "",
+          "voice": ""
+        }
+      ]
+    },
+    {
+      "id": "knock",
+      "title": "門響了兩次",
+      "place": "inn",
+      "start": 1,
+      "stop": 5,
+      "when": [
+        {
+          "type": "done",
+          "key": "vow",
+          "value": 1,
+          "op": ">="
+        },
+        {
+          "type": "tag",
+          "key": "替米洛開門",
+          "value": 1,
+          "op": ">="
+        }
+      ],
+      "nodes": [
+        {
+          "id": "night",
+          "title": "第一聲",
+          "text": "你在酒館裡打了個盹。有人在房門外輕輕敲了一下。\n\n「米洛？」\n\n一個孩子應了聲「在」。他輕手輕腳地脫了鞋。「姊姊說，脫了鞋，才不會把冷海水帶進別人屋裡。」\n\n門外，第二聲又響了。",
+          "choices": [
+            {
+              "text": "牽著他的手，一起去開門。",
+              "to": "sea",
+              "fx": [],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "把燈芯撥亮，陪他等到天明。",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "secret",
+                  "key": "米洛的晚安",
+                  "value": 1,
+                  "op": ">="
+                },
+                {
+                  "type": "h",
+                  "key": "eth",
+                  "value": 3,
+                  "op": ">="
+                }
+              ],
+              "time": 1,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "把黑麥麵包分給他。",
+              "to": "bread",
+              "fx": [
+                {
+                  "type": "item",
+                  "key": "bread",
+                  "value": -1,
+                  "op": ">="
+                }
+              ],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "narrator",
+          "art": "inn",
+          "bg": "",
+          "face": "",
+          "voice": "",
+          "extra": "milo"
+        },
+        {
+          "id": "bread",
+          "title": "半塊麵包",
+          "text": "「剩下一半留給誰？」\n\n「外面那位姊姊。她站了好久。」\n\n米洛把麵包塞進你的口袋。隔著衣料，那一小塊地方慢慢暖了起來。",
+          "choices": [
+            {
+              "text": "帶著那半塊麵包去開門。",
+              "to": "sea",
+              "fx": [
+                {
+                  "type": "tag",
+                  "key": "口袋裡的麵包",
+                  "value": 1,
+                  "op": ">="
+                }
+              ],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "narrator",
+          "art": "inn",
+          "bg": "",
+          "face": "",
+          "voice": "",
+          "extra": "milo",
+          "extraLook": "bread011"
+        },
+        {
+          "id": "sea",
+          "title": "遲來的客人",
+          "text": "「我照著你說的，先敲了門。」\n\n海水漫進房間，停在孩子的鞋尖前。她往後讓了半步。\n\n「今晚輪到他，是嗎？」",
+          "choices": [
+            {
+              "text": "「這裡還有一張椅子。」",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "rel",
+                  "key": "lily",
+                  "value": 1,
+                  "op": ">="
+                },
+                {
+                  "type": "secret",
+                  "key": "第三張椅子",
+                  "value": 1,
+                  "op": ">="
+                }
+              ],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "遞給她米洛留的麵包。",
+              "to": "quiet",
+              "fx": [],
+              "time": 0,
+              "when": [
+                {
+                  "type": "tag",
+                  "key": "口袋裡的麵包",
+                  "value": 1,
+                  "op": ">="
+                }
+              ],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "lily",
+          "art": "dream",
+          "bg": "",
+          "face": "",
+          "voice": "",
+          "extra": "milo"
+        },
+        {
+          "id": "quiet",
+          "title": "三人份的天明",
+          "text": "她把那半塊麵包又掰成了三份。米洛問起她的名字時，她想了很久。\n\n「今天就叫我姊姊吧。」",
+          "choices": [
+            {
+              "text": "陪他們坐到天明，結束本次旅程。",
+              "to": "end",
+              "fx": [],
+              "time": 0,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "三人份的天明",
+              "foe": "",
+              "peace": "hub"
+            },
+            {
+              "text": "記下這個夢，繼續旅程。",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "secret",
+                  "key": "三人份的天明",
+                  "value": 1,
+                  "op": ">="
+                }
+              ],
+              "time": 1,
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "dc": 12,
+              "fail": "hub",
+              "ending": "",
+              "foe": "",
+              "peace": "hub"
+            }
+          ],
+          "speaker": "lily",
+          "art": "dream",
+          "bg": "",
+          "face": "",
+          "voice": "",
+          "extra": "milo"
+        }
+      ]
+    },
+    {
+      "id": "slipway",
+      "title": "燈渡無名人",
+      "place": "z2_port",
+      "start": 0,
+      "stop": 5,
+      "when": [],
+      "nodes": [
+        {
+          "id": "shore",
+          "title": "水底的鐘",
+          "text": "一隻空船靠了岸。船艙裡端端正正放著一雙濕透的童鞋。\n\n巡守撐著竹竿，向你伸出一隻手。「渡錢。兩人份。」",
+          "voice": "",
+          "choices": [
+            {
+              "text": "叫洛茵一起去看那雙鞋。",
+              "to": "sister",
+              "fx": [],
+              "when": [
+                {
+                  "type": "mate",
+                  "key": "lorin",
+                  "op": "=",
+                  "value": 1
+                }
+              ],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "hub",
+              "peace": "hub",
+              "foe": ""
+            },
+            {
+              "text": "【亮刃】撞開竹竿，奪回濕童鞋。",
+              "to": "crack",
+              "fx": [],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "drift",
+              "peace": "song",
+              "foe": "z2_bell"
+            },
+            {
+              "text": "等會兒再來。",
+              "to": "cancel",
+              "fx": [],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "hub",
+              "peace": "hub",
+              "foe": ""
+            }
+          ],
+          "speaker": "narrator",
+          "art": "dream",
+          "bg": "",
+          "face": ""
+        },
+        {
+          "id": "sister",
+          "title": "手心的字",
+          "text": "「他跟我說過，姊姊叫他進屋要脫鞋，免得把冷海水帶進別人家。」洛茵把手從那雙鞋上收回來。「把筆給我。」\n\n她在甲板上寫下米洛的名字。\n「你聽，是不是有個孩子在笑？」",
+          "voice": "",
+          "choices": [
+            {
+              "text": "【亮刃】逼巡守交出童鞋。",
+              "to": "crack",
+              "fx": [],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "drift",
+              "peace": "song",
+              "foe": "z2_bell"
+            },
+            {
+              "text": "替他付兩份船錢。",
+              "to": "song",
+              "fx": [
+                {
+                  "type": "gold",
+                  "key": "",
+                  "value": -4,
+                  "op": "="
+                }
+              ],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "hub",
+              "peace": "hub",
+              "foe": ""
+            }
+          ],
+          "speaker": "lorin",
+          "art": "dream",
+          "bg": "",
+          "face": ""
+        },
+        {
+          "id": "crack",
+          "title": "折斷的竹竿",
+          "text": "鈴鐺滾進河裡。沒有人再擋你的路，也沒有人替那雙鞋撐船。",
+          "voice": "",
+          "choices": [
+            {
+              "text": "把鞋帶回岸上。",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "secret",
+                  "key": "沒有主人的童鞋",
+                  "op": "=",
+                  "value": 1
+                }
+              ],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "hub",
+              "peace": "hub",
+              "foe": ""
+            }
+          ],
+          "speaker": "narrator",
+          "art": "dream",
+          "bg": "",
+          "face": ""
+        },
+        {
+          "id": "song",
+          "title": "去程與回程",
+          "text": "「一份是送他走的，另一份是讓他想家時可以回來。」\n\n巡守將兩張船票疊得整整齊齊，塞進鞋底。",
+          "voice": "",
+          "choices": [
+            {
+              "text": "留下來聽完這首船歌。",
+              "to": "hub",
+              "fx": [
+                {
+                  "type": "item",
+                  "key": "z2_tea",
+                  "value": 1,
+                  "op": "="
+                }
+              ],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "hub",
+              "peace": "hub",
+              "foe": ""
+            }
+          ],
+          "speaker": "narrator",
+          "art": "dream",
+          "bg": "",
+          "face": ""
+        },
+        {
+          "id": "drift",
+          "title": "失約",
+          "text": "你踩空了一級石階。再抬起頭時，水面只剩一圈圈的月光。",
+          "voice": "",
+          "choices": [
+            {
+              "text": "回到岸上。",
+              "to": "hub",
+              "fx": [],
+              "when": [],
+              "stat": "",
+              "skill": "",
+              "time": 0,
+              "ending": "",
+              "dc": 12,
+              "fail": "hub",
+              "peace": "hub",
+              "foe": ""
+            }
+          ],
+          "speaker": "narrator",
+          "art": "dream",
+          "bg": "",
+          "face": ""
+        }
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "guild",
+      "name": "冒險公會",
+      "x": 46,
+      "y": 46,
+      "desc": "羽毛筆刮著紙。有人在懸賞單背後，寫下了另一個價錢。"
+    },
+    {
+      "id": "yard",
+      "name": "騎士駐地",
+      "x": 23,
+      "y": 21,
+      "desc": "練習用的木劍一柄柄倒插在沙桶裡，像是給小孩子立的墓碑。"
+    },
+    {
+      "id": "library",
+      "name": "古籍館",
+      "x": 54,
+      "y": 17,
+      "desc": "窗子太高，光只照得到書架上沒人借的那一排。"
+    },
+    {
+      "id": "temple",
+      "name": "大教堂",
+      "x": 82,
+      "y": 28,
+      "desc": "有人把所有蠟燭剪成一樣高。最矮的那根仍在燃燒。"
+    },
+    {
+      "id": "inn",
+      "name": "渡鴉酒館",
+      "x": 30,
+      "y": 78,
+      "desc": "吧檯上有半杯酒。每個人都說是別人留下的。"
+    },
+    {
+      "id": "market",
+      "name": "橋頭市集",
+      "x": 72,
+      "y": 75,
+      "desc": "一列小攤沿河堤擺開。攤主用壓畫的石頭替客人秤鹽。"
+    },
+    {
+      "id": "gate",
+      "name": "西城門",
+      "x": 13,
+      "y": 51,
+      "desc": "門洞裡的風帶著冷香。西郊的路上，車轍裡積了一層薄霜。"
+    },
+    {
+      "id": "z2_port",
+      "name": "潮音渡口",
+      "x": 50,
+      "y": 80,
+      "desc": "繫船的纜繩緩緩繃緊。河面空無一物，木樁卻被拖出了一寸。"
+    }
+  ],
+  "shops": [
+    {
+      "id": "shop_guild",
+      "place": "guild",
+      "name": "渡鴉補給所",
+      "say": "「想省下繩子的錢？也成。到時候我收兩倍的打撈費。」",
+      "faction": "guild",
+      "discount": 1,
+      "surcharge": 1
+    },
+    {
+      "id": "shop_yard",
+      "place": "yard",
+      "name": "灰砧武具鋪",
+      "say": "牆上掛著一排缺口的劍。老闆說，那些是有人活著帶回來的。",
+      "faction": "crown",
+      "discount": 1,
+      "surcharge": 1
+    },
+    {
+      "id": "shop_temple",
+      "place": "temple",
+      "name": "白燭藥房",
+      "say": "「一瓶喝的，一瓶留給倒在路旁的人。若是你倒下，就盼別人也買了兩瓶。」",
+      "faction": "church",
+      "discount": 1,
+      "surcharge": 1
+    },
+    {
+      "id": "shop_market",
+      "place": "market",
+      "name": "河岸行商",
+      "say": "「壓價傷感情。想省錢的話，幫船戶說兩句公道話吧。」",
+      "faction": "sea",
+      "discount": 1,
+      "surcharge": 1
+    },
+    {
+      "id": "z2_shop",
+      "place": "z2_port",
+      "name": "背潮雜貨",
+      "say": "「若有人從水底問價，千萬別答。」",
+      "faction": "sea",
+      "discount": 2,
+      "surcharge": 1
+    }
+  ],
+  "wares": [
+    {
+      "id": "sword",
+      "name": "練習短劍",
+      "price": 7,
+      "qty": 1,
+      "desc": "普攻額外回復 1 格能量。",
+      "shop": "shop_yard",
+      "kind": "weapon",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "axe",
+      "name": "黑鐵手斧",
+      "price": 12,
+      "qty": 1,
+      "desc": "命中致盲或破勢目標時追加流血與 50% 暴傷。",
+      "shop": "shop_yard",
+      "kind": "weapon",
+      "power": 1,
+      "hit": 0,
+      "damage": 2,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "staff",
+      "name": "空心銀杖",
+      "price": 11,
+      "qty": 1,
+      "desc": "技能打破敵勢時多恢復 1 SP。",
+      "shop": "shop_temple",
+      "kind": "weapon",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 1,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "leather",
+      "name": "鹽鞣皮甲",
+      "price": 8,
+      "qty": 1,
+      "desc": "每次受傷減免 2 點。",
+      "shop": "shop_yard",
+      "kind": "armor",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 2,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "mail",
+      "name": "鉚釘鎖甲",
+      "price": 16,
+      "qty": 1,
+      "desc": "格擋減傷效果加倍，反震 1 點破勢。",
+      "shop": "shop_yard",
+      "kind": "armor",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "brooch",
+      "name": "見證人胸針",
+      "price": 8,
+      "qty": 1,
+      "desc": "交涉 +1，對破勢目標增傷。",
+      "shop": "shop_guild",
+      "kind": "charm",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 1,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "lens",
+      "name": "七曜透鏡",
+      "price": 7,
+      "qty": 1,
+      "desc": "調查 +1，開戰看出弱點。",
+      "shop": "shop_market",
+      "kind": "charm",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 1,
+      "cha": 0,
+      "int": 1,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "thorn",
+      "name": "荊棘指環",
+      "price": 10,
+      "qty": 1,
+      "desc": "受擊反傷 3、回復 1 SP。",
+      "shop": "shop_temple",
+      "kind": "charm",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "red",
+      "name": "緋紅藥水",
+      "price": 4,
+      "qty": 3,
+      "desc": "恢復 12 HP。",
+      "shop": "shop_temple",
+      "kind": "heal",
+      "power": 12,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "blue",
+      "name": "醒夢露",
+      "price": 4,
+      "qty": 2,
+      "desc": "提純潮間帶露。回復 2 SP 與半槽能量。藥箋提醒，過量會混淆夢與醒。",
+      "shop": "shop_temple",
+      "kind": "sp",
+      "power": 2,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "bread",
+      "name": "黑麥麵包",
+      "price": 2,
+      "qty": 3,
+      "desc": "回復 4 HP，也能分給米洛或守鐘人。",
+      "shop": "shop_guild",
+      "kind": "heal",
+      "power": 4,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "rope",
+      "name": "帶鉤麻繩",
+      "price": 4,
+      "qty": 2,
+      "desc": "森林或包圍時攀進後窗，免檢定。",
+      "shop": "shop_guild",
+      "kind": "tool",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "oil",
+      "name": "一盞鯨油燈",
+      "price": 5,
+      "qty": 1,
+      "desc": "第三日入夜，在空殿循血跡尋人。",
+      "shop": "shop_market",
+      "kind": "tool",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "salt",
+      "name": "粗海鹽",
+      "price": 3,
+      "qty": 1,
+      "desc": "藥房收購。可留到軍隊出發後再賣。",
+      "shop": "shop_market",
+      "kind": "trade",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "shop_temple",
+      "bids": [
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "linenRoll",
+      "name": "亞麻布卷",
+      "price": 4,
+      "qty": 1,
+      "desc": "武具鋪收購，用來縫製甲襯。",
+      "shop": "shop_guild",
+      "kind": "trade",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "shop_yard",
+      "bids": [
+        7,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "ink",
+      "name": "烏賊墨",
+      "price": 3,
+      "qty": 1,
+      "desc": "公會收購。進入後窗還可抄下名冊。",
+      "shop": "shop_market",
+      "kind": "trade",
+      "power": 1,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "shop_guild",
+      "bids": [
+        4,
+        7,
+        5
+      ]
+    },
+    {
+      "id": "z2_oar",
+      "name": "斷潮槳",
+      "price": 6,
+      "qty": 1,
+      "desc": "對還屍者與怨靈的攻擊破勢翻倍，渡口交涉有優勢。相同的翻倍效果只算一次。",
+      "shop": "z2_shop",
+      "kind": "weapon",
+      "power": 1,
+      "hit": 0,
+      "damage": 1,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "z2_tea",
+      "name": "薑糖茶",
+      "price": 2,
+      "qty": 3,
+      "desc": "回復 5 HP，也可留給洛茵暖手。",
+      "shop": "z2_shop",
+      "kind": "heal",
+      "power": 5,
+      "hit": 0,
+      "damage": 0,
+      "skillHit": 0,
+      "skillDamage": 0,
+      "ac": 0,
+      "resist": 0,
+      "wis": 0,
+      "cha": 0,
+      "int": 0,
+      "buyer": "",
+      "bids": [
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "foes": [
+    {
+      "id": "drill",
+      "name": "發條劍偶",
+      "hp": 18,
+      "ac": 10,
+      "attack": 4,
+      "extra": 0,
+      "talk": 0,
+      "pattern": "重架斬",
+      "line": "木劍離地三寸，鋸屑從木偶的袖口簌簌落下。",
+      "art": "guild",
+      "look": "dummy338",
+      "gold": 5,
+      "breakMax": 3,
+      "origin338": "craft"
+    },
+    {
+      "id": "ferry",
+      "name": "溺亡船夫阿渡",
+      "hp": 26,
+      "ac": 11,
+      "attack": 4,
+      "extra": 0,
+      "talk": 7,
+      "pattern": "斬架重抽",
+      "line": "船槳朝你橫掃過來。門裡的女人死死抵住門閂。",
+      "art": "inn",
+      "look": "boat338",
+      "gold": 6,
+      "breakMax": 4,
+      "origin338": "spirit"
+    },
+    {
+      "id": "bell",
+      "name": "守鐘人",
+      "hp": 34,
+      "ac": 12,
+      "attack": 4,
+      "extra": 0,
+      "talk": 10,
+      "pattern": "斬抽重架斬重",
+      "line": "守鐘人攥緊短杖。",
+      "art": "chapel",
+      "look": "goblin",
+      "gold": 0,
+      "breakMax": 5,
+      "origin338": "person"
+    },
+    {
+      "id": "z2_bell",
+      "name": "溺鐘巡守",
+      "hp": 24,
+      "ac": 11,
+      "attack": 3,
+      "extra": 1,
+      "talk": 8,
+      "pattern": "斬重架抽",
+      "look": "patrol338",
+      "line": "潮水漫上石階。巡守抬起掛滿銅鈴的竹竿，封住去路。",
+      "art": "dream",
+      "gold": 7,
+      "breakMax": 4,
+      "origin338": "spirit"
+    },
+    {
+      "id": "siege337",
+      "name": "白銀騎士先鋒",
+      "hp": 36,
+      "breakMax": 6,
+      "ac": 12,
+      "attack": 4,
+      "extra": 1,
+      "talk": 0,
+      "pattern": "斬重架抽",
+      "look": "guard338",
+      "line": "盾後亮起一排箭鏃。你只有一次搶進拱門的機會。",
+      "art": "chapel",
+      "gold": 10,
+      "origin338": "person"
+    },
+    {
+      "id": "red337",
+      "name": "礦坑的還屍兵",
+      "hp": 30,
+      "breakMax": 5,
+      "ac": 12,
+      "attack": 4,
+      "extra": 1,
+      "talk": 0,
+      "pattern": "斬重架抽",
+      "look": "mine338",
+      "line": "那具穿著七三五年舊軍衣的殘骸還在撬門。斷斧落下來，它連自己的手也一併砍了。",
+      "art": "chapel",
+      "gold": 14,
+      "origin338": "returned"
+    }
+  ],
+  "careers": [
+    {
+      "id": "job_0",
+      "name": "戰士",
+      "template": "戰士",
+      "stat": "str",
+      "skill": "破勢斬",
+      "art": "城垛反擊",
+      "cost": 1,
+      "dice": 2,
+      "bonus": 0,
+      "study": "劍術"
+    },
+    {
+      "id": "job_1",
+      "name": "法師",
+      "template": "法師",
+      "stat": "int",
+      "skill": "奧術爆發",
+      "art": "凍結時刻",
+      "cost": 1,
+      "dice": 2,
+      "bonus": 0,
+      "study": "奧秘"
+    },
+    {
+      "id": "job_2",
+      "name": "盜賊",
+      "template": "盜賊",
+      "stat": "dex",
+      "skill": "精準偷襲",
+      "art": "煙幕",
+      "cost": 1,
+      "dice": 2,
+      "bonus": 0,
+      "study": "巧手"
+    },
+    {
+      "id": "job_3",
+      "name": "神官",
+      "template": "神官",
+      "stat": "wis",
+      "skill": "祝聖擊",
+      "art": "告解",
+      "cost": 1,
+      "dice": 2,
+      "bonus": 0,
+      "study": "宗教"
+    },
+    {
+      "id": "job_4",
+      "name": "吟遊詩人",
+      "template": "吟遊詩人",
+      "stat": "cha",
+      "skill": "不協和音",
+      "art": "止戈曲",
+      "cost": 1,
+      "dice": 2,
+      "bonus": 0,
+      "study": "說服"
+    },
+    {
+      "id": "job_5",
+      "name": "遊俠",
+      "template": "遊俠",
+      "stat": "dex",
+      "skill": "追獵射擊",
+      "art": "繫索箭",
+      "cost": 1,
+      "dice": 2,
+      "bonus": 0,
+      "study": "生存"
+    },
+    {
+      "id": "z2_ferryman",
+      "name": "渡夢人",
+      "template": "神官",
+      "stat": "wis",
+      "skill": "引魂燈",
+      "art": "回岸",
+      "cost": 2,
+      "dice": 3,
+      "bonus": 1,
+      "study": "調查"
+    }
+  ],
+  "memories": [
+    {
+      "id": "z2_vow",
+      "name": "有人肯替米洛開門",
+      "owner": "lorin",
+      "line": "「他跟我說了。你沒有讓他在門外等。」"
+    }
+  ],
+  "media": {
+    "version": 3,
+    "assets": [
+      {
+        "id": "a_dream19",
+        "name": "第十九次夢境",
+        "kind": "cg",
+        "ext": "png",
+        "file": "a_dream19.png",
+        "source": "以本作人物與海岸圖集為參照",
+        "author": "ImageGen",
+        "license": "AI 生成示範，公開發行前核對素材來源與使用條款",
+        "hash": "943d169c7cc0206bf7e50d2f0cf003664107d75ebf243f8cae9e53f01754d8de",
+        "bytes": 3630845,
+        "group": "序章",
+        "variant": "海、階梯與她",
+        "tags": "夢境 無名女子 001 009",
+        "unlock": "seen"
+      },
+      {
+        "id": "a_horizon",
+        "name": "離海三寸",
+        "kind": "bgm",
+        "ext": "mp3",
+        "file": "a_horizon.mp3",
+        "source": "本作原創示範曲，32 秒",
+        "author": "Sound",
+        "license": "AI 生成示範，公開發行前核對素材來源與使用條款",
+        "hash": "740b207b22233b90dad03c8f23c720bb807b84dc29d925b062c329300b611338",
+        "bytes": 641324,
+        "tags": "夢境 八音盒 低弦"
+      },
+      {
+        "id": "a_dreamfilm",
+        "kind": "film",
+        "name": "第十九次夢境 · 海上的石門",
+        "ext": "mp4",
+        "file": "a_dreamfilm.mp4",
+        "bytes": 13903037,
+        "hash": "fe0ddf07052ef3e038a28e0d7d974f4babc3aa119133ee10886f117747201b83",
+        "detail": "25.5 秒 · 1280 × 640",
+        "tags": "序章 夢境 石門 動態漫畫 微笑",
+        "source": "原作立繪與場景、三聯畫、生成天空與特寫、程式攝影、原創配樂《離海三寸》及海潮",
+        "license": "專案示範，公開發行前核對原始圖集及生成素材使用條款",
+        "author": "維納斯之夢製作組 · AI 協作"
+      }
+    ],
+    "cues": {
+      "orig:dream1": {
+        "cg": "a_dream19",
+        "frame": "full",
+        "transition": "fade",
+        "duration": 850,
+        "tracks": {
+          "bgm": {
+            "id": "a_horizon",
+            "loop": true,
+            "gain": 50,
+            "fadeIn": 1900,
+            "fadeOut": 1200
+          }
+        },
+        "film": "a_dreamfilm",
+        "filmEnd": 22.4,
+        "galleryOnly": true,
+        "weather": "mist",
+        "light": "moon"
+      },
+      "orig:dream2": {
+        "weather": "mist",
+        "light": "moon",
+        "camera": "push",
+        "duration": 5100,
+        "tracks": {
+          "bgm": {
+            "id": "a_horizon",
+            "loop": true,
+            "gain": 50,
+            "fadeIn": 240,
+            "fadeOut": 1200
+          }
+        }
+      },
+      "orig:wake": {
+        "time": "dawn",
+        "transition": "fade",
+        "duration": 470
+      },
+      "orig:merchant2": {
+        "camera": "push",
+        "duration": 2300,
+        "light": "shadow"
+      },
+      "orig:altar": {
+        "camera": "pull",
+        "duration": 3800,
+        "weather": "mist"
+      },
+      "ink:lamp": {
+        "light": "candle",
+        "transition": "fade",
+        "duration": 650
+      },
+      "ink:night": {
+        "time": "night",
+        "light": "candle",
+        "transition": "fade",
+        "duration": 900
+      },
+      "ink:bread": {
+        "time": "night",
+        "light": "candle"
+      },
+      "ink:sea": {
+        "weather": "mist",
+        "light": "moon",
+        "transition": "wipe",
+        "duration": 1250
+      },
+      "ink:quiet": {
+        "time": "dawn",
+        "transition": "fade",
+        "duration": 1400,
+        "tracks": {
+          "bgm": {
+            "id": "a_horizon",
+            "loop": true,
+            "gain": 50,
+            "fadeIn": 240,
+            "fadeOut": 1200
+          }
+        }
+      },
+      "ink:shore": {
+        "time": "dusk",
+        "weather": "mist",
+        "camera": "pan",
+        "duration": 6000
+      }
+    }
+  },
+  "theatre": {
+    "orig:vera": {
+      "title": "半杯酒",
+      "enabled": true,
+      "kind": "人物初遇",
+      "bg": 0,
+      "l": 0,
+      "r": 3,
+      "shots": [
+        {
+          "d": 3.3,
+          "name": "入夜",
+          "cam": "enter",
+          "who": "",
+          "text": "",
+          "sound": "step",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 1.55,
+          "name": "停步",
+          "cam": "stay",
+          "who": "薇拉",
+          "text": "一個人？",
+          "sound": "glass",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 1.47,
+          "name": "回望",
+          "cam": "look",
+          "who": "朝聖者",
+          "text": "暫時是。",
+          "sound": "",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 3.18,
+          "name": "越界",
+          "cam": "near",
+          "who": "",
+          "text": "",
+          "sound": "rush",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.2,
+          "name": "探身",
+          "cam": "lean",
+          "who": "薇拉",
+          "text": "你躲什麼？",
+          "sound": "cloth",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.68,
+          "name": "低頭",
+          "cam": "down",
+          "who": "朝聖者",
+          "text": "妳踩到我的斗篷了。",
+          "sound": "",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.29,
+          "name": "鬆開",
+          "cam": "shoe",
+          "who": "",
+          "text": "",
+          "sound": "boots",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.43,
+          "name": "追問",
+          "cam": "back",
+          "who": "薇拉",
+          "text": "現在呢？",
+          "sound": "glass",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.48,
+          "name": "落座",
+          "cam": "seat",
+          "who": "",
+          "text": "",
+          "sound": "seat",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.12,
+          "name": "借酒",
+          "cam": "drink",
+          "who": "",
+          "text": "",
+          "sound": "sip",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 1.85,
+          "name": "杯底",
+          "cam": "return",
+          "who": "薇拉",
+          "text": "不是下毒。",
+          "sound": "put",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 3.25,
+          "name": "試探",
+          "cam": "test",
+          "who": "薇拉",
+          "text": "你一直望著門，像在等什麼人。",
+          "sound": "",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.76,
+          "name": "半杯酒",
+          "cam": "wine",
+          "who": "薇拉",
+          "text": "我最討厭有人把酒放涼。",
+          "sound": "cloth",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 3.56,
+          "name": "銅幣",
+          "cam": "spin",
+          "who": "薇拉",
+          "text": "想找魔王的很多，想見魔王的很少。",
+          "sound": "coin",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.09,
+          "name": "刀鋒",
+          "cam": "blade",
+          "who": "薇拉",
+          "text": "第一種人會買刀。",
+          "sound": "rim",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 3.27,
+          "name": "落局",
+          "cam": "trap",
+          "who": "薇拉",
+          "text": "第二種人嘛，會被賣刀的人騙。",
+          "sound": "fall",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        },
+        {
+          "d": 2.61,
+          "name": "揭底",
+          "cam": "eyes",
+          "who": "薇拉",
+          "text": "你是哪一種？",
+          "sound": "slap",
+          "fx": "",
+          "zoom": 1,
+          "pan": 0,
+          "left": 0,
+          "right": 0
+        }
+      ]
+    }
+  },
+  "rules337": {
+    "base": {
+      "pol": 15,
+      "des": 70,
+      "rep": 5,
+      "rel": 35,
+      "fai": 72,
+      "eth": 55
+    },
+    "gates": {
+      "power": 24,
+      "boundary": 60,
+      "detached": 33,
+      "connection": 43,
+      "hunger": 73,
+      "faith": 74,
+      "merchant": 74,
+      "loft": 75
+    },
+    "dc": {
+      "orders": 9,
+      "cordon": 9,
+      "merchant": 9,
+      "road": 9,
+      "altar": 10,
+      "anger": 9,
+      "ferry": 7,
+      "ink:shore": 8,
+      "ink:sister": 8
+    },
+    "shortSites": [
+      "case_",
+      "ferry",
+      "merchant",
+      "redNotice337"
+    ],
+    "difficulty": "iron_blood"
+  }
+}

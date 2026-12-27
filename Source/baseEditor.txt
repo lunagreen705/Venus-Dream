@@ -1,0 +1,1450 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>維納斯之夢 · 內容製作工具 v3.1</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#141518;--panel:#1c1d22;--box:#25252b;--edge:#39383d;--gold:#dfbf89;--ink:#eee7db;--muted:#b4aba1;--rose:#bf7b83;--serif:Georgia,"Noto Serif TC","PMingLiU",serif}
+body{background:var(--bg);margin:0;color:var(--ink);font:14px/1.6 "Microsoft JhengHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:5px;padding:8px 11px;border:1px solid var(--edge);background:#18191e;max-width:100%;min-width:0}
+button{background:#26262d;cursor:pointer;transition:background .14s,border-color .14s;line-height:1.5}
+button:hover:enabled{background:#383039;border-color:#ae8566}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input,select,textarea{width:100%}textarea{line-height:1.9;resize:vertical;min-height:85px}
+.gold{background:var(--gold);color:#271e18;font-weight:700;border-color:transparent}.gold:hover:enabled{background:#f4dbaf}.wine{background:#723945;border-color:#a65e6b}
+header,.brand,.tools,.row,.bar,nav,.line,.links{display:flex;align-items:center;gap:8px}
+header{height:76px;padding:0 22px;gap:20px;border-bottom:1px solid #52433e;background:linear-gradient(98deg,#241f23,#18191e 63%);position:relative;z-index:3}
+.brand{font:600 19px/1.25 var(--serif);color:var(--gold);letter-spacing:.13em;gap:12px;min-width:195px}
+.brand small{display:block;font:11px system-ui;letter-spacing:.22em;color:#c4b6a5;margin-top:5px}
+.project{flex:1;min-width:0;border-left:1px solid #4e4241;padding-left:20px}
+.project button{padding:0;border:0;background:none;font-size:16px;text-align:left;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project span,#toast,small,.muted,.eyebrow,summary{font-size:12px;color:var(--muted)}
+.tools button{white-space:nowrap}.tools button:nth-child(-n+2){font-size:20px;padding:3px 10px}
+.desk{display:grid;grid-template-columns:clamp(210px,18vw,308px) minmax(400px,1fr) clamp(320px,32vw,575px);height:calc(100dvh - 76px)}
+aside,#view,main,#tree{min-width:0;min-height:0;overflow:auto;scrollbar-color:#52484a transparent;scrollbar-width:thin}
+aside{background:#1a1b20;display:flex;flex-direction:column;border-right:1px solid var(--edge)}
+nav{gap:0;border-bottom:1px solid var(--edge)}
+nav button{flex:1;border:0;border-bottom:2px solid transparent;background:none;padding:15px 0;color:var(--muted);border-radius:0}
+nav .on{border-color:var(--gold);color:var(--gold)}
+.search,#new{padding:14px}#new{border-top:1px solid var(--edge)}#new button{width:100%}
+#tree{flex:1;padding:0 10px 15px}.twig{display:flex;gap:9px;text-align:left;width:100%;background:none;border:1px solid transparent;padding:9px 10px;align-items:center;overflow-wrap:anywhere}
+.twig i,.index{font:13px Georgia;color:#a69072;flex-shrink:0}
+.twig.on{color:#ffe3b6;background:#3c302f;border-color:#6d5246}
+.twig.sub{margin-left:15px;border-left:1px solid #474148;border-radius:0;width:calc(100% - 15px);color:#c4bdbc;font-size:13px;padding:8px 10px}
+.twig.sub.on{color:#f2d19a;border-left:2px solid var(--gold)}
+.twig.root{color:var(--gold);margin-top:8px;font-weight:bold}.twig span{flex:1}
+main{padding:22px clamp(16px,2.1vw,36px) 80px;background:radial-gradient(ellipse at top,#242126 0,transparent 58%)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:.04em}
+h1{font-size:24px}h2{font-size:19px}h3{font-size:16px;color:var(--gold)}
+.eyebrow{letter-spacing:.15em;color:var(--gold);font-weight:600}
+.bar{justify-content:space-between;margin:0 0 15px;flex-wrap:wrap}.bar>div{min-width:0}.bar small{display:block;margin-top:4px}
+.row,.links{flex-wrap:wrap}.row>*{flex:1;min-width:90px}.row>button,.small,.line button{flex:0 0 auto;min-width:auto}
+.small,.line button,.links button,.twig small{font-size:12px;padding:5px 9px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-size:13px;color:#c8bdae;min-width:0}
+label>*{display:block;font-size:14px;margin-top:5px;color:var(--ink)}
+.stack>*+*{margin-top:14px}
+.card,.choice,.block,details{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:15px}
+.choice{border-left:3px solid #865260}.choice summary{padding:8px 0 0}.choice details{background:transparent;padding:0;border:0;margin-top:6px}
+.choice .num{font-family:Georgia,serif;font-size:19px;color:var(--gold)}.choice .bar{margin-bottom:9px}
+.bodytext{font:17px/1.95 var(--serif);padding:13px 15px;min-height:175px;background:#17181d}
+summary{cursor:pointer;color:var(--gold)}details[open]>summary{margin-bottom:10px}
+.danger{color:#f4a3a3}.tiny{font-size:12px;padding:3px 8px}.wide{width:100%}
+.line{gap:6px;margin:7px 0;flex-wrap:wrap}.line>*{flex:1;min-width:74px;padding:7px;font-size:13px}.line .op,.line .val{flex:.55;min-width:60px}.line .val{min-width:68px}
+.note,.alert{color:#cfc0ac;background:#2b2627;padding:10px 12px;line-height:1.7;border-left:2px solid #a7805e;font-size:13px;overflow-wrap:anywhere}
+.alert{background:#351f27;color:#efb2bc}
+#view{background:#19191d;border-left:1px solid var(--edge);padding:22px clamp(14px,1.6vw,28px) 42px}
+.preview{background:#211d21;border:1px solid #54423d;overflow:hidden;border-radius:8px;box-shadow:0 12px 28px #09090c40}
+.stage{aspect-ratio:1.85;position:relative;isolation:isolate;display:flex;align-items:end;justify-content:space-evenly}
+.art{inset:0;position:absolute;z-index:-2;background-size:200% 200%;filter:brightness(.83)}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#100d1260,transparent 32%,#100d1250 85%,#211d21)}
+.stage span{position:absolute;left:10px;top:10px;padding:4px 8px;font-size:12px;background:#171317d9;border:1px solid #8a6855;max-width:94%;overflow-wrap:anywhere}
+.sprite{width:40%;aspect-ratio:1;background-size:400% 200%;image-rendering:pixelated;max-height:90%}
+.stage img{height:90%;width:45%;object-fit:contain}
+.prose{padding:15px 18px 19px;font:16px/1.95 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.prose b{display:block;letter-spacing:.08em;margin-bottom:7px;color:var(--gold)}
+.prose em{display:block;border-top:1px solid #4e3d40;padding-top:9px;margin-top:12px;color:#c9a6a1;font-size:14px}
+.response{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 13px;background:#251f22;border-color:#493d3d;overflow-wrap:anywhere}
+.response span{flex:1}.response small{display:block;margin-top:3px;color:#d1aa83}
+.mapItem{margin:10px 0;border-left:1px solid #81545e;padding-left:10px}.mapItem .links{margin-top:6px}
+dialog{width:min(690px,95vw);max-height:92dvh;color:var(--ink);background:var(--panel);border:1px solid #816051;border-radius:10px;padding:23px;overflow:auto}
+dialog::backdrop{background:#09090bd6}dialog.playing{width:97vw;max-height:97dvh;height:97dvh;overflow:hidden;padding:12px}dialog.playing .bar{margin:0 0 8px}iframe{width:100%;height:calc(100% - 50px);border:0;background:#141317}
+#toast:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 18px;background:#422a33;color:#f1dcc3;border:1px solid #996674;border-radius:6px;z-index:8}
+.thumb{width:66px;height:76px;object-fit:contain;flex:0 0 66px}
+@media(max-width:1080px){header{padding:0 12px;gap:10px}.brand{min-width:153px;font-size:16px}.tools{gap:4px}.tools button{padding:7px}.desk{grid-template-columns:196px minmax(360px,1fr) 295px}main,#view{padding:14px}.triple{grid-template-columns:1fr 1fr}.project{padding-left:10px}}
+@media(max-width:900px){header{height:auto;flex-wrap:wrap;padding:10px 14px}.tools{width:100%;flex-wrap:wrap}.desk{display:block;height:auto}aside{max-height:300px;border-bottom:1px solid var(--edge)}#tree{min-height:94px}.search,#new{padding:6px 10px}nav button{padding:8px}.stage{max-height:300px}main{padding-bottom:24px}#view{border-top:1px solid var(--edge)}}
+@media(max-width:480px){.fields{grid-template-columns:1fr}.row>*{min-width:70px}.tools button{font-size:12px}.tools button:nth-child(-n+2){font-size:16px}.line>*{flex:1 0 38%}}
+.compact{display:none}
+@media(max-width:900px){.compact{display:inline-block;margin-bottom:8px}.tools{gap:5px}.desk{padding-bottom:14px}}
+
+
+/* World workspace */
+nav{display:grid;grid-template-columns:repeat(3,1fr);padding:9px 8px 6px;gap:3px}
+nav button{font-size:14px;padding:8px 2px;border:1px solid transparent;border-radius:4px}
+nav .on{background:#413233;border-color:#71554e}
+#worldMap{aspect-ratio:5/3;position:relative;border-radius:8px;background:repeating-linear-gradient(90deg,#26251f,#25231e 30px,#36312b 31px);border:1px solid #7e624a;cursor:crosshair}
+#worldMap svg{position:absolute;width:100%;height:100%;fill:#5b493585;pointer-events:none;stroke:#ad8759}
+#worldMap button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 6px;border-color:#997957;font-size:12px}
+.moves{display:flex;gap:5px;flex-wrap:wrap}.moves>div{background:#342830;border:1px solid #764e50;min-width:39px;padding:5px;text-align:center;color:#caafa6;font:12px Georgia}
+.moves b{display:block;color:#edcb91;font-size:18px}
+.expanded{width:min(1190px,96vw)}.canvas{width:100%;overflow:auto;max-height:54vh;background:radial-gradient(#75615c44 .85px,transparent 1px) 0 0 / 18px 18px,#15151a;border:1px solid #453f3c;border-radius:8px}
+.canvas button{position:absolute;display:block;width:150px;height:60px;text-align:left;overflow:hidden;border-color:#8d6b54;background:#382a2d;color:#ffe1ac}
+.canvas button:disabled{background:#262c25;color:#d5ebca;opacity:.88}
+.canvas svg{font-size:12px}
+@media(max-width:1260px){header{gap:8px;padding:0 10px}.tools{gap:4px}.tools button{padding:7px 6px;font-size:13px}.brand{min-width:160px}.project{padding-left:8px}}
+@media(max-width:990px){header{height:auto;flex-wrap:wrap;padding:8px}.tools{flex-wrap:wrap;width:100%}.desk{height:calc(100dvh - 115px)}}
+@media(max-width:900px){.desk{height:auto}aside{max-height:395px}.tools{justify-content:flex-start}.tools button{flex:1}.search{padding:7px 12px}nav{padding:5px;grid-template-columns:repeat(5,1fr)}nav button{padding:4px 3px}}
+
+.vStage{--tone:transparent;--dist:1;overflow:hidden;isolation:isolate}
+.vStage .art{transform:scale(var(--zoom));transform-origin:center}
+.vStage[data-focus=left] .art{transform-origin:20% 50%}
+.vStage[data-focus=right] .art{transform-origin:80% 50%}
+.vStage[data-time=dawn]{--tone:#ffbf8442}
+.vStage[data-time=day]{--tone:#fff8dc14}
+.vStage[data-time=dusk]{--tone:#9a3a2266}
+.vStage[data-time=night]{--tone:#0b183190}
+.vStage .vLight,.vStage .vWeather,.vStage .vCG{position:absolute;inset:0;pointer-events:none}
+.vStage .vLight{background-color:var(--tone);z-index:-1}
+.vStage[data-light=moon] .vLight{background-image:radial-gradient(ellipse at 76% 5%,#d8f7ff5c,transparent 53%,#000c2444)}
+.vStage[data-light=candle] .vLight{background-image:radial-gradient(ellipse at 36% 58%,#ffad4e42,transparent 45%,#18080088)}
+.vStage[data-light=shadow] .vLight{background-image:linear-gradient(80deg,#120e18db,#140c1740 60%,#ffffd64a)}
+.vStage[data-weather=mist] .vWeather{background:linear-gradient(173deg,transparent 30%,#dbeaff35 64%,transparent 72%,#bbc5c941);animation:vMist 6s ease-in-out infinite alternate}
+.vStage[data-weather=rain] .vWeather{background:repeating-linear-gradient(106deg,transparent 0 16px,#ced9ff44 17px,transparent 18px 34px);mask-image:repeating-linear-gradient(0deg,transparent,#000 17px,transparent 38px);animation:vRain .55s linear infinite}
+.vStage[data-weather=snow] .vWeather{background-image:radial-gradient(#fff9 1px,transparent 2px),radial-gradient(#fffc 1px,transparent 2.5px);background-size:52px 63px,75px 89px;animation:vSnow 6s linear infinite}
+.vStage[data-camera=push] .art{animation:vPush var(--dur) ease-out both}
+.vStage[data-camera=pull] .art{animation:vPush var(--dur) ease-in-out reverse both}
+.vStage[data-camera=pan] .art{animation:vPan var(--dur) ease-in-out both}
+.vStage[data-transition=fade]{animation:vOpen var(--dur) both}
+.vStage[data-transition=wipe]{animation:vWipe var(--dur) both}
+.vStage[data-transition=ink]{animation:vInk var(--dur) both}
+.vStage.vJolt .vShock,.vStage.vJolt .vCG{animation:vShake .37s}
+.vStage .vCG{z-index:3;background:#141215 center/contain no-repeat}
+.vStage.fullCG .spriteRow,.vStage.fullCG .stageInfo,.vStage.fullCG .sceneCaption{visibility:hidden}
+.vStage[data-frame=window] .vCG{inset:9% 6% auto auto;width:50%;height:48%;border:2px solid #c3ad85;transform:rotate(-2deg)}
+.vStage[data-frame=comic] .vCG{inset:3%;clip-path:polygon(5% 0,100% 0,95% 100%,0% 100%)}
+.vStage .spriteRow.vPlaced{padding:0;bottom:34px;height:76%;position:absolute;left:0;right:0;display:block}
+.vStage .vPlaced .spriteWrap{position:absolute;transform-origin:50% 100%}
+.vStage .vPlaced .sname{bottom:-28px}
+.sound3{position:fixed;left:8px;bottom:7px;font:12px system-ui;border:1px solid #796650;color:#ead2aa;background:#171419e8;padding:6px 10px;z-index:4}
+.cgBook{clear:both}.cgBook figure{margin:18px 0 0}.cgBook img{width:100%}.cgBook figcaption{padding:9px;color:#ebcea1}
+.modal:has(.cgBook){max-width:1120px}
+@keyframes vOpen{from{opacity:0}to{opacity:1}}
+@keyframes vWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes vInk{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(80% at 50% 50%)}}
+@keyframes vMist{from{opacity:.35}to{opacity:1}}
+@keyframes vRain{to{background-position:-36px 0}}
+@keyframes vSnow{to{background-position:52px 126px,-75px 89px}}
+@keyframes vPush{from{transform:scale(var(--zoom))}to{transform:scale(calc(var(--zoom) * 1.13))}}
+@keyframes vPan{from{transform:scale(calc(var(--zoom) * 1.25)) translateX(6%)}to{transform:scale(calc(var(--zoom) * 1.25)) translateX(-6%)}}
+@keyframes vShake{20%,60%{translate:var(--jolt) 0}40%,80%{translate:calc(-1 * var(--jolt)) 2px}}
+@media(prefers-reduced-motion:reduce){.vStage,.vStage *{animation:none!important}}
+.calm .vStage,.calm .vStage *{animation:none!important}
+
+dialog.cinema[open]{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;display:grid;place-items:center;padding:0;border:none;background:#050407;color:#ead6af;overflow:hidden}
+dialog.cinema::backdrop{background:#050407}
+dialog.cinema video{width:100%;height:100%;object-fit:contain;max-height:100vh;max-height:100dvh}
+dialog.cinema>div{position:absolute;display:flex;gap:6px;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));transition:opacity .3s}
+dialog.cinema button{color:#f2e1bf;border:1px solid #ae946e80;background:#100d0ce0;font:15px serif;padding:10px 15px;border-radius:2px;cursor:pointer}
+dialog.cinema.running>div{opacity:.48}
+dialog.cinema.running>div:hover,dialog.cinema.running>div:focus-within,dialog.cinema button:hover{opacity:1}
+
+.tools .mediaKey{border-color:#987351;color:#f8d595;background:#3e3026}
+.cueBtn{float:right;position:relative;z-index:1;margin:0 0 8px 10px}
+#mediaDesk{width:min(1500px,97vw);height:94dvh;max-height:96dvh;padding:0;border:1px solid #826953;border-radius:9px;overflow:hidden;background:#19191d;color:#e6dfd4}
+#mediaDesk[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#mediaDesk button{font-size:13px;padding:7px 13px}
+#mediaDesk :is(p,small){line-height:1.75;overflow-wrap:anywhere}
+#mediaDesk h2{color:#f1d2a8;font-size:20px}
+#mediaDesk h3{color:#debf98;font-size:17px;margin:4px 0}
+#mediaDesk :is(input,select){min-width:0;max-width:100%}
+.deskHead3,.deskFoot3,.chips3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.deskHead3,.deskFoot3{justify-content:space-between;padding:13px 18px;background:linear-gradient(115deg,#2c2123,#1a191e 70%);border-bottom:1px solid #54423d}
+.deskFoot3{border-top:1px solid #51433c;border-bottom:0}
+#msg3{flex:1;color:#e0c79e;min-width:120px;font-size:13px;max-height:68px;overflow:auto}
+.workspace3{display:grid;grid-template-columns:clamp(210px,21%,305px) minmax(0,1fr) clamp(288px,28%,395px);min-height:0}
+.shelf3,.edit3,.piece3,.scan3{display:flex;flex-direction:column;min-width:0;min-height:0;gap:13px;overflow:auto;padding:18px;scrollbar-color:#71594d transparent}
+.shelf3{border-right:1px solid #433836;padding:15px;background:#1d1c21}
+.shelf3>:is(#cutlist,#list3){overflow:auto;scrollbar-width:thin;min-height:80px}
+.shelf3 .chips3 button{flex:1;white-space:nowrap}
+.edit3{border-left:1px solid #433836;background:#1c1d21}
+.edit3>*{flex-shrink:0}
+.edit3>.chips3:last-of-type{margin-top:auto;position:sticky;bottom:-18px;background:#1c1d21;padding:10px 0;border-top:1px solid #483d37}
+.edit3 .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.controls3,fieldset{display:flex;flex-direction:column;gap:13px;min-width:0}
+.controls3 fieldset{border:1px solid #54423f;padding:10px 13px 14px;border-radius:6px}
+.controls3 legend,output{color:#efd0a6}
+#mediaDesk input[type=range]{height:18px;accent-color:#cc9b61;padding:0}
+#mediaDesk input[type=checkbox]{width:auto;accent-color:#8b454c}
+#mediaDesk .tick3{display:flex;align-items:center;gap:8px;flex-direction:row}
+#mediaDesk .assetRow{border:1px solid transparent;background:transparent;text-align:left;display:block;padding:10px 8px;width:100%;color:#d4c7b9;overflow-wrap:anywhere}
+#mediaDesk button[hidden]{display:none}
+#mediaDesk button.assetRow:hover{background:#2c2829}
+#mediaDesk .active3{border-color:#987956;color:#f8d699;background:#433228}
+.piece3{background:radial-gradient(ellipse at 50% 30%,#302428,#16161a 76%);padding:clamp(15px,2vw,38px)}
+.proof3,.empty3{display:grid;place-items:center;min-height:150px;position:relative;isolation:isolate}
+.proof3{border:1px solid #665248;background:radial-gradient(ellipse,#645452,#2c2326 68%,#19161a);height:min(47dvh,560px);flex-shrink:0;overflow:hidden;border-radius:3px}
+.proof3 img,.proof3 audio{max-width:100%;max-height:min(46dvh,550px);object-fit:contain}
+.proof3 .sprite{width:min(43dvh,94%);height:auto}
+.proof3 .art{position:relative;aspect-ratio:2;width:100%;z-index:0;filter:none}
+.empty3{grid-column:span 2}
+#cue3 .stage{aspect-ratio:2;border:1px solid #755b4f;overflow:hidden;background:#141219}
+#cue3 .spriteRow{position:absolute;inset:14% 0 4%;display:flex;align-items:end;justify-content:space-evenly}
+#cue3 .spriteWrap{width:32%;height:100%;display:flex;align-items:end;justify-content:center}
+#cue3 .sprite,#cue3 .spriteWrap img{width:100%;height:auto;max-height:100%;object-fit:contain}
+#cue3 .spriteRow.vPlaced{display:block;height:82%;bottom:4%}
+.speech3{border-left:2px solid #9a524f;padding:10px 0 10px 16px;font-family:var(--serif);font-size:16px;white-space:pre-line}
+.scan3{grid-column:1/-1;max-width:1040px;margin:0 auto;width:100%;padding:25px}
+.scan3 article{border-bottom:1px solid #473a35;padding:10px 0}
+.scan3 article p{margin-top:6px;color:#bcb09e;font:13px/1.6 monospace}
+#view .stage .spriteRow{position:absolute;display:flex;justify-content:space-evenly;align-items:end;inset:12% 0 4%;height:84%}
+#view .stage .spriteWrap{width:36%;height:100%;display:flex;align-items:end}
+#view .spriteWrap .sprite,#view .spriteWrap img{width:100%;object-fit:contain;max-height:100%}
+#view .stage .vPlaced{display:block}
+@media(max-width:1150px){header{flex-wrap:wrap;height:auto;padding:8px}.tools{flex-wrap:wrap;gap:5px}.desk{height:calc(100dvh - 112px)}}
+@media(max-width:900px){.desk{height:auto}.workspace3{display:block;overflow-y:auto}.shelf3,.edit3,.piece3{overflow:visible}.shelf3>:is(#cutlist,#list3){max-height:155px}.deskHead3,.deskFoot3{padding:9px}.deskHead3 h2{display:none}.deskFoot3 #msg3{flex:1 1 100%;max-height:40px}#mediaDesk button{padding:6px 9px}.edit3 .chips3:last-child{bottom:0}.proof3{height:32dvh}.proof3 img{max-height:31dvh}#mediaDesk .stage{max-height:none}}
+
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 44 48" width="40" height="44" fill="none" stroke="currentColor"><path d="M22 2 40 23 22 46 4 23Z M22 9v30M15 33h14"/><circle cx="22" cy="21" r="10"/><path d="M5 22q17-12 34 0-17 13-34 0"/><circle cx="22" cy="22" r="3" fill="currentColor"/></svg><div>維納斯之夢<small>內容製作工具 v3.1</small></div></div>
+<div class="project"><button data-do="file" id="project"></button><span id="saved"></span></div>
+<div class="tools"><button data-do="undo" id="undo" title="復原" aria-label="復原">↶</button><button data-do="redo" id="redo" title="重做" aria-label="重做">↷</button><button data-do="review342" class="mediaKey">美術總覽</button><button data-do="media" class="mediaKey">素材與演出</button><button data-do="rules337">第一章規則</button><button data-do="upper338">三冊設定核對</button><button data-do="help">說明</button><button data-do="batch">批次匯入</button><button data-do="audit">自動測試</button><button data-do="issues" id="issues">檢查</button><button data-do="save">存專案</button><button data-do="test" class="wine">▷ 試玩</button><button data-do="release" class="gold">匯出遊戲</button></div></header>
+<div class="desk"><aside><nav><button data-do="tab" data-id="events">事件</button><button data-do="tab" data-id="actors">人物</button><button data-do="tab" data-id="patches">原作</button><button data-do="tab" data-id="memories">記憶</button><button data-do="tab" data-id="zones">地圖</button><button data-do="tab" data-id="shops">商店</button><button data-do="tab" data-id="wares">物品</button><button data-do="tab" data-id="foes">敵人</button><button data-do="tab" data-id="careers">職業</button></nav>
+<div class="search"><input id="find" placeholder="搜尋標題、台詞、人物…" aria-label="搜尋"></div><div id="tree"></div><div id="new"></div></aside>
+<main id="main"></main><section id="view"></section></div>
+<dialog id="mediaDesk"></dialog><dialog id="popup"></dialog><input type="file" id="upload" hidden><div id="toast" role="status"></div>
+<script>const kit={"css":":root{color-scheme:dark;--bg:#131214;--ink:#1b181b;--panel:#201d20;--border:#4b4140;--paper:#d5c8b2;--muted:#9f9387;--red:#a44455;--gold:#bda177;--green:#829780;--serif:\"Noto Serif TC\",\"Songti TC\",\"PMingLiU\",serif}\r\n*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--paper);font-family:var(--serif);font-size:16px}body{background:radial-gradient(ellipse at 50% 0,#302327 0,transparent 66%),#131214}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2px solid #e2b66a;outline-offset:2px}button:disabled{opacity:.42;cursor:not-allowed}button:hover:not(:disabled){border-color:#b67b65;background:#39262e}::selection{background:#8b3d4f;color:#fff}\r\n#app{max-width:1560px;margin:auto;min-height:100vh}.top{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid var(--border);background:#171416;gap:16px}.brand{display:flex;align-items:center;gap:13px;min-width:0}.mark{width:34px;height:34px;border:1px solid var(--gold);transform:rotate(45deg);display:grid;place-items:center}.mark span{transform:rotate(-45deg);color:var(--gold);font-size:20px}.brand h1{font-size:20px;margin:0;letter-spacing:.16em;white-space:nowrap}.brand small{font:10px Georgia,serif;letter-spacing:.22em;color:var(--muted)}.toolbar{display:flex;gap:8px}.flat{border:1px solid var(--border);background:#201b1e;padding:8px 13px;color:var(--paper);font-size:13px}.flat.active{border-color:var(--gold);color:var(--gold)}\r\n.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:20px;max-width:1280px;margin:auto}.comic{min-width:0;display:flex;flex-direction:column;gap:12px}.stage{height:clamp(230px,32vw,380px);border:2px solid #66554a;position:relative;isolation:isolate;overflow:hidden;background:#201b1e}.art{position:absolute;inset:0;background-color:#1c1919;background-image:url('atlas.png');background-size:200% 200%;background-repeat:no-repeat;filter:brightness(.75) contrast(1.13);z-index:-3}.inn .art{background-position:0 0}.guild .art{background-position:100% 0}.chapel .art{background-position:0 100%}.dream .art{background-position:100% 100%}.stage:before{content:\"\";position:absolute;inset:0;background:linear-gradient(0deg,#130f13 0,transparent 38%,transparent 70%,#110d10a8 100%);z-index:-1}.stage:after{content:\"\";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#100a101c 0,#100a101c 1px,transparent 1px,transparent 4px);z-index:5}.stageInfo{position:absolute;top:14px;left:15px;padding:8px 12px;background:#151115e8;border:1px solid #66554a;letter-spacing:.08em;font-size:13px}.stageInfo small{display:block;color:var(--muted);margin-top:4px;font-size:11px;letter-spacing:.12em}\r\n.spriteRow{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:end;gap:clamp(50px,16vw,230px);height:85%}.spriteWrap{height:95%;display:flex;flex-direction:column;align-items:center;justify-content:end;position:relative;filter:drop-shadow(5px 7px 0 #100c10a8)}.sprite{height:min(100%,235px);width:auto;image-rendering:pixelated;image-rendering:crisp-edges;object-fit:contain}.spriteWrap.focus{filter:drop-shadow(0 0 13px #bd946635)}.sname{background:#171416e8;border:1px solid #6b5549;padding:4px 13px;font-size:12px;position:absolute;bottom:10px;white-space:nowrap}.stage .sceneCaption{position:absolute;bottom:12px;left:15px;max-width:170px;color:#c8ada3;font-size:12px;line-height:1.6;font-style:italic}.stage.dream .spriteRow{justify-content:flex-end;padding-right:16%}.stage.dream .spriteWrap{opacity:.7}.stage.dream .spriteWrap:first-child{opacity:.35}\r\n.panel{border:1px solid var(--border);background:#211d20;box-shadow:0 9px 24px #0002}.dialog{padding:19px 22px 15px;min-height:182px;position:relative;border-left:3px solid var(--red)}.speaker{display:flex;align-items:center;gap:10px;font-size:15px;color:#d4aabd;font-weight:700;margin-bottom:10px}.speaker:before{content:\"\";width:8px;height:8px;transform:rotate(45deg);background:var(--red)}.narrative{font-size:16px;line-height:1.9;white-space:pre-line;margin:0;color:#ddd0bc}.narrative p{margin:0 0 7px}.voice{color:#bdad9c;font-size:14px;line-height:1.8;margin:12px 0 0;border-top:1px solid #443739;padding-top:10px;font-style:italic}.choices{display:grid;gap:8px}.choice{display:flex;align-items:center;text-align:left;gap:13px;border:1px solid #514244;background:#211c20;padding:12px 13px;min-height:54px;transition:.15s}.choice .num{font-family:Georgia,serif;border:1px solid #6a504b;width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;color:var(--gold);font-size:14px}.choice .ct{min-width:0;flex:1;line-height:1.55}.choice .check{font-size:11px;color:#d7b279;display:block;letter-spacing:.02em;margin-top:3px}.choice .endmark{font-size:17px;color:#8b6e62}.choice:hover .num{background:#8e4050;color:#f0d5c8;border-color:#b67b65}.aside{display:flex;flex-direction:column;gap:12px}.side{padding:15px}.sidehead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}.sidehead h2{font-size:14px;letter-spacing:.11em;margin:0;color:var(--gold)}.sidehead small{color:var(--muted);font-size:11px}.char{display:flex;align-items:center;gap:12px}.portrait{width:68px;height:80px;background:#151217;border:1px solid #5a4545;display:grid;place-items:center;overflow:hidden}.portrait canvas{height:90px;width:auto;image-rendering:pixelated}.char strong{font-size:19px;font-weight:700}.char p{font-size:12px;color:var(--muted);margin:5px 0}.identity{color:var(--gold);font-size:13px}.meterlabel{display:flex;justify-content:space-between;font-size:12px;margin:12px 0 5px;color:#c6b8a6}.meter{height:6px;background:#110e12;border:1px solid #49393e}.meter i{display:block;height:100%;background:#a65261}.meter.sp i{background:#777494}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}.stat{padding:8px 3px;text-align:center;border:1px solid #453a3c;background:#191619}.stat b{font-family:Georgia,serif;font-size:23px;color:#ddc7a5;display:block}.stat small{font-size:11px;color:var(--muted)}.metaLine{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:12px}.metaLine b{color:var(--paper)}.journal{font-size:14px;line-height:1.7;color:#b6a79c}.journal p{margin:0 0 10px}.journal p:last-child{margin-bottom:0}.tag{display:inline-block;background:#2e252c;border:1px solid #5b454f;color:#d3acb5;padding:4px 8px;font-size:12px;margin:2px 3px 2px 0}.objective{font-size:14px;line-height:1.65;margin:0;color:#d3bca6}.footer{font-family:Georgia,serif;letter-spacing:.13em;color:#74646a;text-align:center;margin:4px 0 20px;font-size:11px}.toast{position:fixed;z-index:20;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#302329;border:1px solid #b39570;color:#ecddc4;box-shadow:0 6px 30px #0008;max-width:90%;text-align:center}.toast:empty{display:none}.overlay{position:fixed;inset:0;background:#0b090bd9;display:grid;place-items:center;z-index:30;padding:18px;overflow:auto}.modal{max-width:620px;width:100%;max-height:90vh;overflow:auto;background:#211c20;border:1px solid #8e695c;padding:22px;box-shadow:0 0 60px #0006}.modal h2{margin:0;font-size:22px;color:var(--gold)}.modal h3{font-size:16px;color:var(--gold);margin-top:22px}.modal p{line-height:1.8;font-size:14px}.modal .close{float:right}.modal .history{padding:10px;border-top:1px solid #4f4143;line-height:1.7;font-size:14px}.history small{display:block;color:var(--muted);margin-bottom:5px}.cover{min-height:calc(100vh - 72px);max-width:1200px;margin:auto;display:grid;grid-template-columns:1.04fr .96fr;align-items:stretch;padding:26px;gap:18px}.coverArt{position:relative;border:1px solid #6b544e;min-height:560px;isolation:isolate;overflow:hidden;background:#2b1a23}.coverArt .art{background-position:100% 100%;filter:brightness(.8)}.coverArt::after{content:\"\";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#1b101c99 75%,#150e15 100%);z-index:-1}.coverStamp{position:absolute;bottom:26px;left:24px;right:24px;color:#dcc6ae;font-size:14px;line-height:1.9;border-top:1px solid #98775d;padding-top:14px}.coverText{display:flex;flex-direction:column;justify-content:center;padding:36px 32px;background:#1b171b;border:1px solid #534044}.subtitle{color:var(--red);font:14px Georgia,serif;letter-spacing:.25em}.cover h1{font-size:clamp(36px,5vw,64px);line-height:1.2;letter-spacing:.12em;margin:12px 0 20px;color:#e2d2b5}.cover h2{font-size:20px;letter-spacing:.1em;color:var(--gold);margin:0 0 20px;font-weight:400}.cover .intro{font-size:17px;line-height:2.1;color:#c9b7a7;border-top:1px solid #60494b;padding-top:16px}.cover .choices{margin-top:24px}.primary{background:#7e3444;border-color:#b56e6d;color:#f6dfd0}.cover .footnote{color:#877982;font-size:12px;line-height:1.8;margin-top:20px}.battleStatus{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:10px;padding:12px;border:1px solid #654b4f;background:#191419}.battleStatus b{font-size:13px}.roll{background:#171319;border:1px solid #705348;color:#d9b68a;padding:9px 12px;font-size:13px;margin:10px 0}.intent{color:#d7a4a7;font-size:13px;margin-top:8px}.dice{display:inline-grid;place-items:center;width:31px;height:31px;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);background:#713d4b;color:#fff;font:bold 16px Georgia;margin-right:8px}.trainingList{list-style:none;padding:0}.trainingList li{font-size:13px;line-height:1.8;border-bottom:1px solid #41363b;padding:7px 0}.trainingList strong{color:#d0b891}.bright{color:#d7b0bf}\r\n@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr) 248px;padding:12px;gap:12px}.top{padding:0 16px;height:62px}.side{padding:12px}.cover{padding:15px;gap:12px}.coverText{padding:22px}.coverArt{min-height:520px}.stage{height:300px}}\r\n@media(max-width:650px){.top{height:60px;padding:0 10px;gap:6px}.brand{gap:8px}.mark{width:23px;height:23px}.mark span{font-size:15px}.brand h1{font-size:16px;letter-spacing:.08em}.brand small{font-size:8px;letter-spacing:.1em}.toolbar{gap:4px}.flat{padding:6px 8px;font-size:12px}.main{display:flex;flex-direction:column;padding:10px;gap:10px}.stage{height:230px}.dialog{padding:15px;min-height:0}.narrative{font-size:16px;line-height:1.8}.choice{padding:10px;min-height:52px}.choice .num{width:26px;height:26px;flex-basis:26px}.aside{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aside .side:first-child{grid-column:1/-1}.statgrid{grid-template-columns:repeat(6,1fr)}.char{gap:9px}.spriteRow{gap:65px}.sprite{height:min(100%,177px)}.cover{display:flex;flex-direction:column;padding:10px;gap:10px}.coverArt{min-height:250px}.coverText{padding:24px 18px}.cover h1{font-size:41px}.coverStamp{bottom:12px;left:15px;right:15px;font-size:12px}.cover .intro{margin:0;font-size:16px}.cover h2{font-size:18px}.cover .choices{margin-top:12px}.stageInfo{font-size:11px;left:9px;top:9px}.stage .sceneCaption{display:none}.coverText .footnote{font-size:12px}.footer{margin-top:10px}}\r\n@media(prefers-reduced-motion:no-preference){.dialog{animation:fade .22s ease}@keyframes fade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}\r\n.pixel{height:100%;width:min(132px,27vw);display:flex;align-items:end;justify-content:center}.pixel canvas{width:auto;height:100%;max-height:230px;image-rendering:pixelated;object-fit:contain}.spriteWrap{height:90%;width:min(160px,34vw)}.pixel.mini{height:80px;width:64px}.pixel.mini canvas{height:80px}.pixel.loaded canvas{display:none}.pixel.loaded{height:100%;aspect-ratio:0.65;background-image:url('sprites.png');background-size:400% 200%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;width:auto}.pixel.mini.loaded{height:80px;width:63px;aspect-ratio:auto}.spriteWrap:has(.pixel.loaded){width:150px}\r\n/* The generated atlas uses eight square, transparent cells. */\r\n.sprites-ready .pixel canvas{display:none}\r\n.sprites-ready .pixel{height:auto;aspect-ratio:1;width:100%;background-image:url('sprites.png');background-size:400% 200%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;image-rendering:pixelated}\r\n.sprites-ready .spriteWrap{width:clamp(145px,22vw,245px)}\r\n.sprites-ready .pixel.mini{width:68px;height:68px;aspect-ratio:1}\r\n@media(max-width:650px){.sprites-ready .spriteWrap{width:clamp(110px,33vw,160px)}.spriteRow{gap:30px;padding-bottom:2px}}\r\n.narrative{color:#e2d5c1}.voice{color:#c8b6a7}.stage .art{filter:brightness(.81) contrast(1.1)}\r\n\r\n/* The pilgrim's city atlas */\r\n.city{overflow:hidden}\r\n.clockBar,.mapLegend,.dispatch{display:flex;align-items:center;gap:12px;padding:10px 16px}\r\n.clockBar{justify-content:space-between;background:#1b1719;color:#eddbb3;font-size:16px}\r\n.clockBar span,.mapLegend{font-size:13px;color:#c3ae8f}\r\n.watches{display:flex;gap:4px}\r\n.watches i{font:20px Georgia,serif;width:32px;text-align:center;padding:2px;color:#cab38e;border-bottom:2px solid #6e5b43}\r\n.watches i:nth-child(2n+3){margin-left:6px}\r\n.watches .past{opacity:.33}\r\n.watches .now{color:#ffe0ab;background:#74394a;border-color:#e3b774}\r\n.plan{isolation:isolate;position:relative;aspect-ratio:2.13;min-height:300px;max-height:420px;background:#30261e;overflow:hidden}\r\n.plate,.plan:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\r\n.plan:after{content:\"\";box-shadow:inset 0 0 52px #0f0c0bbb}\r\n.plan.t1 .plate{filter:sepia(.22) hue-rotate(-20deg) brightness(.79)}\r\n.plan.night .plate{filter:grayscale(.7) brightness(.65)}\r\n.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;line-height:1.3;padding:8px 11px;background:#201c1b;color:#f3e5c8;white-space:nowrap;font-size:15px;font-weight:600;box-shadow:0 3px 13px #100c09cb,0 0 0 3px #291e17a0;border:1px solid #bc9966;z-index:1}\r\n.pin svg{width:19px;height:19px;fill:none;stroke:#e2be85;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\r\n.pin b{font:12px Georgia;color:#33251b;background:#dbbd86;padding:2px;min-width:17px;border-radius:50%}\r\n.pin.quiet{color:#c0b4a2;border-color:#766955}\r\n.pin[aria-pressed=true],.pin:hover:not(:disabled){background:#753447;border-color:#ffe6ad;color:#fff5d9;box-shadow:0 0 0 3px #3b2023,0 0 0 4px #dabc84,0 0 20px #190d0b}\r\n.pin[aria-pressed=true]:before{content:\"◆\";position:absolute;left:50%;top:-19px;font-size:13px;transform:translateX(-50%);color:#ffdf9b;text-shadow:0 2px 4px black}\r\n.mapLegend{padding:7px 14px;border-bottom:1px solid var(--border);background:#181617}\r\n.mapLegend button{margin-left:auto;padding:5px 10px}\r\n.dispatch{align-items:baseline;color:#f1debd;font-size:15px;line-height:1.6;background:linear-gradient(90deg,#382328,#261d20)}\r\n.dispatch b{color:#e4af85;white-space:nowrap;letter-spacing:.08em}\r\n.district{padding:12px 16px;font-size:14px;line-height:1.65;color:#cabbab}\r\n.district h2{display:inline;color:#e4c08f;font-size:18px;margin:0 14px 0 0}\r\n.district p,.modal .current{margin:4px 0 0;color:#efc899}\r\n.routeOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\r\n.routeOptions .choice:last-child{background:#4c2631;border-color:#a77465}\r\n.routeOptions .choice:last-child:hover{background:#693548}\r\n.routeOptions .choice:last-child:nth-child(odd){grid-column:1/-1}\r\n.routeOptions .choice{font-size:15px;padding:10px;gap:8px}\r\n.routeOptions .choice .check{font-size:12px;line-height:1.6}\r\n.routeOptions .choice .ct{flex:1}\r\n.mapHint{margin:0;font-size:13px;line-height:1.75;color:#dec9ad}\r\n.mapHint+.mapHint{margin-top:9px;padding-top:9px;border-top:1px solid #52443a}\r\n@media(max-width:1020px){\r\n.pin{font-size:14px;padding:8px;gap:4px}\r\n.pin svg{width:16px}\r\n.watches i{width:22px}\r\n.clockBar{font-size:14px;padding:9px;gap:4px}\r\n}\r\n@media(min-width:651px) and (max-width:835px){\r\n.pin svg{display:none}\r\n.pin{font-size:13px;padding:7px 5px}\r\n.routeOptions{grid-template-columns:1fr}\r\n.watches i{width:17px;font-size:16px}\r\n}\r\n@media(max-width:560px){\r\n.plan{aspect-ratio:1.24;min-height:265px}\r\n.pin{font-size:13px;padding:8px 5px;gap:3px;min-height:38px}\r\n.pin svg{display:none}\r\n.pin b{font-size:11px;min-width:15px}\r\n.pin[data-place=gate]{left:16%!important}\r\n.pin[data-place=temple]{left:81%!important}\r\n.watches{gap:2px}.watches i{width:16px;font-size:16px}.watches i:nth-child(2n+3){margin-left:2px}\r\n.mapLegend{font-size:11px;gap:6px;padding:6px}\r\n.mapLegend button{font-size:11px;padding:6px}\r\n.dispatch,.district{font-size:13px;gap:6px;padding:10px}\r\n.routeOptions{grid-template-columns:1fr}\r\n.clockBar span{font-size:12px}\r\n}\r\n@media(max-width:380px){\r\n.clockBar{font-size:12px}.clockBar span{font-size:11px}\r\n.pin{font-size:12px}\r\n.brand small,.top .mark{display:none}\r\n.mapLegend span:nth-child(2){display:none}\r\n}\r\n\r\n\r\n/* Notices and the dated city journal */\r\n.pin.urgent:after{content:\"◆\";position:absolute;color:#ff9882;font:17px Georgia;top:-11px;right:-4px;text-shadow:0 1px 3px black,0 0 5px #982f32}\r\n.pin[aria-pressed=true]:before{content:\"▼\";top:-16px}\r\n.deadline{display:flex;gap:14px;align-items:baseline;background:#332123;border-left:3px solid #c0655a;color:#eacfb4;font-size:14px;line-height:1.65;padding:10px 14px}\r\n.deadline b{color:#f0ab95;white-space:nowrap}\r\n.tasks .mapHint{margin-bottom:10px}\r\n.entry{font:inherit;color:var(--paper);display:block;text-align:left;width:100%;border:0;border-top:1px solid #51433d;background:none;padding:10px 2px;font-size:14px}\r\n.entry span{display:flex;align-items:center;justify-content:space-between;gap:6px}\r\n.entry small{color:#d6b683;font-size:12px}\r\n.entry.urgent small{color:#ffac94}\r\n.entry.done small{color:#a9c6a1}\r\n.entry em{font-size:12px;color:#bfa989;font-style:normal;display:inline-block;margin-top:5px;margin-right:10px}\r\n.entry p{color:#d4c2aa;margin:5px 0 0}\r\nbutton.entry:hover,button.entry:focus-visible{background:#402e2c}\r\nbutton.entry em:first-of-type{color:#e9c188}\r\n.agenda{width:100%;margin-top:6px}\r\n.watch{display:grid;grid-template-columns:10em 1fr}\r\n.history.watch.current{background:#48282e;margin-top:0}\r\n.history.watch small{margin:3px 0 0}\r\n.mapLegend span:nth-child(2){color:#e9ae95}\r\n@media(min-width:901px){.plan{max-height:clamp(300px,43vh,420px)}}\r\n@media(max-width:760px){.mapLegend span:nth-child(2){display:none}}\r\n@media(max-width:650px){\r\n .aside .tasks+.side{grid-column:1/-1}\r\n .deadline{font-size:13px;gap:8px}\r\n .tasks .entry{padding:10px 0}\r\n .watch{grid-template-columns:1fr}\r\n .mapLegend span:nth-child(2){display:inline}\r\n .modal{padding:16px}\r\n}\r\n@media(max-width:460px){\r\n .mapLegend span:nth-child(2){display:none}\r\n .pin[data-place=library]{top:13%!important}\r\n .pin[data-place=temple]{top:31%!important}\r\n .pin[data-place=yard]{left:19%!important}\r\n .statgrid{grid-template-columns:repeat(3,1fr)}\r\n .aside{grid-template-columns:minmax(0,1fr)}\r\n .clockBar{flex-wrap:wrap}\r\n}\r\n\r\n\r\n.plan{width:100%}\r\n.mapFrame,.actionsFrame{display:flex;flex-direction:column;gap:12px;min-width:0}\r\n@media(min-width:970px){\r\n .main.isCity{display:block}\r\n .isCity .comic{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,31%);gap:16px}\r\n .isCity .routeOptions{grid-template-columns:1fr}\r\n .isCity .plan{max-height:420px;aspect-ratio:2.12}\r\n .isCity .district h2{display:block;margin-bottom:5px}\r\n .isCity .district{background:linear-gradient(115deg,#38282a,#201c1e);border-left:3px solid #a86160}\r\n .isCity .aside{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;align-items:start;margin-top:18px}\r\n .isCity .tasks{grid-row:1/3}\r\n .isCity .tasks+.side{grid-row:1/3}\r\n .isCity .aside .side:last-child{grid-column:3/5}\r\n .isCity .routeOptions .choice{min-height:67px}\r\n}\r\n@media(min-width:651px) and (max-width:969px){\r\n .main.isCity{display:block}\r\n .isCity .routeOptions{grid-template-columns:1fr 1fr}\r\n .isCity .aside{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}\r\n}\r\n@media(max-width:1100px) and (min-width:970px){\r\n .isCity .pin{padding:7px;font-size:14px}\r\n .isCity .pin svg{width:14px}\r\n}\r\n@media(max-width:360px){\r\n .pin[data-place=gate]{left:14%!important}\r\n .pin[data-place=guild]{left:48%!important}\r\n}\r\n\r\n\r\n/* The traveler's register */\r\n.gold2,.news2 .flat,.leaf .flat{color:#e1c399;border-color:#846048}\r\n.news2 .journal{padding:8px 0;line-height:1.7}\r\n.modal:has(.tabs2){max-width:790px;background:linear-gradient(150deg,#30252a,#181618 63%);scrollbar-color:#916951 #211c20}\r\n.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:-22px;background:#271e22;padding:12px 0;z-index:5;clear:both}\r\n.tabs2 .flat{padding:10px 0;font-size:15px;letter-spacing:.14em}\r\n.tabs2 [aria-pressed=true]{background:#66303b;border-color:#cc917a;color:#ffedce}\r\n.leaves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\r\n.leaf{background:linear-gradient(120deg,#31282a,#211e21);border:1px solid #564446;border-top:2px solid #97705c;padding:15px;line-height:1.65;margin-top:10px}\r\n.leaves .leaf{margin:0}\r\n.leaf .who{display:flex;gap:14px;align-items:center}\r\n.leaf strong,.leaf small{display:block}\r\n.leaf strong{font:600 19px/1.6 var(--serif);letter-spacing:.12em;color:#f4e4c5}\r\n.leaf small{font-size:12px;color:#ccac89}\r\n.leaf p{margin:9px 0;color:#d6caba}\r\n.leaf button{margin-top:10px}\r\n.pips{display:flex;gap:6px;flex-wrap:wrap}\r\n.pips span{background:#181519;border:1px solid #504043;padding:4px 7px;font-size:13px}\r\n.pips b{color:#b9c5a4}\r\n.pips .loss,.pips span:last-child b{color:#e5a393}\r\n.memory{margin-top:10px;padding:6px 10px;border-left:2px solid #a45156;font-size:14px;color:#e4ceac;background:#17141677}\r\n@media(max-width:690px){\r\n .leaves{grid-template-columns:minmax(0,1fr)}\r\n .tabs2{top:-16px}\r\n .top{height:auto;min-height:58px;padding:9px;flex-wrap:wrap}\r\n .toolbar{flex-wrap:wrap}\r\n .toolbar .flat{padding:7px}\r\n .aside .tasks{grid-column:1/-1}\r\n}\r\n@media(max-width:465px){\r\n .top:has(.gold2) .toolbar{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}\r\n .toolbar .flat{padding:7px 2px}\r\n}\r\n\r\n\r\n/* Watch book and traveling companions */\r\n.partyLine{display:flex;gap:16px;align-items:center;padding:9px max(3%,calc((100% - 1300px)/2));border-bottom:1px solid #51413b;background:linear-gradient(100deg,#342729,#1b191d);color:#dac6ab;font-size:14px;line-height:1.65}\r\n.partyLine button{flex:none;color:#e9c98e;border-color:#83634c}\r\n.modal:has(.itinerary),.modal:has(.orders){max-width:820px}\r\n.accompany{border-color:#bd9761;background:linear-gradient(140deg,#413335,#252224)}\r\n.itinerary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:13px;gap:2px}\r\n.itinerary span{padding:5px 0;text-align:center;background:#1a171a;color:#d3bea0;font:12px/1.6 var(--serif)}\r\n.itinerary span:nth-child(odd){border-left:1px solid #916750}\r\n.itinerary .now{background:#894253;color:#fff2d5}\r\n.itinerary .past{opacity:.54}\r\n.orders{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}\r\n.orders [data-order=join]{background:#753140;border-color:#c7876c;color:#fff0cf}\r\n.spriteRow:has(.spriteWrap:nth-child(3)){gap:0;padding-right:0;justify-content:center}\r\n.spriteRow:has(.spriteWrap:nth-child(3)) .spriteWrap{max-width:31%}\r\n.spriteRow:has(.spriteWrap:nth-child(4)) .spriteWrap{max-width:24%}\r\n.spriteRow:has(.spriteWrap:nth-child(3)) .sname{padding:3px 5px}\r\n@media(max-width:750px){\r\n .top:has(.gold2){height:auto;min-height:64px;flex-wrap:wrap;padding:8px}\r\n .top:has(.gold2) .toolbar{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr))}\r\n .toolbar .flat{padding:8px 1px}\r\n .partyLine{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 12px;font-size:13px}\r\n .itinerary span{font-size:11px}\r\n}\r\n\r\n\n/* Reading and navigation */\nhtml{scroll-padding-top:14px}\nbody .narrative,body .narrative p,.modal .sample,.readback p{font-size:var(--reading);line-height:1.88}\nbody .choice .ct{font-size:max(15px,calc(var(--reading) - 2px))}\nbody .check{font-size:max(13px,calc(var(--reading) - 5px))}\nbody .modal p,body .modal .history{font-size:max(14px,calc(var(--reading) - 3px))}\nbody .modal .sample,body .modal .readback p{font-size:var(--reading)}\n.sample,.shelf{background:linear-gradient(115deg,#37282a,#241e21);border:1px solid #624a43;padding:15px;margin-top:10px}\n.shelf small{color:#c8a474}\n.shelf strong{display:block;margin:6px 0;font-size:17px;font-family:var(--serif)}\n.shelf p{margin:4px 0 8px}\n.shelf button,.sizes button{margin-right:6px;min-height:40px}\n.sizes,.localDesk,.optionRow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}\n.localDesk,.optionRow{justify-content:space-between}\n.optionRow{margin:12px 0;width:100%;min-height:44px}\n.sizes [aria-pressed=true],.optionRow[aria-pressed=true],.shelf [data-load]{background:#66313c;border-color:#c39272;color:#fff1cf}\n.recap{float:right;letter-spacing:.1em;padding:4px 10px}\n.modal{overscroll-behavior:contain}\nbody:has(.overlay){overflow:hidden}\nbody .toast{pointer-events:none;z-index:60;font-size:14px;min-width:min(300px,85vw);bottom:12px}\nbutton:focus-visible{outline:2px solid #f4d391;outline-offset:2px}\n[tabindex=\"-1\"]:focus{outline:none}\n.inkPlus body :is(p,small,.flat,.ct,.check,.narrative,.journal,.voice,.history,.sname,.leaf,.tag,.mapHint,.pin){color:#fff3d9}\n.inkPlus body :is(.choice,.panel,.flat,.modal,.pin){border-color:#bc9983}\n.calm *{animation:none!important;transition:none!important;scroll-behavior:auto!important}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n@media(min-width:1100px){\n .isCity .mapFrame{position:sticky;top:12px;align-self:start}\n}\n@media(max-width:940px){\n body .top{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 12px;gap:8px}\n body .top:has(.gold2) .toolbar{display:grid;width:100%;grid-template-columns:repeat(7,minmax(0,1fr))}\n body .toolbar .flat{min-height:39px;padding:6px 1px}\n .flat{min-height:38px}\n .overlay{padding:9px}\n .modal{max-height:94dvh}\n .modal .close{position:sticky;top:0;z-index:10}\n}\n@media(max-width:530px){\n body .top:has(.gold2) .toolbar{display:flex;flex-wrap:wrap}\n body .top:has(.gold2) .toolbar .flat{flex:1 0 21%;font-size:14px}\n .routeOptions .choice{width:100%}\n .sizes button{flex:1;padding:7px;margin:0}\n .modal .sample{padding:10px}\n .isCity .routeOptions{grid-template-columns:1fr}\n .partyLine span{font-size:13px}\n}\n\r\n\n/* V • hand-cut inventory and counter */\nbody .modal:has(.packBook){max-width:820px;padding:18px 22px 24px;background:linear-gradient(145deg,#312428,#1c191c 55%,#272122);border-top:3px double #bf966a;scrollbar-color:#986958 #181617;scrollbar-gutter:stable}\n.packBook{clear:both;font-size:15px}\n.packHead,.packTabs,.shops,.outfit,.cashRow,.routeBid,.shelfSwitch{display:flex;align-items:center;gap:8px}\n.packHead{padding:14px 0 7px;justify-content:space-between;flex-wrap:wrap;color:#d7c6ad;font-size:14px;font-variant-numeric:tabular-nums}\n.packHead b{font:600 21px Georgia,serif;color:#ebc07e}\n.packTabs{position:sticky;top:-18px;z-index:4;padding:9px 0 11px;background:#261f22}\n.packTabs button,.shops button,.shelfSwitch button{flex:1;padding:10px 2px;font-size:14px;line-height:1.4;min-height:42px}\n.packBook [aria-pressed=true],.counter,.tradeAction:not(:disabled){border-color:#a67755;color:#f5d598;background:#382929}\n.packTabs [aria-pressed=true]{background:#6c303c;border-color:#cf8b78;color:#ffe8c4}\n.packBook .flat:hover:not(:disabled),.flat.counter:hover{background:#683740;color:#fbe4bd}\n.packBook .flat:disabled{opacity:.7;cursor:not-allowed}\n.shops{align-items:stretch;margin:7px 0 12px}\n.shops small,.outfit small,.stockText small,.saleNotice small,.cashRow small{display:block;color:#c7a784;font-size:12px;letter-spacing:.04em}\n.shops small{margin-top:3px}\n.shelfSwitch{margin:14px 0 6px}\n.shelfSwitch .flat{background:none;border:0;border-bottom:2px solid #4f3e3b}\n.shelfSwitch [aria-pressed=true]{border-bottom-color:#d69b64;color:#f0cb96}\n.stockGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.wares{display:grid;position:relative;grid-template-columns:48px 1fr;align-content:start;padding:14px;column-gap:13px;row-gap:10px;border:1px solid #57453f;background:linear-gradient(135deg,#342a2b,#262124 65%);box-shadow:inset 0 0 0 3px #231d20}\n.wares.inUse{border-color:#b79663}\n.crest{height:48px;width:48px;display:grid;place-items:center;background:radial-gradient(#473333,#211c20);border:1px solid #7b5747;outline:1px solid #493734;outline-offset:2px;margin-top:3px}\n.etch{width:33px;height:33px;color:#deb57a;filter:drop-shadow(0 2px 1px #0008)}\n.etch.red,.etch.seal{color:#da8683}\n.etch.blue,.etch.lens,.etch.ink{color:#a4c6d7}\n.etch.armor,.etch.sword,.etch.axe{color:#d3cabc}\n.stockText{font-size:14px;color:#d7c8b5;line-height:1.6}\n.stockText strong,.outfit strong,.bare strong{display:block;color:#f4dfbe;font-size:17px;letter-spacing:.05em;margin:3px 0}\n.swap{color:#c79e81;font-size:13px;margin-top:4px}\n.wares .flat{grid-column:1/-1;min-height:39px;margin-top:auto}\n.counter{padding:11px 15px;letter-spacing:.05em;font-size:15px}\n.saleNotice,.equipBuff,.gearRead{border-left:2px solid #b9845d;padding:8px 12px;background:#15121570;color:#e0c59d;line-height:1.65;font-size:14px}\n.saleNotice small{margin-top:5px}\n.gearRead{margin-top:9px;font-size:13px}\n.outfit{align-items:stretch;margin:8px 0 15px}\n.outfit section{flex:1;min-width:0;text-align:center;background:#201b1e;border:1px solid #6f5243;padding:14px 4px}\n.outfit .flat{margin-top:5px}\n.bare{margin:22px auto;text-align:center;padding:20px;max-width:400px}\n.cashRow,.routeBid{justify-content:space-between;padding:12px 2px;border-bottom:1px solid #52403c;line-height:1.75}\n.cashRow b,.routeBid b{white-space:nowrap;color:#dca194}\n.cashRow .profit,.routeBid em{color:#bdd6af;font-style:normal}\n.routeBid em{border:1px solid #847052;padding:3px 6px}\n.routeBid b{color:#cebd9f}\n@media(max-width:1050px){\n body .top:has(.gold2){flex-wrap:wrap;height:auto;min-height:65px;padding:10px 14px;gap:8px}\n body .top:has(.gold2) .toolbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%}\n}\n@media(max-width:660px){\n body .top:has(.gold2) .toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}\n body .modal:has(.packBook){padding:12px}\n .stockGrid,.shops{display:grid;grid-template-columns:1fr}\n .shops{grid-template-columns:1fr 1fr}\n .shops .flat{padding:6px 2px}\n .shops strong,.shops small{display:inline;font-size:12px;letter-spacing:0}\n .shops small{margin-left:5px}\n .packTabs{gap:4px;top:-12px}\n .packTabs .flat{font-size:14px}\n .packHead{font-size:12px}\n .packHead b{font-size:17px}\n .wares{padding:12px}\n .outfit strong{font-size:14px;letter-spacing:0}\n .packBook .flat{min-height:42px}\n .routeBid{flex-wrap:wrap}\n .modal:has(.packBook) .close{position:static}\n}\n\r\n\n/* Combat & professions */\n.pathLink{width:100%;margin:10px 0;color:#edc98d;background:linear-gradient(95deg,#35262a,#211d20);border-color:#755349;letter-spacing:.08em;min-height:38px}\n.pathLink.gold2{color:#241b1d;background:#dec293}\n.sealHead,.belt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px}\n.sealHead strong{font-size:21px;color:#ebcca1}\n.sealHead span,.lesson small,.duel small{font-size:14px;color:#cfbcaa;line-height:1.65}\n.lesson{display:block;width:100%;border:1px solid #574341;padding:13px 15px;margin:9px 0;background:#1b171b;text-align:left;line-height:1.6}\n.lesson small,.duel small{display:block;margin-top:5px}\n.lesson b,.lesson summary{color:#e7c38e;letter-spacing:.055em}\n.lesson summary{cursor:pointer}\n.paths,.orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n.paths .lesson{margin:0;min-height:88px}\n.paths .lesson:enabled:hover,.lesson.chosen{background:#39262b;border-color:#c69966;opacity:1}\n.duel{gap:10px 20px;border-color:#886256;padding:16px;background:linear-gradient(120deg,#261c21,#191619);scroll-margin-top:12px}\n.duel b{font-size:16px;color:#eed9bc}\n.duel .meter{margin:8px 0;height:6px}\n.duel>div:first-child i{background:#92b7a0}\n.forecast,.recapLine,.duel .badges{grid-column:1/-1;line-height:1.75;font-size:15px}\n.forecast{border-left:3px solid #cbab78;background:#3a302b;padding:7px 11px}\n.forecast strong{color:#ffda9b}\n.forecast.danger{background:#502930;border-color:#d88d87}\n.duel .badges{color:#a9d7b9}\n.belt{margin:0 0 10px}.belt button{flex:1;color:#dec3a0}\n.orders .choice{gap:10px;padding:11px 13px;align-items:center;margin:0;min-height:76px}\n.orders .choice .check{font-size:13px;line-height:1.55;color:#d6ba95}\n.orders .artMove{background:linear-gradient(120deg,#462632,#2a1c26);border-color:#b47c72}\n.orders .choice:disabled{opacity:.59;cursor:not-allowed}\n.duelHelp,.afterDuel{line-height:1.7;font-size:14px;color:#c3ae9e}\n.afterDuel{border-top:1px solid #755349;padding-top:11px;margin-top:12px;color:#e8c585}\n@media(max-width:760px){\n body .top:has(.gold2) .toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}\n .duel{padding:11px;gap:8px}.duel b{font-size:14px}\n .paths,.orders{gap:7px}.orders .choice{gap:5px;padding:9px}\n .orders .num{display:none}.paths .lesson{padding:10px}\n .forecast,.recapLine{font-size:14px}\n}\n@media(max-width:360px){.paths,.orders{grid-template-columns:1fr}}\n\r\n\n.sprites-ready .pixel:is([data-sprite=\"drill\"],[data-sprite=\"ferry\"]){background-image:none;align-items:flex-end;justify-content:center}\n.sprites-ready .pixel:is([data-sprite=\"drill\"],[data-sprite=\"ferry\"]) canvas{display:block;image-rendering:pixelated;width:62.5%;height:100%}\n\r\n.sprites-ready .pixel[data-sprite=lily]{background-image:var(--look-lily)}\n.sprites-ready .pixel[data-sprite=nun010]{background-image:var(--look-nun010)}\n.sprites-ready .pixel[data-sprite=boy011]{background-image:var(--look-boy011)}\n.sprites-ready .pixel[data-sprite=bread011]{background-image:var(--look-bread011)}\n.sprites-ready .pixel:is([data-sprite=lily],[data-sprite=nun010],[data-sprite=boy011],[data-sprite=bread011]){\n background-size:contain;background-position:center bottom;image-rendering:auto\n}\n.sprites-ready .pixel:is([data-sprite=boy011],[data-sprite=bread011]){background-size:auto 68%}\n.stage.dream .spriteRow:has([data-sprite=lily]) .spriteWrap{opacity:1}\n.stage.dream .spriteRow:has([data-sprite=lily]){padding-right:0;justify-content:center}\n.stage:has(:is([data-sprite=lily],[data-sprite=nun010],[data-sprite=boy011],[data-sprite=bread011])) .spriteRow{bottom:34px;height:78%}\n.stage:has(:is([data-sprite=lily],[data-sprite=nun010],[data-sprite=boy011],[data-sprite=bread011])) .sname{bottom:-29px}\n\n.album{clear:both;padding-top:18px;text-align:center}\n.albumNav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}\n.albumNav .flat{padding:8px 2px;color:#e2cbb4;letter-spacing:.04em;font-size:14px}\n.albumNav [aria-pressed=true]{background:#e7c491;color:#23191e;border-color:#e7c491}\n.album figure{margin:14px 0 0;background:radial-gradient(ellipse at 50% 38%,#63504a 0,#30262a 49%,#171419 85%);border:1px solid #5c4840}\n.album .plate{height:clamp(190px,44vh,416px);margin:10px auto 0;background-position:center bottom;background-repeat:no-repeat;background-size:contain}\n.album figcaption{padding:10px 8px 18px;line-height:1.6;color:#e5d7be;font-size:15px}\n.album figcaption small,.album figcaption strong{display:block}\n.album figcaption small{color:#d2a981;letter-spacing:.15em}\n.album figcaption strong{font-size:22px;letter-spacing:.12em;margin:3px 0 5px}\n@media(max-width:480px){.albumNav{grid-template-columns:1fr 1fr}}\n.vStage{--tone:transparent;--dist:1;overflow:hidden;isolation:isolate}\n.vStage .art{transform:scale(var(--zoom));transform-origin:center}\n.vStage[data-focus=left] .art{transform-origin:20% 50%}\n.vStage[data-focus=right] .art{transform-origin:80% 50%}\n.vStage[data-time=dawn]{--tone:#ffbf8442}\n.vStage[data-time=day]{--tone:#fff8dc14}\n.vStage[data-time=dusk]{--tone:#9a3a2266}\n.vStage[data-time=night]{--tone:#0b183190}\n.vStage .vLight,.vStage .vWeather,.vStage .vCG{position:absolute;inset:0;pointer-events:none}\n.vStage .vLight{background-color:var(--tone);z-index:-1}\n.vStage[data-light=moon] .vLight{background-image:radial-gradient(ellipse at 76% 5%,#d8f7ff5c,transparent 53%,#000c2444)}\n.vStage[data-light=candle] .vLight{background-image:radial-gradient(ellipse at 36% 58%,#ffad4e42,transparent 45%,#18080088)}\n.vStage[data-light=shadow] .vLight{background-image:linear-gradient(80deg,#120e18db,#140c1740 60%,#ffffd64a)}\n.vStage[data-weather=mist] .vWeather{background:linear-gradient(173deg,transparent 30%,#dbeaff35 64%,transparent 72%,#bbc5c941);animation:vMist 6s ease-in-out infinite alternate}\n.vStage[data-weather=rain] .vWeather{background:repeating-linear-gradient(106deg,transparent 0 16px,#ced9ff44 17px,transparent 18px 34px);mask-image:repeating-linear-gradient(0deg,transparent,#000 17px,transparent 38px);animation:vRain .55s linear infinite}\n.vStage[data-weather=snow] .vWeather{background-image:radial-gradient(#fff9 1px,transparent 2px),radial-gradient(#fffc 1px,transparent 2.5px);background-size:52px 63px,75px 89px;animation:vSnow 6s linear infinite}\n.vStage[data-camera=push] .art{animation:vPush var(--dur) ease-out both}\n.vStage[data-camera=pull] .art{animation:vPush var(--dur) ease-in-out reverse both}\n.vStage[data-camera=pan] .art{animation:vPan var(--dur) ease-in-out both}\n.vStage[data-transition=fade]{animation:vOpen var(--dur) both}\n.vStage[data-transition=wipe]{animation:vWipe var(--dur) both}\n.vStage[data-transition=ink]{animation:vInk var(--dur) both}\n.vStage.vJolt .vShock,.vStage.vJolt .vCG{animation:vShake .37s}\n.vStage .vCG{z-index:3;background:#141215 center/contain no-repeat}\n.vStage.fullCG .spriteRow,.vStage.fullCG .stageInfo,.vStage.fullCG .sceneCaption{visibility:hidden}\n.vStage[data-frame=window] .vCG{inset:9% 6% auto auto;width:50%;height:48%;border:2px solid #c3ad85;transform:rotate(-2deg)}\n.vStage[data-frame=comic] .vCG{inset:3%;clip-path:polygon(5% 0,100% 0,95% 100%,0% 100%)}\n.vStage .spriteRow.vPlaced{padding:0;bottom:34px;height:76%;position:absolute;left:0;right:0;display:block}\n.vStage .vPlaced .spriteWrap{position:absolute;transform-origin:50% 100%}\n.vStage .vPlaced .sname{bottom:-28px}\n.sound3{position:fixed;left:8px;bottom:7px;font:12px system-ui;border:1px solid #796650;color:#ead2aa;background:#171419e8;padding:6px 10px;z-index:4}\n.cgBook{clear:both}.cgBook figure{margin:18px 0 0}.cgBook img{width:100%}.cgBook figcaption{padding:9px;color:#ebcea1}\n.modal:has(.cgBook){max-width:1120px}\n@keyframes vOpen{from{opacity:0}to{opacity:1}}\n@keyframes vWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}\n@keyframes vInk{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(80% at 50% 50%)}}\n@keyframes vMist{from{opacity:.35}to{opacity:1}}\n@keyframes vRain{to{background-position:-36px 0}}\n@keyframes vSnow{to{background-position:52px 126px,-75px 89px}}\n@keyframes vPush{from{transform:scale(var(--zoom))}to{transform:scale(calc(var(--zoom) * 1.13))}}\n@keyframes vPan{from{transform:scale(calc(var(--zoom) * 1.25)) translateX(6%)}to{transform:scale(calc(var(--zoom) * 1.25)) translateX(-6%)}}\n@keyframes vShake{20%,60%{translate:var(--jolt) 0}40%,80%{translate:calc(-1 * var(--jolt)) 2px}}\n@media(prefers-reduced-motion:reduce){.vStage,.vStage *{animation:none!important}}\n.calm .vStage,.calm .vStage *{animation:none!important}\n\ndialog.cinema[open]{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;display:grid;place-items:center;padding:0;border:none;background:#050407;color:#ead6af;overflow:hidden}\ndialog.cinema::backdrop{background:#050407}\ndialog.cinema video{width:100%;height:100%;object-fit:contain;max-height:100vh;max-height:100dvh}\ndialog.cinema>div{position:absolute;display:flex;gap:6px;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));transition:opacity .3s}\ndialog.cinema button{color:#f2e1bf;border:1px solid #ae946e80;background:#100d0ce0;font:15px serif;padding:10px 15px;border-radius:2px;cursor:pointer}\ndialog.cinema.running>div{opacity:.48}\ndialog.cinema.running>div:hover,dialog.cinema.running>div:focus-within,dialog.cinema button:hover{opacity:1}\n"};
+const defaults2={"zones":[{"id":"guild","name":"冒險公會","x":46,"y":46,"desc":"羽毛筆刮著紙。有人在懸賞單背後，寫下了另一個價錢。"},{"id":"yard","name":"騎士駐地","x":23,"y":21,"desc":"練習用的木劍一柄柄倒插在沙桶裡，像是給小孩子立的墓碑。"},{"id":"library","name":"古籍館","x":54,"y":17,"desc":"窗子太高，光只照得到書架上沒人借的那一排。"},{"id":"temple","name":"大教堂","x":82,"y":28,"desc":"有人把所有蠟燭剪成一樣高。最矮的那根仍在燃燒。"},{"id":"inn","name":"渡鴉酒館","x":30,"y":78,"desc":"吧檯上有半杯酒。每個人都說是別人留下的。"},{"id":"market","name":"橋頭市集","x":72,"y":75,"desc":"一列小攤沿河堤擺開。攤主用壓畫的石頭替客人秤鹽。"},{"id":"gate","name":"西城門","x":13,"y":51,"desc":"門洞裡的風帶著冷香。西郊的路上，車轍裡積了一層薄霜。"}],"shops":[{"id":"shop_guild","place":"guild","name":"渡鴉補給所","say":"「想省下繩子的錢？也成。到時候我收兩倍的打撈費。」","faction":"guild","discount":1,"surcharge":1},{"id":"shop_yard","place":"yard","name":"灰砧武具鋪","say":"牆上掛著一排缺口的劍。老闆說，那些是有人活著帶回來的。","faction":"crown","discount":1,"surcharge":1},{"id":"shop_temple","place":"temple","name":"白燭藥房","say":"「一瓶喝的，一瓶留給倒在路旁的人。若是你倒下，就盼別人也買了兩瓶。」","faction":"church","discount":1,"surcharge":1},{"id":"shop_market","place":"market","name":"河岸行商","say":"「壓價傷感情。想省錢的話，幫船戶說兩句公道話吧。」","faction":"sea","discount":1,"surcharge":1}],"wares":[{"id":"sword","name":"練習短劍","price":7,"qty":1,"desc":"普攻額外回復 1 格能量。","shop":"shop_yard","kind":"weapon","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"axe","name":"黑鐵手斧","price":12,"qty":1,"desc":"命中致盲或破勢目標時追加流血與 50% 暴傷。","shop":"shop_yard","kind":"weapon","power":1,"hit":0,"damage":2,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"staff","name":"空心銀杖","price":11,"qty":1,"desc":"技能打破敵勢時多恢復 1 SP。","shop":"shop_temple","kind":"weapon","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":1,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"leather","name":"鹽鞣皮甲","price":8,"qty":1,"desc":"每次受傷減免 2 點。","shop":"shop_yard","kind":"armor","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":2,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"mail","name":"鉚釘鎖甲","price":16,"qty":1,"desc":"格擋減傷效果加倍，反震 1 點破勢。","shop":"shop_yard","kind":"armor","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"brooch","name":"見證人胸針","price":8,"qty":1,"desc":"交涉 +1，對破勢目標增傷。","shop":"shop_guild","kind":"charm","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":1,"int":0,"buyer":"","bids":[2,3,4]},{"id":"lens","name":"七曜透鏡","price":7,"qty":1,"desc":"調查 +1，開戰看出弱點。","shop":"shop_market","kind":"charm","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":1,"cha":0,"int":1,"buyer":"","bids":[2,3,4]},{"id":"thorn","name":"荊棘指環","price":10,"qty":1,"desc":"受擊反傷 3、回復 1 SP。","shop":"shop_temple","kind":"charm","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"red","name":"緋紅藥水","price":4,"qty":3,"desc":"恢復 12 HP。","shop":"shop_temple","kind":"heal","power":12,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"blue","name":"醒夢露","price":4,"qty":2,"desc":"提純潮間帶露。回復 2 SP 與半槽能量。藥箋提醒，過量會混淆夢與醒。","shop":"shop_temple","kind":"sp","power":2,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"bread","name":"黑麥麵包","price":2,"qty":3,"desc":"回復 4 HP，也能分給米洛或守鐘人。","shop":"shop_guild","kind":"heal","power":4,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"rope","name":"帶鉤麻繩","price":4,"qty":2,"desc":"森林或包圍時攀進後窗，免檢定。","shop":"shop_guild","kind":"tool","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"oil","name":"一盞鯨油燈","price":5,"qty":1,"desc":"第三日入夜，在空殿循血跡尋人。","shop":"shop_market","kind":"tool","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"salt","name":"粗海鹽","price":3,"qty":1,"desc":"藥房收購。可留到軍隊出發後再賣。","shop":"shop_market","kind":"trade","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"shop_temple","bids":[4,5,7]},{"id":"linenRoll","name":"亞麻布卷","price":4,"qty":1,"desc":"武具鋪收購，用來縫製甲襯。","shop":"shop_guild","kind":"trade","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"shop_yard","bids":[7,6,5]},{"id":"ink","name":"烏賊墨","price":3,"qty":1,"desc":"公會收購。進入後窗還可抄下名冊。","shop":"shop_market","kind":"trade","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"shop_guild","bids":[4,7,5]}],"foes":[{"id":"drill","name":"發條劍偶","hp":18,"ac":10,"attack":4,"extra":0,"talk":0,"pattern":"重架斬","line":"木劍離地三寸，鋸屑從木偶的袖口簌簌落下。","art":"guild","look":"dummy338","gold":5,"breakMax":3,"origin338":"craft"},{"id":"ferry","name":"溺亡船夫阿渡","hp":26,"ac":11,"attack":4,"extra":0,"talk":7,"pattern":"斬架重抽","line":"船槳朝你橫掃過來。門裡的女人死死抵住門閂。","art":"inn","look":"boat338","gold":6,"breakMax":4,"origin338":"spirit"},{"id":"bell","name":"守鐘人","hp":34,"ac":12,"attack":4,"extra":0,"talk":10,"pattern":"斬抽重架斬重","line":"守鐘人攥緊短杖。","art":"chapel","look":"goblin","gold":0,"breakMax":5,"origin338":"person"},{"id":"siege337","name":"白銀騎士先鋒","hp":36,"breakMax":6,"ac":12,"attack":4,"extra":1,"talk":0,"pattern":"斬重架抽","look":"guard338","line":"盾後亮起一排箭鏃。你只有一次搶進拱門的機會。","art":"chapel","gold":10,"origin338":"person"},{"id":"red337","name":"礦坑的還屍兵","hp":30,"breakMax":5,"ac":12,"attack":4,"extra":1,"talk":0,"pattern":"斬重架抽","look":"mine338","line":"那具穿著七三五年舊軍衣的殘骸還在撬門。斷斧落下來，它連自己的手也一併砍了。","art":"chapel","gold":14,"origin338":"returned"}],"careers":[{"id":"job_0","name":"戰士","template":"戰士","stat":"str","skill":"破勢斬","art":"城垛反擊","cost":1,"dice":2,"bonus":0,"study":"劍術"},{"id":"job_1","name":"法師","template":"法師","stat":"int","skill":"奧術爆發","art":"凍結時刻","cost":1,"dice":2,"bonus":0,"study":"奧秘"},{"id":"job_2","name":"盜賊","template":"盜賊","stat":"dex","skill":"精準偷襲","art":"煙幕","cost":1,"dice":2,"bonus":0,"study":"巧手"},{"id":"job_3","name":"神官","template":"神官","stat":"wis","skill":"祝聖擊","art":"告解","cost":1,"dice":2,"bonus":0,"study":"宗教"},{"id":"job_4","name":"吟遊詩人","template":"吟遊詩人","stat":"cha","skill":"不協和音","art":"止戈曲","cost":1,"dice":2,"bonus":0,"study":"說服"},{"id":"job_5","name":"遊俠","template":"遊俠","stat":"dex","skill":"追獵射擊","art":"繫索箭","cost":1,"dice":2,"bonus":0,"study":"生存"}],"memories":[]};
+// Shared project format. Values remain data even when bundled in a downloadable game.
+const V={
+ art:{inn:'渡鴉酒館',guild:'冒險公會',chapel:'禮拜堂',dream:'夢中海岸'},
+ ids:{hero:'朝聖者',lily:'無名女子',vera:'薇拉',elin:'艾莉諾',philo:'菲洛',lucien:'路西恩',clerk:'公會書記',goblin:'守鐘人',merchant:'畫商'},
+ friends:{lily:'無名女子',vera:'薇拉',elin:'艾莉諾',philo:'菲洛',lucien:'路西恩'},
+ towns:{guild:'冒險公會',yard:'騎士駐地',library:'古籍館',temple:'大教堂',inn:'渡鴉酒館',market:'橋頭市集',gate:'西城門'},
+ houses:{guild:'冒險者公會',church:'光明教廷',crown:'拉特爾王國',north:'北境魔族',moon:'七曜學會'},
+ stats:{str:'力量',dex:'敏捷',con:'體質',int:'智力',wis:'感知',cha:'魅力'},
+ hidden:{pol:'政治',des:'慾望',rep:'名聲',rel:'人際',fai:'信仰',eth:'人倫'},
+ items:{bread:'黑麥麵包',red:'緋紅藥水',blue:'醒夢露',rope:'帶鉤麻繩',oil:'鯨油燈',salt:'粗海鹽',linenRoll:'亞麻布卷',ink:'烏賊墨'},
+ times:['第一日・白晝','第一日・暮色','第二日・白晝','第二日・暮色','第三日・白晝','第三日・暮色'],
+ jobs:['戰士','法師','盜賊','神官','吟遊詩人','遊俠'],
+ flags:{...edition335.flags,worked:'謄寫失物簿',archive:'取得鐘眼符號',prayer:'持有私禱原件',truce:'成功停兵',delivered:'已送湯',soup:'已領湯',portrait:'持有肖像',copy:'豁免令拓印',shortcut:'知道捷徑',elinMet:'已見艾莉諾',philoMet:'已見菲洛',veraMet:'已見薇拉',lucienMet:'已見路西恩',ferry:'已處理渡船',drill:'已參加演練'},
+ cond:{memory:'人物記憶',present:'人物在場',tag:'劇情標記',done:'完成事件',flag:'原作進度',gold:'銀幣（G）',at:'時段',rel:'人物關係',rep:'勢力聲望',h:'隱藏數值',attr:'角色屬性',item:'背包數量',job:'職業',mate:'同行者'},
+ effect:{memory:'人物記憶',tag:'劇情標記',rel:'人物關係',gold:'銀幣（G）',rep:'勢力聲望',h:'隱藏數值',attr:'角色屬性',item:'背包物品',secret:'發現線索'}
+};
+const looks={...V.ids,lily:'009 無名女子',nun010:'010 洛茵修女',boy011:'011 米洛・空手',bread011:'011 米洛・麵包'};
+function extraActor(p,n){
+ if(!n.extra||n.extra===n.speaker||n.extra==='hero')return null;
+ const a=byId(p.actors,n.extra);
+ return {name:a?.name||V.ids[n.extra],look:n.extraLook||a?.base||n.extra};
+}
+function optionsFor(p,k){
+ return ({memory:names2(p,'memories'),present:names2(p,'actors'),done:Object.fromEntries(p.events.map(e=>[e.id,e.title])),flag:V.flags,rel:{...V.friends,...Object.fromEntries(p.actors.map(a=>[a.id,a.name]))},mate:{...names2(p,'actors'),elin:'艾莉諾',philo:'菲洛',vera:'薇拉',lucien:'路西恩'},rep:V.houses,h:V.hidden,attr:V.stats,item:names2(p,'wares'),job:Object.fromEntries(p.careers.map(x=>[x.name,x.name]))})[k];
+}
+function boolRule(k){return ['tag','flag','memory','present','mate','done','job'].includes(k)}
+function vState(s){return s.quill??={tags:{},done:{},bonds:{}}}
+function vMatch(s,r){
+ const q=vState(s),k=r.key;
+ const n=({memory:q.recall?.[k],present:r.type==='present'&&siteOf(s,k)===s.place,tag:q.tags['$'+k],flag:s.flags[k],mate:s.life.team.includes(k),done:q.done[k],job:s.job===k,at:s.actions,gold:s.gold,rel:s.relation[k]??q.bonds[k],rep:s.web.renown[k],h:s.hidden[k],attr:s.attr[k],item:s.pack.bag[k]})[r.type]||0;
+ return boolRule(r.type)?!!n===!!r.value:r.op==='='?n===r.value:r.op==='<='?n<=r.value:n>=r.value;
+}
+const cleanRaster=x=>typeof x==='string'&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(x);
+function vInspect(p){
+ const issues=[],own=(a,k)=>Object.hasOwn(a,k),bad=(msg,id='',warn=false)=>issues.push({msg,id,warn});
+ if(!p||p.format!=='venus-studio-2'||!Array.isArray(p.events)||!Array.isArray(p.actors)||!Array.isArray(p.patches))throw Error('請選擇編輯器匯出的專案 JSON。');
+ issues.push(...verifyWorld(p),...mediaValidate(p));
+ const seen=new Set(),flags=new Set(),requests=[];
+ function uniq(id){if(!/^[a-z][a-zA-Z0-9_-]{1,64}$/.test(id)||seen.has(id)||own(Object.prototype,id)||own(V.ids,id)||['hub','end','cancel','narrator'].includes(id))throw Error('識別碼重複或不合法。');seen.add(id)}
+ function types(x,strings,arrays=[]){
+  if(!x||strings.some(k=>typeof x[k]!=='string')||arrays.some(k=>!Array.isArray(x[k])))throw Error('資料欄位不完整，請使用相同版本的專案。')
+ }
+ const num=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+ function rules(rs,id,fx=false){
+  for(const r of rs){
+   types(r,['type','key','op']);const k=r.type,o=optionsFor(p,k);
+   if(!own(fx?V.effect:V.cond,k)||!['>=','<=','='].includes(r.op)||!num(r.value,-9999,9999)||boolRule(k)&&!num(r.value,0,1))throw Error('規則欄位不合法');
+   if(o&&!own(o,r.key))bad('有條件或結果引用已刪除的對象',id);
+   if(['secret','tag'].includes(k)&&!r.key.trim())bad('請填入標記或線索名稱',id);
+   if(k==='tag'){if(fx&&r.value)flags.add(r.key);else if(!fx&&r.value)requests.push([id,r.key])}
+   if(fx&&k==='item'&&!num(r.value,-99,99))bad('物品增減需在 −99 至 99 之間',id);
+   if(k==='at'&&!num(r.value,0,6))bad('時段必須在 0 至 6 之間',id);
+  }
+ }
+ types(p,['title','id']);uniq(p.id);
+ if(!p.title.trim())bad('專案需要名稱');
+ if(!p.events.length&&!p.patches.length)bad('尚無事件或原作改寫','',true);
+ for(const a of p.actors){
+  types(a,['id','name','bio','base'],['faces']);uniq(a.id);
+  if(!a.name.trim()||!own(looks,a.base))bad('請檢查角色名稱與造型',a.id);
+  for(const f of a.faces){types(f,['id','name','img']);uniq(f.id);if(!cleanRaster(f.img))throw Error('立繪格式不正確');if(!f.name.trim())bad('差分圖檔或名稱不正確',a.id)}
+ }
+ for(const e of p.events){
+  types(e,['id','title','place'],['nodes','when']);uniq(e.id);
+  if(!e.nodes.length)throw Error('事件必須有入口');
+  if(!e.title.trim()||!byId(p.zones,e.place)||!num(e.start,0,5)||!num(e.stop,e.start,5))bad('事件名稱、地點或起訖時段有誤',e.id);
+  rules(e.when,e.id);if(e.when.some(r=>r.type==='done'&&r.key===e.id&&r.value))bad('事件不能要求先完成自己',e.id);
+  const ids=new Set(e.nodes.map(n=>n.id)),edges=new Map(),leads=new Set();
+  for(const n of e.nodes){
+   types(n,['id','title','text','voice','speaker','art','face','bg'],['choices']);uniq(n.id);
+   const a=p.actors.find(x=>x.id===n.speaker);
+   if(n.extra!==undefined&&(typeof n.extra!=='string'||n.extra==='hero'||n.extra===n.speaker||(n.extra&&!own(V.ids,n.extra)&&!byId(p.actors,n.extra))))bad('同場人物已不存在',n.id);
+   if(n.extraLook!==undefined&&(typeof n.extraLook!=='string'||(n.extraLook&&!n.extra)||(n.extraLook&&!own(looks,n.extraLook))))bad('同場造型已不存在',n.id);
+   if(!n.title.trim()||!n.text.trim())bad('場景標題或內文空白',n.id);
+   if(!a&&n.speaker!=='narrator'&&!own(V.ids,n.speaker)||n.face&&!a?.faces.some(f=>f.id===n.face))bad('角色或差分已不存在',n.id);
+   if(n.bg&&!cleanRaster(n.bg))throw Error('背景圖格式不正確');if(!own(V.art,n.art))bad('場景圖不正確',n.id);
+   const targets=new Set();edges.set(n.id,targets);
+   if(n.choices.length>9)bad('超過九個選項，後續選項需用滑鼠或觸控操作',n.id,true);
+   if(!n.choices.length)bad('請至少安排一個選項',n.id);
+   for(const c of n.choices){
+    types(c,['text','to','stat','fail','ending','skill'],['when','fx']);
+    if(!c.text.trim())bad('選項文字空白',n.id);
+    if(!num(c.time,0,6)||c.stat&&(!own(V.stats,c.stat)||!num(c.dc,1,40)))bad('請檢查耗時與檢定難度',n.id);
+    rules(c.when,n.id);rules(c.fx,n.id,true);
+    for(const target of c.foe?[c.to,c.fail,...(byId(p.foes,c.foe)?.talk?[c.peace]:[])]:c.stat?[c.to,c.fail]:[c.to]){
+     if(['hub','end','cancel'].includes(target))leads.add(n.id);
+     else if(!ids.has(target))bad('選項缺少有效的下一幕',n.id);
+     else targets.add(target);
+     if(target==='end'&&!c.ending.trim())bad('請填寫結局名稱',n.id);
+     if(target==='cancel'&&(n!==e.nodes[0]||c.fx.length||c.time||c.stat||c.foe))bad('暫離僅限入口，且不能有代價、結果或檢定',n.id);
+    }
+   }
+   if(!n.choices.some(c=>!c.when.length&&!c.time&&!c.fx.some(r=>['item','gold'].includes(r.type)&&r.value<0)))bad('選項可能全被鎖住，遊戲會提供安全離場',n.id,true);
+  }
+  const reach=new Set([e.nodes[0].id]);for(const id of reach)for(const t of edges.get(id))reach.add(t);
+  let changed=true;while(changed){changed=false;for(const [id,ts] of edges)if(!leads.has(id)&&[...ts].some(t=>leads.has(t))){leads.add(id);changed=true}}
+  for(const n of e.nodes){if(!reach.has(n.id))bad('沒有分支通往這一幕',n.id,true);if(!leads.has(n.id))bad('此處沒有通往地圖或結局的出口',n.id)}
+ }
+
+ for(const e of p.events){
+  const linked=e.when.filter(r=>r.type==='done'&&r.value===1).map(r=>r.key);
+  const visited=new Set(linked);
+  for(const k of visited){
+   if(k===e.id&&!linked.includes(k))bad('事件前置條件循環，無法觸發',e.id);
+   const other=p.events.find(a=>a.id===k);
+   if(!other)continue;
+   if(other.start>e.stop)bad('前置事件開始時，此事件已過期',e.id);
+   for(const r of other.when)if(r.type==='done'&&r.value)visited.add(r.key)
+  }
+ }
+ const patched=new Set();
+ for(const x of p.patches){
+  types(x,['id','title','speaker','text','voice'],['labels']);
+  if(!/^(?:[a-zA-Z0-9]+|(?:visit|case)_[a-z]+)$/.test(x.id)||patched.has(x.id))throw Error('原作段落代碼不符');patched.add(x.id);
+
+   const checkSource=l=>{
+    types(l,['source','text']);
+    if(l.when!==undefined){types(l,[],['when']);rules(l.when,x.id)}
+    if(l.fx!==undefined){types(l,[],['fx']);rules(l.fx,x.id,true)}
+    if(l.jump&&!(edition335.routes[x.id]||[]).includes(l.jump))bad('原作跳轉不適用於本幕',x.id);
+    if(!edition335.labels[x.id]?.includes(l.source))bad('選項已更名，請在原作頁重新選擇或還原本段',x.id,true)
+   };
+   for(const l of x.labels)checkSource(l);
+   if(x.variants!==undefined){
+    types(x,[],['variants']);
+    for(const v of x.variants){types(v,['text','mode','speaker','voice'],['when']);rules(v.when,x.id);if(!['append','replace'].includes(v.mode))bad('原作版本模式錯誤',x.id)}
+   }
+   if(x.branches!==undefined){
+    types(x,[],['branches']);
+    for(const l of x.branches){checkSource(l);if(!l.text.trim()||!edition335.labels[x.id]?.includes(l.source))bad('新分支需要選項文字及原作來源',x.id)}
+   }
+ }
+ for(const [id,k] of requests)if(!flags.has(k))bad('未找到設定「'+k+'」的選項',id,true);
+ return issues;
+}
+// v3. The editable project stores references, never binary payloads.
+const mediaKinds={film:'動態漫畫',portrait:'人物立繪',background:'場景',cg:'劇情 CG',bgm:'背景音樂',se:'音效',amb:'環境音',voice:'語音'};
+const mediaExt={mp4:'video/mp4',webm:'video/webm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',m4a:'audio/mp4',flac:'audio/flac'};
+const cueChoices={
+ time:{base:'原圖',dawn:'黎明',day:'白晝',dusk:'暮色',night:'深夜'},
+ weather:{clear:'晴',mist:'霧',rain:'雨',snow:'雪'},
+ light:{base:'原光',candle:'燭火',moon:'月暈',shadow:'逆光'},
+ camera:{still:'固定',push:'緩推',pan:'橫移',pull:'拉遠'},
+ transition:{cut:'切換',fade:'淡入',wipe:'揭幕',ink:'墨暈'},
+ frame:{full:'整頁',comic:'斜線分格',window:'畫中畫'},
+ focus:{center:'中央',left:'左側',right:'右側'}
+};
+const mediaTracks=['bgm','amb','se','voice'];
+const mediaPath=a=>'assets/'+a.id+'.'+a.ext;
+const cueDefault=()=>({time:'base',weather:'clear',light:'base',camera:'still',transition:'cut',frame:'full',focus:'center',duration:1600,shake:0,zoom:100,slots:[],tracks:{}});
+const trackDefault=k=>({id:'',gain:k==='amb'?25:k==='bgm'?40:75,loop:['bgm','amb'].includes(k),fadeIn:0,fadeOut:0});
+function mediaSheet(p){return p.media??={version:3,assets:[],cues:{}}}
+function cueRefs(c){
+ const r=[[c.film,'film'],[c.background,'background'],[c.cg,'cg'],...(c.slots||[]).map(a=>[a.art,'portrait']),...mediaTracks.map(k=>[c.tracks?.[k]?.id,k])];
+ return r.filter(([id])=>id)
+}
+function mediaValidate(project){
+ const m=project.media,issues=[],ids=new Map();
+ if(!m)return issues;
+ const problem=(msg,warn=false)=>issues.push({msg,warn});
+ if(m.version!==3||!Array.isArray(m.assets)||!m.cues||typeof m.cues!=='object'||Array.isArray(m.cues))throw Error('素材表格式錯誤');
+ const range=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+ for(const a of m.assets){
+  if(!a||typeof a.id!=='string'||!/^a_[a-zA-Z0-9_-]{1,80}$/.test(a.id)||ids.has(a.id)||!Object.hasOwn(mediaKinds,a.kind)||!Object.hasOwn(mediaExt,a.ext)||typeof a.name!=='string'||typeof a.ext!=='string'||typeof a.kind!=='string'||!range(a.bytes,1,64000000)||typeof a.hash!=='string'||!(/^[a-f0-9]{64}$/.test(a.hash)))throw Error('素材編號、雜湊、類型或大小不正確');
+  if((a.kind==='film')!==mediaExt[a.ext].startsWith('video/')||mediaTracks.includes(a.kind)!==mediaExt[a.ext].startsWith('audio/'))throw Error('素材分類和格式不一致');
+  for(const f of ['source','license','author','pose','face','costume','state','group','variant','owner','tags','file'])if(a[f]!=null&&typeof a[f]!=='string')throw Error('素材備註格式錯誤');
+  ids.set(a.id,a);
+  if(!a.license?.trim()||!a.source?.trim())problem('來源或授權待補 · '+a.name,true);
+ }
+ for(const [key,c] of Object.entries(m.cues)){
+  if(!/^(orig|ink|battle):[a-zA-Z0-9_-]{1,80}$/.test(key)||!c||typeof c!=='object'||!Array.isArray(c.slots||[])||(c.slots||[]).length>4)throw Error('分鏡資料格式錯誤');
+  if(key.startsWith('ink:')&&!project.events.some(e=>e.nodes.some(n=>n.id===key.slice(4))))problem('找不到演出場景 · '+key);
+  for(const [k,d] of Object.entries(cueChoices))if(c[k]!=null&&!Object.hasOwn(d,c[k]))throw Error('演出選項不正確 · '+k);
+  for(const [k,lo,hi] of [['duration',0,15000],['shake',0,16],['zoom',100,180]])if(c[k]!=null&&!range(c[k],lo,hi))problem(key+' · '+k+' 超出範圍');
+  for(const z of c.slots||[])if(!range(z.x,0,100)||!range(z.y,-25,65)||!range(z.scale,25,180))problem(key+' · 站位超出範圍');
+  if(c.film&&(!range(c.filmStart??0,0,86400)||!range(c.filmEnd??0,0,86400)||(c.filmEnd&&c.filmEnd<=(c.filmStart||0))||!['','doubt','faith','hunger'].includes(c.filmWhen??'')))problem(key+' · 影片時間或播放條件錯誤');
+  for(const [id,kind] of cueRefs(c))if(ids.get(id)?.kind!==kind)problem('遺失或類別不符 · '+key+' / '+id);
+  for(const k of mediaTracks){
+   const t=c.tracks?.[k];if(!t)continue;
+   if(!range(t.gain,0,100)||!range(t.fadeIn,0,15000)||!range(t.fadeOut,0,15000)||typeof t.loop!=='boolean')problem(key+' · 音量或淡入淡出時間有誤');
+  }
+ }
+ return issues;
+}
+function mediaStyle(el,c,src,preview=false){
+ if(!el||!c)return;
+ const cfg={...cueDefault(),...c};
+ el.classList.add('vStage');
+ for(const [k,choices] of Object.entries(cueChoices))el.dataset[k]=Object.hasOwn(choices,cfg[k])?cfg[k]:Object.keys(choices)[0];
+ el.style.setProperty('--dur',cfg.duration+'ms');el.style.setProperty('--jolt',cfg.shake+'px');el.style.setProperty('--zoom',String(cfg.zoom/100));
+ if(cfg.shake){el.classList.add('vJolt');el.querySelector('.art')?.classList.add('vShock')}
+ const art=el.querySelector('.art');
+ if(art&&src(cfg.background))Object.assign(art.style,{backgroundImage:'url("'+src(cfg.background)+'")',backgroundSize:'cover',backgroundPosition:'center'});
+ const layer=(name)=>{const item=el.ownerDocument.createElement('div');item.className=name;el.append(item);return item};
+ layer('vLight');layer('vWeather');
+ const row=el.querySelector('.spriteRow');
+ if(row&&cfg.slots.length){
+  row.classList.add('vPlaced');
+  Array.from(row.children).forEach((wrap,i)=>{
+   const z=cfg.slots[i];if(!z)return;
+   Object.assign(wrap.style,{left:z.x+'%',bottom:z.y+'%',transform:'translateX(-50%) scale('+z.scale/100+')',visibility:z.hide?'hidden':'visible'});
+   const a=wrap.querySelector('.pixel,.sprite,img');
+   if(a&&src(z.art)){
+    const prev=a.querySelector('canvas,svg');if(prev)prev.style.display='none';
+    if(a.tagName==='IMG')a.src=src(z.art);
+    else Object.assign(a.style,{backgroundImage:'url("'+src(z.art)+'")',backgroundSize:'contain',backgroundPosition:'center bottom',backgroundRepeat:'no-repeat'});
+   }
+   if(z.flip&&a)a.style.transform='scaleX(-1)';
+  });
+ }
+ if(!cfg.galleryOnly&&src(cfg.cg)){
+  const panel=layer('vCG');panel.style.backgroundImage='url("'+src(cfg.cg)+'")';
+  if(cfg.frame!=='window')el.classList.add('fullCG')
+ }
+}
+function newMixer(makeAudio,now=()=>performance.now(),frame=fn=>requestAnimationFrame(fn)){
+ const active=new Map(),all=new Set();
+ function free(o){o.rev++;o.player.pause();o.player.removeAttribute?.('src');all.delete(o)}
+ function fade(o,to,ms,done){
+  const stamp=++o.rev,begin=now(),v=o.player.volume;
+  const step=()=>{if(stamp!==o.rev)return;const n=ms?Math.min(1,(now()-begin)/ms):1;o.player.volume=Math.min(1,Math.max(0,v+(to-v)*n));if(n<1)frame(step);else done?.()};
+  step()
+ }
+ return {
+  play(c,src,onFail=()=>{}){
+   for(const k of mediaTracks){
+    const t=c?.tracks?.[k],prev=active.get(k),url=t?.id&&src(t.id);
+    if(prev&&url&&prev.id===t.id&&prev.player.loop&&t.loop&&!prev.player.ended&&!prev.player.paused){
+     prev.out=t.fadeOut;fade(prev,t.gain/100,t.fadeIn);continue
+    }
+    if(prev){active.delete(k);fade(prev,0,prev.out,()=>free(prev))}
+    if(!url)continue;
+    const player=makeAudio(url),o={player,id:t.id,rev:0,out:t.fadeOut};
+    all.add(o);active.set(k,o);player.loop=!!t.loop;player.volume=0;
+    player.play().then(()=>{if(active.get(k)===o)fade(o,t.gain/100,t.fadeIn)}).catch(()=>{if(active.get(k)===o){active.delete(k);free(o);onFail(k)}})
+   }
+  },
+  stop(){for(const o of all)free(o);active.clear()}
+ }
+}
+
+const sections={zones:'地圖',shops:'商店',wares:'物品',foes:'敵人',careers:'職業',memories:'記憶'};
+const types2={weapon:'武器',armor:'防具',charm:'飾品',heal:'恢復 HP',sp:'恢復 SP',trade:'商貨',tool:'劇情道具'};
+const extras={hit:'命中',damage:'傷害',skillHit:'技能命中',skillDamage:'技能傷害',ac:'護甲',resist:'減傷',wis:'感知檢定',cha:'魅力檢定',int:'智力檢定'};
+const helps={shield:'擋下下一擊',heal:'恢復生命',focus:'回復 SP',read:'攻擊優勢',talk:'交涉 +4'};
+const byId=(arr,k)=>arr.find(a=>a.id===k);
+const toc=arr=>Object.fromEntries(arr.map(a=>[a.id,a.name]));
+const names2=(p,k)=>toc(p[k]);
+const fixed=(k,id)=>!!byId(defaults2[k],id);
+function addProfile(a){
+ a.profile??={role:'旅人',recruit:false,min:1,fee:0,requires:'',move:'急救',aid:'heal',amount:6,join:'「一起走吧。」',end:'告別了同行的日子。',plan:Array.from({length:6},()=>({site:'',task:'休息'}))};
+ return a
+}
+function upgrade(x){
+ if(!x||!['venus-studio-1','venus-studio-2'].includes(x.format))throw Error('請選擇編輯器的 v1 或 v2 JSON。');
+ if(x.format==='venus-studio-1'){Object.assign(x,structuredClone(defaults2));x.format='venus-studio-2'}
+ for(const f of defaults2.foes)if(['siege337','red337'].includes(f.id)&&!x.foes.some(k=>k.id===f.id))x.foes.push(structuredClone(f));
+ normalizeFoes338(x.foes);
+ for(const a of x.actors)addProfile(a);
+ for(const e of x.events)for(const n of e.nodes)for(const c of n.choices){c.foe??='';c.peace??='hub'}
+ return x
+}
+function verifyWorld(p){
+ const issues=[],validId=k=>typeof k==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{1,64}$/.test(k)&&!Object.hasOwn(Object.prototype,k);
+ const issue=(cat,id,msg,warn=false)=>issues.push({id,cat,msg,warn});
+ const safe=t=>typeof t==='string'&&!/[<>"\u0000]/.test(t);
+ const checkStr=(o,keys)=>{for(const k of keys)if(typeof o[k]!=='string')throw Error('缺少文字欄位 '+k)};
+ function ints(cat,o,ranges,id=o.id){for(const [k,[lo,hi]] of Object.entries(ranges))if(!Number.isInteger(o[k])||o[k]<lo||o[k]>hi)issue(cat,id,(o.name||'設定')+' · '+(fieldTitles[k]||extras[k]||k)+' 請填 '+lo+' 至 '+hi+' 的整數')}
+ if(!p||p.format!=='venus-studio-2')throw Error('請載入 v2 專案');
+ for(const k of Object.keys(sections)){
+  const seen=new Set();if(!Array.isArray(p[k]))throw Error('缺少資料表 '+k);
+  for(const x of p[k]){
+   if(!validId(x.id)||seen.has(x.id))throw Error(sections[k]+'識別碼重複或不合法');
+   seen.add(x.id);
+   if(!safe(x.name)||!x.name.trim())issue(k,x.id,'請填名稱，勿含半形雙引號或尖括號');
+   if(!fixed(k,x.id)&&!x.id.startsWith('z2_'))throw Error('新增的資料識別碼須以 z2_ 開頭');
+  }
+  for(const o of defaults2[k])if(!seen.has(o.id))throw Error('缺少原作資料 '+o.name)
+ }
+ for(const a of p.actors){
+  const t=a.profile;
+  if(!safe(a.name)||['linen','brother','drill','ferry','bell'].includes(a.id)||Object.hasOwn(Object.prototype,a.id))issue('actors',a.id,'人物名稱或識別碼不合法');
+  checkStr(t,['role','move','join','end','requires']);
+  if(!Array.isArray(t.plan)||t.plan.length!==6||!Object.hasOwn(helps,t.aid)||typeof t.recruit!=='boolean')throw Error('人物行程或支援格式不符');
+  ints('actors',t,{min:[-10,10],fee:[0,9999],amount:[1,30]},a.id);
+  if(t.requires&&!byId(p.memories,t.requires))issue('actors',a.id,'招募記憶已不存在');
+  if(!safe(t.move)||!safe(t.role)||!safe(t.end))issue('actors',a.id,'職稱、支援名稱與告別文字請避免半形雙引號和尖括號');
+  for(const row of t.plan){checkStr(row,['site','task']);if(row.site&&!byId(p.zones,row.site))issue('actors',a.id,'行程包含已移除地點')}
+  if(t.recruit&&!t.plan.some(r=>r.site))issue('actors',a.id,'可招募人物沒有出現時段',true)
+ }
+ for(const m of p.memories){
+  if(!byId(p.actors,m.owner)&&!Object.hasOwn(V.friends,m.owner))issue('memories',m.id,'記憶缺少持有人');
+  checkStr(m,['line','owner']);
+ }
+ for(const z of p.zones){
+  ints('zones',z,{x:[6,94],y:[8,92]});
+  if(!safe(z.desc))issue('zones',z.id,'地點介紹含不支援的符號');
+  if(p.zones.some(b=>b!==z&&Math.abs(z.x-b.x)<13&&Math.abs(z.y-b.y)<12))issue('zones',z.id,z.name+' 與其他地標接近，建議調整座標',true)
+ }
+ const occupied=new Set();
+ for(const m of p.shops){
+  const base=byId(defaults2.shops,m.id);
+  if(!byId(p.zones,m.place)||occupied.has(m.place)||base&&base.place!==m.place)issue('shops',m.id,'店址不存在、重複或變更了原作店址');
+  occupied.add(m.place);
+  if(!safe(m.say)||!Object.hasOwn({...V.houses,sea:'海'},m.faction))issue('shops',m.id,'請確認商店台詞與勢力');
+  ints('shops',m,{discount:[0,99],surcharge:[0,99]});
+ }
+ for(const g of p.wares){
+  if(!safe(g.desc)||!Object.hasOwn(types2,g.kind)||fixed('wares',g.id)&&byId(defaults2.wares,g.id).kind!==g.kind)issue('wares',g.id,'請檢查類型與說明');
+  if(!byId(p.shops,g.shop)||g.kind==='trade'&&!byId(p.shops,g.buyer))issue('wares',g.id,'販售或收購商店不存在');
+  if(!Array.isArray(g.bids)||g.bids.length!==3||!g.bids.every(v=>Number.isInteger(v)&&v>=1&&v<=9999))issue('wares',g.id,'每日收購價需為 1–9999');
+  ints('wares',g,{qty:[1,99],price:[1,9999],power:[1,100],...Object.fromEntries(Object.keys(extras).map(k=>[k,[0,50]]))})
+ }
+ for(const f of p.foes){
+  if(f.breakMax!=null)ints('foes',f,{breakMax:[1,50]});ints('foes',f,{hp:[1,500],ac:[1,35],attack:[0,30],extra:[0,50],gold:[0,9999],talk:[0,40]});
+  if(f.origin338!=null&&!Object.hasOwn(origins338,f.origin338))issue('foes',f.id,'請選擇敵人來源。');
+  checkStr(f,['line','pattern']);
+  if(!/^[斬架重抽]{1,24}$/.test(f.pattern)||!Object.hasOwn(V.art,f.art)||!(Object.hasOwn(V.ids,f.look)||Object.hasOwn(crestNames338,f.look)))issue('foes',f.id,'敵方行動請使用 1 至 24 字的斬、架、重、抽')
+ }
+ const jobs=new Set();
+ for(const j of p.careers){
+  ints('careers',j,{cost:[1,3],dice:[1,6],bonus:[0,20]});
+  if(!V.jobs.includes(j.template)||!Object.hasOwn(V.stats,j.stat)||jobs.has(j.name)||fixed('careers',j.id)&&(j.name!==byId(defaults2.careers,j.id).name||j.template!==j.name)||Object.hasOwn(Object.prototype,j.name)||!j.name||j.name==='無名朝聖者'||![j.skill,j.art,j.study].every(k=>safe(k)&&k.trim()))issue('careers',j.id,'職業需唯一名稱、合法流派、基礎屬性與招式');
+  jobs.add(j.name)
+ }
+ for(const e of p.events)for(const n of e.nodes)for(const c of n.choices){
+  if(c.foe&&(!byId(p.foes,c.foe)||c.stat))issue('events',n.id,'戰鬥需有效對手，且不能同時擲骰');
+ }
+ return issues
+}
+const fieldTitles={min:'關係門檻',fee:'費用',amount:'效果量',x:'橫座標',y:'縱座標',price:'售價',qty:'庫存',power:'恢復量',hp:'生命',attack:'命中',extra:'傷害',gold:'銀幣（G）',talk:'交涉難度',cost:'消耗',dice:'骰數',bonus:'加值',discount:'折扣',surcharge:'加價'};
+
+
+function makeGame(project,seed=null,sources=kit.mediaFiles||{},pics=kit.pics){
+ const mf={};
+ for(const a of project.media?.assets||[]){
+  const uri=sources[a.id];
+  if(!uri||!(uri===mediaPath(a)||uri.startsWith('data:'+mediaExt[a.ext]+';base64,')))throw Error('找不到素材 · '+a.name);
+  mf[a.id]=uri;
+ }
+ const issues=vInspect(project).filter(x=>!x.warn);
+ if(issues.length)throw Error(issues[0].msg);
+ const json=v=>JSON.stringify(v).replace(/</g,'\\u003c');
+ const skins=Object.entries(seed?.mode==="gallery342"?{...pics.cast,...kit.extended343}:pics.cast).map(([k,img])=>'--look-'+k+':url('+img+')').join(';');
+ const css=':root{'+skins+'}'+kit.css.replaceAll('atlas.png',pics.atlas).replaceAll('sprites.png',pics.sprites);
+ let hash=0;const src=json(project);for(let i=0;i<src.length;i++)hash=Math.imul(31,hash)+src.charCodeAt(i)|0;
+ const code='(function(){const mediaFiles='+json(mf)+',bookData='+src+',testSeed='+json(seed)+',release="'+(hash>>>0).toString(36)+'";'+(seed?'const localStorage={getItem(){return null},setItem(){}};':'')+'\n'+kit.core+'\n})();';
+ return '<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>維納斯之夢｜'+project.title.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</title><style>'+css+'</style></head><body><div id="app"></div><div id="toast" role="status"></div><script>'+code+'<\/script></body></html>';
+}
+
+// Additional content panels for the studio. Reuse the v1 binding and history system.
+const category=t=>Object.hasOwn(sections,t),more=()=>category(tab)?byId(p[tab],sel):null;
+const num=(o,k,l)=>input(o,k,l||fieldTitles[k]||extras[k],'number');
+const hint=text=>'<div class="note">'+esc(text)+'</div>';
+const grid=(...fields)=>'<div class="fields">'+fields.join('')+'</div>';
+function newExtra(k){
+ const common={id:'z2_'+id(),name:'新'+sections[k]};
+ if(k==='memories')return {...common,owner:p.actors[0]?.id||'lily',line:''};
+ const free=p.zones.find(z=>!p.shops.some(m=>m.place===z.id));
+ const base=clone(defaults2[k][0]);
+ return {...base,...common,...({zones:{x:34,y:51,desc:''},shops:{place:free?.id||'',say:'歡迎光臨。'},wares:{desc:'',hit:0},foes:{origin338:'person',line:'對方擺好架勢，等你出手。',talk:12,art:'guild',look:'goblin',gold:4},careers:{skill:'破陣',art:'銅牆'}})[k]}
+}
+function extraPanel(k,o){
+ const lock=fixed(k,o.id);
+ let body=input(o,'name',sections[k]+'名稱');
+ if(k==='zones')body+=grid(num(o,'x','橫座標 %'),num(o,'y','縱座標 %'))+input(o,'desc','抵達時的場景描述','area')+hint('按右方地圖空白處定位。新地點沿用三日行程，點地名移動不耗時。原作文字中的舊地名需另行改寫。');
+ if(k==='shops')body+=grid(lock?hint('店址 · '+names2(p,'zones')[o.place]):select(o,'place',{'':'請選擇空地',...names2(p,'zones')},'店址'),select(o,'faction',{...V.houses,sea:'潮汐街船戶'},'聲望來源'))+grid(num(o,'discount','評價 ≥ 2 折扣 G'),num(o,'surcharge','負評加價 G'))+input(o,'say','商人開場白','area')+hint('每個地點設一間商店。在物品頁指定販售店家，補給按日補貨。原作第三日短缺規則保留。')+btn('addStock','＋ 加入商品');
+ if(k==='wares'){
+  const gear=['weapon','armor','charm'].includes(o.kind);
+  body+=grid(lock?hint('類型 · '+types2[o.kind]):select(o,'kind',types2,'類型'),select(o,'shop',names2(p,'shops'),'販售店家'))+grid(num(o,'price','基礎售價 G'),num(o,'qty',gear?'整趟庫存':'每日庫存'))+input(o,'desc','物品說明','area');
+  if(gear)body+='<h3>穿戴加成</h3>'+grid(...Object.keys(extras).map(k=>num(o,k)))+hint('每件裝備同時只可持有一份。可卸下或出售。調整數值後也請核對說明。');
+  if(['heal','sp'].includes(o.kind))body+=num(o,'power','每次恢復量');
+  if(o.kind==='trade')body+=select(o,'buyer',{'':'請指定',...names2(p,'shops')},'收購店家')+grid(...o.bids.map((v,i)=>num(o.bids,i,'第 '+(i+1)+' 日收購價')))+hint('同一種商貨每日限收兩件。')
+ }
+ if(k==='foes'){
+  body+=grid(num(o,'hp','生命 HP'),num(o,'breakMax','破勢上限（1–50）'),num(o,'ac','舊檔護甲'),num(o,'attack','舊檔命中'),num(o,'extra','傷害加值'),num(o,'talk','交涉 DC · 0 禁止'),num(o,'gold','戰勝賞金 G'))+
+  input(o,'pattern','行動循環（1–24 招）')+'<div class="links">'+['斬','重','架','抽'].map((k,i)=>btn('appendMove','＋ '+['斬擊','重擊','架盾','抽取 SP'][i],k)).join('')+btn('trimMove','刪末招')+'</div>'+
+  grid(select(o,'origin338',origins338,'敵人來源 · 上冊 v9'),select(o,'look',{...V.ids,...crestNames338},'事件戰鬥外觀'),select(o,'art',V.art,'事件戰鬥背景'))+input(o,'line','開戰旁白','area')+
+  hint('失控還屍者受斷潮槳、祝聖擊與回岸克制。造物畏奧術。畸變獸怕控場。殘響可由引魂燈顯露破綻。守鐘人屬有理智的當事人。')+hint('在場景選項展開「戰鬥分支」指定敵人。勝利、和平與敗退可分別銜接不同場景。文武分流的交涉使用 2d6。攻擊必中，敵方傷害由意圖和傷害加值決定。')
+ }
+ if(k==='careers'){
+  if(lock)body=hint('原作職業 · '+o.name+'　名稱固定以保留原有判定。');
+  body+=grid(lock?hint('流派 · '+o.template):select(o,'template',Object.fromEntries(V.jobs.map(x=>[x,x])),'職業流派'),select(o,'stat',V.stats,'技能屬性'))+
+   grid(input(o,'study','登記時習得的熟練'),input(o,'skill','主動技能'),num(o,'cost','消耗 SP（1–3）'),num(o,'dice','傷害基數（每級 3 點）'),num(o,'bonus','固定技能傷害加值'),input(o,'art','能量奧義名稱'))+
+   hint('新增職業在公會登記時出現。流派決定技能特效、兩項專精與能量奧義機制。可用試玩直接測試技能。')
+ }
+ if(k==='memories')body+=select(o,'owner',{...V.friends,...names2(p,'actors')},'誰記得這件事')+input(o,'line','記憶喚起的台詞（選填）','area')+hint('在選項結果中設「人物記憶 → 記住」，後續事件可要求記得或已放下。在自訂場景遇到這位說話者時，加上仍記得的台詞。完整紀錄保留在這趟旅程的同行頁與存檔。');
+ return head('WORLD　／　'+sections[k],sections[k]+'設定',btn('duplicateData','另存副本')+btn('removeData','刪除','','small danger',lock))+'<div class="card stack">'+body+'</div>'
+}
+function profilePanel(a){
+ const t=addProfile(a).profile;
+ return `<section class="card stack"><h3>自主行程 · 未同行時</h3>${input(t,'role','身分或職稱')}
+ ${t.plan.map((h,i)=>grid(select(h,'site',{'':'不在場',...names2(p,'zones')},V.times[i]),input(h,'task','活動'))).join('')}
+ <h3>同伴與招募</h3>${select(t,'recruit',{no:'只在當地活動',yes:'可加入隊伍'},'招募',()=>{t.recruit=t.recruit==='yes'}).replace('value="'+(t.recruit?'yes':'no')+'"','value="'+(t.recruit?'yes':'no')+'" selected')}
+ ${t.recruit?grid(num(t,'min','最低關係（−10 至 10）'),num(t,'fee','首次同行費用 G'),select(t,'requires',{'':'不限制',...names2(p,'memories')},'需要的記憶'),input(t,'move','支援招式'),select(t,'aid',helps,'每戰一次'),['heal','focus'].includes(t.aid)?num(t,'amount','恢復量'):'')+input(t,'join','加入台詞')+input(t,'end','旅程結束時的話'):''}
+ <small>兩名同行上限。加入後隨玩家移動，暫別後恢復時段行程。可在事件條件設定「人物在場」。</small></section>`
+}
+function groupMap(){
+ const z=more();
+ return `<div id="worldMap" role="group" aria-label="地點位置"><svg viewBox="0 0 400 240" preserveAspectRatio="none"><ellipse cx="200" cy="120" rx="175" ry="105"/><path d="M198 -4 Q170 70 255 148 T298 255" stroke-width="14" stroke="#5c7275"/><path d="M30 131 179 115 333 60M56 204 188 104 92 52 M119 190 277 177 326 50 M198 37 191 90 271 164" stroke="#af8558" stroke-width="3"/></svg>${p.zones.map(v=>`<button data-do="worldGo" data-id="zones|${esc(v.id)}" class="${v===z?'wine':''}" style="left:${Math.min(94,Math.max(6,v.x))}%;top:${Math.min(92,Math.max(8,v.y))}%">${esc(v.name)}</button>`).join('')}</div>`
+}
+const jump2=(k,o)=>btn('worldGo',o.name,k+'|'+o.id);
+function extraView(k,o){
+ if(k==='zones')return groupMap()+'<h3>當地內容</h3><div class="links">'+p.events.filter(e=>e.place===o.id).map(e=>btn('go',e.title,e.id)).join('')+p.shops.filter(a=>a.place===o.id).map(a=>jump2('shops',a)).join('')+p.actors.filter(a=>a.profile.plan.some(r=>r.site===o.id)).map(a=>btn('go',a.name,a.id)).join('')+'</div>'+btn('localEvent','＋ 在此新增事件');
+ if(k==='shops')return hint(o.say)+p.wares.filter(g=>g.shop===o.id).map(g=>`<div class="bar">${jump2('wares',g)}<span>${g.price} G　× ${g.qty}</span></div>`).join('')+'<small>第三日防具與回血品加 1 G，折扣後售價最低 1 G。</small>';
+ if(k==='wares')return hint(o.name+' · '+types2[o.kind])+'<h3>收支試算</h3>'+[1,2,3].map(day=>{
+  const shop=byId(p.shops,o.shop),base=o.price+Number(day===3&&['armor','heal'].includes(o.kind));
+  return hint('第 '+day+' 日　平價 '+base+' G ／ 熟客 '+Math.max(1,base-(shop?.discount||0))+' G ／ 賣出 '+(o.kind==='trade'?o.bids[day-1]:Math.max(1,Math.floor(o.price*.45)))+' G')
+ }).join('');
+ if(k==='foes')return hint(o.name+'　'+(origins338[o.origin338]||'待分類')+'　HP '+o.hp+'　破勢 '+(o.breakMax||4))+'<div class="moves">'+[...o.pattern.slice(0,24)].map((x,i)=>`<div>${i+1}<b>${esc(x)}</b></div>`).join('')+'</div>'+hint('一般命中 '+(3+o.extra)+'–'+(6+o.extra)+' 點，重擊 '+(5+o.extra)+'–'+(10+o.extra)+' 點。')+btn('fightTest','▷ 直接對戰','','wine wide');
+ if(k==='careers')return hint(o.name+' · '+o.template+'流派')+hint(o.skill+'　'+o.cost+' SP ／ '+(3*o.dice)+' 點 + '+o.bonus+'　'+V.stats[o.stat])+'<p>'+esc(({戰士:'額外削架',法師:'灼燒',盜賊:'優勢追加傷害',神官:'吸收生命',吟遊詩人:'削弱及交涉',遊俠:'標記獵物'})[o.template])+'</p>'+btn('fightTest','▷ 試用職業','','wine wide');
+ if(k==='memories')return hint(o.line||'這段記憶只影響條件，不追加台詞。')+'<h3>引用這段記憶的內容</h3><div class="links">'+p.events.filter(e=>JSON.stringify(e).includes('"key":"'+o.id+'"')).map(e=>btn('go',e.title,e.id)).join('')+p.actors.filter(a=>a.profile.requires===o.id).map(a=>btn('go',a.name,a.id)).join('')+'</div>';
+ return ''
+}
+function graph2(e){
+ const layers=new Map([[e.nodes[0].id,0]]),edges=[];
+ for(const n of e.nodes)for(const [i,c] of n.choices.entries()){
+  const tos=c.foe?[[c.to,'勝'],[c.fail,'敗'],...(byId(p.foes,c.foe)?.talk?[[c.peace,'和']]:[])]:c.stat?[[c.to,'成'],[c.fail,'敗']]:[[c.to,'']];
+  for(const [to,kind] of tos)edges.push({from:n.id,to,txt:(i+1)+kind});
+ }
+ const valid=new Set(e.nodes.map(n=>n.id));
+ for(const [src,d] of layers)for(const r of edges)if(r.from===src&&valid.has(r.to)&&!layers.has(r.to))layers.set(r.to,d+1);
+ const last=Math.max(...layers.values())+1;
+ for(const n of e.nodes)if(!layers.has(n.id))layers.set(n.id,last);
+ const stops={hub:'回到地圖',end:'結局',cancel:'暫離'};
+ for(const r of edges)if(Object.hasOwn(stops,r.to))layers.set(r.to,Math.max(...e.nodes.map(n=>layers.get(n.id)))+1);
+ const cols=[],pos=new Map();for(const [k,i] of layers){const x=24+i*240,y=30+(cols[i]||0)*135;cols[i]=(cols[i]||0)+1;pos.set(k,{x,y})}
+ const w=cols.length*240+18,h=Math.max(...cols.filter(Boolean))*135+90;
+ const lines=edges.map((r,i)=>{
+  const a=pos.get(r.from),b=pos.get(r.to);if(!a||!b)return '';
+  const next=edges.filter(e=>e.from===r.from);
+  const x=a.x+150,y=a.y+29+Math.round((next.indexOf(r)-(next.length-1)/2)*Math.min(16,44/Math.max(1,next.length-1))),tx=b.x,ty=b.y+29;
+  const up=ty===y?35+(i%3)*15:0;
+  const d=tx>x+240?`M${x} ${y} C${x+54} ${y},${x+40} ${a.y+85},${x+90} ${a.y+85} S${tx-64} ${a.y+84},${tx-50} ${a.y+81} Q${tx-9} ${ty},${tx-4} ${ty}`:tx>x?`M${x} ${y} C${x+50} ${y},${tx-44} ${ty},${tx-4} ${ty}`:`M${x} ${y} C${x+72} ${y+100+up},${tx-40} ${ty+104+up},${tx-3} ${ty}`;
+  return `<path d="${d}" stroke="${r.txt.includes('敗')?'#d08187':'#bb9e73'}" fill="none" stroke-width="1.7" marker-end="url(#tip)"/><text x="${x+9}" y="${y-3}" fill="#f1d398">${r.txt}</text>`
+ }).join('');
+ const cards=Array.from(pos,([k,a])=>`<button style="left:${a.x}px;top:${a.y}px" ${valid.has(k)?'data-do="locate" data-id="'+esc(k)+'"':'disabled'}>${esc(byId(e.nodes,k)?.title||stops[k])}</button>`).join('');
+ show(e.title+' · 分支樹','<p class="muted">點節點編輯。數字是選項序號，成／敗代表檢定，勝／敗／和代表戰鬥。拖動捲軸查看遠端分支。</p><div class="canvas"><div style="position:relative;width:'+w+'px;height:'+h+'px"><svg width="'+w+'" height="'+h+'"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#c49765"/></marker></defs>'+lines+'</svg>'+cards+'</div></div>'+graph(e));
+ pop.className='expanded'
+}
+
+function sandbox2(data){
+ // Execute only the shipped game engine. Project data is passed as a separate object.
+ const prefix=kit.core.slice(0,kit.core.indexOf('const STORAGE='));
+ return new Function('bookData',prefix+';return {vStart,getScene,choose,battle,visitPlace,price,transact,allowed,siteOf,rearrange,inviteReason,gear,beginTrial,rankOf,earn,vMatch,base,specialty,trainAs}')(structuredClone(data))
+}
+function audit(data,api=sandbox2(data)){
+ const list=[],ok=(cond,msg)=>{if(!cond)throw Error(msg)};
+ let actions=0,battles=0,schedules=0,offers=0;
+ const seed={mode:'map',job:'戰士',at:0,gold:50000,rules:[]};
+ const probe=(label,fn)=>{try{fn()}catch(e){list.push(label+' · '+e.message)}};
+ for(const z of data.zones)for(let at=0;at<6;at++)probe(z.name,()=>{
+  const s=api.vStart({...seed,place:z.id,at});
+  const sc=api.getScene(s);ok(sc.choices.length>0,'地圖無法離場');
+  offers+=sc.choices.filter(c=>c.to.startsWith('ink:')).length;
+  for(const a of data.actors){ok(api.siteOf(s,a.id)===(a.profile.plan[at].site||null),'行程不符');schedules++}
+ });
+ for(const g of data.wares)probe(g.name,()=>{
+  let s=api.vStart({...seed,place:byId(data.shops,g.shop).place});
+  const cost=api.price(s,g.id);s=api.transact(s,'buy',g.id);ok(s.gold===seed.gold-cost,'扣款錯誤');
+  if(['weapon','armor','charm'].includes(g.kind)){
+   s=api.transact(s,'equip',g.id);ok(api.allowed(s,'sell',g.id),'可誤售');s=api.transact(s,'remove',g.id)
+  }
+  if(g.kind==='trade')s=api.visitPlace(s,byId(data.shops,g.buyer).place);
+  const prev=s.gold;s=api.transact(s,'sell',g.id);ok(s.gold>prev&&!s.pack.bag[g.id],'售出失敗');ok(s.pack.book.at(-1).balance===s.gold,'帳本不符')
+ });
+ for(const e of data.events)for(const n of e.nodes)probe(n.title,()=>{
+  const state=api.vStart({...seed,mode:'scene',event:e.id,node:'ink:'+n.id,at:e.start});
+  const sc=api.getScene(state);ok(sc.choices.length,'沒有可選行動');
+  for(const c of sc.choices)for(const roll of c.roll?[.001,.999]:[.75]){
+   const s=api.choose(state,c,()=>roll);ok(s.gold>=0&&s.actions<=6,'資源不合法');
+   ok(api.getScene(s).title,'找不到後續');actions++;
+  }
+ });
+ for(const j of data.careers)for(const f of data.foes)probe(j.name+' × '+f.name,()=>{
+  let s=api.vStart({...seed,job:j.name});
+  api.earn(s,6,'測試');s.node='battle';api.beginTrial(s,'duel_'+f.id);
+  s.quill={tags:{},done:{},bonds:{},route:{event:'test',win:'hub',loss:'hub',peace:'hub'}};
+  for(const cmd of ['skill','guard','art','attack','retreat']){
+   if(!s.battle)break;
+   s=api.battle(s,s.battle.finalChoice?'subdued':cmd,()=>.64);
+   ok(Number.isFinite(s.hp+s.sp)&&s.sp>=0,'戰鬥數值錯誤')
+  }
+  ok(s.node==='hub','未返回地圖');battles++
+ });
+ return {list,actions,battles,schedules,offers}
+}
+function runAudit(){
+ if(check().some(x=>!x.warn))return inspect();
+ show('自動測試','<p>用遊戲引擎檢查資料…</p>');
+ setTimeout(()=>{try{
+  const r=audit(p);
+  show('自動測試 · '+(r.list.length?'有 '+r.list.length+' 項異常':'通過'),hint('地圖與行程比對 '+r.schedules+' 次 · 預設條件下事件入口 '+r.offers+' 次')+hint('場景選項試走 '+r.actions+' 次 · 職業與敵人對戰 '+r.battles+' 組')+hint('已檢查 '+p.wares.length+' 件物品的購買、出售與帳本。')+r.list.map(hint).join('')+'<small>以預設狀態分別試走各幕、檢定高低值與短回合對戰。這不保證所有條件組合皆可達，仍需從序章及關鍵分支試玩。</small>')
+ }catch(e){err(e.message)}},25)
+}
+function mergeData(seed,docs){
+ const out=clone(seed),counts={added:0,same:0};
+ for(const doc of docs){
+  if(!['venus-studio-2','venus-studio-1','venus-pack-2'].includes(doc?.format))throw Error('僅支援專案或 venus-pack-2 資料包');
+  const part=doc.format==='venus-pack-2'?doc:upgrade(clone(doc));
+  if(part.media){
+   const m=mediaSheet(out);
+   for(const a of part.media.assets){
+    const prior=byId(m.assets,a.id);
+    if(!prior){m.assets.push(clone(a));counts.added++}
+    else if(JSON.stringify(prior)!==JSON.stringify(a))throw Error('素材資料衝突 · '+a.id)
+   }
+   for(const [key,c]of Object.entries(part.media.cues)){
+    if(!/^(orig|ink|battle):[a-zA-Z0-9_-]+$/.test(key))throw Error('演出編號錯誤');
+    if(!m.cues[key]){m.cues[key]=clone(c);counts.added++}
+    else if(JSON.stringify(m.cues[key])!==JSON.stringify(c))throw Error('演出設定衝突 · '+key)
+   }
+  }
+  for(const k of ['actors','events','patches',...Object.keys(sections)]){
+   if(!part[k])continue;
+   if(!Array.isArray(part[k]))throw Error('欄位 '+k+' 應為清單');
+   for(const row of part[k]){
+    const old=byId(out[k],row.id),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(!old){out[k].push(clone(row));counts.added++;continue}
+    if(same(old,row)||category(k)&&fixed(k,row.id)&&same(row,byId(defaults2[k],row.id))){counts.same++;continue}
+    throw Error('同一識別碼內容不同，未合併。'+k+' / '+row.id)
+   }
+  }
+ }
+ upgrade(out);
+ const bad=vInspect(out).filter(x=>!x.warn);
+ if(bad.length)throw Error('合併後有 '+bad.length+' 個錯誤。'+bad[0].msg);
+ return {out,counts}
+}
+function batch(){
+ const el=$('upload');el.accept='.json,application/json';el.multiple=true;el.value='';
+ el.onchange=async()=>{try{
+  const files=Array.from(el.files);if(!files.length)return;
+  if(files.reduce((a,f)=>a+f.size,0)>45000000)throw Error('檔案總量超過 45 MB');
+  const docs=await Promise.all(files.map(async f=>JSON.parse((await f.text()).replace(/^\uFEFF/,''))));
+  const {out,counts}=mergeData(p,docs);
+  if(!confirm('檢查通過。將合併 '+files.length+' 份資料，新增 '+counts.added+' 筆，略過相同內容 '+counts.same+' 筆。'))return;
+  if(pop.open)pop.close();mutate(()=>p=out);restore3(p);say('合併完成，可以復原')
+ }catch(e){err(e.message)}finally{el.multiple=false}};
+ el.click()
+}
+function studioAction(cmd,key){
+ const o=more(),k=tab;
+ if(cmd==='mapXY'){
+  const [x,y]=key.split('|').map(Number);
+  mutate(()=>{o.x=x;o.y=y});return true
+ }
+ if(cmd==='worldGo'){
+  const [section,item]=key.split('|');remembered[tab]=sel;tab=section;sel=item;filter='';$('find').value='';draw();return true
+ }
+ if(cmd==='addData'||cmd==='duplicateData'||cmd==='addStock'){
+  const to=cmd==='addStock'?'wares':k;
+  const x=cmd==='duplicateData'?{...clone(o),id:'z2_'+id(),name:o.name+'副本'}:newExtra(to);
+  if(cmd==='addStock')x.shop=o.id;
+  if(to==='shops'&&cmd==='duplicateData')x.place=p.zones.find(z=>!p.shops.some(m=>m.place===z.id))?.id||'';
+  mutate(()=>{tab=to;p[to].push(x);sel=x.id;filter='';$('find').value=''},false);return true
+ }
+ if(cmd==='removeData'){
+  if(!fixed(k,sel)&&confirm('刪除「'+o.name+'」？請檢查其他資料是否有引用。'))mutate(()=>{if(k==='foes'&&p.media)delete p.media.cues['battle:'+sel];p[k].splice(p[k].indexOf(o),1);sel=p[k][0]?.id||''},false);
+  return true
+ }
+ if(cmd==='appendMove'||cmd==='trimMove'){mutate(()=>o.pattern=cmd==='appendMove'?o.pattern+key:o.pattern.slice(0,-1));return true}
+ if(cmd==='localEvent'){const ev=makeEvent();ev.place=o.id;mutate(()=>p.events.push(ev));go(ev.id);return true}
+ if(cmd==='graph'){graph2(current());return true}
+ if(cmd==='batch'){batch();return true}
+ if(cmd==='audit'){runAudit();return true}
+ if(cmd==='fightTest'){
+  testOptions();if(check().some(x=>!x.warn))return true;
+  sim.mode='duel';sim.foe=k==='foes'?sel:p.foes[0].id;sim.job=k==='careers'?o.name:'戰士';testOptions(false);return true
+ }
+ return false
+}
+document.addEventListener('click',ev=>{
+ const m=ev.target.closest('#worldMap');if(!m||ev.target.closest('button'))return;
+ const r=m.getBoundingClientRect(),x=Math.max(6,Math.min(94,Math.round((ev.clientX-r.left)/r.width*100))),y=Math.max(8,Math.min(92,Math.round((ev.clientY-r.top)/r.height*100)));
+ studioAction('mapXY',x+'|'+y)
+});
+
+
+// Local content-addressed store. History and JSON contain only IDs and metadata.
+const bank3=new Map(),urls3=new Map();
+const mx3=newMixer(url=>new Audio(url));
+const desk3=()=>document.getElementById('mediaDesk');
+const byte3=u=>Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),c=>c.charCodeAt(0));
+function builtin3(a){return kit.sample.media?.assets?.some(b=>a.hash===b.hash&&a.id===b.id)?kit.mediaFiles[a.id]:''}
+function has3(a){return !!(a&&(bank3.has(a.hash)||builtin3(a)))}
+function src3(id){
+ const a=p.media?.assets.find(a=>a.id===id);if(!a||!has3(a))return '';
+ if(!urls3.has(a.hash)){
+  const blob=bank3.get(a.hash)||new Blob([byte3(builtin3(a))],{type:mediaExt[a.ext]});
+  urls3.set(a.hash,URL.createObjectURL(blob))
+ }
+ return urls3.get(a.hash)
+}
+async function db3(hash,file){
+ if(!globalThis.indexedDB)throw Error('瀏覽器未提供本機資料庫');
+ const db=await new Promise((ok,no)=>{
+  const r=indexedDB.open('venus-v3-assets',1);r.onupgradeneeded=()=>r.result.createObjectStore('binary');
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
+ });
+ try{return await new Promise((ok,no)=>{
+  const tx=db.transaction('binary',file?'readwrite':'readonly'),store=tx.objectStore('binary'),r=file?store.put(file,hash):store.get(hash);
+  tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error)
+ })}finally{db.close()}
+}
+async function hash3(blob){
+ if(!globalThis.crypto?.subtle)throw Error('請使用本機 Chrome、Edge 或 HTTPS 開啟編輯器');
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
+}
+async function restore3(project){
+ let changed=false;
+ for(const a of project.media?.assets||[])if(!has3(a))try{const b=await db3(a.hash);if(b&&b.size===a.bytes&&await hash3(b)===a.hash){bank3.set(a.hash,b);changed=true}}catch{}
+ if(changed&&project===p){preview();if(desk3().open&&!d3.dirty)paint3()}
+}
+function copyCue(from,to){const c=p.media?.cues['ink:'+from];if(c)p.media.cues['ink:'+to]=clone(c)}
+function dropCue(k){if(p.media)delete p.media.cues['ink:'+k]}
+const dataURI3=b=>new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+async function inline3(project){
+ const out={};
+ for(const a of project.media?.assets||[]){
+  if(!has3(a))throw Error('缺少 '+a.name+'，請重新連結素材。');
+  out[a.id]=builtin3(a)||await dataURI3(bank3.get(a.hash))
+ }
+ return out
+}
+function usages3(project){
+ const refs=new Map();
+ for(const [key,c] of Object.entries(project.media?.cues||{}))for(const [id] of cueRefs(c)){
+  if(!refs.has(id))refs.set(id,[]);refs.get(id).push(key)
+ }
+ return refs
+}
+function audit3(project){
+ const refs=usages3(project),list=mediaValidate(project),hashes=new Set(),keys=new Set(scenes3(project).map(i=>i.key));
+ for(const key of Object.keys(project.media?.cues||{}))if(!keys.has(key))list.push({msg:'無對應場景 · '+key});
+ for(const a of project.media?.assets||[]){
+  if(!has3(a))list.push({msg:'遺失檔案 · '+a.name+' / '+mediaPath(a)});
+  if(hashes.has(a.hash))list.push({msg:'相同檔案多次建檔 · '+a.name,warn:true});
+  hashes.add(a.hash);
+  const uses=refs.get(a.id)||[];
+  if(uses.length!==new Set(uses).size)list.push({msg:'同幕重複使用 · '+a.name,warn:true});
+  if(!uses.length)list.push({msg:'未安排登場 · '+a.name,warn:true});
+ }
+ return list
+}
+async function verifyFile3(f,ext){
+ const type=mediaExt[ext],blob=new Blob([f],{type}),url=URL.createObjectURL(blob);
+ try{
+  if(type.startsWith('image/')){const img=new Image();img.src=url;await img.decode();return img.naturalWidth+' × '+img.naturalHeight}
+  const player=type.startsWith('video/')?document.createElement('video'):new Audio();player.preload='metadata';
+  return await new Promise((ok,no)=>{
+   const timeout=setTimeout(()=>no(Error('讀不到影音時長')),10000);
+   player.onloadedmetadata=()=>{clearTimeout(timeout);ok(player.duration.toFixed(1)+' 秒')};
+   player.onerror=()=>{clearTimeout(timeout);no(Error('瀏覽器無法解碼此影音檔'))};player.src=url;
+  })
+ }finally{URL.revokeObjectURL(url)}
+}
+async function ingest3(files,restoreOnly=false){
+ if(!files.length)return;
+ const project=p,m=mediaSheet(p),add=[],errors=[];let dup=0,recovered=0,volatile=0;
+ for(const f of files){
+  try{
+   const ext=f.name.split('.').pop().toLowerCase();
+   if(!Object.hasOwn(mediaExt,ext)||f.size<1||f.size>64000000)throw Error('格式不支援或超過 64 MB');
+   const hash=await hash3(f),known=[...m.assets,...add].find(a=>a.hash===hash);
+   if(known&&has3(known)){dup++;continue}
+   if(!known&&restoreOnly){errors.push('無相符索引 · '+f.name);continue}
+   const detail=await verifyFile3(f,ext);
+   const audio=mediaExt[ext].startsWith('audio/'),kind=mediaExt[ext].startsWith('video/')?'film':d3.filter!=='film'&&Object.hasOwn(mediaKinds,d3.filter)&&mediaTracks.includes(d3.filter)===audio?d3.filter:audio?'bgm':'portrait';
+   const blob=new Blob([f],{type:mediaExt[ext]});
+   bank3.set(hash,blob);try{await db3(hash,blob)}catch{volatile++}
+   if(known){recovered++;continue}
+   add.push({id:'a_'+hash.slice(0,28),kind,name:f.name.replace(/\.[^.]+$/,''),file:f.name,ext,hash,bytes:f.size,detail,license:'',source:'',author:'',tags:''})
+  }catch(e){errors.push(f.name+'　'+e.message)}
+ }
+ if(p!==project)throw Error('專案已切換，請在原專案重新匯入');
+ if(add.length){mutate(()=>m.assets.push(...add));d3.pick=add[0].id;d3.filter=add[0].kind;d3.q='';d3.tab='bank'}
+ d3.note='新增 '+add.length+'，重新連結 '+recovered+'，略過相同檔案 '+dup+(volatile?'。本機資料庫無法寫入，關閉前請做作者備份。':'')+errors.join('　');
+ paint3()
+}
+// Portable ZIP32 writer. Store method, UTF-8 names, no network dependencies.
+function zip3(entries){
+ const encoder=new TextEncoder(),pieces=[],central=[],crc=new Uint32Array(256);
+ for(let i=0;i<256;i++){let n=i;for(let b=0;b<8;b++)n=n&1?0xedb88320^(n>>>1):n>>>1;crc[i]=n}
+ let pos=0,len=0;
+ const header=(n,...words)=>{const b=new Uint8Array(n),v=new DataView(b.buffer);let i=0;for(const [num,size=2]of words){if(size===4)v.setUint32(i,num,true);else v.setUint16(i,num,true);i+=size}return b};
+ if(entries.length>65534)throw Error('檔案過多');
+ for(const [path,raw] of entries){
+  const name=encoder.encode(path),buf=typeof raw==='string'?encoder.encode(raw):raw;
+  if(pos+buf.length>1500000000)throw Error('超出瀏覽器打包上限');
+  let c=0xffffffff;for(const n of buf)c=crc[(c^n)&255]^(c>>>8);
+  const meta=[[20],[2048],[0],[0],[33],[~c,4],[buf.length,4],[buf.length,4],[name.length],[0]];
+  pieces.push(header(30,[0x04034b50,4],...meta),name,buf);
+  central.push(header(46,[0x02014b50,4],[20],...meta,[0],[0],[0],[0,4],[pos,4]),name);
+  pos+=30+name.length+buf.length;len+=46+name.length
+ }
+ return new Blob([...pieces,...central,header(22,[0x06054b50,4],[0],[0],[entries.length],[entries.length],[len,4],[pos,4],[0])],{type:'application/zip'})
+}
+async function bundle3(project,backup){
+ const entries=[],sources={},pics={cast:{}};
+ for(const a of project.media?.assets||[]){
+  const data=builtin3(a)?byte3(builtin3(a)):new Uint8Array(await bank3.get(a.hash).arrayBuffer());
+  entries.push([mediaPath(a),data]);sources[a.id]=mediaPath(a)
+ }
+ if(backup)entries.push(['project.json',JSON.stringify(project,null,2)]);
+ else{
+  function add(name,u){const path='art/'+name+'.png';entries.push([path,byte3(u)]);return path}
+  for(const k of ['atlas','sprites'])pics[k]=add(k,kit.pics[k]);
+  for(const [k,u] of Object.entries(kit.pics.cast))pics.cast[k]=add(k,u);
+  entries.push(['index.html',makeGame(project,null,sources,pics)],['CREDITS.txt',(project.media?.assets||[]).map(a=>[a.name,a.author,a.source,a.license].join('　')).join('\n')])
+ }
+ return zip3(entries)
+}
+async function release3(type){
+ const project=clone(p),name=project.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,56)||'維納斯之夢';
+ const fail=[...vInspect(project),...audit3(project)].find(t=>!t.warn);
+ if(fail)throw Error(fail.msg);
+ if(!type)download(name+'_遊戲.html',makeGame(project,null,await inline3(project)),'text/html;charset=utf-8');
+ else download(name+(type==='author'?'_作者備份':'_遊戲發布')+'.zip',await bundle3(project,type==='author'),'application/zip');
+ if(pop.open)pop.close();say('已建立下載檔案')
+}
+
+const d3={tab:'bank',filter:'all',q:'',pick:'a_dream19',scene:'orig:dream1',note:'',edit:null,dirty:false,sub:'scene'};
+function scenes3(project){
+ const base=kit.catalog.map(n=>({key:'orig:'+n.id,title:n.title,art:n.art,cast:company343(n.id,n.cast).map(k=>[name343(k)||V.ids[k]||k,k]),n}));
+ const custom=project.events.flatMap(e=>e.nodes.map(n=>{
+  const a=byId(project.actors,n.speaker),extra=extraActor(project,n);
+  const cast=n.speaker==='narrator'&&!extra?[]:[[V.ids.hero,'hero']];
+  if(extra)cast.push([extra.name,extra.look]);
+  if(!['hero','narrator'].includes(n.speaker))cast.push([a?.name||V.ids[n.speaker],a?.base||n.speaker,a?.faces.find(f=>f.id===n.face)?.img]);
+  return {key:'ink:'+n.id,title:e.title+' ／ '+n.title,art:n.art,cast,n}
+ }));
+ return [...base,...custom,...project.foes.map(f=>({key:'battle:'+f.id,title:'交鋒 ／ '+f.name,art:f.art,cast:[[V.ids.hero,'hero'],[f.name,battleLook343(f.id,f.look)]],n:{text:f.line}}))]
+}
+function builtins3(){
+ const art=Object.entries(V.art).map(([k,name])=>({id:'bg_'+k,kind:'background',name,code:k,base:true,source:'atlas.png',tags:'銅版畫'}));
+ const people=[...Object.keys(coords),'lily','nun010','boy011','bread011'].map((k,i)=>({id:'look_'+k,kind:'portrait',code:k,name:(i<8?String(i+1).padStart(3,'0')+' ':'')+looks[k],base:true,source:i<8?'sprites.png':'dist/cast',tags:'像素'}));
+ const chapter=[...bySkin343].map(([code,a])=>({id:'look_'+code,kind:'portrait',code,name:code.slice(1,4)+' '+a.name+(a.label?' · '+a.label:''),base:true,source:'Assets/Art/'+code+'.png',tags:'像素'}));
+ return [...people,...chapter,...art]
+}
+const button3=(op,label,id='',cls='')=>' <button type="button" data-op="'+op+'" class="'+cls+'" data-key="'+esc(id)+'">'+esc(label)+'</button>';
+const menu3=(k,l,choices,v)=>'<label>'+esc(l)+'<select data-prop="'+k+'">'+options(choices,v)+'</select></label>';
+const text3=(k,l,v,placeholder='')=>'<label>'+esc(l)+'<input data-prop="'+k+'" value="'+esc(v??'')+'" placeholder="'+esc(placeholder)+'"></label>';
+const range3=(k,l,v,a,b,step=1)=>'<label>'+esc(l)+'　<output>'+v+'</output><input data-prop="'+k+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+v+'"></label>';
+const tick3=(k,l,v)=>'<label class="tick3"><input type="checkbox" data-prop="'+k+'" '+(v?'checked':'')+'>'+esc(l)+'</label>';
+const artPos3=k=>({inn:'0 0',guild:'100% 0',chapel:'0 100%',dream:'100% 100%'}[k]||'0 0');
+const filter3=(arr,q)=>arr.filter(a=>[a.id,a.name,a.tags,a.owner,a.author,a.source,a.file,a.group,a.variant,a.pose,a.costume,a.face,a.state,a.license].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
+function list3(){
+ const arr=filter3([...p.media.assets,...builtins3()],d3.q).filter(a=>d3.filter==='all'||d3.filter===a.kind);
+ const refs=usages3(p);
+ return arr.map(a=>button3('pick',a.name+'　·　'+(a.base?'內建':!has3(a)?'缺檔':(refs.get(a.id)?.length||0)+' 幕'),a.id,(a.id===d3.pick?'active3':'')+' assetRow')).join('')||'<p class="muted">沒有符合的素材。選擇分類後可以一次匯入多個檔案。</p>'
+}
+function library3(){
+ const a=[...p.media.assets,...builtins3()].find(x=>x.id===d3.pick);
+ const filters={all:'全部素材',...mediaKinds};
+ const left=`<div class="shelf3"><input id="search3" aria-label="搜尋素材" placeholder="搜尋檔名、角色、標籤…" value="${esc(d3.q)}"><div class="chips3">${Object.entries(filters).map(([k,l])=>button3('filter',l,k,d3.filter===k?'active3':'')).join('')}</div>${button3('import','＋　批次匯入','','wine')}<small>先選分類。影片自動歸入動態漫畫。支援 MP4、WebM。單檔最多 64 MB。</small><div id="list3">${list3()}</div></div>`;
+ if(!a)return left+'<div class="empty3">選一份素材查看，或匯入新檔案。</div>';
+ const use=usages3(p).get(a.id)||[],choices=scenes3(p);
+ const img=a.base?a.kind==='portrait'?doll(a.code):'<div class="art" style="background-image:var(--atlas);background-position:'+artPos3(a.code)+'"></div>':!has3(a)?'找不到原檔。請按「重新連結」選取原檔。':a.kind==='film'?filmPreview3(a.id):mediaTracks.includes(a.kind)?'<audio controls preload="metadata" src="'+src3(a.id)+'"></audio>':'<img alt="'+esc(a.name)+'" src="'+src3(a.id)+'">';
+ const middle=`<section class="piece3"><small>${mediaKinds[a.kind]}　／　${esc(a.detail||(a.base?a.source:Math.round(a.bytes/1024)+' KB'))}</small><h2>${esc(a.name)}</h2><div class="proof3">${img}</div><small>${esc(a.id)}　${esc(a.file||'')}</small><div class="chips3">${use.map(k=>button3('scene',choices.find(r=>r.key===k)?.title||k,k)).join('')}</div></section>`;
+ if(a.base){
+  const affected=choices.filter(s=>a.kind==='portrait'?s.cast.some(v=>v[1]===a.code):s.art===a.code);
+  return left+middle+`<section class="edit3"><h3>原作基準　／　${affected.length} 幕</h3><p>這份圖集隨工具封裝。要製作差分，請匯入新圖，從下列場景選擇替換位置。</p>${affected.map(s=>button3('scene',s.title,s.key,'assetRow')).join('')}</section>`
+ }
+ const f=d3.edit||a;
+ const kindList=Object.fromEntries(Object.entries(mediaKinds).filter(([k])=>(k==='film')===(a.kind==='film')&&mediaTracks.includes(k)===mediaTracks.includes(a.kind)));
+ let fields='';
+ if(f.kind==='portrait')fields=menu3('owner','所屬人物',{'':'通用',...V.ids,...toc(p.actors)},f.owner)+grid(text3('pose','姿態',f.pose),text3('face','表情',f.face),text3('costume','服裝',f.costume),text3('state','特殊狀態',f.state));
+ if(f.kind==='cg')fields=grid(text3('group','組別',f.group),text3('variant','差分名稱',f.variant))+menu3('unlock','鑑賞解鎖',{'seen':'抵達該幕後','open':'初始開放'},f.unlock);
+ if(f.kind==='background')fields=grid(text3('group','場景名稱',f.group),text3('variant','時間、天氣或光影版本',f.variant));
+ if(mediaTracks.includes(f.kind))fields='<p>音量、循環與淡入淡出可在每幕「聲音」分別設定。</p>';
+ return left+middle+`<section class="edit3"><h3>素材資料</h3>${text3('name','顯示名稱',f.name)}${menu3('kind','分類',kindList,f.kind)}${fields}${text3('tags','搜尋標籤',f.tags)}${text3('author','作者',f.author)}${text3('source','來源',f.source)}${text3('license','授權範圍與署名要求',f.license)}<div class="chips3">${button3('saveAsset','儲存資料','','gold')}${button3('delete','移除索引','','danger')}</div><small>移除只更動專案索引，已引用的素材需先解除綁定。</small></section>`
+}
+function filmPreview3(id,start=0,end=0){
+ const url=src3(id);if(!url)return '';
+ return '<video style="width:100%;max-height:48vh;background:#080609" controls playsinline preload="metadata" src="'+url+(start||end?'#t='+start+(end?','+end:''):'')+'"></video>'
+}
+function filmForm3(c,opts){
+ const sel=menu3('film','入場影片',{...opts('film'),'':'不播放'},c.film);
+ if(!c.film)return sel;
+ const num=(k,label)=>'<label>'+label+'<input type="number" min="0" max="86400" step="0.01" data-prop="'+k+'" value="'+Number(c[k]||0)+'"></label>';
+ return sel+grid(num('filmStart','起點（秒）'),num('filmEnd','終點（0 到片尾）'))+menu3('filmWhen','播放條件',{'':'每次進入','doubt':'曾選擇懷疑','faith':'曾選擇信任','hunger':'曾選擇渴望'},c.filmWhen)+filmPreview3(c.film,c.filmStart,c.filmEnd)+'<p>片段結束後顯示原場景和選項，並開始播放本幕音軌。</p>'
+}
+function cueForm3(sc,c){
+ const sel=(k,l)=>menu3(k,l,cueChoices[k],c[k]);
+ const opts=k=>({'':'沿用原圖',...Object.fromEntries(p.media.assets.filter(a=>a.kind===k).map(a=>[a.id,[a.owner&&(V.ids[a.owner]||byId(p.actors,a.owner)?.name),a.group,a.name,a.variant,a.pose,a.face,a.costume,a.state].filter(Boolean).join(' · ')]))});
+ if(d3.sub==='scene')return menu3('background','背景差分',opts('background'),c.background)+grid(sel('time','時段色調'),sel('weather','天氣'),sel('light','光線'),sel('focus','鏡頭中心'))+grid(sel('camera','鏡頭'),sel('transition','轉場'))+range3('duration','時長 ms',c.duration,0,15000,50)+range3('zoom','背景倍率 %',c.zoom,100,180)+range3('shake','震動 px',c.shake,0,16);
+ if(d3.sub==='cast')return sc.cast.map(([name],i)=>{
+  const z=c.slots[i],k='slots.'+i+'.';
+  return '<fieldset><legend>'+esc(name)+'</legend>'+menu3(k+'art','人物差分',opts('portrait'),z.art)+range3(k+'x','水平 %',z.x,0,100)+range3(k+'y','抬高 %',z.y,-25,65)+range3(k+'scale','大小 %',z.scale,25,180)+grid(tick3(k+'flip','鏡像',z.flip),tick3(k+'hide','隱藏',z.hide))+'</fieldset>'
+ }).join('')||'<p>本幕為空鏡。可在事件編寫中安排「同場人物」。</p>';
+ if(d3.sub==='cg')return filmForm3(c,opts)+menu3('cg','CG 與差分',{...opts('cg'),'':'不使用'},c.cg)+tick3('galleryOnly','只解鎖鑑賞，舞台不顯示靜圖',c.galleryOnly)+sel('frame','畫面構圖')+'<p>整頁或斜線分格會蓋住人物。畫中畫保留原場景。不同選項可通往各自設定差分的場景。</p><p>在素材庫設定解鎖方式。玩家從標題的「記憶鑑賞」查看。</p>';
+ return button3('listen','試聽本幕','','wine')+button3('stop','停止')+mediaTracks.map(t=>{
+  const k='tracks.'+t+'.',v=c.tracks[t];
+  return '<fieldset><legend>'+mediaKinds[t]+'</legend>'+menu3(k+'id','音檔',{...opts(t),'':'靜音'},v.id)+range3(k+'gain','音量 %',v.gain,0,100)+range3(k+'fadeIn','淡入 ms',v.fadeIn,0,15000,100)+range3(k+'fadeOut','離場淡出 ms',v.fadeOut,0,15000,100)+tick3(k+'loop','循環播放',v.loop)+'</fieldset>'
+ }).join('')
+}
+function cueView3(sc,c){
+ const art=sc.n.bg?'background:url('+sc.n.bg+') center/cover':'background-image:var(--atlas);background-position:'+artPos3(sc.art);
+ return `<div class="stage"><div class="art" style="${art}"></div><div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
+}
+function cuts3(){
+ const all=scenes3(p),sc=all.find(r=>r.key===d3.scene)||all[0];d3.scene=sc.key;
+ if(!d3.edit){
+  const c=d3.edit={...cueDefault(),...clone(p.media.cues[sc.key]||{})};
+  c.slots=sc.cast.map((v,i)=>c.slots[i]||{x:Math.round((i+1)*100/(sc.cast.length+1)),y:0,scale:100});
+  for(const k of mediaTracks)c.tracks[k]??=trackDefault(k)
+ }
+ return `<div class="shelf3"><input id="cutsearch" placeholder="搜尋場景、段落或代碼" aria-label="搜尋場景"><small>◆ 已編排　／　${all.length} 個場景</small><div id="cutlist">${all.map(a=>button3('scene',(p.media.cues[a.key]?'◆ ':'')+a.title+' · '+a.key,a.key,'assetRow '+(a.key===sc.key?'active3':''))).join('')}</div></div><section class="piece3"><small>${esc(sc.key)}　／　${esc(V.art[sc.art])}</small><h2>${esc(sc.title)}</h2><div id="cue3"></div><p class="speech3">${esc((sc.key.startsWith('orig:')&&byId(p.patches,sc.n.id)?.text)||sc.n.text||'')}</p><div class="chips3">${button3('replay','重播畫面')}${button3('listen','試聽本幕')}${button3('stop','停止')}</div></section><section class="edit3"><div class="chips3">${Object.entries({scene:'鏡頭',cast:'人物',cg:'CG',sound:'聲音'}).map(([k,v])=>button3('sub',v,k,d3.sub===k?'active3':'')).join('')}</div><div class="controls3">${cueForm3(sc,d3.edit)}</div><div class="chips3">${button3('saveCue','套用本幕','','gold')}${button3('reset','清除演出')}</div></section>`
+}
+
+function inspect3(){
+ const notes=audit3(p),errors=notes.filter(a=>!a.warn),refs=usages3(p);
+ return `<section class="scan3"><h2>${errors.length?'有 '+errors.length+' 項需要修復':'素材連結完整'}</h2><p>${p.media.assets.length} 份獨立素材　／　${Object.keys(p.media.cues).length} 幕演出　／　${notes.length-errors.length} 項提醒</p><div class="chips3">${button3('link','重新連結')}${button3('report','匯出素材清單')}</div>${notes.map(t=>'<div class="'+(t.warn?'note':'alert')+'">'+esc(t.msg)+'</div>').join('')}<h3>引用與授權</h3>${p.media.assets.map(a=>'<article>'+button3('pick',a.name,a.id)+'　'+esc(a.license||'授權未填')+'<p>'+esc((refs.get(a.id)||[]).join('　')||'未引用')+'</p></article>').join('')}<h3>移機與交付</h3><p>作者備份包含 project.json 與 assets。解壓後先從專案選單載入 JSON，再按「重新連結」多選素材。玩家 ZIP 要完整解壓，保持 index.html、art 與 assets 的相對位置。單檔 HTML 內含所有圖片與聲音。</p><p>授權欄記錄提供者所填資料，仍需自行核對。發布時會帶入所有已匯入素材，包括尚未安排的 CG。</p></section>`
+}
+function paint3(){
+ const desk=desk3(),m=p.media;
+ desk.innerHTML=`<div class="deskHead3"><h2>維納斯之夢　<small>製作室　／　03</small></h2><div class="chips3">${Object.entries({bank:'素材庫',cuts:'演出編排',audit:'檢查與發布'}).map(([k,l])=>button3('tab',l,k,d3.tab===k?'active3':'')).join('')}</div>${button3('close','返回編輯器 ×')}</div><div class="workspace3">${d3.tab==='bank'?library3():d3.tab==='cuts'?cuts3():inspect3()}</div><div class="deskFoot3"><span id="msg3" role="status">${esc(d3.note||'未填來源與授權的素材會列入提醒。')}</span><div class="chips3">${button3('link','重新連結')}${button3('author','作者備份')}${button3('publish','發布 ZIP','','gold')}</div></div>`;
+ if(d3.tab==='cuts'){
+  preview3();desk.querySelector('#cutlist .active3')?.scrollIntoView({block:'nearest'})
+ }
+}
+function preview3(){
+ const slot=document.getElementById('cue3');if(!slot||d3.tab!=='cuts')return;
+ const sc=scenes3(p).find(a=>a.key===d3.scene);
+ slot.innerHTML=cueView3(sc,d3.edit);
+ mediaStyle(slot.firstElementChild,d3.edit,src3,true)
+}
+function notice3(t){d3.note=t;const s=document.getElementById('msg3');if(s)s.textContent=t}
+function prepareEdit3(){
+ const a=p.media.assets.find(x=>x.id===d3.pick);
+ d3.edit=d3.tab==='bank'&&a?clone(a):null
+}
+function openDesk(key){
+ const panel=desk3();mediaSheet(p);
+ d3.tab=key?'cuts':'bank';d3.scene=key||d3.scene;d3.dirty=false;d3.note='';d3.q='';d3.filter='all';
+ if(!p.media.assets.some(a=>a.id===d3.pick))d3.pick=p.media.assets[0]?.id||'look_hero';
+ prepareEdit3();
+ if(!panel.dataset.ready){
+  panel.dataset.ready='1';
+  panel.addEventListener('click',e=>{
+   const b=e.target.closest('[data-op]');if(!b||d3.busy)return;
+   deskAction3(b.dataset.op,b.dataset.key).catch(e=>notice3(e.message))
+  });
+  panel.addEventListener('input',e=>{
+   const t=e.target;
+   if(t.id==='search3'){d3.q=t.value;document.getElementById('list3').innerHTML=list3();return}
+   if(t.id==='cutsearch'){for(const b of panel.querySelectorAll('#cutlist button'))b.hidden=!b.textContent.toLowerCase().includes(t.value.toLowerCase());return}
+   if(!t.dataset.prop)return;
+   const route=t.dataset.prop.split('.'),key=route.pop(),obj=route.reduce((a,k)=>a[k],d3.edit);
+   obj[key]=['range','number'].includes(t.type)?Number(t.value):t.type==='checkbox'?t.checked:t.value;
+   d3.dirty=true;notice3('有未套用的修改');
+   if(t.type==='range')t.parentElement.querySelector('output').textContent=t.value;
+   if(['kind','film'].includes(t.dataset.prop))paint3();else if(d3.tab==='cuts')preview3()
+  });
+  panel.addEventListener('change',e=>{if(e.target.type==='number'&&e.target.dataset.prop?.startsWith('film')){const v=panel.querySelector('.controls3 video');if(v)v.src=src3(d3.edit.film)+'#t='+(d3.edit.filmStart||0)+(d3.edit.filmEnd?','+d3.edit.filmEnd:'')}});
+  panel.addEventListener('cancel',e=>{if(d3.busy||!canLeave3())e.preventDefault()});
+  panel.addEventListener('close',()=>{mx3.stop();d3.edit=null;panel.innerHTML='';draw(true)})
+ }
+ panel.showModal();paint3()
+}
+function canLeave3(){return !d3.dirty||confirm('離開並放棄尚未套用的修改？')}
+async function deskAction3(op,key){
+ const m=p.media;
+ if(['author','publish','report','link','import'].includes(op)&&d3.dirty)return notice3('請先套用本幕或儲存素材資料。');
+ if(['tab','pick','scene','close','filter','delete','reset'].includes(op)&&!canLeave3())return;
+ if(['tab','pick','scene','close','filter','delete','reset','saveAsset','saveCue','sub','stop'].includes(op))mx3.stop();
+ if(op==='close')return desk3().close();
+ if(op==='sub'){d3.sub=key;return paint3()}
+ if(op==='replay')return preview3();
+ if(op==='listen'){mx3.stop();mx3.play(d3.edit,src3,()=>notice3('有音檔無法解碼或播放。'));return}
+ if(op==='stop')return;
+ if(op==='report')return download('assets.json',JSON.stringify({assets:m.assets,builtins:builtins3(),refs:Object.fromEntries(usages3(p)),issues:audit3(p)},null,2),'application/json');
+ if(op==='author'||op==='publish'){
+  d3.busy=true;notice3('打包中，請稍候');
+  try{await release3(op);notice3('已建立 ZIP。請保留完整資料夾結構。')}finally{d3.busy=false}
+  return
+ }
+ if(op==='import'||op==='link'){
+  const el=document.createElement('input');el.type='file';el.multiple=true;el.accept=Object.keys(mediaExt).map(k=>'.'+k).join(',');
+  el.onchange=async()=>{try{d3.busy=true;notice3('正在核對檔案內容…');await ingest3([...el.files],op==='link');prepareEdit3();paint3()}catch(e){notice3(e.message)}finally{d3.busy=false}};
+  el.click();return
+ }
+ if(op==='tab')d3.tab=key;
+ if(op==='pick'){if(d3.tab!=='bank'){d3.filter='all';d3.q=''}d3.tab='bank';d3.pick=key}
+ if(op==='scene'){d3.tab='cuts';d3.scene=key}
+ if(op==='filter'){
+  d3.filter=key;d3.q='';d3.pick=[...m.assets,...builtins3()].find(a=>a.kind===key||key==='all')?.id||''
+ }
+ if(op==='delete'){
+  if(usages3(p).has(d3.pick))throw Error('素材仍有引用，請先在演出編排中解除。');
+  if(!confirm('移除這份素材索引？'))return;
+  mutate(()=>m.assets=m.assets.filter(a=>a.id!==d3.pick));d3.pick=m.assets[0]?.id||'look_hero';d3.filter='all'
+ }
+ if(op==='saveAsset'){
+  const a=byId(m.assets,d3.pick);
+  if(!d3.edit.name.trim())throw Error('請填寫素材名稱。');
+  if(a.kind!==d3.edit.kind&&usages3(p).has(a.id))throw Error('更改分類前請先解除引用。');
+  mutate(()=>Object.assign(a,clone(d3.edit)));d3.filter=a.kind
+ }
+ if(op==='saveCue'){
+  const c=clone(d3.edit);if(!c.film){delete c.filmWhen;delete c.filmStart;delete c.filmEnd}
+  for(const k of mediaTracks)if(!c.tracks[k].id)delete c.tracks[k];
+  const sample={...p,media:{...m,cues:{...m.cues,[d3.scene]:c}}};
+  const bad=mediaValidate(sample).find(r=>!r.warn);if(bad)throw Error(bad.msg);
+  mutate(()=>m.cues[d3.scene]=c)
+ }
+ if(op==='reset'){if(!confirm('清除這幕的所有演出設定？'))return;mutate(()=>delete m.cues[d3.scene])}
+ d3.note=op.startsWith('save')?'已套用，可回編輯器復原。':'';d3.dirty=false;prepareEdit3();paint3()
+}
+
+'use strict';
+const $=id=>document.getElementById(id),clone=x=>structuredClone(x),id=()=> 'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const pick=(o,k)=>Object.hasOwn(o,k)?o[k]:'';
+const storageKey='venus-studio-31-draft';
+let p=clone(kit.sample),loadError=false;
+try{const data=localStorage.getItem(storageKey);if(data){let x=upgrade(JSON.parse(data));vInspect(x);p=x}}catch{loadError=true}
+let tab='events',sel=p.events[0]?.nodes[0]?.id||'',back=[],next=[],bindings=[],lastEdit='',clock,toastTime,mode='scene',sim=null,filter='',session=0;
+const pop=$('popup'),main=$('main'),tree=$('tree'),view=$('view');
+const eventAt=key=>p.events.find(e=>e.id===key||e.nodes.some(n=>n.id===key));
+const current=()=>tab==='events'?eventAt(sel):null,scene=()=>current()?.nodes.find(n=>n.id===sel),actor=()=>tab==='actors'?p.actors.find(a=>a.id===sel):null,source=()=>tab==='patches'?kit.catalog.find(x=>x.id===sel):null;
+const choice=(to='hub')=>({text:'繼續。',to,foe:'',peace:'hub',when:[],fx:[],time:0,stat:'',skill:'',dc:12,fail:'hub',ending:''});
+const makeNode=()=>({id:id(),title:'未命名場景',speaker:'narrator',art:'inn',voice:'',text:'',face:'',bg:'',choices:[choice()]});
+const makeEvent=()=>({id:id(),title:'新事件',start:0,stop:5,when:[],place:'guild',nodes:[makeNode()]});
+function say(t){clearTimeout(toastTime);$('toast').textContent=t;toastTime=setTimeout(()=>$('toast').textContent='',3200)}
+function persist(){
+ clearTimeout(clock);
+ try{localStorage.setItem(storageKey,JSON.stringify(p));$('saved').textContent='已儲存於此瀏覽器'}catch{$('saved').textContent='無法自動儲存，請按「存專案」'}
+}
+function dirty(){clearTimeout(clock);$('saved').textContent='編輯中…';clock=setTimeout(persist,420)}
+addEventListener('pagehide',()=>{if($('saved').textContent==='編輯中…')persist()});
+function checkpoint(k=''){
+ if(!k||k!==lastEdit){
+  const size=JSON.stringify(p).length;
+  back.push({p:clone(p),sel,tab});
+  if(back.length>Math.max(2,Math.min(36,Math.floor(32000000/size))))back.shift()
+ }
+ lastEdit=k;next=[];
+}
+function travel(stack,dest){
+ const v=stack.pop();if(!v)return;dest.push({p,tab,sel});p=v.p;sel=v.sel;tab=v.tab;dirty();draw()
+}
+const btn=(cmd,title,key='',style='small',disabled=false)=>`<button data-do="${cmd}" data-id="${esc(key)}" class="${style}" ${disabled?'disabled':''}>${esc(title)}</button>`;
+const options=(dict,value)=>Object.entries(dict).map(([k,n])=>`<option value="${esc(k)}" ${String(value)===k?'selected':''}>${esc(n)}</option>`).join('');
+const reg=(obj,k,kind,after,scope='doc')=>{bindings.push({obj,k,kind,after,scope});return bindings.length-1};
+const fieldNames={key:'條件對象',value:'數值',op:'比較方式',type:'類型'};
+function input(o,k,l='',kind='text',ph='',after=null){
+ const attr=`data-bind="${reg(o,k,kind,after)}" aria-label="${esc(l||ph||fieldNames[k]||k)}" placeholder="${esc(ph)}"`;
+ const el=['body','area'].includes(kind)?`<textarea ${attr} class="${kind==='body'?'bodytext':''}">${esc(o[k])}</textarea>`:`<input type="${kind}" ${attr} value="${esc(o[k])}">`;
+ return l?'<label>'+esc(l)+el+'</label>':el;
+}
+function select(o,k,dict,l='',after=null,numeric=false,cls=''){
+ const html=`<select class="${cls}" data-bind="${reg(o,k,numeric?'number':'select',after)}" aria-label="${esc(l||fieldNames[k]||k)}">${options(dict,o[k])}</select>`;
+ return l?'<label>'+esc(l)+html+'</label>':html;
+}
+const times=Object.fromEntries(V.times.map((v,i)=>[i,v]));
+const tagNames=()=>[...new Set(p.events.flatMap(e=>[...e.when,...e.nodes.flatMap(n=>n.choices.flatMap(c=>[...c.when,...c.fx]))]).filter(r=>r.type==='tag'&&r.key).map(r=>r.key))];
+function newRule(type='tag'){
+ const opts=optionsFor(p,type);
+ return {type,key:opts?Object.keys(opts)[0]||'':'',op:'>=',value:1};
+}
+function getList(key){
+ if(key.includes(':orig:'))return originalRules335(key);
+ if(key==='event')return current().when;
+ if(key==='sim')return sim.rules;
+ const [k,i]=key.split(':');return scene().choices[i][k]
+}
+function rules(key){
+ const arr=getList(key),fx=key.startsWith('fx:'),isSim=key==='sim';
+ return arr.map((r,i)=>{
+ const t=r.type,dict=optionsFor(p,t),bool=boolRule(t);
+ const reset=()=>Object.assign(r,newRule(r.type));
+ const opts=isSim?Object.fromEntries(Object.entries(V.cond).filter(([k])=>!['at','gold','job','present'].includes(k))):fx?V.effect:V.cond;
+ const field=dict?select(r,'key',Object.hasOwn(dict,r.key)?dict:{'':'請選擇',...dict}):['tag','secret'].includes(t)?input(r,'key','','text',t==='tag'?'標記名稱':'線索內容').replace('<input','<input '+(t==='tag'?'list="tags"':'')):'';
+ const op=fx||bool||isSim?'':select(r,'op',{'>=':'≥','=':'＝','<=':'≤'},'',null,false,'op');
+ const val=t==='secret'?'':bool?select(r,'value',{1:fx?'設立':'是',0:fx?'清除':'否'},'',null,true,'val'):t==='at'?select(r,'value',{...times,6:'第三日・入夜'},'',null,true):input(r,'value','','number',fx?'增減量':'數值').replace('<input','<input class="val"');
+ return `<div class="line">${select(r,'type',opts,'',reset)}${field}${op}${val}${btn('rmRule','移除',key+'|'+i,'danger')}</div>`
+ }).join('')+btn('addRule',fx?'＋ 新增結果':isSim?'＋ 設定狀態':'＋ 新增條件',key);
+}
+function refreshTree(){
+ const q=filter.toLowerCase(),matches=(...ss)=>!q||ss.join(' ').toLowerCase().includes(q);
+ const item=(x,l,cls='',sign='◇',foot='')=>`<button class="twig ${cls} ${sel===x.id?'on':''}" data-do="go" data-id="${esc(x.id)}"><i>${sign}</i><span>${esc(l||'未命名')}</span>${esc(foot)}</button>`;
+ const done=x=>p.patches.some(a=>a.id===x.id);
+ if(category(tab))tree.innerHTML=p[tab].filter(o=>matches(o.name,o.desc,o.skill,o.line)).map(o=>item(o,o.name,'',fixed(tab,o.id)?'◇':'✦')).join('');
+ if(tab==='events')tree.innerHTML=p.events.map(e=>{
+  const nodes=e.nodes.map((n,i)=>matches(e.title,n.title,n.text,n.voice,...n.choices.map(c=>c.text),who(n))?item(n,n.title,'sub',String(i+1).padStart(2,'0')):'').join('');
+  return nodes?item(e,e.title,'root','✦',e.nodes.length)+nodes:''
+ }).join('');
+ if(tab==='actors')tree.innerHTML=p.actors.filter(a=>matches(a.name,a.bio)).map(a=>item(a,a.name,'','♙')).join('');
+ if(tab==='patches')tree.innerHTML=kit.catalog.filter(x=>matches(x.title,x.speaker,x.text,...x.labels,p.patches.find(a=>a.id===x.id)?.text)).map((x,i)=>item(x,x.title,'',done(x)?'✎':String(i+1).padStart(2,'0'))).join('');
+ if(!tree.innerHTML)tree.innerHTML='<div class="muted">沒有符合的內容。</div>';
+ $('new').innerHTML=category(tab)?btn('addData','＋ 新增'+sections[tab],'','wide wine'):tab==='events'?btn('addEvent','＋ 新增事件','','wide wine'):tab==='actors'?btn('addActor','＋ 新增人物','','wide wine'):`<small>${kit.catalog.length} 段原作 · 已改寫 ${p.patches.length} 段</small>`;
+}
+function who(n){return p.actors.find(a=>a.id===n.speaker)?.name||pick(V.ids,n.speaker)||'敘事'}
+function head(k,title,tools=''){return `<div class="bar"><div><div class="eyebrow">${esc(k)}</div><h1>${esc(title)}</h1></div><div class="links">${tools}</div></div>`}
+function eventForm(e){
+ return head('EVENT　／　地方事件','觸發設定',btn('graph','分支樹')+btn('cloneEvent','複製事件')+btn('delEvent','刪除','','small danger'))+`<div class="stack"><div class="card stack">${input(e,'title','事件名稱')}${select(e,'place',names2(p,'zones'),'出現地點')}<div class="fields">${select(e,'start',times,'最早時段',null,true)}${select(e,'stop',times,'最後時段（含）',null,true)}</div>
+ <div class="note">完成公會登記後，玩家在指定城區選取事件。第一幕是入口，完成後不會再出現。多個條件需同時滿足。</div><h3>入口條件</h3>${rules('event')}</div>
+ <div class="bar"><h3>場景順序</h3>${btn('addNode','＋ 新增場景')}</div>${e.nodes.map((n,i)=>`<div class="row">${btn('go',(i?i+1+'　':'入口　')+n.title,n.id,'wide')}${btn('moveNode','↑',i+'|-1','small',i===0)}${btn('moveNode','↓',i+'|1','small',i===e.nodes.length-1)}</div>`).join('')}</div>`
+}
+function choices(n,e){
+ const targets={hub:'完成事件 → 王都地圖',...(n===e.nodes[0]?{cancel:'暫離 → 可以再來'}:{}),end:'結束本次旅程',...Object.fromEntries(e.nodes.map((a,i)=>[a.id,(i+1)+' · '+a.title]))};
+ const dest=(c,k,l)=>select(c,k,Object.hasOwn(targets,c[k])?targets:{'':'找不到目的地',...targets},l);
+ return n.choices.map((c,i)=>`<article class="choice stack" id="ch${i}"><div class="bar"><span class="num">${String(i+1).padStart(2,'0')}</span><div class="links">${btn('swap','↑',i+'|-1','tiny',!i)}${btn('swap','↓',i+'|1','tiny',i===n.choices.length-1)}${btn('cloneChoice','複製',i,'tiny')}${btn('delChoice','刪除',i,'tiny danger')}</div></div>
+ ${input(c,'text','','text','玩家選項')}<div class="fields">${dest(c,'to',c.foe?'戰鬥勝利':c.stat?'檢定成功':'下一步')}${select(c,'time',{0:'不耗時',1:'1 時段',2:'2 時段',3:'3 時段',4:'4 時段',5:'5 時段',6:'6 時段'},'花費時間',null,true)}</div>
+ <div class="links">${btn('branch','＋ 接一幕',i)}${e.nodes.some(x=>x.id===c.to)?btn('go','前往下一幕 ›',c.to):''}</div>
+ <details data-fold="test${i}" ${c.stat?'open':''}><summary>擲骰檢定　${c.stat?V.stats[c.stat]+' · DC '+c.dc:'關閉'}</summary><div class="stack">${select(c,'stat',{'':'不檢定',...V.stats},'檢定屬性',()=>{if(c.stat)c.foe=''})}${c.stat?'<div class="fields">'+input(c,'dc','難度 DC（1–40）','number')+input(c,'skill','熟練技能（選填）','text','例如 調查')+'</div>'+dest(c,'fail','檢定失敗')+'<small>兩種判定共用本選項的結果。若要不同獎勵，請在成功或失敗後的場景設定。</small>':''}</div></details>
+ <details data-fold="fight${i}" ${c.foe?'open':''}><summary>戰鬥分支　${esc(byId(p.foes,c.foe)?.name||'關閉')}</summary><div class="stack">${select(c,'foe',{'':'無戰鬥',...names2(p,'foes')},'敵人',()=>{if(c.foe)c.stat=''})}${c.foe?dest(c,'fail','落敗或撤離')+(byId(p.foes,c.foe)?.talk?dest(c,'peace','和平收場'):'')+'<small>本選項的費用與結果在開戰前結算一次。勝利與和解可以得到敵方設定的報酬。</small>':''}</div></details>
+ ${c.to==='end'||(c.stat||c.foe)&&c.fail==='end'||c.foe&&c.peace==='end'?input(c,'ending','結局名稱（本幕內文將用作結尾）'):''}
+ <details data-fold="rules${i}" ${c.when.length||c.fx.length?'open':''}><summary>出現條件 ${c.when.length}　／　選擇結果 ${c.fx.length}</summary><div class="stack"><small>顯示條件 · 必須全部符合</small><div>${rules('when:'+i)}</div><small>選擇結果 · 加減請填正負數</small><div>${rules('fx:'+i)}</div></div></details></article>`).join('')
+}
+function sceneForm(n,e){
+ const a=p.actors.find(x=>x.id===n.speaker),i=e.nodes.indexOf(n);
+ return head('SCENE　／　'+String(i+1).padStart(2,'0')+(i?'':'　入口'),'場景編寫',btn('graph','分支樹')+btn('go','事件設定',e.id)+btn('cloneNode','複製')+btn('delNode','刪除','','small danger',e.nodes.length===1))+
+ `<div class="stack"><div class="fields">${input(n,'title','場景名稱')}${select(n,'art',V.art,'場景背景')}</div><div class="fields">${select(n,'speaker',{narrator:'敘事',...V.ids,...Object.fromEntries(p.actors.map(a=>[a.id,a.name]))},'說話者',()=>{n.face='';if(n.extra===n.speaker)n.extra=n.extraLook=''})}${a?select(n,'face',{'':'預設造型',...Object.fromEntries(a.faces.map(f=>[f.id,f.name]))},'人物差分'):'<label>人物差分<small>在「人物」新增角色或替身造型</small></label>'}</div><div class="links">${btn('bg',n.bg?'替換自訂背景':'＋ 自訂背景')}${n.bg?btn('noBg','恢復預設'):''}${a?btn('go','人物檔案 ›',a.id):''}${btn('addActor','＋ 人物')}</div>
+ <div class="fields">${select(n,'extra',{'':'無',...Object.fromEntries(Object.entries({...V.ids,...toc(p.actors)}).filter(([k])=>k!=='hero'&&k!==n.speaker))},'同場人物',()=>n.extraLook='')}${n.extra?select(n,'extraLook',{'':'沿用人物造型',...looks},'同場造型'):''}</div>
+ ${input(n,'text','劇情內文','body','用空行分段…')}${input(n,'voice','內心獨白（選填）','text','寫下主角沒有說出口的話…')}
+ <div class="bar"><h3>選項與分支 · ${n.choices.length}</h3>${btn('addChoice','＋ 新增選項')}</div>${choices(n,e)}<div class="links">${btn('addChoice','＋ 新增選項')}${btn('addNode','＋ 新增場景')}${btn('go','查看事件分支',e.id)}</div></div>`
+}
+function actorForm(a){
+ const used=p.events.flatMap(e=>e.nodes.filter(n=>n.speaker===a.id||n.extra===a.id));
+ return head('CAST　／　自訂人物','人物檔案',btn('delActor','刪除人物','','small danger',!!used.length))+`<div class="stack">${input(a,'name','姓名')}${select(a,'base',looks,'預設造型')}${input(a,'bio','人物簡介（遊戲中可讀）','area')}<div class="note">自訂人物擁有獨立關係值，可作為選項條件或結果。上傳透明背景 PNG 作為表情、服裝差分，在場景指定。自訂人物可設定行程與招募規則。</div><div class="bar"><h3>造型差分</h3>${btn('face','＋ 匯入立繪')}</div>${a.faces.map((f,i)=>`<div class="row"><img class="thumb" alt="" src="${f.img}">${input(f,'name','','text','差分名稱')}${btn('delFace','移除',i,'small',used.some(n=>n.face===f.id))}</div>`).join('')}${profilePanel(a)}<h3>登場段落</h3><div class="links">${used.map(n=>btn('go',n.title,n.id)).join('')||'<small>尚未登場。回到場景編寫，從說話者中選擇此人物。</small>'}</div></div>`
+}
+let patchDraft;
+function keepPatch(){
+ if(tab!=='patches'||!patchDraft||patchDraft.id!==sel)return;
+ const x=patchDraft;
+ p.patches=p.patches.filter(a=>a.id!==x.id);
+ if(x.title||x.speaker||x.text||x.voice||x.branches.length||x.variants.length||x.labels.some(l=>l.text||l.when.length||l.fx.length||l.jump))p.patches.push(x)
+}
+const coords={hero:0,elin:1,philo:2,vera:3,lucien:4,clerk:5,goblin:6,merchant:7};
+function doll(k){if(Object.hasOwn(crestNames338,k))return badge338(k,true);if(Object.hasOwn(kit.pics.cast,k))return '<div class="sprite" data-look="'+k+'" style="background-image:var(--look-'+k+');background-size:auto '+(['boy011','bread011'].includes(k)?68:100)+'%;background-position:center bottom;background-repeat:no-repeat"></div>';const i=coords[k]??0;return `<div class="sprite" style="background-image:var(--sprite);background-position:${i%4*100/3}% ${i>=4?100:0}%"></div>`}
+const targetName=(e,k)=>({hub:'回到地圖',cancel:'稍後再來',end:'結局'})[k]||e.nodes.find(n=>n.id===k)?.title||'未連結';
+function stageView(n,e,x){
+ const a=p.actors.find(a=>a.id===n.speaker),face=a?.faces.find(f=>f.id===n.face);
+ const art=({inn:'0 0',guild:'100% 0',chapel:'0 100%',dream:'100% 100%'})[n.art]||'0 0';
+ const extra=extraActor(p,n);
+ const chars=x?company343(x.id,x.cast).map(doll).join(''):n.speaker==='narrator'&&!extra?'':doll('hero')+(extra?doll(extra.look):'')+(['hero','narrator'].includes(n.speaker)?'':face?`<img src="${face.img}" alt="">`:doll(a?.base||n.speaker));
+ const backdrop=n.bg?'background:url('+n.bg+') center/cover':'background-image:var(--atlas);background-position:'+art;
+ return `<div class="preview"><div class="stage"><div class="art" style="${backdrop}"></div><span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
+ n.choices.map((c,i)=>{
+ const dest=x?'原作選項':targetName(e,c.to);
+ const hint=x?'':[(c.foe?'對戰 '+byId(p.foes,c.foe)?.name+' · 勝 → ':c.stat?V.stats[c.stat]+' DC '+c.dc+' · 成功 → ':'→ ')+dest,c.foe?'敗退 → '+targetName(e,c.fail)+(byId(p.foes,c.foe)?.talk?' ／ 和解 → '+targetName(e,c.peace):''):c.stat?'失敗 → '+targetName(e,c.fail):'',c.time?c.time+' 時段':'',c.when.length?'條件 '+c.when.length:'',c.fx.length?'結果 '+c.fx.length:''].filter(Boolean).join('　');
+ return `<button class="response" data-do="${!x&&e.nodes.some(n=>n.id===c.to)?'go':'focusChoice'}" data-id="${esc(x?i:e.nodes.some(n=>n.id===c.to)?c.to:i)}"><i class="index">${i+1}</i><span>${esc(c.text)}<small>${esc(hint)}</small></span>›</button>`
+ }).join('')
+}
+function graph(e){
+ return `<div class="note">${esc(names2(p,'zones')[e.place])}　／　${esc(V.times[e.start])} 至 ${esc(V.times[e.stop])}</div>`+e.nodes.map((n,i)=>`<div class="mapItem">${btn('go',(i+1)+' · '+n.title,n.id,'small wine')}${n.choices.map(c=>`<div class="links"><small>${esc(c.text)}</small>${(c.foe?[c.to,c.fail,...(byId(p.foes,c.foe)?.talk?[c.peace]:[])]:c.stat?[c.to,c.fail]:[c.to]).map((k,t)=>btn('go',(c.foe?['勝 → ','敗 → ','和 → '][t]:c.stat?t?'敗 → ':'成 → ':'→ ')+targetName(e,k),k,'tiny',!e.nodes.some(n=>n.id===k))).join('')}</div>`).join('')}</div>`).join('')
+}
+function check(){
+ try{return [...vInspect(p),...audit3(p).filter(x=>!x.warn&&x.msg.startsWith("遺失檔案"))]}catch(e){return [{msg:e.message}]}
+}
+function preview(){
+ const n=scene(),e=current(),a=actor(),x=source(),issues=check();
+ if(n)for(const select of main.querySelectorAll('select[data-bind]')){
+  const b=bindings[select.dataset.bind];
+  if(b&&['to','fail'].includes(b.k)){
+   const pos=e.nodes.indexOf(n),o=Array.from(select.options).find(option=>option.value===n.id);
+   if(o)o.textContent=(pos+1)+' · '+n.title
+  }
+ }
+ $('issues').textContent=issues.length?'檢查 · '+issues.length:'✓ 檢查';
+ $('issues').className=issues.some(a=>!a.warn)?'danger':'';
+ $('project').textContent=(p.title||'未命名')+'　⌄';$('undo').disabled=!back.length;$('redo').disabled=!next.length;
+ let html='',label='即時預覽';
+ if(category(tab)&&more()){html=extraView(tab,more());label=sections[tab]+'預覽'}else if(tab==='events'&&n)html=stageView(n,e)+'<small>此處列出所有選項。點選可跳至相連場景，實際判定請用「試玩」。</small>';
+ else if(tab==='events'&&e){label='分支一覽';html=graph(e)}
+ else if(tab==='actors'&&a)html=stageView({speaker:a.id,art:'inn',face:a.faces[0]?.id,title:a.name,text:a.bio,choices:[]});
+ else if(tab==='patches'&&x){const z=patchDraft;html=stageView({title:z.title||x.title,text:z.text||x.text,speaker:z.speaker||x.speaker,voice:z.voice||x.voice,art:x.art,choices:[...z.labels,...z.branches].map(l=>({text:l.text||l.source}))},null,x)}
+ view.innerHTML=`<div class="bar"><h3>${label}</h3><div class="links">${btn('toWrite','回編輯 ↑','','compact small')}${btn('test','▷ 試玩')}</div></div><div class="stack">${html}${issues.filter(j=>j.id===sel).map(j=>'<div class="'+(j.warn?'note':'alert')+'">'+esc(j.msg)+'</div>').join('')}</div>`
+ const sceneKey=n?'ink:'+n.id:x?'orig:'+x.id:'';
+ if(sceneKey&&p.media?.cues?.[sceneKey]){
+  const descriptor=scenes3(p).find(r=>r.key===sceneKey),stage=view.querySelector('.preview .stage');
+  if(descriptor&&stage){stage.outerHTML=cueView3(descriptor);mediaStyle(view.querySelector('.preview .stage'),p.media.cues[sceneKey],src3,true)}
+ }
+}
+function draw(keep=false){
+ const y=main.scrollTop,folds=keep?[...main.querySelectorAll('details[open]')].map(d=>d.dataset.fold):[];
+ bindings=[];lastEdit='';
+ for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.id===tab);
+ refreshTree();
+ const n=scene(),e=current(),a=actor(),x=source();
+ main.innerHTML=btn('toPreview','跳至預覽 ↓','','compact tiny')+((n||x)?btn('media','✧　編排本幕演出',n?'ink:'+n.id:'orig:'+x.id,'wine cueBtn'):'')+(category(tab)&&more()?extraPanel(tab,more()):tab==='events'&&e?n?sceneForm(n,e):eventForm(e):tab==='actors'&&a?actorForm(a):tab==='patches'&&x?patchForm(x):'<div class="note">從左側選擇或新增內容。</div>')+'<datalist id="tags">'+tagNames().map(t=>'<option value="'+esc(t)+'"></option>').join('')+'</datalist>';
+ for(const d of main.querySelectorAll('details[data-fold]'))if(folds.includes(d.dataset.fold))d.open=true;
+ preview();main.scrollTop=keep?y:0;if(!keep)view.scrollTop=0
+}
+const remembered={};
+function go(key){
+ remembered[tab]=sel;
+ sel=key;tab=eventAt(key)?'events':byId(p.actors,key)?'actors':'patches';
+ if(filter){filter='';$('find').value=''}
+ draw();tree.querySelector('.on')?.scrollIntoView({block:'nearest'});
+ if(innerWidth<901)main.scrollIntoView()
+}
+function mutate(fn,preserve=true){checkpoint();fn();dirty();draw(preserve)}
+function show(title,body){
+ pop.className='';pop.innerHTML=`<div class="bar"><h2>${esc(title)}</h2>${btn('close','關閉 ×')}</div><div class="stack">${body}</div>`;
+ if(!pop.open)pop.showModal();pop.scrollTop=0;
+}
+function err(t){if(pop.open){const el=document.createElement('div');el.className='alert';el.textContent=t;pop.prepend(el);pop.scrollTop=0}else say(t)}
+function inspect(){
+ const list=check();
+ show('專案檢查',`<p>${p.events.length} 個事件　／　${p.events.reduce((a,e)=>a+e.nodes.length,0)} 幕　／　${p.actors.length} 位專案追加人物　／　${p.patches.length} 段改寫</p>`+(list.length?list.map(x=>`<div class="${x.warn?'note':'alert'}">${x.warn?'提醒':'錯誤'} · ${esc(x.msg)}　${category(x.cat)?btn('goIssue','前往',x.cat+'|'+x.id):x.id?btn('locate',eventAt(x.id)?.nodes.find(n=>n.id===x.id)?.title||eventAt(x.id)?.title||'前往',x.id):''}</div>`).join(''):'<p>✓ 結構檢查通過。</p>')+'<p class="muted">檢查名稱、出口、連結、素材及部分前置條件。數值門檻與條件組合仍需試玩確認。</p>')
+}
+function fileMenu(){show('專案管理',`<label>專案名稱<input id="rename" value="${esc(p.title)}"></label>${btn('rename','套用名稱')}<div class="row">${btn('save','儲存 JSON','', 'wine')}${btn('import','載入 JSON')}${btn('release','匯出遊戲 HTML','','gold')}</div><p>JSON 保留演出與素材索引。另用「素材與演出 → 作者備份」保存素材原檔。HTML 是可獨立開啟的完整遊戲。自動儲存只保留本瀏覽器最近一個專案。</p><div class="links">${btn('empty','新建空白專案')}${btn('sample','開啟範例')}</div>`)}
+function download(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');
+ link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function install(x){
+ upgrade(x);
+ if(JSON.stringify(x).length>40000000)throw Error('專案資料超出可載入範圍');
+ vInspect(x);if(!confirm('取代目前工作區？請先儲存需要保留的專案。'))return;
+ pop.close();for(const k of Object.keys(remembered))delete remembered[k];p=x;restore3(p);back=[];next=[];filter='';$('find').value='';tab='events';sel=x.events[0]?.nodes[0].id||'';draw();persist();
+}
+function upload(json,cb){
+ const el=$('upload');el.multiple=false;el.value='';el.accept=json?'.json,application/json':'image/png,image/jpeg,image/webp';
+ el.onchange=async()=>{const f=el.files[0];if(!f)return;
+ try{if(f.size>(json?48000000:4000000))throw Error(json?'專案超過 48 MB':'單張圖片上限 4 MB');
+ if(json)return install(JSON.parse((await f.text()).replace(/^\uFEFF/,'')));
+ const img=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('讀圖失敗'));r.readAsDataURL(f)});
+ if(!cleanRaster(img))throw Error('僅接受 PNG、JPEG、WebP');const pic=new Image();pic.src=img;await pic.decode();
+ if(JSON.stringify(p).length+img.length>14000000)throw Error('素材總量過大，請先縮小圖片。');
+ cb(img,f.name.replace(/\.[^.]+$/,''))}catch(e){err('無法載入。'+e.message)}};
+ el.click()
+}
+function testOptions(reset=true){
+ const e=current(),n=scene(),x=source();
+ if(check().some(a=>!a.warn))return inspect();
+ if(reset)sim={place:e?.place||(tab==='zones'?sel:tab==='shops'?more()?.place:'guild'),foe:p.foes[0].id,guard:0,finale:'空座之邀',mode:x?'original':e?'scene':category(tab)||actor()?'map':'full',event:e?.id,node:e?'ink:'+(n||e.nodes[0]).id:x?.id,at:e?.start||0,gold:18,job:'戰士',rules:[]};
+ const modes={...(x?{original:'直接從原作本幕開始'}:{}),...(e?{scene:'直接從本幕開始（略過入口條件）'}:{}),map:'從任一地點開始（檢查入口）',duel:'對戰演練 · 3 級',full:'從序章開始完整試玩'};
+ show('試玩條件',`<div class="note">試玩使用 v3.1 遊戲引擎，不會寫入正式遊戲進度。直接試幕與地圖模式使用測試數值。完整試玩從普通人開始。</div>${select(sim,'mode',modes,'起點')}${sim.mode==='full'?'':`<div class="fields">${select(sim,'at',times,'時間',null,true)}${select(sim,'job',Object.fromEntries(p.careers.map(j=>[j.name,j.name])),'職業')}</div>${sim.mode==='map'?select(sim,'place',names2(p,'zones'),'起始地點'):sim.mode==='duel'?select(sim,'foe',names2(p,'foes'),'敵人'):''}${sim.mode==='original'?testFields335():''}${input(sim,'gold','金幣','number')}<small>初始數值 · 關係、道具等設為指定數量，非增減</small><div>${rules('sim')}</div>`}${btn('run','開始試玩','','wide gold')}`)
+}
+async function run(){
+ if(!Number.isInteger(sim.gold)||sim.gold<0||sim.gold>9999||sim.rules.some(r=>!Number.isInteger(r.value)||Math.abs(r.value)>9999||!r.key))return err('請檢查銀幣與初始數值。');
+ const snapshot=clone(p),seed=clone(sim);const output=makeGame(snapshot,seed,await inline3(snapshot));
+ pop.className='playing';pop.innerHTML=`<div class="bar"><h3>試玩 · ${esc(p.title)}</h3><div class="links">${btn('again','調整條件')}${btn('run','重來')}${btn('close','回編輯器 ×')}</div></div><iframe title="遊戲試玩" sandbox="allow-scripts"></iframe>`;
+ pop.querySelector('iframe').srcdoc=output;
+}
+function editField(el){
+ const b=bindings[el.dataset.bind];if(!b)return;
+ const isSim=pop.contains(el),isSelect=el.tagName==='SELECT';
+ if(!isSim)checkpoint(isSelect?'':'field'+el.dataset.bind);
+ b.obj[b.k]=b.kind==='number'?Number(el.value):el.value;
+ b.after?.();
+ if(isSim){if(isSelect)testOptions(false);return}
+ keepPatch();dirty();if(isSelect)draw(true);else{refreshTree();preview()}
+}
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.id==='find'){filter=el.value.trim();refreshTree();return}
+ if(el.hasAttribute('data-bind'))editField(el)
+});
+function cloneEvent(e){
+ const a=clone(e),map={};a.id=id();a.title+='（副本）';
+ for(const n of a.nodes){const k=id();map[n.id]=k;n.id=k}
+ for(const n of a.nodes)for(const c of n.choices){c.to=map[c.to]||c.to;c.fail=map[c.fail]||c.fail}
+ return a
+}
+function action(cmd,key){
+ if(cmd==='upper338')return upperPanel338();if(cmd==='rules337')return rulesPanel337();if(cmd==='apply337')return saveRules337();if(editOriginal335(cmd,key))return;
+ if(cmd==='media')return openDesk(key);
+ if(cmd==='release'){if(check().some(m=>!m.warn))return inspect();return release3(false).catch(e=>err(e.message))}
+ if(cmd==='goIssue'){pop.close();cmd='worldGo'}if(studioAction(cmd,key))return;
+ const e=current(),n=scene(),a=actor(),x=source(),i=Number(key);
+ const [k,j]=key.split('|'),idx=Number(k),step=Number(j);
+ const name=(p.title.trim()||'維納斯之夢').replace(/[\\/:*?"<>|]/g,'_').slice(0,56);
+ const remove=(msg,cb)=>{if(confirm(msg))mutate(cb,false)};
+ switch(cmd){
+ case 'file':return fileMenu();
+ case 'rename':{const title=$('rename').value.trim();if(!title)return err('請填入名稱');pop.close();return mutate(()=>p.title=title)}
+ case 'undo':return travel(back,next);
+ case 'redo':return travel(next,back);
+ case 'import':return upload(true);
+ case 'empty':return install({format:'venus-studio-1',id:id(),title:'未命名企劃',actors:[],events:[makeEvent()],patches:[]});
+ case 'sample':return install(clone(kit.sample));
+ case 'save':persist();download(name+'_專案.json',JSON.stringify(p,null,2),'application/json');if(pop.open)pop.close();return say('已要求下載可編輯專案');
+
+ case 'issues':return inspect();
+ case 'locate':pop.close();return go(key);
+ case 'toPreview':return view.scrollIntoView({block:'start'});
+ case 'toWrite':return main.scrollIntoView({block:'start'});
+ case 'test':return testOptions();
+ case 'again':return testOptions(false);
+ case 'run':return run().catch(e=>err(e.message));
+ case 'help':return show('編輯手冊',`<h3>維納斯之夢 · v3.4.2</h3><p>「第一章規則」可調整六項初始值、人格門檻與 2d6 難度。原作有灶邊五幕與公會紅單。敵人設定可調整破勢上限。</p><p>在「原作進度」選 H1 至 H4、守夢階段、鐘內壁蝕痕或眾生選擇。再訪限第二日，未完成的社群兩條選項均為否。試玩後請到原作頁的「洗不掉的墨」「鐘口的白痕」「帳房」「第一盞燈」核對回響。</p><p>「素材與演出」可多選圖片、影片或音檔，替原作、事件與敵人編排鏡頭。記得按「套用本幕」。Ctrl+S 只保存專案與素材索引，移機用「作者備份」。</p><h3>測試路線</h3><p>先在大教堂答應守夜，第一日暮色到潮音渡口，打開同行邀請洛茵。她記得承諾時會有不同的回應。商店可買斷潮槳，接下「燈渡無名人」體驗戰鬥或交涉。</p><h3>世界資料</h3><p>左欄可新增地點、店家、物品、敵人與職業。每地一店。點地圖定位，事件設定指定地點。◇ 為原作固定資料，✦ 為新增資料。人物檔案下方設定行程與招募，記憶頁新增條目，再於劇情選項設立或清除。</p><h3>驗證與批次匯入</h3><p>「檢查」核對引用完整性，「自動測試」使用遊戲引擎抽查各幕、行程、交易與戰鬥。批次匯入可多選 JSON 專案或資料包，識別碼相同但內容不同時整批取消。要取代整個工作區請點專案名稱載入。</p><h3>先試一晚的夢</h3><p>範例中從「借一晚的夢」選擇接下委託，再替米洛守夜。回地圖前往渡鴉酒館，會看見「門響了兩次」。準備黑麥麵包能通往隱藏結局。</p>
+ <h3>寫一條新支線</h3><p>按「新增事件」設定地點與時間。點第一幕，輸入內文、人物與選項。用「接一幕」自動新增並連線。點事件標題檢查整條分支，也可把某幕往上移成入口。</p>
+ <h3>條件和後果</h3><p>各條件同時成立才顯示。選項結果填正數增加、負數扣除。銀幣、物品或時間不足時自動隱藏。時段從 0 至 5，入夜為 6。所有可用選項都消失時會提供結束事件的出口。附結果的選項每趟限用一次，避免循環領取。</p><p>在結果中設立劇情標記，例如「已答應守夜」，再到後續事件加入同名條件。檢定使用原作 D20、屬性修正、裝備與熟練。專精與職業仍依原遊戲規則。</p>
+ <h3>人物及原作</h3><p>自訂人物可匯入立繪與差分，關係範圍 −10 至 10。原作可設定條件版本、選項條件、附加結果及繼承分支。編排演出後請按「套用本幕」。原作試玩可直接選目前場景，切換身世、證物、戒心與章末結果。</p>
+ <h3>儲存與匯出</h3><p>點頂端專案名稱可新建、改名或匯入 JSON。Ctrl+S 儲存可編輯檔案，Ctrl+Z 復原。大量圖片可能超出瀏覽器容量，請以 JSON 備份。單圖上限 4 MB，建議先縮小。只匯入自己有權使用的素材。</p><p>匯出遊戲內含第六階段原型、劇情及圖片，無須連網。不同企劃版本的存檔各自獨立。試玩不保存進度。</p>`);
+ case 'tab':remembered[tab]=sel;tab=key;filter='';$('find').value='';sel=remembered[tab]||(category(key)?p[key][0]?.id:key==='events'?p.events[0]?.id:key==='actors'?p.actors[0]?.id:kit.catalog[0]?.id);return draw();
+ case 'go':if(category(tab)&&byId(p[tab],key))return studioAction('worldGo',tab+'|'+key);return go(key);
+ case 'focusChoice':return (x?main.querySelectorAll('label input')[i+3]:$('ch'+i))?.scrollIntoView({block:'center'});
+ case 'addEvent':case 'cloneEvent':{
+  const o=cmd==='addEvent'?makeEvent():cloneEvent(e);mutate(()=>{p.events.push(o);if(cmd==='cloneEvent')o.nodes.forEach((m,i)=>copyCue(e.nodes[i].id,m.id))});return go(o.id)}
+ case 'delEvent':return remove('刪除整條事件與所有場景？其他事件的引用需要重新指定。',()=>{for(const z of e.nodes)dropCue(z.id);p.events.splice(p.events.indexOf(e),1);sel=p.events[0]?.id||''});
+ case 'addNode':case 'cloneNode':case 'branch':{
+  if(cmd==='branch'&&e.nodes.some(m=>m.id===n.choices[i].to)&&!confirm('將這個選項改接到新場景？原場景會保留。'))return;
+  const m=cmd==='cloneNode'?clone(n):makeNode();m.id=id();
+  if(cmd==='cloneNode')m.title+='（副本）';else if(n){m.speaker=n.speaker;m.art=n.art;m.face=n.face;m.bg=n.bg}
+  mutate(()=>{if(cmd==='cloneNode')copyCue(n.id,m.id);e.nodes.push(m);if(cmd==='branch')n.choices[i].to=m.id});return go(m.id)}
+ case 'delNode':return remove('移除此幕？指向這一幕的選項會標記為待修正。',()=>{dropCue(n.id);e.nodes.splice(e.nodes.indexOf(n),1);for(const m of e.nodes)for(const c of m.choices){if(c.to===sel)c.to='';if(c.fail===sel)c.fail=''}sel=e.id});
+ case 'moveNode':case 'swap':{const arr=cmd==='swap'?n.choices:e.nodes;return mutate(()=>[arr[idx],arr[idx+step]]=[arr[idx+step],arr[idx]])}
+ case 'addChoice':mutate(()=>n.choices.push(choice()));return $('ch'+(n.choices.length-1)).scrollIntoView({block:'center'});
+ case 'delChoice':return mutate(()=>n.choices.splice(i,1));
+ case 'cloneChoice':return mutate(()=>n.choices.splice(i+1,0,clone(n.choices[i])));
+ case 'addRule':case 'rmRule':{
+  const change=()=>cmd==='addRule'?getList(k).push(newRule()):getList(k).splice(step,1);
+  if(k==='sim'){change();return testOptions(false)}
+  if(k.includes(':orig:'))return mutate(()=>{change();keepPatch()});
+  return mutate(change)}
+ case 'addActor':{
+  const b={id:id(),name:'新人物',bio:'',base:'clerk',faces:[]};
+  mutate(()=>p.actors.push(addProfile(b)));return go(b.id)}
+ case 'delActor':return remove('刪除人物？相關條件需重新指定。',()=>{p.actors.splice(p.actors.indexOf(a),1);sel=p.actors[0]?.id||''});
+ case 'face':return upload(false,(img,name)=>mutate(()=>a.faces.push({id:id(),name,img})));
+ case 'delFace':return mutate(()=>a.faces.splice(i,1));
+ case 'bg':return upload(false,img=>mutate(()=>n.bg=img));
+ case 'noBg':return mutate(()=>n.bg='');
+ case 'copyOriginal':if(!patchDraft.text||confirm('以原文替換改寫？'))mutate(()=>{patchDraft.text=x.text;keepPatch()});return;
+ case 'resetPatch':return remove('移除此段所有改寫？',()=>p.patches=p.patches.filter(v=>v.id!==sel));
+ case 'close':pop.close();return;
+ }
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-do]');if(t&&!t.disabled)try{action(t.dataset.do,t.dataset.id||'')}catch(ex){err(ex.message);console.error(ex)}});
+pop.addEventListener('close',()=>{pop.innerHTML='';pop.className='';lastEdit=''});
+document.addEventListener('keydown',e=>{
+ if(desk3().open||pop.open||!(e.ctrlKey||e.metaKey))return;
+ if(e.isComposing)return;const k=e.key.toLowerCase();if(k==='s'||k==='z'||k==='y'){e.preventDefault();action(k==='s'?'save':k==='y'||e.shiftKey?'redo':'undo','')}
+});
+function imageUrl(data){
+ const bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0));
+ return 'url('+URL.createObjectURL(new Blob([bytes],{type:'image/png'}))+')'
+}
+for(const [k,img] of Object.entries(kit.pics.cast))document.documentElement.style.setProperty('--look-'+k,imageUrl(img));
+document.documentElement.style.setProperty('--sprite',imageUrl(kit.pics.sprites));
+document.documentElement.style.setProperty('--atlas',imageUrl(kit.pics.atlas));
+restore3(p);draw();$('saved').textContent=loadError?'無法讀取草稿 · 請使用 JSON':p.id==='tideStudio'?'範例專案 · 本機編輯':'本機草稿';
+</script></body></html>

@@ -1,0 +1,47 @@
+dialog.ivScreen,dialog.ivDesk{background:#151013;color:#f8ecda;padding:0;border:1px solid #8d694a;border-radius:5px;max-height:99dvh;max-width:99vw;box-shadow:0 20px 120px #0009;letter-spacing:.03em;margin:auto;position:fixed;inset:0;font:15px/1.5 "Noto Serif CJK TC","PMingLiU",serif;color-scheme:dark}
+.ivScreen::backdrop,.ivDesk::backdrop{background:#090608f7}
+dialog.ivScreen{width:min(1130px,98vw,calc((100dvh - 150px)*1.7778));min-width:min(98vw,450px)}
+.ivScreen *,.ivDesk *{box-sizing:border-box}
+.ivScreen [hidden]{display:none!important}
+.ivLine,.ivControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#1c1517}
+.ivLine span,.ivDesk h2,.ivAnswer small{color:#e2b775}
+.ivLine strong{font-size:16px;letter-spacing:.2em;margin-right:auto}
+.ivScreen button,.ivDesk button,.ivGate button{display:inline-block;width:auto;background:#2b1f20;border:1px solid #674a39;color:#f2dbbd;font:inherit;cursor:pointer;border-radius:3px;padding:6px 13px;line-height:1.4;box-shadow:none}
+.ivScreen button:hover,.ivDesk button:hover,.ivGate button:hover,.ivScreen button:focus-visible{border-color:#eab56a;color:white;background:#50282a}
+.ivPicture{position:relative}
+.ivScreen canvas,.ivDesk canvas{display:block;max-width:none;width:100%;aspect-ratio:16/9;height:auto;background:#0e090b}
+.ivCaption{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+.ivAnswer{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;flex-direction:column;justify-content:safe center;gap:10px;padding:12px;background:linear-gradient(#120a0deb,#1c0f13ee)}
+.ivAnswer p,.ivAnswer h2{white-space:pre-wrap;color:#fff0d8;max-width:33em;line-height:1.85;font-size:clamp(16px,1.5vw,22px);margin:7px 0}
+.ivAnswer button{width:min(420px,94%);font-size:16px;padding:11px}
+.ivControls input{flex:0 0 100%;margin:0;padding:0;accent-color:#d49b51;height:12px}
+.ivControls span{margin-right:auto;color:#ffdea7;font:14px monospace}
+.ivControls button{font-size:14px}
+@media(max-width:690px),(max-height:510px){.ivLine,.ivControls{gap:4px;padding:5px}.ivScreen button{font-size:13px;padding:5px 7px}.ivLine span{font-size:13px}.ivControls span{font-size:11px}.ivScreen .ivAnswer{gap:5px}.ivAnswer p{font-size:14px}.ivAnswer h2{font-size:16px;margin:0}}
+/* Keep the stage adjacent to the responses, including on small viewports. */
+dialog.ivScreen.ivDecision{width:min(1240px,96vw);max-height:96dvh;overflow:auto}
+.ivDecision .ivPicture{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(330px,1fr);align-items:center;background:#0d090b}
+.ivDecision .ivPicture canvas{cursor:default;min-width:0}
+.ivDecision .ivAnswer{position:static;align-self:stretch;background:linear-gradient(110deg,#2c1c20,#181215);border-left:1px solid #795437;max-height:calc(96dvh - 62px);align-items:stretch;padding:clamp(14px,1.8vw,28px);gap:10px;scrollbar-color:#936d55 #1c1417}
+.ivDecision .ivAnswer h2{margin:0 0 5px;letter-spacing:.09em;font-size:21px}
+.ivDecision .ivAnswer small{letter-spacing:.12em}
+.ivDecision .ivAnswer p{font-size:clamp(15px,1.3vw,18px);margin:0 0 6px;line-height:1.75}
+.ivDecision .ivAnswer button{width:100%;text-align:left;font-size:16px;line-height:1.6;padding:10px 13px;color:#f3dfc6}
+.ivDecision .ivAnswer button:hover{background:#563037}
+.ivDecision .ivAnswer button:focus:not(:focus-visible){outline:none}
+@media(max-width:760px) and (min-height:521px),(max-width:579px){
+ dialog.ivScreen.ivDecision{width:min(96vw,650px)}
+ .ivDecision .ivPicture{display:flex;flex-direction:column;max-height:calc(95dvh - 58px)}
+ .ivDecision .ivPicture canvas{max-height:39dvh;flex:none;object-fit:contain}
+ .ivDecision .ivAnswer{min-height:0;flex:auto;border-left:0;border-top:1px solid #795437;gap:6px;padding:12px}
+ .ivDecision .ivAnswer button{font-size:15px;padding:8px 10px;min-height:40px;flex-shrink:0}
+ .ivDecision .ivAnswer h2{font-size:17px}
+ .ivDecision .ivAnswer p{font-size:15px;line-height:1.65}
+}
+@media(min-width:580px) and (max-height:520px){
+ .ivDecision .ivPicture{grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr)}
+ .ivDecision .ivPicture canvas{max-height:calc(95dvh - 58px);object-fit:contain}
+ .ivDecision .ivAnswer{padding:10px;gap:5px;max-height:calc(95dvh - 58px)}
+ .ivDecision .ivAnswer button{font-size:14px;padding:6px 8px}
+ .ivDecision .ivAnswer h2{font-size:16px;margin:0}
+}

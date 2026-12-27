@@ -1,0 +1,24 @@
+# Rebuilt from Source
+/App/
+/Examples/
+/Source/obj/
+/Source/sandbox/
+/Source/game
+/Source/ed
+/Source/cinema/renders/
+
+# Local player data and editor backups
+/Project/saves.json
+/Project/previous.json
+/Project/*.tmp
+~$*
+*.bak
+*.zip
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+__pycache__/

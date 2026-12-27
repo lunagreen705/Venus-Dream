@@ -1,0 +1,608 @@
+{
+  "mem": [
+    {
+      "key": "snowDoor",
+      "h": {
+        "rel": 4,
+        "fai": -2
+      },
+      "trait": "connection",
+      "node": "road",
+      "echo": "門裡有人問：「你不怕嗎？」\n雪夜的鄰居站在門外，雪一點一點落滿他的肩。他等著你認出他來，等得比你想的還久。\n你把手從門閂上放下來。「怕。你慢慢開，我在這裡等。」",
+      "name": "雪夜開門",
+      "answer": "我替鄰居開了門。三天前，我才替他抬過棺。",
+      "effect": "人際 +4　信仰 −2　牽掛 +1"
+    },
+    {
+      "key": "inkLine",
+      "h": {
+        "pol": 5,
+        "eth": -2
+      },
+      "trait": "power",
+      "node": "side",
+      "echo": "你用指尖順著墨線走了一遍，才回去看那個姓。隔了這麼多年，你還認得一筆劃掉一個人的手勢。",
+      "name": "名冊上的墨線",
+      "answer": "我在城門抄名冊。照長官的意思，把回來的人又劃掉了一次。",
+      "effect": "政治 +5　人倫 −2　權力 +1"
+    },
+    {
+      "key": "cabinLatch",
+      "h": {
+        "fai": 2,
+        "rel": -3
+      },
+      "trait": "detached",
+      "node": "ink:night",
+      "echo": "你的手摸上門閂。木頭和山屋裡的一樣涼。\n這一次你先蹲下來，問米洛：「你想開門嗎？」",
+      "name": "山屋的門閂",
+      "answer": "我獨自住在山裡，只聽過傳聞。那年我夜夜閂門禱告。",
+      "effect": "信仰 +2　人際 −3　疏離 +1"
+    },
+    {
+      "key": "thanksOnly",
+      "h": {
+        "fai": 2,
+        "des": -2
+      },
+      "trait": "faith",
+      "node": "lucien2",
+      "echo": "熄燈的鐘響了。路西恩還在等你把願望說完。那年她伏在桌上睡著時也是這樣。\n你已經道過謝，卻不知怎麼讓他明白，禱告到這裡就結束了。",
+      "name": "沒有願望的禱告",
+      "answer": "她吃到一半睡著了。那晚我第一次向神明道謝，什麼也沒求。",
+      "effect": "信仰 +2　慾望 −2　虔信 +1"
+    },
+    {
+      "key": "warmBowl",
+      "h": {
+        "eth": 3,
+        "des": -2
+      },
+      "trait": "boundary",
+      "node": "lastDream",
+      "echo": "你記起灶膛裡的炭火，把熱的那只杯子留在原處，往旁邊坐了些。她要不要回來，讓她自己挑。",
+      "name": "灶邊的溫粥",
+      "answer": "她說想獨自看雪。我回屋添了炭，讓她的粥一直溫著。",
+      "effect": "人倫 +3　慾望 −2　界線 +1"
+    },
+    {
+      "key": "lastGrain",
+      "h": {
+        "des": 3
+      },
+      "trait": "hunger",
+      "node": "lastDream",
+      "echo": "她把那碗粥推回你面前。「這回你慢慢吃。」\n你先把勺子交給她。她用勺尖撥開一粒米。「一。」",
+      "name": "最後一粒米",
+      "answer": "她說吃完就得醒了。那碗粥，我一粒米一粒米地吃。",
+      "effect": "慾望 +3　追尋 +1"
+    },
+    {
+      "key": "petition",
+      "h": {
+        "pol": 4,
+        "rep": 1
+      },
+      "trait": "power",
+      "node": "return",
+      "echo": "你替人寫過許多「懇請」。這回筆尖在那兩個字上停了停。你換了一行，寫下「我看見」。",
+      "name": "代寫陳情",
+      "answer": "替人寫陳情書。我知道哪扇門該敲，哪扇門得先塞錢。",
+      "effect": "政治 +4　名聲 +1　權力 +1"
+    },
+    {
+      "key": "courierPast",
+      "h": {
+        "rep": 2,
+        "rel": -3
+      },
+      "trait": "detached",
+      "node": "guild2",
+      "echo": "書記順手遞給你一封退信，問你認不認得這條巷子。你補上巷口染坊的位置。\n「這家人還好嗎？」\n送了六年信，你記得每一扇門。直到這時才發現，自己從沒走進過那座院子。",
+      "name": "獨行信差",
+      "answer": "替人送信。我從不拆信，也從不留下來吃飯。",
+      "effect": "名聲 +2　人際 −3　疏離 +1"
+    },
+    {
+      "key": "dreamWatch",
+      "h": {
+        "rel": 4,
+        "eth": 2
+      },
+      "trait": "connection",
+      "node": "ink:key",
+      "echo": "洛茵遞來信封。你先問：「這戶人家清晨會有人回來嗎？」\n守夢六年，最費時間的總是收拾那雙多擺出來的筷子。",
+      "name": "守夢六年",
+      "answer": "替人守夢。後來那些人家吃飯，總會替我多擺一雙筷子。",
+      "effect": "人際 +4　人倫 +2　牽掛 +1"
+    }
+  ],
+  "flags": {
+    "snowDoor": "身世・雪夜開門",
+    "seen_snowDoor": "回憶・雪夜開門",
+    "inkLine": "身世・名冊上的墨線",
+    "seen_inkLine": "回憶・名冊上的墨線",
+    "cabinLatch": "身世・山屋的門閂",
+    "seen_cabinLatch": "回憶・山屋的門閂",
+    "thanksOnly": "身世・沒有願望的禱告",
+    "seen_thanksOnly": "回憶・沒有願望的禱告",
+    "warmBowl": "身世・灶邊的溫粥",
+    "seen_warmBowl": "回憶・灶邊的溫粥",
+    "lastGrain": "身世・最後一粒米",
+    "seen_lastGrain": "回憶・最後一粒米",
+    "petition": "身世・代寫陳情",
+    "seen_petition": "回憶・代寫陳情",
+    "courierPast": "身世・獨行信差",
+    "seen_courierPast": "回憶・獨行信差",
+    "dreamWatch": "身世・守夢六年",
+    "seen_dreamWatch": "回憶・守夢六年",
+    "prayerRead": "讀過禱文",
+    "prayerGiven": "已交出禱文",
+    "portraitExamined": "驗畫成功，有速寫",
+    "portraitMemory": "只記得畫框",
+    "coin": "持有無面銅幣",
+    "ledger": "帶走名冊",
+    "inkCopy": "持有姓名副本",
+    "writ": "討伐令底稿",
+    "rubbing": "封蠟拓片",
+    "notice": "留下啟事",
+    "letter": "給鄰居留信",
+    "savings": "帶上積蓄",
+    "keptBell": "持有黃銅鐘",
+    "rescued": "見過兄弟重逢",
+    "sawAltar": "看見擦石座",
+    "sawBreach": "目睹破門",
+    "sawPrint": "見過血手印",
+    "missing": "守鐘人下落不明",
+    "published": "公開署名",
+    "sealed": "已封存",
+    "concealed": "只報結案",
+    "anonymous": "匿名",
+    "sharedRain": "分享雨天",
+    "soldRain": "賣掉雨天",
+    "pennyCase": "接受追討委託",
+    "pennyFile": "正式立案",
+    "pennyKitchen": "廚房帶話",
+    "pennyPaid": "替哥哥清帳",
+    "pennyPen": "放回羽毛筆",
+    "pennyDue": "約定翌晨還鐘",
+    "pennyRefused": "另案追鐘",
+    "pennySigned": "本人簽回",
+    "bellReturned": "已還鐘",
+    "pennyClosed": "追討後日談完成",
+    "endSeat": "空座之邀",
+    "endPilgrim": "未完成的朝聖",
+    "endAwake": "醒來的人",
+    "endGaze": "反轉的注視",
+    "prayer": "持有私禱原件",
+    "deposited": "尋親副本已交存",
+    "matched": "已對照鐘譜",
+    "audited": "稽核封存",
+    "referral": "街坊作保",
+    "family": "已向哥哥帶話",
+    "promise": "答應歸還黃銅鐘",
+    "bellLeft": "黃銅鐘留在原處",
+    "spared": "未傷害守鐘人",
+    "pact": "與守鐘人約定身分",
+    "pennySkipped": "未接追討委託",
+    "portraitChanged": "察覺畫中變化",
+    "pennyOffered": "弟弟到過櫃檯",
+    "Elinor_WitnessVoid": "H1｜簽名且未只報結案",
+    "Philo_Neologism": "H2｜搶救末頁或保住署名",
+    "Vera_SelfSave": "H3｜出賣線人，薇拉割帳",
+    "Lucien_ForeheadTestimony": "H2｜託管私禱且未先拔劍",
+    "Loin_PrepaidDeath": "H4｜退信或缺席守夢",
+    "miloAccepted": "守夢｜已答應代守",
+    "miloReturned": "守夢｜退回信封",
+    "miloMet": "守夢｜已見米洛",
+    "miloKept": "守夢｜陪完這一夜",
+    "miloShared": "守夢｜女子分了三份麵包",
+    "sawShoes": "渡口｜洛茵已看鞋",
+    "palmSeen": "守夢｜親見掌心墨疤",
+    "watchTold": "守夢｜聽過老嫗故事",
+    "ashesSeen": "薇拉｜查過焚帳閣樓",
+    "bellLime": "C4｜親見銅鐘蝕痕",
+    "canvasSeal": "畫布｜親見封存徽記",
+    "Elinor_Signed": "軍法｜曾簽傷亡表",
+    "Philo_NameLost": "譯社｜賣掉署名",
+    "Lucien_Transferred": "教廷｜上繳私禱",
+    "NightMarket_Passage": "無籍夜集｜紅線與門牌",
+    "Philo_ClayEvidence": "洗名｜新詞與陶偶辭呈",
+    "Giant_BorderRecord": "霜橋｜石匠證言",
+    "Clay_Resignation": "陶偶｜寄往北境",
+    "street_human_a": "眾生｜人類・替家屬申請覆核，讓他自己出庭",
+    "street_human_b": "眾生｜人類・照陣亡名冊銷戶，將遺餉送入救濟箱",
+    "street_elf_a": "眾生｜精靈・交還譯社，請他們當面譯給家屬",
+    "street_elf_b": "眾生｜精靈・交給教廷，依遺囑焚毀原件",
+    "street_demon_a": "眾生｜魔族・接好紅線，帶她去找北境接應人",
+    "street_demon_b": "眾生｜魔族・收走紅線，交給王國查驗來歷",
+    "street_dwarf_a": "眾生｜矮人・讓工坊留存樣靴，請公會追查貨源",
+    "street_dwarf_b": "眾生｜矮人・交還軍需處，領取封存費",
+    "street_beast_a": "眾生｜獸人・請車隊作證，在戶籍寫下自由出生",
+    "street_beast_b": "眾生｜獸人・替他付清名義上的贖金，讓商隊先走",
+    "street_gob_a": "眾生｜哥布林・替他把門牌釘回石墩",
+    "street_gob_b": "眾生｜哥布林・把門牌上繳，供巡隊清點住戶",
+    "street_dragon_a": "眾生｜龍族・替她向公會續登債權",
+    "street_dragon_b": "眾生｜龍族・替王室買斷帳頁，註銷舊債",
+    "street_fae_a": "眾生｜妖精・賣給她那個下雨的下午",
+    "street_fae_b": "眾生｜妖精・扣下糖紙，請神官解除記憶契約",
+    "street_giant_a": "眾生｜巨人・替石匠錄下他的證詞",
+    "street_giant_b": "眾生｜巨人・交還王室測繪官，沿用舊界",
+    "street_sea_a": "眾生｜海族・讓公會先賠房屋，再准打撈",
+    "street_sea_b": "眾生｜海族・先打撈王國的冬糧",
+    "street_blood_a": "眾生｜血族・請施濟所先供餐，明日再簽",
+    "street_blood_b": "眾生｜血族・依照商契當場見證，讓雙方取酬",
+    "street_dead_a": "眾生｜亡者・請修女在親友席添一把椅子",
+    "street_dead_b": "眾生｜亡者・將歸還者的行蹤報給巡隊",
+    "street_made_a": "眾生｜人造生命・把她的辭呈寄往北境庇護站",
+    "street_made_b": "眾生｜人造生命・把刻字拓下來，交給製作者研究",
+    "boatAsked": "阿渡｜聽過小名的用意",
+    "warmed337": "溫粥・添柴",
+    "coals337": "溫粥・撥炭",
+    "spoon337": "溫粥・木勺",
+    "cloth337": "溫粥・舊布",
+    "salt337": "溫粥・並坐",
+    "lucienBreak": "路西恩・決裂",
+    "order_forgery": "手記・軍令篡改",
+    "forged_manuscript": "手記・洗名偽造",
+    "prayer_forgery": "手記・改禱滅口",
+    "time_rift": "手記・時間裂縫",
+    "teaLorin": "洛茵・薑糖茶",
+    "redClosed": "公會・礦坑結案",
+    "Encounter_bellkeeper_Subdue": "bellkeeper・壓服",
+    "Encounter_bellkeeper_Kill": "bellkeeper・格殺",
+    "Encounter_bellkeeper_Negotiated": "bellkeeper・交涉",
+    "Encounter_ferryman_Subdue": "ferryman・壓服",
+    "Encounter_ferryman_Kill": "ferryman・格殺",
+    "Encounter_ferryman_Negotiated": "ferryman・交涉",
+    "Encounter_patrol_Subdue": "patrol・壓服",
+    "Encounter_patrol_Kill": "patrol・格殺",
+    "Encounter_patrol_Negotiated": "patrol・交涉",
+    "Encounter_drill_Subdue": "drill・壓服",
+    "Encounter_drill_Kill": "drill・格殺",
+    "Encounter_drill_Negotiated": "drill・交涉",
+    "Encounter_siege_Subdue": "siege・壓服",
+    "Encounter_siege_Kill": "siege・格殺",
+    "Encounter_siege_Negotiated": "siege・交涉",
+    "Encounter_red_Subdue": "red・壓服",
+    "Encounter_red_Kill": "red・格殺",
+    "Encounter_red_Negotiated": "red・交涉",
+    "C3_ClaimRenewed": "赤鱗旅舍｜公會續登債權",
+    "C3_ClaimReceipt": "赤鱗旅舍｜持有債權收執聯",
+    "C3_ClaimBoughtOut": "赤鱗旅舍｜王室買斷舊債"
+  },
+  "add": [
+    "past1",
+    "past2",
+    "past3",
+    "portraitSketch",
+    "pennyDesk",
+    "pennyTell",
+    "pennyWrite",
+    "pennyReply",
+    "pennyBridge",
+    "pennyBell",
+    "end",
+    "palm336",
+    "lime336",
+    "ash336",
+    "vowEcho336",
+    "boat336",
+    "fire337",
+    "bowl337",
+    "spoon337",
+    "cloth337",
+    "salt337",
+    "redNotice337"
+  ],
+  "routes": {
+    "road": [
+      "side",
+      "altar"
+    ],
+    "roadFail": [
+      "side",
+      "altar"
+    ],
+    "altar": [
+      "bargain",
+      "anger",
+      "battle"
+    ],
+    "anger": [
+      "bargain",
+      "battle"
+    ],
+    "symbol": [
+      "bargain",
+      "anger"
+    ],
+    "portraitReveal": [
+      "bargain",
+      "anger"
+    ],
+    "portraitSketch": [
+      "bargain",
+      "anger"
+    ],
+    "breach": [
+      "battle",
+      "bargain"
+    ],
+    "cordon": [
+      "road",
+      "side",
+      "breach"
+    ],
+    "side": [
+      "altar",
+      "bargain"
+    ]
+  },
+  "rules337": {
+    "base": {
+      "pol": 15,
+      "des": 70,
+      "rep": 5,
+      "rel": 35,
+      "fai": 72,
+      "eth": 55
+    },
+    "gates": {
+      "power": 24,
+      "boundary": 60,
+      "detached": 33,
+      "connection": 43,
+      "hunger": 73,
+      "faith": 74,
+      "merchant": 74,
+      "loft": 75
+    },
+    "dc": {
+      "orders": 9,
+      "cordon": 9,
+      "merchant": 9,
+      "road": 9,
+      "altar": 10,
+      "anger": 9,
+      "ferry": 7,
+      "ink:shore": 8,
+      "ink:sister": 8
+    },
+    "shortSites": [
+      "case_",
+      "ferry",
+      "merchant",
+      "redNotice337"
+    ],
+    "difficulty": "iron_blood"
+  },
+  "finish337": {
+    "id": "battleWin",
+    "title": "西郊・收刀以前",
+    "speaker": "敘事",
+    "text": "短杖落在石階上。守鐘人的手還握著一根繫鐘的線。刀鋒正抵住他喉前的衣領。",
+    "art": "chapel",
+    "voice": "",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "labels": [
+      "刀背壓服，收劍給他清水。",
+      "順勢格殺，奪走骨血小鐘。"
+    ]
+  },
+  "cards337": {
+    "ELN": [
+      [
+        "ELN_01",
+        "「白銀騎士團艾莉諾。出身不必寫進公文，只要記得我是負責把這支隊伍活著帶回城門的人。」"
+      ],
+      [
+        "ELN_02",
+        "「我進騎士團那年也信過榮譽。後來發現榮譽很輕，一紙除籍公文就壓得死人。」"
+      ],
+      [
+        "ELN_03",
+        "「脫甲罵兩句腐敗很容易。可我走了，這三十個孩子的命交給誰？」"
+      ],
+      [
+        "ELN_04",
+        "「克勞斯大人是霜血老將，手段狠是為了止損……只是這道軍令，連法官印信都沒過。」"
+      ],
+      [
+        "ELN_05",
+        "「先簽我的名字，是因為這條規矩本就該由帶隊的人扛。你不必懂上面的紅蠟有多重。」"
+      ],
+      [
+        "ELN_06",
+        "「那年冬天的雪特別髒，洗不掉。舊傷而已，天冷時左手舉盾會慢半拍。」"
+      ],
+      [
+        "ELN_07",
+        "「我們練了三年劍術，最後害死新兵的卻是一雙不防水的靴子。」"
+      ],
+      [
+        "ELN_08",
+        "「如果先王真割指立過這條約……那我們今天提劍進西郊，就是在背叛自己宣過誓的旗。」"
+      ],
+      [
+        "ELN_09",
+        "「後窗那邊風大，我只是派人防塌牆……至於寫史，我大概連墨水都買不起。」"
+      ],
+      [
+        "ELN_10",
+        "「連名字和長相都說不清，你要怎麼找？……好吧，至少你沒騙我說她是某位貴族千金。」"
+      ]
+    ],
+    "PHL": [
+      [
+        "PHL_01",
+        "「七曜學會菲洛。別問精靈年紀，問了你會發現你曾祖父讀的啟蒙書裡有我寫的錯字。」"
+      ],
+      [
+        "PHL_02",
+        "「交換情報只看等價秘密，不收廉價感嘆。這根杖偶爾也用來量誰在撒謊。」"
+      ],
+      [
+        "PHL_03",
+        "「活到親眼看見自己的文章被當成古代佚名文獻，比變老還讓人反胃。要偷火，總得先待在爐子旁。」"
+      ],
+      [
+        "PHL_04",
+        "「擦掉我名字的人用的還是學會專配藥水。哪怕他自以為在替人類找活路，洗白歷史的人最後只會造出另一尊怪物。」"
+      ],
+      [
+        "PHL_05",
+        "「封蠟封得住木門，封不住頁背反字。長老把三百年當昨天，對人類卻是十代人的命。」"
+      ],
+      [
+        "PHL_06",
+        "「那年沒什麼天譴，只有穿長袍的瘋子在地底敲出了不該響的東西。手上的藥疤，比黑陶缸裡的古人輕多了。」"
+      ],
+      [
+        "PHL_07",
+        "「如果十年前我早一個月去西郊，那口鐘也許不會塌得這麼安靜。跟短命種交朋友太虧本了。」"
+      ],
+      [
+        "PHL_08",
+        "「少了那一拍是敲鐘人在等回答。別急著喊神蹟，先問它為什麼非要你報全名、按血指印才應聲。」"
+      ],
+      [
+        "PHL_09",
+        "「偽造古書最容易露餡的，是偽造者以為語言跟石頭一樣不會長大。」"
+      ],
+      [
+        "PHL_10",
+        "「兩個不相識的人夢見同一片黑海，叫闖進同一個房間。別讓學會的人知道你做過這種夢。」"
+      ]
+    ],
+    "VER": [
+      [
+        "VER_01",
+        "「叫我薇拉就行。在這條街上，報真名的人不是太傻，就是已經準備好讓人刻墓碑了。」"
+      ],
+      [
+        "VER_02",
+        "「這枚銅幣買不了酒，但能分辨誰會買刀、誰會被賣刀的人騙。酒涼了就難喝了。」"
+      ],
+      [
+        "VER_03",
+        "「騎士團上月查封我酒館，這月又得來買風聲。先保命再算帳，這叫常識。」"
+      ],
+      [
+        "VER_04",
+        "「當年運糧去北邊只是因為金子夠多——至於長角的認這筆債，至少比南方除籍公文講信用。」"
+      ],
+      [
+        "VER_05",
+        "「大組織錢斷了就翻臉；橋下那群沒門牌的人，只記誰從沒出賣過他們住哪裡。」"
+      ],
+      [
+        "VER_06",
+        "「先喝你杯裡的酒？一來替你試毒，二來我聞見冷湯腥味就犯噁心。」"
+      ],
+      [
+        "VER_07",
+        "「壓畫賣鹽的那傢伙沾著教會封存庫的冷蠟味。閣樓沒藏夠火油和路費，在王都怎麼睡得著？」"
+      ],
+      [
+        "VER_08",
+        "「名字給官府抽稅、給教會收屍、給妖精換童年。沒臉的女人最安全——你是買刀的，還是被騙的？」"
+      ],
+      [
+        "VER_09",
+        "「哪有什麼密道？只是酒館底下的鼠洞挖得比騎士團的馬蹄寬了一點。」"
+      ],
+      [
+        "VER_10",
+        "「你一直望著門，像在等一個不會推門的人。不肯說她在哪，總該說得出她叫什麼吧？」"
+      ]
+    ],
+    "LUC": [
+      [
+        "LUC_01",
+        "「大教堂施濟所的路西恩。藥箱裡不問來歷也不問陣營，只要還在流血，就得先止住再說。」"
+      ],
+      [
+        "LUC_02",
+        "「我仍相信慈悲，只是越來越不確定，坐在高處審判我們的究竟是不是我們祈禱的那一位。」"
+      ],
+      [
+        "LUC_03",
+        "「大教堂所有蠟燭都剪成一樣高，唯有最矮那根還在燒。大審判長怕死人毀掉活人，可若為了安全把門全釘死，活著又剩什麼？」"
+      ],
+      [
+        "LUC_04",
+        "「把『別來』改成『降臨』，就像把救命的門閂拆掉拿去當柴燒。」"
+      ],
+      [
+        "LUC_05",
+        "「傷口流出的血都是紅的，教義書裡沒哪一條准許我在人快死時先翻他的戶籍簿。」"
+      ],
+      [
+        "LUC_06",
+        "「那年我唸過幾百次安魂詞，沒一句送他們安息。西郊那股石灰味……十年了還沒散乾淨。」"
+      ],
+      [
+        "LUC_07",
+        "「有些愛太重，硬拉回活人骨頭裡痛苦的是兩個人。睡前背一遍名字，只要我明天還背得出，他們就不算白活。」"
+      ],
+      [
+        "LUC_08",
+        "「禮拜堂以前有位死活不肯當聖徒的女子，她是整座教堂唯一清醒的人。一個快死的人，為什麼求神別來？」"
+      ],
+      [
+        "LUC_09",
+        "「洛茵姊妹只是來借燈油。紙可以燒、蠟可以封，只要活人腦子裡留著原句，總會撞見另一份沒被洗白的抄本。」"
+      ],
+      [
+        "LUC_10",
+        "「如果你已經道謝完了，什麼也沒求——那其實已經是整座教堂裡最難得的一次禱告了。」"
+      ]
+    ],
+    "LOI": [
+      [
+        "LOI_01",
+        "「大教堂側廊的洛茵。不是有頭銜的聖職人員，只是收兩枚銀幣、替沒人等的人坐到天明。」"
+      ],
+      [
+        "LOI_02",
+        "「這把鑰匙開不了鎖，可拿在手裡，門外的人就知道屋裡有人醒著。一晚兩枚銀幣買燈油，絕不接親屬的班。」"
+      ],
+      [
+        "LOI_03",
+        "「免費的承諾最容易被大事擠掉。我一人一夜只有一雙手——若你今晚有更急的案子，我不會怪你，只是那扇門就真的沒人開了。」"
+      ],
+      [
+        "LOI_04",
+        "「主教們不喜歡我掌心沒繳洗禮稅的名字。公會渡夢人能照路，可誰說能替陌生人接引一定在騙人。」"
+      ],
+      [
+        "LOI_05",
+        "「排在前面的人也是拿活命錢換一晚安穩。您的金幣很重，但我手心寫不下第二個名字。」"
+      ],
+      [
+        "LOI_06",
+        "「那年冬天我學會了一件事——就算把門開到最大，一個人一夜也只能拉住一雙手。」"
+      ],
+      [
+        "LOI_07",
+        "「她走時嘴角是笑的……只是天亮我跑回酒館，門檻已沒人了。死者最後那點暖意不是拿來賣錢的。」"
+      ],
+      [
+        "LOI_08",
+        "「彼方哪有回程票呢。巡守大概只是不忍心讓怕黑的孩子，連回頭看的念想都沒有。」"
+      ],
+      [
+        "LOI_09",
+        "「這孩子懂事得讓人心疼，把筆給我。至於阿渡屋裡那位姑娘——有時候卡在門外，比喊錯一次永別好受。」"
+      ],
+      [
+        "LOI_10",
+        "「米洛說門外的姊姊手很涼，卻把麵包分得很勻……你遇見的那位女子，是不是也在怕黑？」"
+      ]
+    ]
+  }
+}

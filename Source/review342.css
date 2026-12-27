@@ -1,0 +1,7 @@
+header .tools{flex-wrap:wrap;justify-content:flex-end;gap:5px}
+header .tools button{padding-inline:9px;min-height:30px}
+header .project{min-width:104px}
+@media(max-width:1650px){body>header{height:auto;min-height:86px;padding:8px 15px;gap:11px}body>header .tools{max-width:75%;gap:4px;min-width:0}body>header .tools button{padding:6px 9px}body>.desk{height:calc(100dvh - 95px)}}
+@media(max-width:1150px){body>header .tools{max-width:100%;justify-content:flex-start}body>header .project{min-width:118px}body>.desk{height:auto}}
+dialog.playing:has(iframe[title="美術總覽"]) .bar{display:flex;justify-content:space-between;gap:12px}
+dialog.playing:has(iframe[title="美術總覽"]) h3{margin:0;font-size:16px}
