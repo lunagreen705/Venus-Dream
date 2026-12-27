@@ -1,7 +1,6 @@
 // Windows x64 local desktop host. All paths below are relative to the EXE.
 typedef unsigned int U;typedef unsigned long long Z;typedef unsigned short W;
 typedef void* H;
-#ifdef _WIN32
 extern U GetModuleFileNameW(H,W*,U),GetFileAttributesW(const W*),ExpandEnvironmentStringsW(const W*,W*,U),GetLastError(void);
 extern int SetCurrentDirectoryW(W*),MessageBoxW(H,const W*,const W*,U),BCryptGenRandom(H,void*,U,U);
 extern H CreateFileW(const W*,U,U,H,U,U,H);
@@ -13,9 +12,6 @@ extern void ExitProcess(U);
 extern int CreateProcessW(const W*,W*,H,H,int,U,H,W*,void*,void*);
 extern int WSAStartup(W,void*),bind(Z,void*,int),listen(Z,int),getsockname(Z,void*,int*),recv(Z,char*,int,int),send(Z,const char*,int,int),closesocket(Z),setsockopt(Z,int,int,const char*,int),select(int,void*,void*,void*,void*);
 extern Z socket(int,int,int),accept(Z,void*,int*);
-#else
-#include "check.h"
-#endif
 #define CAP 66000000
 #define BAD ((H)-1)
 static char data[CAP+16384],prefix[64],head[1024],path[220],file[220],tmp[250];
@@ -74,6 +70,13 @@ static void route(Z s){
  if(eq(path,"ping"))return status(s,200);
  if(eq(path,"favicon.ico"))return status(s,404);
  int project=eq(path,"Project/project.json"),state=eq(path,"Project/saves.json");
+#ifndef EDITOR
+ // The desktop game can write only these fixed snapshot names.
+ state=state||eq(path,"Project/meta_profile.json")||eq(path,"Project/run_snapshot_before.json")
+  ||eq(path,"Project/run_snapshot_1_day.json")||eq(path,"Project/run_snapshot_1_dusk.json")
+  ||eq(path,"Project/run_snapshot_2_day.json")||eq(path,"Project/run_snapshot_2_dusk.json")
+  ||eq(path,"Project/run_snapshot_3_day.json")||eq(path,"Project/run_snapshot_3_dusk.json");
+#endif
  const char*m=asset(path);
  if(post){
  char*o=header(data,"origin:");if(!starts(o,origin)||o[length(origin)]!='\r')return status(s,403);
@@ -98,11 +101,7 @@ static void route(Z s){
  char*r=header(data,"range:");int start=0,end=-1,range=starts(r,"bytes=");
  if(range){r+=6;start=number(r);while(digit(*r))r++;if(*r=='-'&&digit(r[1]))end=number(r+1);}
  H h;
-#ifdef _WIN32
  if(eq(path,"player.exe"))h=CreateFileW(L"維納斯之夢.exe",0x80000000,7,0,3,128,0);else
-#else
- if(eq(path,"player.exe"))h=CreateFileA("維納斯之夢.exe",0x80000000,7,0,3,128,0);else
-#endif
  h=CreateFileA(path,0x80000000,7,0,3,128,0);
  if(h==BAD)return status(s,404);
  U high=0,size=GetFileSize(h,&high),got=0;int ok=!high&&size<=CAP&&ReadFile(h,data,size,&got,0)&&got==size;CloseHandle(h);
@@ -111,7 +110,6 @@ static void route(Z s){
  if(start>end)return status(s,416);
  respond(s,range?206:200,m,data+start,end-start+1,start,size);
 }
-#ifdef _WIN32
 static W root[2048],exe[2048],cmd[5000];
 static void cat(W*b,const W*s){while(*b)b++;while((*b++=*s++));}
 static void widen(W*b,char*s){while(*b)b++;while(*s)*b++=*s++;*b=0;}
@@ -148,5 +146,10 @@ void entry(void){
  int wait=3000;setsockopt(s,65535,0x1006,(void*)&wait,4);setsockopt(s,65535,0x1005,(void*)&wait,4);route(s);closesocket(s);
  }
  closesocket(srv);ExitProcess(0);
+}
+
+#ifdef VENUS_CRT
+int WinMain(void *instance,void *previous,char *args,int show){
+ entry();return 0;
 }
 #endif

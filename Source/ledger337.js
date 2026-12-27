@@ -1,4 +1,4 @@
-// v3 第 41–46 頁。書中事件與讀者所知分開，存檔中的舊欄位仍是舊事件編輯器的介面。
+// 下冊 v6 第 41–46、52 頁。書中事件與讀者所知分開，存檔中的舊欄位仍是舊事件編輯器的介面。
 const R337=bookData.rules337||edition335.rules337;
 const fires337=['fire337','bowl337','spoon337','cloth337','salt337'];
 const routes337={bell:'bellkeeper',ferry:'ferryman',drill:'drill',duel_z2_bell:'patrol',siege337:'siege',red337:'red'};
@@ -13,17 +13,28 @@ const proof337=[
 function relation337(s){
  const f=s.flags,v=s.web?.visits||{},a={};
  for(const k of Object.keys(peers337)){
-  const meet=k==='lorin'?f.miloAccepted:!!f[k+'Met'];
-  const pledge={elin:v.elin===1&&f.truce&&!f.concealed,philo:f.Philo_Neologism,vera:v.vera===1,lucien:v.lucien===1&&hasPrayer335(s),lorin:f.miloShared||f.teaLorin||f.palmSeen||f.watchTold||f.boatAsked}[k];
+  const meet=k==='lorin'?f.miloAccepted||f.lorinMet350||f.palmSeen:!!f[k+'Met'];
+  const pledge={elin:v.elin===1&&f.truce&&!f.concealed,philo:f.Philo_Neologism,vera:v.vera===1,lucien:v.lucien===1&&hasPrayer335(s),lorin:f.miloShared||f.teaLorin}[k];
   a[k]=pledge?2:meet?1:0
  }
  return a
 }
 function visibleCard337(s,code,i){
  const f=s.flags;
+ const v=s.web?.visits||{},cases=s.web?.cases||{};
+ // Witness cards carry actual evidence. Meeting someone alone cannot reveal a late confession.
+ const checks={
+  ELN:{4:f.writ&&f.sawOrder,5:f.sawBlankRoll350||v.elin===1,6:f.seen_snowDoor||f.seen_inkLine,7:cases.dwarf===1||!!cases.human,8:f.copy&&f.truce,9:s.life?.work?.stretcher&&f.bandage},
+  PHL:{4:v.philo===1,5:s.actions>=2&&f.philoMet,7:f.philoLime350,8:f.copy||s.life?.work?.handoff,9:f.Philo_Neologism},
+  VER:{3:f.Vera_SelfSave||hasMate(s,'elin')&&hasMate(s,'vera'),4:false,5:f.Vera_SelfSave,7:f.Vera_SelfSave||f.coldWaxRecognized,8:!!cases.fae,9:f.veraCordon350},
+  LUC:{2:v.lucien===1,4:v.lucien===1&&hasPrayer335(s),5:!!cases.dead,6:f.lucienLime350,7:!!f.heardWhisper,9:f.Loin_PrepaidDeath||hasMate(s,'lorin')&&hasMate(s,'lucien'),10:f.seen_thanksOnly},
+  LOI:{2:f.lorinKey350||f.miloAccepted,5:false}
+ };
+ if(Object.hasOwn(checks[code]||{},i))return !!checks[code][i];
  if(code!=='LOI')return true;
+ if(i===4)return !!f.lorinProfession;
  if(i===7)return !!(f.Loin_PrepaidDeath&&f.palmSeen);
- if(i===8)return !!f.boatFavor;
+ if(i===8)return !!(f.boatFavor||f.watchTold);
  if(i===9)return !!(f.sawShoes&&f.boatAsked);
  if(i===10)return !!(f.miloShared&&f.watchTold);
  return true
@@ -33,11 +44,17 @@ function journal337(s){
  w.encounters??={};w.difficulty??=R337.difficulty;w.shortUsed??=[];
  Object.assign(w,{day:s.day,slot:['day','dusk','night'][s.slot],short_slot_left:+short337(s),truce_signed:!!f.truce_signed||!!f.truce,
   library_sealed:s.actions>=2,milo_guarded:!!f.miloKept,soup_delivered:!!f.delivered,vera_sent_piano_copy:!!s.life?.work?.handoff,
-  north_throne_rumor:!!f.northRumor,venus_detachment_stage:f.registered||s.node==='guild'?1:0});
+  north_throne_rumor:!!f.northRumor,venus_detachment_stage:f.registered||['guild','guild2'].includes(s.node)?1:0});
  street338(s);
  const tiers=relation337(s),cards=[];
- for(const [id,code] of Object.entries(peers337))for(let i=1;i<=tiers[id]*5;i++)if(visibleCard337(s,code,i))cards.push(code+'_'+String(i).padStart(2,'0'));
- if(f.registered||s.node==='guild')for(let i=1;i<=10;i++)cards.push('V09_'+String(i).padStart(2,'0'));
+ for(const [id,code] of Object.entries(peers337)){
+  const limit=tiers[id]*5;
+  for(let i=1;i<=10;i++){
+   const witnessed=code==='LOI'&&[7,8,9,10].includes(i)&&limit>0;
+   if((i<=limit||witnessed)&&visibleCard337(s,code,i))cards.push(code+'_'+String(i).padStart(2,'0'))
+  }
+ }
+ if(f.registered||['guild','guild2'].includes(s.node))for(let i=1;i<=10;i++)cards.push('V09_'+String(i).padStart(2,'0'));
  Object.assign(k,{seen_painting_hand:!!(f.sawHand||f.portraitExamined||f.portrait),read_drawer_original:!!f.writ,known_lime_marks:!!f.bellLime,
   saved_last_page:!!f.copy,vera_coin_owned:!!f.coin,private_prayer_kept:hasPrayer335(s)&&s.web?.visits?.lucien===1,
   flags:Object.keys(f).filter(x=>!!f[x]&&/^(?:C3_|Elinor_|Philo_|Vera_|Lucien_|Loin_|Encounter_|street_|Ext_|NightMarket_|Giant_|Clay_)/.test(x)).sort(),
@@ -47,7 +64,7 @@ function journal337(s){
  l.ginger_tea={owned:qty(s,'z2_tea'),given:!!f.teaLorin};
  const bought=id=>s.pack?.bought?.[today(s,id)]||0;
  l.daily_trade_bought={linen_roll:bought('linenRoll'),sea_salt:bought('salt'),squid_ink:bought('ink')};
- s.rulesVersion=338;return s
+ return journal350(s)
 }
 function short337(s){return s.actions<6&&!s.flags.departure&&!s.WorldState?.shortUsed?.includes(s.actions)}
 function link337(s,id){
@@ -61,7 +78,7 @@ function migrate337(s){
   if(s.life?.left?.lucien==='因你先拔劍而離開')s.flags.lucienBreak=true;
   if(s.battle){s.battle.energy??=0;s.battle.poise??=0;s.battle.maxEnemy??=Math.max(s.battle.enemy,trials[s.battle.kind||'bell']?.hp||1)}
  }
- return journal337(derive336(s))
+ upgrade350(s);return journal337(derive336(s))
 }
 function recordRoute337(s,k,mode){
  const id=routes337[k];if(!id)return;
@@ -94,7 +111,7 @@ function complete337(s,c,old){
   recordRoute337(s,'drill','negotiated');prize337(s,'charm337');earn(s,4,'木匠的謝意');
   s.discovered.push('軍工舊聞・劍偶的臉是木匠親手刻的。')
  }
- if(n==='ferry'&&c.settle){recordRoute337(s,'ferry','negotiated');s.discovered.push('小名迴圈');f.ferryPeace=true}
+ if(n==='ferry'&&c.settle&&s.node==='report'&&s.last?.margin>=0){recordRoute337(s,'ferry','negotiated');s.discovered.push('小名迴圈');f.ferryPeace=true}
  if(s.node==='ink:song'&&!s.WorldState?.encounters?.patrol){
   recordRoute337(s,'duel_z2_bell','negotiated');f.boatFavor=true;earn(s,4,'兩張船票')
  }
@@ -111,6 +128,7 @@ function complete337(s,c,old){
  if(s.node==='bargain'&&!s.WorldState?.encounters?.bellkeeper){
   recordRoute337(s,'bell','negotiated');if(!s.path.fights.some(t=>t.kind==='bell'&&t.outcome==='peace'))earn(s,4,'守鐘人的口述')
  }
+ afterChoice350(s,c,old);
  if(s.flags.endAwake&&s.flags.time_rift&&!s.discovered.includes('時間裂縫・末欄留空'))s.discovered.push('時間裂縫・末欄留空');
  return journal337(derive336(s))
 }
@@ -187,10 +205,9 @@ function flow337(s,sc){
   sc.choices[0].time=0;sc.choices[0].hint='【亮刃】強化發條核心與賞金';
   sc.choices.splice(1,0,{text:'避開木偶的臉，移劍收手。',to:'hub',flags:{drill:true},kind337:'spare',hint:'【留手】木雕護符 · 4 經驗'});
  }
- if(n==='elin')add('「十二日暮色，集合號一響，就再也攔不住他們了。」她指著軍令。那裡少了御前紅蠟。');
  if(n==='philo')add('「古稿落款三百年前，譯者那一行卻空著。十二日一早封館，今晚就得把末頁搶出來。」');
  if(n==='lucien')add('施粥棚旁貼著一份聖座印行的禱詞。末行兩個大字是「降臨」。');
- if(n==='visit_lucien')add('他把無封蠟的紙翻過來。末行寫著「別來」。');
+ if(n==='visit_lucien')add(rules350.choices.privatePrayer);
  if(n==='visit_philo'||n==='folio')add('她讓你看環杖內圈的字。「這個詞，譯社三十年前才造出來。」');
  if(n==='ink:shore'||n==='ink:sister'){
   const j=sc.choices.findIndex(c=>c.to==='battle');

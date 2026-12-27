@@ -5,15 +5,22 @@
 /Source/sandbox/
 /Source/game
 /Source/ed
+/GameHost*.exe
+/EditorHost*.exe
 /Source/cinema/renders/
 
 # Local player data and editor backups
 /Project/saves.json
+/Project/meta_profile.json
+/Project/run_snapshot_*.json
+/Project/*.writing
 /Project/previous.json
 /Project/*.tmp
 ~$*
 *.bak
 *.zip
+*.7z
+*.rar
 *.log
 .env
 .env.*

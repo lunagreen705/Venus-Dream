@@ -6,7 +6,10 @@ function write337(x){
  journal337(x);
  const p=profile337();
  const add=(k,v)=>{if(v&&!p[k].includes(v))p[k].push(v)};
- if(x.node==='end')add('ends',x.ending);
+ if(x.node==='end'){
+  add('ends',x.ending);
+  if(x.WorldState.difficulty==='iron_blood'&&x.Knowledge.ch1_ending)p.iron_blood=true
+ }
  for(const t of x.Knowledge.flags){
   if(t.startsWith('street_'))add('streets',t);
   if(t.startsWith('Encounter_'))add('routes',t)
@@ -34,7 +37,7 @@ function chronicle337(){
   if(x)links.push('<button class="flat" data-back337="'+k+'">'+(k==='before'?'離家前':esc(hours[x.actions]))+' · '+x.gold+' G</button>')
  }
  const desc={bellkeeper:'守鐘人',patrol:'巡守',ferryman:'阿渡',siege:'白銀騎士',drill:'劍偶',red:'紅單'},out={Kill:'強奪',Negotiated:'文解',Subdue:'壓服'};
- return '<h3>時序分歧樹</h3><p>'+esc(p.ends.join(' · ')||'完成任一結局後可回溯。')+'</p><div class="branch337">'+links.join('')+'</div><p>歷次旅程　街巷便條 '+p.streets.length+' / 26　·　遭遇 '+p.routes.length+'　·　人物頁 '+p.cards.length+'</p><div class="branch337">'+p.routes.map(t=>{const [,r,k]=t.split('_');return '<span>'+esc(desc[r])+' · '+esc(out[k])+'</span>'}).join('')+'</div><details><summary>留存的街巷便條</summary>'+p.streets.map(t=>{const [,id,k]=t.split('_'),row=streets[id];return row?'<p>'+esc(row[3]+'　'+row[k==='a'?9:10])+'</p>':''}).join('')+'</details>'
+ return '<h3>時序分歧樹</h3><p>'+esc(p.ends.join(' · ')||'完成任一結局後可回溯。')+'</p><div class="branch337">'+links.join('')+'</div><p>'+(p.iron_blood?'血與鐵徽記　·　':'')+'歷次旅程　街巷便條 '+p.streets.length+' / 26　·　遭遇 '+p.routes.length+'　·　人物頁 '+p.cards.length+'</p><div class="branch337">'+p.routes.map(t=>{const [,r,k]=t.split('_');return '<span>'+esc(desc[r])+' · '+esc(out[k])+'</span>'}).join('')+'</div><details><summary>留存的街巷便條</summary>'+p.streets.map(t=>{const [,id,k]=t.split('_'),row=streets[id];return row?'<p>'+esc(row[3]+'　'+row[k==='a'?9:10])+'</p>':''}).join('')+'</details>'
 }
 function journalPage337(s){
  const f=s.flags,k=relation337(s),words={'權力的觀察者':'誰下令？現在出錢的又是誰？','自守的異端':'對方沒答應的事，誰替他答應了？','孤絕的朝聖者':'怎樣能一個人辦完，不欠下人情？','有牽掛的信徒':'走得太久，留座的人會不會白等？','無饜的追尋者':'若停留一天，會錯過她嗎？','虔誠的狂信者':'眼前的偶然，能證明她來過嗎？','懷疑的朝聖者':'誰能獨立證實第二份證詞？'};
@@ -42,14 +45,14 @@ function journalPage337(s){
  const strands=Object.entries(peers337).map(([id,code])=>{
   const current=k[id],cut=id!=='lorin'&&cut336(s,id);
   if(!current)return '';
-  const rows=edition335.cards337[code].slice(0,current*5).filter((_,i)=>visibleCard337(s,code,i+1));
-  return '<details class="leaf337"><summary>'+esc(people[id]||'洛茵')+'　'+(cut?'已離隊':current===2?'託付':'初遇')+' · '+rows.length+' / 15</summary>'+rows.map(([n,line])=>'<div class="history"><small>'+n+'</small><p>'+esc(line)+'</p></div>').join('')+'</details>'
+  const rows=edition335.cards337[code].filter(([key])=>s.Knowledge.cards.includes(key));
+  return '<details class="leaf337"><summary>'+esc(people[id]||'洛茵')+'　'+(cut?'已離隊':current===2?'託付':'初遇')+' · 已記下 '+rows.length+' 則</summary>'+rows.map(([n,line])=>'<div class="history"><small>'+n+'</small><p>'+esc(line)+'</p></div>').join('')+'</details>'
  }).join('');
  const main=persona(s);
- return '<div class="book337"><p>「'+esc(words[main]||'想在醒著的時候見她一面。')+'」</p><h3>古籍對照板</h3>'+plates+'<details class="leaf337"><summary>聲望與心理批註　·　'+esc(main)+'</summary><p>'+esc(watchwords(s))+'</p><div class="branch337"><button class="flat" data-modal="renown">勢力聲望與受任</button><button class="flat" data-modal="bonds">人脈與私交</button></div></details><h3>相遇的人</h3>'+(f.registered?'<p>009　無名女子　·　只記得杯緣與灶火。'+(f.chapel?'石像沒有動。你認得那道聲音。':'')+'</p>':'')+strands+'<details class="leaf337"><summary>手記與物證</summary>'+s.discovered.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>'+notebook338(s)+chronicle337()+'</div>'
+ return '<div class="book337"><p>「'+esc(words[main]||'想在醒著的時候見她一面。')+'」</p><h3>古籍對照板</h3>'+witnessNotes350(s)+plates+'<details class="leaf337"><summary>聲望與心理批註　·　'+esc(main)+'</summary><p>'+esc(watchwords(s))+'</p><div class="branch337"><button class="flat" data-modal="renown">勢力聲望與受任</button><button class="flat" data-modal="bonds">人脈與私交</button></div></details><h3>相遇的人</h3>'+(f.registered?'<p>009　無名女子　·　只記得杯緣與灶火。'+(f.chapel?'石像沒有動。你認得那道聲音。':'')+'</p>':'')+strands+'<details class="leaf337"><summary>手記與物證</summary>'+s.discovered.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>'+notebook338(s)+chronicle337()+'</div>'
 }
 function difficultyBar337(s){
- return '<div class="branch337">'+[['story','敘事巡禮 · 敵血傷減半'],['iron_blood','血與鐵 · 原值']].map(([key,label])=>'<button data-diff337="'+key+'" class="flat" aria-pressed="'+(s.WorldState?.difficulty===key)+'">'+label+'</button>').join('')+'</div>'
+ return '<div class="branch337">'+[['story','敘事巡禮 · 生命 55%／傷害 60% · 頭目破勢 −1 · 開戰奧義至少 50%'],['iron_blood','血與鐵 · 原值']].map(([key,label])=>'<button data-diff337="'+key+'" class="flat" aria-pressed="'+(s.WorldState?.difficulty===key)+'">'+label+'</button>').join('')+'</div>'
 }
 function battleMarkup(){
  const b=s.battle,a=trials[b.kind],plan=intention(b),cost=job2(s).cost,j=vocations[s.job],p=cap337(b),max=b.maxEnemy||a.hp;

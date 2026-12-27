@@ -49,7 +49,7 @@ async function test(){
  for(const [no,id] of cards.filter(x=>x[1].startsWith('case_')))check(id,id==='case_giant'?[]:id==='case_blood'?['p048','p035']:['p'+no]);
  for(const [i,f] of g.bookData.foes.filter(f=>f.id!=='bell').entries()){
   const x=g.stageArt343({alias:f.name,guestBase:f.look},{node:'battle',battle:{kind:'duel_'+f.id}});
-  assert.equal(x.guestBase,'p0'+(52+i));assert.equal(x.crest343,f.look);
+  if(f.id==='siege337')assert.equal(x.guestBase,'guard338');else{assert.equal(x.guestBase,'p0'+(52+i));assert.equal(x.crest343,f.look)}
   assert.equal(g.battleLook343(f.id,'clerk'),'clerk')
  }
  assert.equal(JSON.stringify(g.bookData),original);

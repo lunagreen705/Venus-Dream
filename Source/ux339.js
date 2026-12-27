@@ -1,4 +1,4 @@
-// v3.4.0 · These display preferences and view positions never enter the story state.
+// These display preferences and view positions never enter the story state.
 let filter339='all',page339=null;
 function menus339(){
  const groups=[['旅人',[['status','角色','生命、屬性與裝備'],['path','職業','成長與專精　K'],['team','同行','旅伴與行蹤　P'],['bonds','人脈','信任與關係']]],

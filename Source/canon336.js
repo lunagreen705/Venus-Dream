@@ -1,4 +1,4 @@
-// 精煉三冊 v3.3.6. Keep what happened separate from the willingness of a witness.
+// 上冊 v9、中冊 v6、下冊 v6。 Keep what happened separate from the willingness of a witness.
 function cut336(s,id){
  const f=s.flags,v=s.web?.visits||{},left=s.life?.left?.[id];
  return v[id]===-1||['拒絕掠奪','因你先拔劍而離開','信任破裂','割帳後失去行蹤'].includes(left)||
@@ -132,13 +132,12 @@ function tell336(s,sc){
   if(f.miloShared&&f.miloKept&&!f.watchTold&&siteOf(s,'lorin')===s.place)
    offer('vowEcho336','告訴洛茵，那半塊麵包後來分成了三份。','守夢的起點');
  }
- if(n==='hub'&&s.place==='market'&&s.actions<6&&(f.ferryPeace||f.ferry&&!s.WorldState?.encounters?.ferryman)&&has('lorin')&&!f.boatAsked)
+ if(n==='hub'&&s.place==='market'&&s.actions<6&&f.ferryPeace&&(f.miloShared||f.teaLorin)&&has('lorin')&&!f.boatAsked)
   sc.choices.splice(-2,0,{to:'boat336',text:'問洛茵，阿渡為什麼還在敲門。',free:true,hint:'不耗時段 · 第七趟渡船'});
  if(n==='past1')sc.text='夢散去的那一刻，你的嘴唇動了三下。海上的波紋停了半拍。醒來時，你只記得唇邊一點暖。'+'\n\n'+sc.text;
  if(n==='wake')add('你對著鏡子試了幾次。昨天還能學她笑到一半、換氣的那個停頓。今天已經不行了。\n如果再等到第二十次呢？');
  if(n==='guild2')add('書記把抽屜推回去。鑰匙還吊在鎖上。');
  if(n==='writ')add('兩張紙的騎縫原本對得上。「保全證人」那一行，謄清本上只剩一道斜斜的紅筆。');
- if(n==='elin'&&s.actions===1)add('她把一張軍令壓進箭袋。捲起的紙端乾乾淨淨，連一點紅蠟也沒有。');
  if(n==='elin2'&&w.cases.dwarf===1)add('她摸過樣靴上的印子。「我們練了三年劍術，最後害死新兵的卻是一雙不防水的靴子。」');
  if(n==='orders'&&f.writ)add('讀到法官的簽押，她握住劍柄的指節白了。「這道討伐令連法官的印信都沒過。」');
  if(n==='orders'&&f.copy&&s.actions===3)add('她把袖口的反字對向燈。「如果先王真割指立過這條約……那我們今天提劍進西郊，就是在背叛自己宣過誓的旗。」');
@@ -154,7 +153,7 @@ function tell336(s,sc){
  }
  if(n==='visit_lucien'&&w.bonds.lucien.trust>=2)add('「七三二年，我還是個送藥的見習生。老守鐘人把這一頁塞給我。隔了一個月，鐘樓就塌了。」');
  if(n==='lucien')sc.text='他把袍角的藥粉拍掉。乾了的粥漬還在。'+'\n'+sc.text;
- if(n==='merchant'&&has('vera'))add('薇拉收起銅幣。「壓畫賣鹽的那傢伙，袖口沾著教會封存庫的蠟。看畫框背面。」');
+ if(n==='merchant'&&has('vera'))add(rules350.choices.coldWax);
  if(n==='case_human'){
   add('覆核單背面列著兩項驗法。燒紅的銀針要試血溫，接下來七天，家屬不准送飯。');
   if(has('elin')||f.elinMet&&!cut336(s,'elin')&&siteOf(s,'elin')==='yard')add('艾莉諾低頭看著他的靴底。「那年我隊裡兩個孩子，穿的也是這一批。」');

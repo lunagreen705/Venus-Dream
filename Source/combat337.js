@@ -18,15 +18,14 @@ function difficulty337(s,mode){
  if(!['iron_blood','story'].includes(mode)||mode===s.WorldState?.difficulty)return s;
  const x=structuredClone(s);journal337(x);x.WorldState.difficulty=mode;
  if(x.battle){
-  const b=x.battle,full=trials[b.kind].hp,max=mode==='story'?Math.ceil(full/2):full;
-  const exact=b.shareHP??b.enemy/(b.maxEnemy||full);
-  b.shareHP=exact;b.maxEnemy=max;b.enemy=Math.max(1,Math.ceil(exact*max))
+  scaleBattle350(x.battle,mode==='story')
  }
  return x
 }
 function beginTrial(s,key='bell'){
- const a=trials[key],max=s.WorldState?.difficulty==='story'?Math.ceil(a.hp/2):a.hp;
- s.battle={kind:key,enemy:max,maxEnemy:max,turn:1,log:a.line,observe:specialty(s)==='斥候'||worn(s,'lens'),poise:0,energy:s.energy337||0,lines:[]};
+ const a=trials[key],story350=s.WorldState?.difficulty==='story',max=story350?storyHP350(a.hp):a.hp;
+ if(story350)s.energy337=Math.max(s.energy337||0,rules350.story.openingEnergy);
+ s.battle={kind:key,story350,enemy:max,maxEnemy:max,turn:1,log:a.line,observe:specialty(s)==='斥候'||worn(s,'lens'),poise:0,energy:s.energy337||0,lines:[]};
  if(worn(s,'reed337'))s.sp=Math.min(s.maxsp,s.sp+1);
  for(const id of ids)delete s.life.used[id]
 }
@@ -34,7 +33,7 @@ function intention(b){
  const a=trials[b.kind||'bell'],move=a.pattern[(b.turn-1)%a.pattern.length]||'斬';
  return {move,name:({重:'蓄力重擊',斬:'揮擊',架:'架盾',抽:'施法・震盪'})[move],damage:move==='架'?0:(move==='重'?8:4)+(a.extra||0),detail:({重:'格擋可反震 2 破勢',斬:'可用格擋回復 SP',架:'本回合只防禦',抽:'未防禦時損失 1 SP'})[move]}
 }
-const cap337=b=>trials[b.kind].breakMax||4;
+const cap337=b=>Math.max(1,(trials[b.kind].breakMax||4)-(b.story350&&rules350.story.bosses.includes(b.kind)?rules350.story.bossBreak:0));
 const undead337=dead338;
 function attackInfo(s,act){
  const b=s.battle,a=trials[b.kind],v=vocations[s.job]||vocations.戰士;
@@ -174,7 +173,7 @@ function battle(state,act,rng=Math.random){
  let end=endReady();if(end)return end;
  if(assist&&!broken){note(line);return s}
  let loss=plan.damage;
- if(s.WorldState.difficulty==='story')loss=Math.ceil(loss/2);
+ if(s.WorldState.difficulty==='story')loss=Math.ceil(loss*rules350.story.damage/100);
  if(b.shield&&loss&&!safe){loss=0;delete b.shield;line+='盾牌擋下攻擊。'}
  if(safe)loss=0;
  if(weak)loss=Math.floor(loss/2);

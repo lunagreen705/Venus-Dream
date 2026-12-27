@@ -5,6 +5,8 @@ const bySkin343=new Map(chapter343.flatMap(([no,key,name,src,alts])=>(alts.lengt
 const foes343={drill:['dummy338','p052'],ferry:['boat338','p053'],z2_bell:['patrol338','p054'],siege337:['guard338','p055'],red337:['mine338','p056']};
 function battleLook343(id,look){
  const d=Object.hasOwn(foes343,id)&&foes343[id];
+ // 055 的基礎造型保留在圖鑑。軍令現場使用上冊第 67 頁的先鋒營徽記。
+ if(id==='siege337'&&look==='guard338')return look;
  return d&&d[0]===look?d[1]:look
 }
 // Do not put witnesses on stage when the dialogue only mentions them.
@@ -36,6 +38,7 @@ function assign343(a,row){
  const [no,k,name,ref,alts]=row,prev=a.pic;
  a.pic='portrait:p'+no;a.state='立繪';a.todo=false;a.filter='可觀賞';
  a.variants=alts.map(([label,suffix])=>[label,'portrait:p'+no+suffix]);
+ if(no==='055')a.desc='先鋒營以紅蠟劃去空白盾。基礎立繪供造型參考，交鋒採正式徽記，人物盾面差分待製。';
  if(prev&&a.group==='交鋒'){
   a.variants=[['人物立繪',a.pic],[prev.startsWith('look:')&&Object.hasOwn(crestNames338,prev.slice(5))?'交鋒徽記':'專案造型',prev]];
  }

@@ -53,7 +53,7 @@ async function winPack(){
  for(const a of q.media?.assets||[])paths.add(disk(a.id,a.ext));
  await inlineImages(q,async path=>{if(/^Assets\/Images\/a_[a-z0-9_-]+\.(png|jpeg|webp)$/i.test(path))paths.add(path);return path});
  for(const path of paths)await include(path);
- entries.push(['開始遊戲.txt','請完整解壓至可寫入的資料夾，再開啟「維納斯之夢.exe」。需要 Windows x64 與 Microsoft Edge 或 Chrome。存檔位於 Project/saves.json。']);
+ entries.push(['開始遊戲.txt','請完整解壓至可寫入的資料夾，再開啟「維納斯之夢.exe」。需要 Windows x64 與 Microsoft Edge 或 Chrome。Project 內 saves.json 儲存目前進度與手動存檔，meta_profile.json 保存圖鑑，run_snapshot_*.json 保存各時點。移機請整組備份。']);
  entries.push(['素材來源.txt',(q.media?.assets||[]).map(a=>[a.name,a.author,a.source,a.license].join('　')).join('\r\n')]);
  for(const sub of ['Images','Audio','Video'])if(![...paths].some(x=>x.startsWith('Assets/'+sub+'/')))entries.push(['Assets/'+sub+'/','']);
  return zip3(entries)

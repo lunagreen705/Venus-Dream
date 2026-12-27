@@ -107,12 +107,12 @@ const stayed=pick(night,2);assert(stayed.flags.miloKept&&!stayed.flags.miloShare
 const laterPort=join(site(stayed,'z2_port'),'lorin');
 assert.match(text(step(laterPort,'ink:shore',1)),/你沒有讓他/);
 const kitchen=site(accept,'temple','kitchen',1);
-const bread=site(kitchen,'inn','ink:night','ink:bread',1,'ink:quiet');
+const bread=site(wait(kitchen,3),'inn','ink:night','ink:bread',1,'ink:quiet');
 assert(bread.flags.miloShared&&!bread.pack.bag.bread);
 const earlyEnd=pick(bread,1);assert.equal(earlyEnd.ending,'三人份的天明');assert(earlyEnd.flags.miloKept&&!earlyEnd.flags.Loin_PrepaidDeath);
-const again=pick(bread,2);assert(again.flags.miloKept&&has(again,'vowEcho336'));assert.match(display(pick(again,'vowEcho336')),/老太太/);
+const again=site(pick(bread,2),'temple');assert(again.flags.miloKept&&has(again,'vowEcho336'));assert.match(display(pick(again,'vowEcho336')),/老太太/);
 const deadline=site(wait(ordinary,3),'temple','ink:lamp',1,1);
-assert.equal(deadline.actions,4);assert(!deadline.flags.Loin_PrepaidDeath);assert(has(site(deadline,'inn'),'ink:night'));
+assert.equal(deadline.actions,4);assert(!deadline.flags.Loin_PrepaidDeath);assert(!has(site(deadline,'inn'),'ink:night'));
 assert(!site(wait(deadline,5),'inn','ink:night',2).flags.Loin_PrepaidDeath);
 assert(wait(deadline,6).flags.Loin_PrepaidDeath);assert.equal(early(accept).canon336.milo,'unfulfilled');
 assert(!early(stayed).flags.Loin_PrepaidDeath);
@@ -154,7 +154,11 @@ for(const k of ['Elinor_WitnessVoid','Philo_Neologism','Vera_SelfSave','Lucien_F
  const engine=new Function('bookData',e.kit.core.split('const STORAGE=')[0]+';return {getScene}')(q);
  const t=structuredClone(old);t.flags[k]=true;assert(engine.getScene(t).text.includes('訊號'));delete t.flags[k];assert(!engine.getScene(t).text.includes('訊號'));
 }
-const ferry=site(port,'market','ferry',2,1);
+const unasked=site(port,'market','ferry',2,1);
+assert(!has(unasked,'boat336'));
+const warmed=pick(g.transact(port,'buy','z2_tea'),/薑糖茶/);
+assert(warmed.flags.teaLorin);
+const ferry=site(warmed,'market','ferry',2,1);
 assert(has(ferry,'boat336'));const boat=pick(ferry,'boat336');assert.match(display(boat),/小名/);
 assert(!has(pick(boat,1),'boat336'));
 const trace=step(lu,'depart',1,'altar','bargain','lime336');

@@ -78,7 +78,7 @@ async function run(){
  const drills=site(hub,'yard','drill');
  const gift=pick(drills,2);assert(gift.pack.bag.charm337);assert.equal(gift.actions,0);
  const t=pick(drills,1);assert.equal(t.battle.maxEnemy,18);assert.equal(t.actions,0);
- const story=g.difficulty337(t,'story');assert.equal(story.battle.enemy,9);assert.equal(g.difficulty337(story,'iron_blood').battle.enemy,18);
+ const story=g.difficulty337(t,'story');assert.equal(story.battle.enemy,10);assert.equal(g.difficulty337(story,'iron_blood').battle.enemy,18);
  const guard=g.battle(t,'guard');assert.equal(guard.battle.poise,2);
  const breaks=g.battle(guard,'attack');assert.equal(breaks.battle.energy,4);assert.equal(breaks.hp,guard.hp);
  const art337=g.battle(breaks,'art');assert(art337.energy337<4);

@@ -62,9 +62,9 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
  for(const z of p.zones){
   const i=['guild','yard','library','temple','inn','market','gate','z2_port'].indexOf(z.id);
   const info=p.shops.filter(x=>x.place===z.id).map(x=>x.name);
-  place(z.id,z.name,i<0?'專案地點':'王都八處',[z.desc,atBase[z.id],...info].filter(Boolean).join(' '),R.bg[z.id]||'',i<0?'zone:'+z.id:'l17.'+(i+2))
+  place(z.id,z.name,i<0?'專案地點':'王都八處',[z.desc,atBase[z.id],...info].filter(Boolean).join(' '),R.bg[z.id]||'',i<0?'zone:'+z.id:'下冊 v6・王都八處・'+z.name)
  }
- for(const [k,n,g,d,b] of R.areas)place(k,n,g,d,b,['dream','chapel'].includes(k)?(k==='dream'?'l58.5':'l58.4'):'場景 · '+k);
+ for(const [k,n,g,d,b] of R.areas)place(k,n,g,d,b,['dream','chapel'].includes(k)?'下冊 v6・場景與演出・'+n:'場景 · '+k);
  const spot=k=>loc.get(k)?.name||'',actorName=k=>cast.get(k)?.name||V.ids[k]||'';
  const labelArt=k=>spot(k)||V.art[k]||'';
  const links=new Map();
@@ -143,7 +143,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
  for(const g of p.wares)props(g.name,'裝備與物品',g.desc,'ware:'+g.id,'icon:'+(goods[g.id]?.icon||'parcel'),'圖示',false);
  for(const n of R.relics)props(n,'劇情要物','要物欄已有文字，另列專屬圖稿需求。','relics','','待繪',true);
  for(const [k,n,a,b] of proof337)props(n,'證物對照',a+'　／　'+b,'proof:'+k,'','待繪',true);
- for(const g of p.careers)props(g.name+'・'+g.art,'戰鬥美術','奧義剪影。','lp259','','待繪',true);
+ for(const g of p.careers)props(g.name+'・'+g.art,'戰鬥美術','奧義剪影。','下冊 v6・戰鬥美術','','待繪',true);
  for(const [g,n,d,src] of R.plans)props(n,g,d,src,'',g==='插畫提案'?'提案':g==='分鏡待製'?'待分鏡':'待繪',true);
  for(const ch of p.actors)for(const f of ch.faces)props(ch.name+'・'+f.name,'人物差分','專案自訂立繪。',f.id,'face:'+f.id,'原圖',false);
  for(const e of p.events)for(const n of e.nodes)if(n.bg)props(n.title,'自訂背景',e.title,'ink:'+n.id,'scene:'+n.id,'原圖',false);
@@ -156,7 +156,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
    if(row[5])x.desc=row[5]
   }
   if(t==='craft'&&g==='跨部差分'&&appendix.length){
-   const key=ref==='lp276'?'p067wax':ref==='u43.5'?'p065':'';
+   const key=name==='賽維爾・胸蠟破裂'?'p067wax':name==='卡修斯・銀釘鎖眉'?'p065':'';
    if(key)Object.assign(x,{pic:'portrait:'+key,state:'立繪',filter:'可觀賞',todo:false})
   }
  }

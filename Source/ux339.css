@@ -1,4 +1,4 @@
-/* v3.3.9 | brass, cinnabar wax and patinated copper */
+/* brass, cinnabar wax and patinated copper */
 #app .travel339{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px clamp(12px,2.6vw,36px);height:auto;min-height:60px;background:linear-gradient(100deg,#221b1a,#151316);border-bottom:1px solid #6c5040}
 #app .travel339.top .toolbar{display:flex;width:auto;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #app .travel339.top .toolbar button,#app .overlay .flat,.story .pager339 button,.isCity .flat{min-height:44px}
