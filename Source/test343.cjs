@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),{assert,loadApp}=require('./test335.cjs');
-const cards=require('./cast343.json'),plan=require('./planner342.json'),later=cards.filter(r=>!r[1]);
+const cards=require('../Content/characters/portraits.json'),plan=require('../Content/author/art.json'),later=cards.filter(r=>!r[1]);
 async function test(){
  const e=await loadApp('editor','kit,p,authorPics343,makeGame,inline3,scenes3,builtins3,winPack,plan342,appendix343');
  const g=await loadApp('game','bookData,base,getScene,collect342,tiny342,company343,stageArt343,battleLook343,view(s1){s=s1;home=false;return stage(getScene(s))}');

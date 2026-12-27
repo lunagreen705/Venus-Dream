@@ -3,8 +3,8 @@ const fs=require('node:fs');
 const {assert,loadApp}=require('./test335.cjs');
 async function test(){
  const keys='bookData,collect342,reset342,atlas342,sheet342,match342,related342,menu342,tiny342,set(a){album342=a}';
- const g=await loadApp('game',keys),p=g.bookData,orig=JSON.stringify(p),plan=require('./planner342.json');
- const now=g.atlas342(),full=g.collect342(p,plan,require('./cast343.json').filter(x=>!x[1]));
+ const g=await loadApp('game',keys),p=g.bookData,orig=JSON.stringify(p),plan=require('../Content/author/art.json');
+ const now=g.atlas342(),full=g.collect342(p,plan,require('../Content/characters/portraits.json').filter(x=>!x[1]));
  const menu=g.menu342();
  assert.equal(menu.match(/data-modal="films342"/g).length,1);assert(menu.includes('data-modal="atlas342"'));
  const official=['朝聖者','艾莉諾','菲洛','薇拉','路西恩','公會書記','守鐘人','肖像商人','無名女子','洛茵修女','米洛'];
@@ -32,7 +32,7 @@ async function test(){
     for(const r of g.related342(x)){assert.equal(a.rows[r.id],r);assert.notEqual(r,x)}
    }
   }
-  for(const n of require('./catalog.json'))assert(a.events.has('orig:'+n.id),n.id);
+  for(const n of require('./content360.cjs').loadContent().catalog)assert(a.events.has('orig:'+n.id),n.id);
   for(const e of p.events)for(const n of e.nodes)assert(a.events.has('ink:'+n.id),n.id);
   for(const f of p.foes)assert(a.events.has('battle:'+f.id),f.id);
   assert.deepEqual(a.cast.get('milo').variants.map(x=>x[1]),['look:boy011','look:bread011']);
@@ -71,6 +71,6 @@ async function test(){
  assert(!now.cast.get('lily').alias);
  assert(editor.kit.core.includes('function collect342('));
  assert(fs.readFileSync('../App/editor.html','utf8').includes('data-do="review342"'));
- console.log('v3.5.0 gallery passed:',now.rows.length,'chapter records,',full.rows.length,'author records, all details, look changes, links, filters, CGs, movies and editor.');
+ console.log('v3.6.0 gallery passed:',now.rows.length,'chapter records,',full.rows.length,'author records, all details, look changes, links, filters, CGs, movies and editor.');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

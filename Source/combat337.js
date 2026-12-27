@@ -1,14 +1,11 @@
-const loot337={
- charm337:['木雕護符','charm','說服 +1。'],core337:['強化發條核心','charm','裝備後，首擊直接破勢。'],hook337:['潮蝕船鉤','weapon','對亡者傷害 +30%。'],token337:['735 河道封鎖舊船牌',null,'封河的年份和船名刻在背面。'],
- reed337:['銅鈴竹節','charm','開戰時回復 1 SP。'],hammer337:['舊鐘錘','charm','破勢值提高 25%。'],bone337:['骨血小鐘','weapon','攻擊傷害 +3。'],shell337:['先鋒護甲','armor','減傷 3。'],ore337:['強化素材',null,'礦場帶回的精煉鐵。'],copy337:['無紅蠟的密令副本',null,'軍方副署指向賽維爾。']
-};
+const loot337=structuredClone(content360.systems.loot337);
 function install337(){
  for(const [id,[name,slot,detail]] of Object.entries(loot337)){
   goods[id]={name,slot,tool:!slot,detail,site:'',qty:0,price:0,icon:slot==='weapon'?'sword':slot==='armor'?'armor':'seal'};
  }
  goods.bone337.damage=3;goods.shell337.resist=3;
- for(const [id,aid] of Object.entries({elin:'格擋並反震 2 破勢',philo:'解讀破綻，破勢 +1',vera:'致盲與破勢 2',lucien:'回復 10 HP，保命一次',lorin:'恢復 1 SP，安定心神'}))if(companions[id])companions[id].aid=aid;
- for(const a of bookData.foes)if(['siege337','red337'].includes(a.id))trials[a.id]={...trials['duel_'+a.id],win:a.id==='red337'?'衛兵合力推回鐵門。書記把賞金與醒夢露放到你掌心。':'你衝過弓手的封鎖。',loss:'你退回安全的地方，重新包紮傷口。'};
+ for(const [id,aid] of Object.entries({elin:lines360.install337.elin,philo:lines360.install337.philo,vera:lines360.install337.vera,lucien:lines360.install337.lucien,lorin:lines360.install337.lorin}))if(companions[id])companions[id].aid=aid;
+ for(const a of bookData.foes)if(['siege337','red337'].includes(a.id))trials[a.id]={...trials['duel_'+a.id],win:a.id==='red337'?lines360.install337.red337:lines360.install337.red337_2,loss:lines360.install337.loss};
 }
 function prize337(s,k){
  if(!goods[k]||qty(s,k)>0)return;
@@ -31,7 +28,7 @@ function beginTrial(s,key='bell'){
 }
 function intention(b){
  const a=trials[b.kind||'bell'],move=a.pattern[(b.turn-1)%a.pattern.length]||'斬';
- return {move,name:({重:'蓄力重擊',斬:'揮擊',架:'架盾',抽:'施法・震盪'})[move],damage:move==='架'?0:(move==='重'?8:4)+(a.extra||0),detail:({重:'格擋可反震 2 破勢',斬:'可用格擋回復 SP',架:'本回合只防禦',抽:'未防禦時損失 1 SP'})[move]}
+ return {move,name:({重:'蓄力重擊',斬:'揮擊',架:'架盾',抽:lines360.intention.抽})[move],damage:move==='架'?0:(move==='重'?8:4)+(a.extra||0),detail:({重:lines360.intention.重,斬:lines360.intention.斬,架:lines360.intention.架,抽:lines360.intention.抽_2})[move]}
 }
 const cap337=b=>Math.max(1,(trials[b.kind].breakMax||4)-(b.story350&&rules350.story.bosses.includes(b.kind)?rules350.story.bossBreak:0));
 const undead337=dead338;
@@ -44,16 +41,17 @@ function attackInfo(s,act){
 }
 function damage337(s,special){
  const b=s.battle,j=job2(s),style=specialty(s),hit=attackInfo(s,special?'skill':'attack');
- let n=(special?3*j.dice+j.bonus+gear(s,'skillDamage'):4)+hit.bonus+gear(s,'damage')+(rankOf(s)>=4?1:0);
- if(special&&j.template==='盜賊'&&b.observe)n+=4;
- if(style==='割喉'&&b.enemy*2<=b.maxEnemy)n+=4;
- if(style==='挽歌'&&special)n+=3;
- if(style==='獵手'&&b.mark)n+=3;
- if(b.expose)n+=1;
- if(undead337(b)&&worn(s,'hook337'))n=Math.ceil(n*1.3);
- if(intention(b).move==='架'&&!(special&&(j.template==='遊俠'||arcane338(s,b,'skill')))&&!b.observe)n-=3;
+ const rule=content360.systems.damage;
+ let n=(special?rule.skillDie*j.dice+j.bonus+gear(s,'skillDamage'):rule.basic)+hit.bonus+gear(s,'damage')+(rankOf(s)>=rule.veteranRank?rule.veteran:0);
+ if(special&&j.template==='盜賊'&&b.observe)n+=rule.thief;
+ if(style==='割喉'&&b.enemy*2<=b.maxEnemy)n+=rule.throat;
+ if(style==='挽歌'&&special)n+=rule.elegy;
+ if(style==='獵手'&&b.mark)n+=rule.hunter;
+ if(b.expose)n+=rule.exposed;
+ if(undead337(b)&&worn(s,'hook337'))n=Math.ceil(n*rule.hook);
+ if(intention(b).move==='架'&&!(special&&(j.template==='遊俠'||arcane338(s,b,'skill')))&&!b.observe)n-=rule.block;
  n=resist338(b,n);
- return Math.max(1,n)
+ return Math.max(rule.floor,n)
 }
 function battle(state,act,rng=Math.random){
  if(!state.battle||state.node!=='battle')return state;
@@ -62,7 +60,7 @@ function battle(state,act,rng=Math.random){
  const power=n=>{s.energy337=b.energy=clamp((b.energy||0)+n,0,4)};
  if(nature338(b)==='echo')delete b.fear;
  b.lines??=[];b.maxEnemy??=a.hp;b.energy??=0;
- function note(t){b.log=t;b.lines.push('第 '+b.turn+' 回 · '+t);b.lines=b.lines.slice(-30)}
+ function note(t){b.log=t;b.lines.push('第 '+b.turn+lines360.battle.note+t);b.lines=b.lines.slice(-30)}
  function finish(mode){
   const win=['subdued','kill','win'].includes(mode),out=win?'win':mode==='negotiated'?'peace':mode;
   const direct=routes337[k],credit=win?a.gold:0;
@@ -73,7 +71,7 @@ function battle(state,act,rng=Math.random){
    if(out==='peace'){s.flags.ferryPeace=true;s.discovered.push('小名迴圈')}
   }
   if(k==='duel_z2_bell'){
-   if(win){prize337(s,'reed337');s.flags.shoeMark=true;s.discovered.push('濕童鞋・鞋跟暗記')}
+   if(win){prize337(s,'reed337');s.flags.shoeMark=true;s.discovered.push(lines360.battle.duel_z2_bell)}
    if(out==='peace')s.flags.boatFavor=true
   }
   if(win&&k==='siege337'){s.flags.command337=true;prize337(s,'copy337');prize337(s,'shell337');s.hidden.rep=Math.min(100,s.hidden.rep+5)}
@@ -94,21 +92,21 @@ function battle(state,act,rng=Math.random){
  }
  if(b.finalChoice){
   if(!['subdued','kill'].includes(act))return state;
-  note(act==='subdued'?'收刀，放他離開。':'順勢格殺。');return finish(act)
+  note(act==='subdued'?lines360.battle.note_2:lines360.battle.note_3);return finish(act)
  }
  let line='',dmg=0,br=0,safe=false,weak=false,assist=false;
  if(b.push){
   if(!['spend','pass'].includes(act)||act==='spend'&&!s.sp)return state;
   delete b.push;
-  if(act==='spend'){sp(-1);s.last.result='孤注一擲';s.last.bonus+=s.last.dc-s.last.total;s.last.total=s.last.dc;s.last.margin=0;note('你再說一次。對方收起兵器。');return finish('negotiated')}
-  line='交涉失敗。'
+  if(act==='spend'){sp(-1);s.last.result='孤注一擲';s.last.bonus+=s.last.dc-s.last.total;s.last.total=s.last.dc;s.last.margin=0;note(lines360.battle.note_4);return finish('negotiated')}
+  line=lines360.battle.note_5
  }else{
   s.last=null;
-  if(act==='retreat'){note('離開戰場。');return finish('leave')}
+  if(act==='retreat'){note(lines360.battle.note_6);return finish('leave')}
   if(act==='talk'&&a.talk){
    const r=draw337(s,{roll:{...attackInfo(s,'talk'),skill:'說服'}},rng);s.last=r;b.observe=false;b.song=0;
-   if(r.margin>=0){note('對方收手。');return finish('negotiated')}
-   if(r.margin>=-2&&s.sp){b.push=true;b.log='還差 '+(-r.margin)+' 點。是否花費 1 SP？';return s}line='交涉失敗。'
+   if(r.margin>=0){note(lines360.battle.note_7);return finish('negotiated')}
+   if(r.margin>=-2&&s.sp){b.push=true;b.log='還差 '+(-r.margin)+lines360.battle.note_8;return s}line=lines360.battle.note_5
   }else if(act.startsWith('help-')){
    if(!aids(s).some(t=>t[0]===act))return state;
    const mate=act.slice(5);giveAid(s,act);line=b.log;assist=true;
@@ -127,7 +125,7 @@ function battle(state,act,rng=Math.random){
    if(ferryman338(s)&&undead337(b)&&b.poise+br>=cap)dmg=b.enemy
   }else if(guard){
    line='舉盾。';sp(1);power(1);br=(plan.move==='重'?2:0)+(worn(s,'mail')?1:0)
-  }else if(act==='observe'){line='看清破綻。';b.observe=true;safe=style==='巧步';power(1)}
+  }else if(act==='observe'){line=lines360.battle.note_9;b.observe=true;safe=style==='巧步';power(1)}
   else if(act==='attack'||special){
    if(special&&s.sp<j.cost)return state;
    if(special)sp(-j.cost);
@@ -146,11 +144,11 @@ function battle(state,act,rng=Math.random){
    line=(special?vocations[s.job][1]:'普通攻擊')+'。';b.observe=false
   }else return state
  }
- if(weak338(s,b,act))line+='克制亡者，破勢翻倍。';
- if(arcane338(s,b,act))line+='符文穿透機關。';
+ if(weak338(s,b,act))line+=lines360.battle.note_10;
+ if(arcane338(s,b,act))line+=lines360.battle.note_11;
  const broken=b.poise+br>=cap;
  b.poise=broken?0:b.poise+br;
- if(broken){if(nature338(b)==='echo')b.expose=true;safe=true;sp(1+Number(special&&worn(s,'staff')));power(2);line+='破勢，暈眩。'}
+ if(broken){if(nature338(b)==='echo')b.expose=true;safe=true;sp(1+Number(special&&worn(s,'staff')));power(2);line+=lines360.battle.note_12}
  if(dmg&&(broken||b.blind)){
   dmg=Math.ceil(dmg*(special&&role==='盜賊'?1.8:1.5));if(style==='劍鬥士')dmg+=5;
   if(worn(s,'axe')){dmg=Math.ceil(dmg*1.5);b.bleedEnemy=2}
@@ -165,7 +163,7 @@ function battle(state,act,rng=Math.random){
  hurt(dmg);
  const endReady=()=>{
   if((broken||b.enemy*5<=b.maxEnemy)&&['bell','duel_z2_bell','siege337'].includes(k)){
-   note(line+'對方已無力還擊。');if(k==='bell')return finish('win');
+   note(line+lines360.battle.note_13);if(k==='bell')return finish('win');
    b.finalChoice=true;return s
   }
   if(!b.enemy){note(line);return finish('kill')}
@@ -174,15 +172,15 @@ function battle(state,act,rng=Math.random){
  if(assist&&!broken){note(line);return s}
  let loss=plan.damage;
  if(s.WorldState.difficulty==='story')loss=Math.ceil(loss*rules350.story.damage/100);
- if(b.shield&&loss&&!safe){loss=0;delete b.shield;line+='盾牌擋下攻擊。'}
+ if(b.shield&&loss&&!safe){loss=0;delete b.shield;line+=lines360.battle.note_14}
  if(safe)loss=0;
  if(weak)loss=Math.floor(loss/2);
  if(guard)loss=worn(s,'mail')?0:Math.floor(loss/2)-(style==='鐵壁'?3:0);
  loss=Math.max(0,loss-gear(s,'resist')-(style==='誓約'&&s.hp*2<s.maxhp?3:0));
  if(loss&&plan.move==='抽'&&!guard&&!b.calm)sp(-1);
- if(loss>=s.hp&&b.rescue){loss=s.hp-1;delete b.rescue;line+='路西恩替你擋下致命一擊。'}
+ if(loss>=s.hp&&b.rescue){loss=s.hp-1;delete b.rescue;line+=lines360.battle.note_15}
  if(loss>0&&worn(s,'thorn')){hurt(3);sp(1)}
- s.hp=Math.max(0,s.hp-loss);line+=loss?'失去 '+loss+' HP。':'沒有受傷。';
+ s.hp=Math.max(0,s.hp-loss);line+=loss?'失去 '+loss+' HP。':lines360.battle.note_16;
  end=endReady();if(end)return end;
  note(line);if(!s.hp)return finish('loss');b.turn++;return s
 }

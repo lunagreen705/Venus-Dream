@@ -25,12 +25,12 @@ function waybill338(s){
 }
 function notebook338(s){
  const f=s.flags,lines=[];
- if(f.C3_ClaimReceipt)lines.push('赤鱗旅舍　公會收執聯還在。沒人肯在「何日歸還」那格替那位欠客落筆。');
- if(f.C3_ClaimBoughtOut)lines.push('赤鱗旅舍　舊債已由王室買斷。註銷章蓋過了日期，我沒有拿到收執聯。');
- if(f.soldRain)lines.push('檐下　收迄一百枚銀格羅申。糖紙上兩雙鞋並排，傘往哪邊斜，我想不起來。');
- else if(f.street_fae_b)lines.push('檐下　契約已解。我還記得母親那隻濕透的鞋。');
+ if(f.C3_ClaimReceipt)lines.push(lines360.notebook338.C3_ClaimReceipt);
+ if(f.C3_ClaimBoughtOut)lines.push(lines360.notebook338.C3_ClaimBoughtOut);
+ if(f.soldRain)lines.push(lines360.notebook338.soldRain);
+ else if(f.street_fae_b)lines.push(lines360.notebook338.street_fae_b);
  if(f.registered){
-  const training={法師:'見習筆記　符文沿著舊骨的餘溫發亮。合上書，燈芯旁還留著一圈白斑。',神官:'施粥棚的紙條　包紮前先把雙手搓熱。守了一夜，換旁人握一會兒。',渡夢人:'引魂燈　燈芯沾著舊日守夜人留下的餘溫。走到岸邊，我的手已經冷了。'};
+  const training={法師:lines360.notebook338.法師,神官:lines360.notebook338.神官,渡夢人:lines360.notebook338.渡夢人};
   if(Object.hasOwn(training,s.job))lines.push(training[s.job])
  }
  if(!lines.length)return '';
@@ -65,13 +65,13 @@ function resist338(b,n){
  return n
 }
 function fieldNote338(b){
- return ({returned:'失控還屍者 · 斷潮槳、祝聖擊或回岸使破勢翻倍，同擊只算一次。',spirit:'仍能應答的亡者 · 斷潮槳、祝聖擊與回岸克制亡者。',craft:'機關造物 · 奧術爆發可穿過架盾，菲洛能指出破綻。',beast:'畸變獸 · 甲殼減傷。致盲或繫索箭可破防。',echo:'無名殘響 · 引魂燈可照出弱點，連續破勢可穿透。',person:''})[nature338(b)]||''
+ return ({returned:lines360.fieldNote338.returned,spirit:lines360.fieldNote338.spirit,craft:lines360.fieldNote338.craft,beast:lines360.fieldNote338.beast,echo:lines360.fieldNote338.echo,person:''})[nature338(b)]||''
 }
 function teach338(s,sc){
  if(s.node==='case_dragon'){
   for(const c of sc.choices){
    if(c.effect?.local?.[0]!=='dragon')continue;
-   c.hint+=(c.effect.local[1]===1?' · 取得債權收執聯':' · 舊帳註銷，無收執聯')
+   c.hint+=(c.effect.local[1]===1?lines360.teach338.case_dragon:lines360.teach338.case_dragon_2)
   }
  }
  if(s.node==='report'&&s.path.fights.at(-1)?.kind==='red337'){

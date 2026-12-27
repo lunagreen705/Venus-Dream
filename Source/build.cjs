@@ -5,25 +5,26 @@ const html=r('baseEditor.txt'),a=html.indexOf('<script>const kit='),b=html.index
 const engine=r('core.js'),sharedEnd=engine.indexOf('// Adapter for phase 6.');
 if(a<0||b<0||sharedEnd<0)throw Error('缺少編輯器或共用專案格式的分界');
 let kit=JSON.parse(html.slice(a+18,b));
-kit.catalog=JSON.parse(r('catalog.json'));
-const edition=JSON.parse(r('edition.json'));
-edition.add=edition.add.map(id=>kit.catalog.find(x=>x.id===id));
-edition.labels=Object.fromEntries(kit.catalog.map(x=>[x.id,x.labels]));
-const header='const rules350='+JSON.stringify(JSON.parse(r('rules350.json'))).replaceAll('<','\\u003c')+';\nconst edition335='+JSON.stringify(edition).replaceAll('<','\\u003c')+';\n';
-const choices='const choiceBank341='+JSON.stringify(JSON.parse(r('choices341.json')))+';\n'+r('choices341.js')+'\n';
+const {loadContent,portable360}=require('./content360.cjs');
+const {content,presentation,author,edition,catalog:library}=loadContent();
+kit.catalog=library;
 const packed342=obj=>JSON.stringify(obj).replaceAll('<','\\u003c');
-const all343=JSON.parse(r('cast343.json'));
+const header='const content360='+packed342(content)+';\nconst lines360=content360.dialogue;\nconst rules350=content360.chapter;\nconst edition335='+packed342(edition)+';\n';
+const choices='const choiceBank341='+packed342(presentation.choices)+';\n'+r('choices341.js')+'\n';
+const all343=presentation.portraits;
+const project360=JSON.parse(r('../Project/project.json'));
+w('venus.json',JSON.stringify(portable360(content,project360,presentation),null,2)+'\n');
 const chapter343=all343.filter(x=>x[1]),appendix343=all343.filter(x=>!x[1]);
 const skinFile343=all343.flatMap(([n,k,,,alts])=>(alts.length?alts:[['','']]).map(([,ext])=>[k,'p'+n+ext]));
 for(const [,id] of skinFile343)if(!fs.existsSync('../Assets/Art/'+id+'.png'))throw Error('Missing '+id);
 const base343='const chapter343='+packed342(chapter343)+';\n'+r('portraits343.js')+'\n';
 const desktop343=':root{'+skinFile343.filter(x=>x[0]).map(([,id])=>'--look-'+id+':url(Assets/Art/'+id+'.png)').join(';')+'}';
-const gallery=base343+'const register342='+packed342(JSON.parse(r('register342.json')))+',originals342='+packed342(kit.catalog.map(({id,title,art,speaker,cast})=>({id,title,art,speaker,cast})))+';\n'+r('gallery342.js')+'\n';
-const planner=base343+'const appendix343='+packed342(appendix343)+';\nconst plan342='+packed342(JSON.parse(r('planner342.json')))+';\n'+r('review342.js')+'\n';
-kit.core=header+gallery+r('chapter350.js')+'\n'+r('common338.js')+'\n'+r('world338.js')+'\n'+r('ledger337.js')+'\n'+r('combat337.js')+'\n'+r('canon336.js')+'\n'+r('story335.js')+'\n'+r('ux339.js')+'\n'+choices+r('feedback340.js')+'\n'+r('panels340.js')+'\n'+engine+'\n'+r('reading337.js')+'\n'+r('hearth337.js');
+const gallery=base343+'const register342='+packed342(presentation.album)+',originals342='+packed342(kit.catalog.map(({id,title,art,speaker,cast})=>({id,title,art,speaker,cast})))+';\n'+r('gallery342.js')+'\n';
+const planner=base343+'const appendix343='+packed342(appendix343)+';\nconst plan342='+packed342(author.art)+';\n'+r('review342.js')+'\n';
+kit.core=header+r("runtime360.js")+"\n"+gallery+r('chapter350.js')+'\n'+r('common338.js')+'\n'+r('world338.js')+'\n'+r('ledger337.js')+'\n'+r('combat337.js')+'\n'+r('canon336.js')+'\n'+r('story335.js')+'\n'+r('ux339.js')+'\n'+choices+r('feedback340.js')+'\n'+r('panels340.js')+'\n'+engine+'\n'+r('reading337.js')+'\n'+r('hearth337.js');
 const player=require('./direct.cjs')(kit,r);
 const {core,css,catalog}=kit;
-const initial=JSON.stringify(JSON.parse(r('vera.json'))).replaceAll('<','\\u003c');
+const initial=JSON.stringify(presentation.vera).replaceAll('<','\\u003c');
 const upgrade="if(project.id==='tideStudio'&&project.theatre===undefined)project.theatre={'orig:vera':"+initial+"};";
 const game=r('baseGame.txt'),wrap=js=>{let s='(async()=>{\n'+r('shared.js')+'\n'+upgrade+'\n'+js+'\n})().catch(e=>{console.error(e);alert("啟動失敗，請完整解壓並由 EXE 開啟。\\n"+e.message)})';new Function(s);return s};
 w('game.html',game.slice(0,game.indexOf('<script>')).replaceAll('art/','Assets/Art/').replace('</style>',()=>desktop343+r('theatre.css')+r('scene.css')+r('ux339.css')+r('panels340.css')+r('gallery342.css')+'</style>')+'<script>'+wrap(r('game.js')+'\n'+core)+'</script></body></html>');
@@ -49,12 +50,12 @@ patch("const code='(function(){const mediaFiles='","const code='(function(){cons
 patch("if(!(e.ctrlKey||e.metaKey))return;if(e.key.toLowerCase()==='s'&&desk3().open)","if(document.querySelector('dialog.ivDesk[open]')?.open)return;if(!(e.ctrlKey||e.metaKey))return;if(e.key.toLowerCase()==='s'&&desk3().open)");
 patch("pop.querySelector('iframe').srcdoc=output;", "if(!pop.open)return;openPreview335(pop.querySelector('iframe'),output);");
 js=r('preview335.js')+'\n'+js;
-const canon350=JSON.parse(r('canon350.json'));
+const canon350=author.canon;
 for(const [file,expected] of Object.entries(canon350.hashes)){
  const digest=require('node:crypto').createHash('sha256').update(fs.readFileSync('../Canon/'+file)).digest('hex');
  if(digest!==expected)console.warn('正式設定資料有更新，請依篇名重核並重建作者索引：'+file)
 }
-js=header+planner+'const canon350='+packed342(canon350)+';\n'+r('author350.js')+'\n'+r('common338.js')+'\n'+r('studio338.js')+'\n'+player+'\n'+r('controls337.js')+'\n'+r('author335.js')+'\n'+js+'\nconst vOriginal='+initial+';\n'+r('director.js');
+js=header+portable360.toString()+'\nconst presentation360='+packed342(presentation)+';\n'+planner+'const canon350='+packed342(canon350)+';\n'+r('author350.js')+'\n'+r('common338.js')+'\n'+r('studio338.js')+'\n'+player+'\n'+r('controls337.js')+'\n'+r('author335.js')+'\n'+js+'\nconst vOriginal='+initial+';\n'+r('director.js');
 let shell=html.slice(0,a).replace('data-do="release" class="gold">匯出遊戲','data-do="winPack" class="gold">發布 EXE 包').replace('>存專案<','>儲存到硬碟<');
 shell=shell.replace('</style>',()=>r('theatre.css')+r('desk.css')+r('review342.css')+'</style>').replace('<button data-do="media"', '<button id="openIllusion" class="mediaKey">幻象劇場</button><button data-do="media"');
 w('editor.html',shell+'<script>'+wrap('const kit='+JSON.stringify({core,css,catalog}).replaceAll('<','\\u003c')+';\n'+js)+'</script></body></html>');

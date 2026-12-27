@@ -1,0 +1,912 @@
+{
+  "onScene": [
+    {
+      "when": {
+        "$op": [
+          "===",
+          {
+            "$get": "node"
+          },
+          "altar"
+        ]
+      },
+      "flags": {
+        "sawAltar": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "===",
+          {
+            "$get": "node"
+          },
+          "breach"
+        ]
+      },
+      "flags": {
+        "sawBreach": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "===",
+          {
+            "$get": "node"
+          },
+          "silence"
+        ]
+      },
+      "flags": {
+        "sawPrint": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "===",
+          {
+            "$get": "node"
+          },
+          "refuge"
+        ]
+      },
+      "flags": {
+        "rescued": true
+      }
+    },
+    {
+      "when": {
+        "$get": "selected.flags.prayer"
+      },
+      "flags": {
+        "prayerRead": true
+      }
+    },
+    {
+      "when": {
+        "$get": "selected.flags.deposited"
+      },
+      "flags": {},
+      "remove": [
+        "inkCopy"
+      ]
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "selected.effect.visit.0"
+              },
+              "lucien"
+            ]
+          },
+          {
+            "$op": [
+              "<",
+              {
+                "$get": "selected.effect.visit.1"
+              },
+              0
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "prayerRead": true,
+        "prayerGiven": true
+      },
+      "remove": [
+        "prayer"
+      ]
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "&&",
+              {
+                "$op": [
+                  "&&",
+                  {
+                    "$op": [
+                      "===",
+                      {
+                        "$get": "node"
+                      },
+                      "return"
+                    ]
+                  },
+                  {
+                    "$op": [
+                      "===",
+                      {
+                        "$get": "next.node"
+                      },
+                      "after"
+                    ]
+                  }
+                ]
+              },
+              {
+                "$get": "selected.standardReport"
+              }
+            ]
+          },
+          {
+            "$op": [
+              "!",
+              {
+                "$get": "next.flags.pennyOffered"
+              }
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "pennyOffered": true
+      },
+      "redirect": "pennyDesk"
+    }
+  ],
+  "onCanon": [
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "ink:night"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "next.node"
+              },
+              "ink:night"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "miloMet": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "ink:sea"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "next.node"
+              },
+              "ink:quiet"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "miloShared": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "ink:sister"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "next.node"
+              },
+              "ink:sister"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "sawShoes": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "||",
+              {
+                "$op": [
+                  "===",
+                  {
+                    "$get": "node"
+                  },
+                  "merchant2"
+                ]
+              },
+              {
+                "$op": [
+                  "===",
+                  {
+                    "$get": "next.node"
+                  },
+                  "merchant2"
+                ]
+              }
+            ]
+          },
+          {
+            "$get": "next.flags.portraitExamined"
+          }
+        ]
+      },
+      "flags": {
+        "canvasSeal": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "&&",
+              {
+                "$op": [
+                  "&&",
+                  {
+                    "$get": "next.flags.victory"
+                  },
+                  {
+                    "$get": "next.flags.keptBell"
+                  }
+                ]
+              },
+              {
+                "$op": [
+                  "!",
+                  {
+                    "$get": "next.flags.promise"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "$op": [
+              "includes",
+              {
+                "$get": "life.team"
+              },
+              "elin"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "elinSeized": true
+      }
+    }
+  ],
+  "onRecord": [
+    {
+      "when": {
+        "$op": [
+          "===",
+          {
+            "$get": "node"
+          },
+          "merchant"
+        ]
+      },
+      "flags": {
+        "sawHand": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "elin"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "orders"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "sawOrder": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "philo"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "visit_philo"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "sawManuscript": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "lucien"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "visit_lucien"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "printPrayer": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "portraitReveal"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "portraitSketch"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "portraitChanged": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "node"
+              },
+              "ink:night"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "next.node"
+              },
+              "ink:bread"
+            ]
+          }
+        ]
+      },
+      "flags": {
+        "breadHanded": true
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "===",
+          {
+            "$get": "selected.spend"
+          },
+          "ink"
+        ]
+      },
+      "flags": {
+        "inkSpent": true
+      }
+    }
+  ],
+  "afterChoice": {
+    "elin": [
+      {
+        "when": true,
+        "flags": {
+          "orderSealSource": {
+            "$if": [
+              {
+                "$op": [
+                  "===",
+                  {
+                    "$get": "job"
+                  },
+                  "戰士"
+                ]
+              },
+              "training",
+              "elin"
+            ]
+          }
+        }
+      }
+    ],
+    "merchant": [
+      {
+        "when": {
+          "$op": [
+            "includes",
+            {
+              "$get": "life.team"
+            },
+            "vera"
+          ]
+        },
+        "flags": {
+          "coldWaxRecognized": true
+        }
+      }
+    ],
+    "ink:lamp": [
+      {
+        "when": true,
+        "flags": {
+          "lorinMet350": true
+        }
+      },
+      {
+        "when": {
+          "$op": [
+            "===",
+            {
+              "$get": "job"
+            },
+            "渡夢人"
+          ]
+        },
+        "flags": {
+          "lorinProfession": true
+        }
+      }
+    ],
+    "ink:key": [
+      {
+        "when": true,
+        "flags": {
+          "lorinKey350": true
+        }
+      }
+    ],
+    "visit_elin": [
+      {
+        "when": true,
+        "flags": {
+          "sawBlankRoll350": true
+        }
+      }
+    ],
+    "cordon": [
+      {
+        "when": {
+          "$op": [
+            "includes",
+            {
+              "$get": "life.team"
+            },
+            "vera"
+          ]
+        },
+        "flags": {
+          "veraCordon350": true
+        }
+      }
+    ],
+    "lime336": [
+      {
+        "when": {
+          "$op": [
+            "includes",
+            {
+              "$get": "life.team"
+            },
+            "lucien"
+          ]
+        },
+        "flags": {
+          "lucienLime350": true
+        }
+      },
+      {
+        "when": {
+          "$op": [
+            "includes",
+            {
+              "$get": "life.team"
+            },
+            "philo"
+          ]
+        },
+        "flags": {
+          "philoLime350": true
+        }
+      }
+    ],
+    "lastDream": [
+      {
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$get": "selected.consent350"
+            },
+            {
+              "$op": [
+                "===",
+                {
+                  "$get": "nextNode"
+                },
+                "end"
+              ]
+            }
+          ]
+        },
+        "flags": {
+          "inviteAnswer350": {
+            "$get": "selected.consent350"
+          }
+        }
+      }
+    ],
+    "ink:night": [
+      {
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "===",
+                {
+                  "$get": "nextNode"
+                },
+                "ink:bread"
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "pack.bag.bread"
+                },
+                {
+                  "$get": "breadLeft"
+                }
+              ]
+            }
+          ]
+        },
+        "flags": {
+          "miloBread350": true
+        }
+      }
+    ]
+  },
+  "consent": [
+    {
+      "key": "pact",
+      "name": "respect",
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$get": "flags.pact"
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "flags.pactAnswer350"
+              },
+              "respect"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "invitation",
+      "name": "stop",
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "&&",
+              {
+                "$op": [
+                  "===",
+                  {
+                    "$get": "flags.inviteAnswer350"
+                  },
+                  "stop"
+                ]
+              },
+              {
+                "$op": [
+                  "===",
+                  {
+                    "$get": "Knowledge.ch1_ending"
+                  },
+                  "invite"
+                ]
+              }
+            ]
+          },
+          {
+            "$op": [
+              "!",
+              {
+                "$get": "flags.sharedRain"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "invitation",
+      "name": "equal",
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "flags.inviteAnswer350"
+              },
+              "equal"
+            ]
+          },
+          {
+            "$op": [
+              "===",
+              {
+                "$get": "Knowledge.ch1_ending"
+              },
+              "reversed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "milo",
+      "name": "shared",
+      "when": {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "&&",
+              {
+                "$get": "flags.miloKept"
+              },
+              {
+                "$get": "flags.miloBread350"
+              }
+            ]
+          },
+          {
+            "$op": [
+              "!",
+              {
+                "$get": "flags.Loin_PrepaidDeath"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "when": {
+        "$get": "selected.flags.registered"
+      },
+      "renown": {
+        "guild": 1
+      },
+      "local": {},
+      "bond": {
+        "actor": "clerk",
+        "trust": 1,
+        "warm": 0,
+        "guard": 0,
+        "line": "registered"
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "||",
+          {
+            "$get": "selected.flags.worked"
+          },
+          {
+            "$get": "selected.flags.writ"
+          }
+        ]
+      },
+      "renown": {
+        "guild": 1
+      },
+      "local": {},
+      "bond": {
+        "actor": "clerk",
+        "trust": 1,
+        "warm": 1,
+        "guard": 0
+      }
+    },
+    {
+      "when": {
+        "$get": "selected.flags.truce"
+      },
+      "renown": {
+        "crown": 2
+      },
+      "local": {
+        "human": 1
+      }
+    },
+    {
+      "when": {
+        "$get": "selected.flags.archive"
+      },
+      "renown": {
+        "moon": 1
+      },
+      "local": {
+        "elf": 1
+      }
+    },
+    {
+      "when": {
+        "$get": "selected.flags.copy"
+      },
+      "renown": {
+        "moon": 1,
+        "church": -1
+      },
+      "local": {}
+    },
+    {
+      "when": {
+        "$get": "selected.flags.soup"
+      },
+      "renown": {
+        "church": 1
+      },
+      "local": {}
+    },
+    {
+      "when": {
+        "$get": "selected.flags.delivered"
+      },
+      "renown": {
+        "church": 1
+      },
+      "local": {
+        "gob": 2
+      },
+      "bond": {
+        "actor": "brother",
+        "trust": 2,
+        "warm": 2,
+        "guard": 0,
+        "line": "delivered"
+      }
+    }
+  ],
+  "visit": {
+    "positive": {
+      "trust": 3,
+      "warmth": 2,
+      "guard": -1,
+      "relation": 3,
+      "renown": -1,
+      "local": 1
+    },
+    "negative": {
+      "trust": -3,
+      "warmth": -1,
+      "guard": 4,
+      "relation": -3,
+      "renown": 2,
+      "local": -1
+    }
+  }
+}

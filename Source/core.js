@@ -1,20 +1,11 @@
-const defaults2={"zones":[{"id":"guild","name":"冒險公會","x":46,"y":46,"desc":"羽毛筆刮著紙。有人在懸賞單背後，寫下了另一個價錢。"},{"id":"yard","name":"騎士駐地","x":23,"y":21,"desc":"練習用的木劍一柄柄倒插在沙桶裡，像是給小孩子立的墓碑。"},{"id":"library","name":"古籍館","x":54,"y":17,"desc":"窗子太高，光只照得到書架上沒人借的那一排。"},{"id":"temple","name":"大教堂","x":82,"y":28,"desc":"有人把所有蠟燭剪成一樣高。最矮的那根仍在燃燒。"},{"id":"inn","name":"渡鴉酒館","x":30,"y":78,"desc":"吧檯上有半杯酒。每個人都說是別人留下的。"},{"id":"market","name":"橋頭市集","x":72,"y":75,"desc":"一列小攤沿河堤擺開。攤主用壓畫的石頭替客人秤鹽。"},{"id":"gate","name":"西城門","x":13,"y":51,"desc":"門洞裡的風帶著冷香。西郊的路上，車轍裡積了一層薄霜。"}],"shops":[{"id":"shop_guild","place":"guild","name":"渡鴉補給所","say":"「想省下繩子的錢？也成。到時候我收兩倍的打撈費。」","faction":"guild","discount":1,"surcharge":1},{"id":"shop_yard","place":"yard","name":"灰砧武具鋪","say":"牆上掛著一排缺口的劍。老闆說，那些是有人活著帶回來的。","faction":"crown","discount":1,"surcharge":1},{"id":"shop_temple","place":"temple","name":"白燭藥房","say":"「一瓶喝的，一瓶留給倒在路旁的人。若是你倒下，就盼別人也買了兩瓶。」","faction":"church","discount":1,"surcharge":1},{"id":"shop_market","place":"market","name":"河岸行商","say":"「壓價傷感情。想省錢的話，幫船戶說兩句公道話吧。」","faction":"sea","discount":1,"surcharge":1}],"wares":[{"id":"sword","name":"練習短劍","price":7,"qty":1,"desc":"普攻額外回復 1 格能量。","shop":"shop_yard","kind":"weapon","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"axe","name":"黑鐵手斧","price":12,"qty":1,"desc":"命中致盲或破勢目標時追加流血與 50% 暴傷。","shop":"shop_yard","kind":"weapon","power":1,"hit":0,"damage":2,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"staff","name":"空心銀杖","price":11,"qty":1,"desc":"技能打破敵勢時多恢復 1 SP。","shop":"shop_temple","kind":"weapon","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":1,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"leather","name":"鹽鞣皮甲","price":8,"qty":1,"desc":"每次受傷減免 2 點。","shop":"shop_yard","kind":"armor","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":2,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"mail","name":"鉚釘鎖甲","price":16,"qty":1,"desc":"格擋減傷效果加倍，反震 1 點破勢。","shop":"shop_yard","kind":"armor","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"brooch","name":"見證人胸針","price":8,"qty":1,"desc":"交涉 +1，對破勢目標增傷。","shop":"shop_guild","kind":"charm","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":1,"int":0,"buyer":"","bids":[2,3,4]},{"id":"lens","name":"七曜透鏡","price":7,"qty":1,"desc":"調查 +1，開戰看出弱點。","shop":"shop_market","kind":"charm","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":1,"cha":0,"int":1,"buyer":"","bids":[2,3,4]},{"id":"thorn","name":"荊棘指環","price":10,"qty":1,"desc":"受擊反傷 3、回復 1 SP。","shop":"shop_temple","kind":"charm","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"red","name":"緋紅藥水","price":4,"qty":3,"desc":"恢復 12 HP。","shop":"shop_temple","kind":"heal","power":12,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"blue","name":"醒夢露","price":4,"qty":2,"desc":"提純潮間帶露。回復 2 SP 與半槽能量。藥箋提醒，過量會混淆夢與醒。","shop":"shop_temple","kind":"sp","power":2,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"bread","name":"黑麥麵包","price":2,"qty":3,"desc":"回復 4 HP，也能分給米洛或守鐘人。","shop":"shop_guild","kind":"heal","power":4,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"rope","name":"帶鉤麻繩","price":4,"qty":2,"desc":"森林或包圍時攀進後窗，免檢定。","shop":"shop_guild","kind":"tool","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"oil","name":"一盞鯨油燈","price":5,"qty":1,"desc":"第三日入夜，在空殿循血跡尋人。","shop":"shop_market","kind":"tool","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"","bids":[2,3,4]},{"id":"salt","name":"粗海鹽","price":3,"qty":1,"desc":"藥房收購。可留到軍隊出發後再賣。","shop":"shop_market","kind":"trade","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"shop_temple","bids":[4,5,7]},{"id":"linenRoll","name":"亞麻布卷","price":4,"qty":1,"desc":"武具鋪收購，用來縫製甲襯。","shop":"shop_guild","kind":"trade","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"shop_yard","bids":[7,6,5]},{"id":"ink","name":"烏賊墨","price":3,"qty":1,"desc":"公會收購。進入後窗還可抄下名冊。","shop":"shop_market","kind":"trade","power":1,"hit":0,"damage":0,"skillHit":0,"skillDamage":0,"ac":0,"resist":0,"wis":0,"cha":0,"int":0,"buyer":"shop_guild","bids":[4,7,5]}],"foes":[{"id":"drill","name":"發條劍偶","hp":18,"ac":10,"attack":4,"extra":0,"talk":0,"pattern":"重架斬","line":"木劍離地三寸，鋸屑從木偶的袖口簌簌落下。","art":"guild","look":"dummy338","gold":5,"breakMax":3,"origin338":"craft"},{"id":"ferry","name":"溺亡船夫阿渡","hp":26,"ac":11,"attack":4,"extra":0,"talk":7,"pattern":"斬架重抽","line":"船槳朝你橫掃過來。門裡的女人死死抵住門閂。","art":"inn","look":"boat338","gold":6,"breakMax":4,"origin338":"spirit"},{"id":"bell","name":"守鐘人","hp":34,"ac":12,"attack":4,"extra":0,"talk":10,"pattern":"斬抽重架斬重","line":"守鐘人攥緊短杖。","art":"chapel","look":"goblin","gold":0,"breakMax":5,"origin338":"person"},{"id":"siege337","name":"白銀騎士先鋒","hp":36,"breakMax":6,"ac":12,"attack":4,"extra":1,"talk":0,"pattern":"斬重架抽","look":"guard338","line":"白盾上斜劃一道紅蠟。盾牆壓向拱門，後排的箭已搭上了弦。","art":"chapel","gold":10,"origin338":"person"},{"id":"red337","name":"礦坑的還屍兵","hp":30,"breakMax":5,"ac":12,"attack":4,"extra":1,"talk":0,"pattern":"斬重架抽","look":"mine338","line":"那具穿著七三五年舊軍衣的殘骸還在撬門。斷斧落下來，它連自己的手也一併砍了。","art":"chapel","gold":14,"origin338":"returned"}],"careers":[{"id":"job_0","name":"戰士","template":"戰士","stat":"str","skill":"破勢斬","art":"城垛反擊","cost":1,"dice":2,"bonus":0,"study":"劍術"},{"id":"job_1","name":"法師","template":"法師","stat":"int","skill":"奧術爆發","art":"凍結時刻","cost":1,"dice":2,"bonus":0,"study":"奧秘"},{"id":"job_2","name":"盜賊","template":"盜賊","stat":"dex","skill":"精準偷襲","art":"煙幕","cost":1,"dice":2,"bonus":0,"study":"巧手"},{"id":"job_3","name":"神官","template":"神官","stat":"wis","skill":"祝聖擊","art":"告解","cost":1,"dice":2,"bonus":0,"study":"宗教"},{"id":"job_4","name":"吟遊詩人","template":"吟遊詩人","stat":"cha","skill":"不協和音","art":"止戈曲","cost":1,"dice":2,"bonus":0,"study":"說服"},{"id":"job_5","name":"遊俠","template":"遊俠","stat":"dex","skill":"追獵射擊","art":"繫索箭","cost":1,"dice":2,"bonus":0,"study":"生存"}],"memories":[]};
+function choiceKey360(id,entry){
+ const ids=edition335.choiceIds[id]||[];
+ if(entry.choiceId)return ids.includes(entry.choiceId)?entry.choiceId:undefined;
+ return ids[edition335.labels[id]?.indexOf(entry.source)]
+}
+const defaults2=structuredClone(content360.defaults.defaults2);
 // Shared project format. Values remain data even when bundled in a downloadable game.
-const V={
- art:{inn:'渡鴉酒館',guild:'冒險公會',chapel:'禮拜堂',dream:'夢中海岸'},
- ids:{hero:'朝聖者',lily:'無名女子',vera:'薇拉',elin:'艾莉諾',philo:'菲洛',lucien:'路西恩',clerk:'公會書記',goblin:'守鐘人',merchant:'畫商'},
- friends:{lily:'無名女子',vera:'薇拉',elin:'艾莉諾',philo:'菲洛',lucien:'路西恩'},
- towns:{guild:'冒險公會',yard:'騎士駐地',library:'古籍館',temple:'大教堂',inn:'渡鴉酒館',market:'橋頭市集',gate:'西城門'},
- houses:{guild:'冒險者公會',church:'光明教廷',crown:'拉特爾王國',north:'北境魔族',moon:'七曜學會'},
- stats:{str:'力量',dex:'敏捷',con:'體質',int:'智力',wis:'感知',cha:'魅力'},
- hidden:{pol:'政治',des:'慾望',rep:'名聲',rel:'人際',fai:'信仰',eth:'人倫'},
- items:{bread:'黑麥麵包',red:'緋紅藥水',blue:'醒夢露',rope:'帶鉤麻繩',oil:'鯨油燈',salt:'粗海鹽',linenRoll:'亞麻布卷',ink:'烏賊墨'},
- times:['第一日・白晝','第一日・暮色','第二日・白晝','第二日・暮色','第三日・白晝','第三日・暮色'],
- jobs:['戰士','法師','盜賊','神官','吟遊詩人','遊俠'],
- flags:{...edition335.flags,worked:'謄寫失物簿',archive:'取得鐘眼符號',prayer:'持有私禱原件',truce:'成功停兵',delivered:'已送湯',soup:'已領湯',portrait:'持有肖像',copy:'豁免令拓印',shortcut:'知道捷徑',elinMet:'已見艾莉諾',philoMet:'已見菲洛',veraMet:'已見薇拉',lucienMet:'已見路西恩',ferry:'已處理渡船',drill:'已參加演練'},
- cond:{memory:'人物記憶',present:'人物在場',tag:'劇情標記',done:'完成事件',flag:'原作進度',gold:'銀幣（G）',at:'時段',rel:'人物關係',rep:'勢力聲望',h:'隱藏數值',attr:'角色屬性',item:'背包數量',job:'職業',mate:'同行者'},
- effect:{memory:'人物記憶',tag:'劇情標記',rel:'人物關係',gold:'銀幣（G）',rep:'勢力聲望',h:'隱藏數值',attr:'角色屬性',item:'背包物品',secret:'發現線索'}
-};
+const V=structuredClone({...content360.defaults.V,flags:{...edition335.flags,...content360.defaults.V.flags}});
 const looks={...V.ids,lily:'009 無名女子',nun010:'010 洛茵修女',boy011:'011 米洛・空手',bread011:'011 米洛・麵包'};
 function extraActor(p,n){
  if(!n.extra||n.extra===n.speaker||n.extra==='hero')return null;
@@ -119,7 +110,7 @@ function vInspect(p){
     if(l.when!==undefined){types(l,[],['when']);rules(l.when,x.id)}
     if(l.fx!==undefined){types(l,[],['fx']);rules(l.fx,x.id,true)}
     if(l.jump&&!(edition335.routes[x.id]||[]).includes(l.jump))bad('原作跳轉不適用於本幕',x.id);
-    if(!edition335.labels[x.id]?.includes(l.source))bad('選項已更名，請在原作頁重新選擇或還原本段',x.id,true)
+    if(!choiceKey360(x.id,l))bad('選項已更名，請在原作頁重新選擇或還原本段',x.id,true)
    };
    for(const l of x.labels)checkSource(l);
    if(x.variants!==undefined){
@@ -128,7 +119,7 @@ function vInspect(p){
    }
    if(x.branches!==undefined){
     types(x,[],['branches']);
-    for(const l of x.branches){checkSource(l);if(!l.text.trim()||!edition335.labels[x.id]?.includes(l.source))bad('新分支需要選項文字及原作來源',x.id)}
+    for(const l of x.branches){checkSource(l);if(!l.text.trim()||!choiceKey360(x.id,l))bad('新分支需要選項文字及原作來源',x.id)}
    }
  }
  for(const [id,k] of requests)if(!flags.has(k))bad('未找到設定「'+k+'」的選項',id,true);
@@ -345,7 +336,7 @@ function vScene(s,orig){
  }
  if(s.node==='hub'&&s.flags.registered&&!s.flags.departure&&s.actions<6){
   const list=customOffers(s,s.place);
-  orig.choices.splice(-2,0,...list.map(e=>({text:'✦ '+e.title,to:'ink:'+e.nodes[0].id,free:true,hint:(e.id==='knock'?'暮色限定':'地方事件')+' · 截止於'+V.times[e.stop]+'（含）'})));
+  orig.choices.splice(-2,0,...list.map(e=>({choiceId:'hub.ink.'+e.id,text:'✦ '+e.title,to:'ink:'+e.nodes[0].id,free:true,hint:(e.id==='knock'?'暮色限定':'地方事件')+lines360.vScene.hub+V.times[e.stop]+'（含）'})));
  }
  if(s.node==='end'&&q.final)return {title:'終幕・'+s.ending,text:q.final,speaker:'敘事',art:'dream',cast:[],choices:[]};
  if(!s.node.startsWith('ink:')){
@@ -353,8 +344,8 @@ function vScene(s,orig){
   return orig;
  }
  const id=s.node.slice(4),e=events.find(a=>a.nodes.some(n=>n.id===id)),n=e?.nodes.find(a=>a.id===id);
- const emergency={text:'返回王都地圖',to:'hub',free:true};
- if(!n)return {title:'旅程中斷',text:'這段事件已從專案移除。',speaker:'敘事',art:'guild',cast:['hero'],choices:[emergency]};
+ const emergency={text:lines360.vScene.text,to:'hub',free:true};
+ if(!n)return {title:'旅程中斷',text:lines360.vScene.text_2,speaker:'敘事',art:'guild',cast:['hero'],choices:[emergency]};
  const actor=bookData.actors.find(a=>a.id===n.speaker),who=actor?.base||n.speaker;
  const out={title:n.title,text:n.text,voice:n.voice,art:n.art,speaker:actor?.name||V.ids[who]||'敘事',cast:who==='narrator'?[]:who==='hero'?['hero']:['hero',who],choices:[],artwork:n.bg,portrait:actor?.faces.find(f=>f.id===n.face)?.img,alias:actor?.name,guestBase:actor?.base};
  if(actor)out.cast=['hero'];
@@ -365,7 +356,7 @@ function vScene(s,orig){
   if(!a.when.every(r=>vMatch(s,r))||s.actions+a.time>6)return;
   const useKey=n.id+'_'+index;
   if(q.used?.[useKey])return;
-  const c={text:a.text,time:a.time,to:dest(a.to),ink:{event:e.id,met:actor?.id,alongside:out.extra&&byId(bookData.actors,n.extra)?.id,fx:a.fx,useKey,cancel:a.to==='cancel',ending:a.ending,final:n.text}};
+  const c={choiceId:'ink:'+useKey,text:a.text,time:a.time,to:dest(a.to),ink:{event:e.id,met:actor?.id,alongside:out.extra&&byId(bookData.actors,n.extra)?.id,fx:a.fx,useKey,cancel:a.to==='cancel',ending:a.ending,final:n.text}};
   const bag={};
   for(const r of a.fx){
    if(r.type==='gold')c.gold=(c.gold||0)+r.value;
@@ -378,10 +369,10 @@ function vScene(s,orig){
   c.ink.bag=bag;if(!itemRule2(s,c))return;c.hint=Object.entries(bag).filter(([,v])=>v<0).map(([k,v])=>'消耗'+goods[k].name+' ×'+(-v)).join('、');
   if(a.stat)c.roll={stat:a.stat,dc:a.dc,skill:a.skill||'未受訓',success:dest(a.to),fail:dest(a.fail)};
   if(!a.stat&&!a.foe&&a.to==='end')c.ending=a.ending;
-  if(a.foe){c.to='battle';c.hint='交戰 · '+trials['duel_'+a.foe].name+' '+c.hint;c.ink.encounter={event:e.id,foe:a.foe,win:a.to,loss:a.fail,peace:a.peace,ending:a.ending,final:n.text}}
+  if(a.foe){c.to='battle';c.hint=lines360.vScene.note+trials['duel_'+a.foe].name+' '+c.hint;c.ink.encounter={event:e.id,foe:a.foe,win:a.to,loss:a.fail,peace:a.peace,ending:a.ending,final:n.text}}
   out.choices.push(c);
  });
- if(!out.choices.length)out.choices.push({...emergency,hint:'目前沒有可用選項，離場並結束事件',ink:{event:e.id,fx:[],bag:{}}});
+ if(!out.choices.length)out.choices.push({...emergency,hint:lines360.vScene.hint,ink:{event:e.id,fx:[],bag:{}}});
  return skin2(s,n,out);
 }
 function vApply(s,c){
@@ -419,7 +410,7 @@ function vPeople(s){
  const q=vState(s);return bookData.actors.filter(a=>Object.hasOwn(q.bonds,a.id)||q.met?.[a.id]).map(a=>'<div class="history">'+esc(a.name)+'　關係 '+(q.bonds[a.id]||0)+'<small>'+esc(a.bio)+'</small></div>').join('');
 }
 function vStart(seed){
- const s=base();if(!seed||seed.mode==='full'){s.node='fire337';return s}
+ const s=base();if(!seed||seed.mode==='full'){s.node=content360.systems.entry;return s}
  const e=bookData.events.find(a=>a.id===seed.event);
  s.job=seed.job;s.skills.push(job2(s).study);s.flags.registered=true;s.actions=seed.at;s.gold=seed.gold;s.pack.opening=seed.gold;s.place=seed.place||e?.place||'guild';s.node=['map','duel'].includes(seed.mode)?'hub':seed.node;
  for(const r of seed.rules||[]){
@@ -648,8 +639,12 @@ function classChoices(s,sc){
  if(s.node!=='guild')return;
  for(const j of bookData.careers){
   let c=sc.choices.find(c=>c.job===j.name);
-  if(!c){c={job:j.name,text:'登記為'+j.name,to:'guild2',attr:{[j.stat]:1}};sc.choices.push(c)}
-  c.attr={[j.stat]:1};c.skill=j.study;c.hint=j.skill+' · '+j.cost+' SP · 固定傷害 · '+j.art+({法師:' · 取殘骨餘溫',神官:' · 借守夜微願',渡夢人:' · 以餘溫引路'}[j.name]||'');
+  if(!c){
+   const template=content360.actors.registration[j.id]?.[j.name];
+   const text=template?edition335.labels.guild[edition335.choiceIds.guild.indexOf(template)]:'登記為'+j.name;
+   c={choiceId:template||'guild.'+j.id,job:j.name,text,to:'guild2',attr:{[j.stat]:1}};sc.choices.push(c)
+  }
+  c.attr={[j.stat]:1};c.skill=j.study;c.hint=j.skill+' · '+j.cost+lines360.classChoices.note+j.art+({法師:lines360.classChoices.法師,神官:lines360.classChoices.神官,渡夢人:lines360.classChoices.渡夢人}[j.name]||'');
  }
 }
 function mapLinks(s,escape){
@@ -658,15 +653,8 @@ function mapLinks(s,escape){
 }
 
 // Chapter I. Mastery and encounters, shared by the story and interface.
-const vocations={
- 戰士:['str','破勢斬','命中額外削架 1','城垛反擊','先架盾免傷，敵人出招時反擊 9 點。',['鐵壁','防禦時再減傷 3'],['劍鬥士','對失衡者傷害 +5']],
- 法師:['int','奧術爆發','命中灼燒 2 回合，每回合 2 點','凍結時刻','造成 5 點傷害，封住本回合的攻擊。',['餘燼','灼燒每次多 2 點'],['引流','普通攻擊命中恢復 1 SP']],
- 盜賊:['dex','精準偷襲','有優勢時命中追加 4 點','煙幕','無傷避開本回合，下次攻擊有優勢。',['割喉','敵人半血以下時傷害 +4'],['巧步','觀察時免傷']],
- 神官:['wis','祝聖擊','命中恢復 3 HP','告解','恢復 9 HP，本回合減傷一半。',['施恩','祝聖擊命中再回復 3 HP'],['誓約','生命不足一半時減傷 3']],
- 吟遊詩人:['cha','不協和音','命中使敵方本次攻擊檢定 −5、後續交涉 +3','止戈曲','本回合免傷，下一次交涉 +6。',['使節','交涉檢定 +3'],['挽歌','技能命中追加 3 點傷害']],
- 遊俠:['dex','追獵射擊','命中標記獵物，後續攻擊命中 +2','繫索箭','必中 6 點、削架 2，標記獵物。',['獵手','對已標記者傷害 +3'],['斥候','開戰即獲攻擊優勢']]
-};
-const thresholds=[0,2,6,10];
+const vocations=structuredClone(content360.systems.vocations);
+const thresholds=structuredClone(content360.systems.thresholds);
 function apprenticeship(s){
  if(!s.path)s.path={xp:0,track:null,record:[],fights:[]};
  return s.path;
@@ -686,23 +674,19 @@ function earn(s,amount,note){
  if(was<4&&rankOf(s)>=4){s.maxsp++;s.sp++}
  return delta;
 }
-const trials={
- drill:{name:'發條劍偶',hp:15,ac:10,pattern:['斬','重','架'],art:'guild',title:'騎士駐地・木頭心臟',intro:'木偶胸口寫著「請別刺臉」。你繞到背後，才看見一個小小的手印。\n「木匠照著他兒子的模樣刻的。」看場的老兵替木偶上緊發條。「知道這件事以後，有幾個人專挑臉打。」',line:'木劍離地三寸，鋸屑從木偶的袖口簌簌落下。',win:'木劍脫手。你聽見木偶胸口輕輕響了一聲，像有人終於鬆了口氣。老兵替你把擦破的手掌裹好。',loss:'老兵扳下銅閘，把你從沙堆裡拎起來。「記住它抬肩的樣子。真刀可不會等我拉閘。」'},
- ferry:{name:'溺亡的船夫',hp:21,ac:11,pattern:['斬','架','重','抽'],art:'inn',title:'橋頭市集・第七趟渡船',intro:'橋墩下，一具浮腫的屍體正拿船槳敲門。每敲一下，嘴裡便吐出半口河水。\n「他一天渡六趟船。第七趟回家。」屋裡有人隔著門說，「請你讓他停下來。我已經替他開過三次門了。」\n門框上還留著他的小名，阿渡。',line:'船槳朝你橫掃過來。門裡的女人死死抵住門閂。',win:'船槳攔腰折斷。女人從門縫裡遞來幾枚濕漉漉的銀錢。你低頭看去，船夫的右手還在泥地裡一下一下地敲。',peace:'你喊了一聲阿渡。他抬起頭來。\n「今晚別敲了，好嗎？」\n船夫在石階上坐下。門裡的人也貼著門坐下來。兩個人隔著一寸厚的木板，聽了許久的水聲。',loss:'槳背砸得你眼前發白。等攤販把你拖上岸時，船夫已經回到那扇門前。'},
- bell:{name:'守鐘人',hp:25,ac:12,pattern:['斬','抽','重','架','斬','重'],line:'守鐘人攥緊短杖。'}
-};
+const trials=structuredClone(content360.systems.trials);
 function combatScene(s,sc){
  const n=s.node,t=trials[n];
  if(n==='guild')for(const c of sc.choices){const j=vocations[c.job];if(j)c.hint=j[1]+' · '+j[2]}
  const frame=(a,text,choices)=>({title:a.title,art:a.art,cast:['hero',a===trials.drill?'drill':'ferry'],speaker:'敘事',text,choices});
  if(n==='drill'||n==='ferry'){
   const drill=n==='drill';
-  return frame(t,t.intro,[{text:drill?'扣上護具，拉下銅閘。':'走到船夫與門之間。',to:'battle',time:1,trial:n,flags:{[n]:true},hint:drill?'演練僅一次 · 用品照常消耗':'可以在戰鬥中叫他的小名'},...(drill?[]:[{text:'隔著欄杆喚他的小名，陪他等到水退。',to:'report',time:1,settle:true,flags:{ferry:true},gold:t.gold,hint:'和平解決 · 4 經驗'}]),{text:'稍後再來。',to:'hub',free:true}]);
+  return frame(t,t.intro,[{text:drill?lines360.combatScene.drill:lines360.combatScene.drill_2,to:'battle',time:1,trial:n,flags:{[n]:true},hint:drill?lines360.combatScene.drill_3:lines360.combatScene.drill_4},...(drill?[]:[{text:lines360.combatScene.drill_5,to:'report',time:1,settle:true,flags:{ferry:true},gold:t.gold,hint:lines360.combatScene.drill_6}]),{text:lines360.combatScene.drill_7,to:'hub',free:true}]);
  }
  if(n==='battle'&&s.battle?.kind?.startsWith('duel_')){const a=trials[s.battle.kind];return {...frame(a,a.line,[]),cast:['hero',a.look]}}if(n==='battle'&&s.battle?.kind&&s.battle.kind!=='bell'){const enemy=trials[s.battle.kind];return frame(enemy,enemy.line,[])}
  if(n==='report'){
   const r=s.path.fights.at(-1),a=trials[r.kind];
-  return frame(a,r.outcome==='leave'?'你退到安全的地方。今天的機會已經過了。':a[r.outcome],[{text:'回到王都地圖。',to:'hub',free:true}]);
+  return frame(a,r.outcome==='leave'?lines360.combatScene.report:a[r.outcome],[{text:lines360.combatScene.report_2,to:'hub',free:true}]);
  }
  return sc;
 }
@@ -710,41 +694,19 @@ function reportTrial(s,kind,outcome,turn,lines){
  const a=trials[kind],clear=outcome==='win'||outcome==='peace',gold=outcome==='win'?a.gold:0;
  const xp=earn(s,clear?4:outcome==='loss'?2:0,a.name);
  const result={win:'擊敗',loss:'落敗',peace:'和解',leave:'撤離'}[outcome];
- const summary=a.name+' · '+result+(turn?' · '+turn+' 回合':'')+(xp?' · 經驗 +'+xp:'')+(gold?' · +'+gold+' G':'');
+ const summary=a.name+' · '+result+(turn?' · '+turn+' 回合':'')+(xp?lines360.reportTrial.note+xp:'')+(gold?' · +'+gold+' G':'');
  s.path.fights.push({kind,outcome,summary,lines});
  if(kind==='drill'){s.hp=s.maxhp;s.sp=s.maxsp}
  if(kind==='ferry'&&outcome==='loss')s.hp=Math.max(1,s.hp);
- if(kind==='ferry'&&outcome==='peace')s.discovered.push('船夫的小名叫阿渡');
+ if(kind==='ferry'&&outcome==='peace')s.discovered.push(lines360.reportTrial.ferry);
 }
 // Goods are identified by stable keys. Equipped items remain in the pack.
-const vendors={
- guild:{name:'渡鴉補給所',site:'冒險公會',faction:'guild',mark:'冒險者公會',say:'「想省下繩子的錢？也成。到時候我收兩倍的打撈費。」'},
- yard:{name:'灰砧武具鋪',site:'騎士駐地',faction:'crown',mark:'拉特爾王國',say:'牆上掛著一排缺口的劍。老闆說，那些是有人活著帶回來的。'},
- temple:{name:'白燭藥房',site:'大教堂',faction:'church',mark:'光明教廷',say:'「一瓶喝的，一瓶留給倒在路旁的人。若是你倒下，就盼別人也買了兩瓶。」'},
- market:{name:'河岸行商',site:'橋頭市集',faction:'sea',mark:'潮汐街船戶',say:'「壓價傷感情。想省錢的話，幫船戶說兩句公道話吧。」'}
-};
-const sockets={weapon:'武器',armor:'防具',charm:'飾品'};
+const vendors=structuredClone(content360.systems.vendors);
+const sockets=structuredClone(content360.systems.sockets);
 function stock(name,site,price,qty,icon,detail,effect={}){
  return {name,site,price,qty,icon,detail,...effect};
 }
-const goods={
- sword:stock('練習短劍','yard',7,1,'sword','命中 +1，物理與職業攻擊皆適用。',{slot:'weapon',hit:1}),
- axe:stock('黑鐵手斧','yard',12,1,'axe','每次命中傷害 +2。',{slot:'weapon',damage:2}),
- staff:stock('空心銀杖','temple',11,1,'staff','職業技能命中 +2、傷害 +1。',{slot:'weapon',skillHit:2,skillDamage:1}),
- leather:stock('鹽鞣皮甲','yard',8,1,'armor','護甲等級 AC +1。',{slot:'armor',ac:1}),
- mail:stock('鉚釘鎖甲','yard',16,1,'armor','護甲等級 AC +2。',{slot:'armor',ac:2}),
- brooch:stock('見證人胸針','guild',8,1,'seal','魅力檢定與戰鬥交涉 +2。',{slot:'charm',cha:2}),
- lens:stock('七曜透鏡','market',7,1,'lens','智力及感知檢定 +2。',{slot:'charm',int:2,wis:2}),
- thorn:stock('荊棘指環','temple',10,1,'seal','受擊時減免 1 點傷害。',{slot:'charm',resist:1}),
- red:stock('緋紅藥水','temple',4,3,'red','恢復 10 點生命。',{heal:10}),
- blue:stock('醒夢露','temple',4,2,'blue','恢復 2 點技能資源。',{sp:2}),
- bread:stock('黑麥麵包','guild',2,3,'bread','恢復 4 點生命，也能在祭壇分享。',{heal:4}),
- rope:stock('帶鉤麻繩','guild',4,2,'rope','森林或包圍時攀進後窗，免檢定。',{tool:true}),
- oil:stock('一盞鯨油燈','market',5,1,'lamp','第三日入夜，在空殿循血跡尋人。',{tool:true}),
- salt:stock('粗海鹽','market',3,2,'parcel','藥房收購。可留到軍隊出發後再賣。',{buyer:'temple',bids:[4,5,7]}),
- linenRoll:stock('亞麻布卷','guild',4,2,'parcel','武具鋪收購，用來縫製甲襯。',{buyer:'yard',bids:[7,6,5]}),
- ink:stock('烏賊墨','market',3,2,'ink','公會收購。進入後窗還可抄下名冊。',{buyer:'guild',bids:[4,7,5]})
-};
+const goods=structuredClone(content360.systems.goods);
 const gearList=Object.keys(sockets);
 const marketOpen=s=>s.node==='hub'&&s.flags.registered&&!s.flags.departure&&s.actions<6;
 function initPack(s){
@@ -769,14 +731,15 @@ function favor(s,k){
 }
 function price(s,id){
  const g=goods[id],f=favor(s,g.site);
- const shortage=s.day===3&&(g.slot==='armor'||g.heal)?1:0;
- const m=store2(g.site),reduction=f>=2?m.discount:f<0?-m.surcharge:0;
- return Math.max(1,g.price+shortage-reduction-(g.site==='z2_port'&&s.flags.boatFavor?1:0));
+ const e=content360.systems.economy,shortage=s.day===e.shortageDay&&(g.slot==='armor'||g.heal)?e.shortage:0;
+ const m=store2(g.site),reduction=f>=e.favor?m.discount:f<0?-m.surcharge:0;
+ return Math.max(e.minimum,g.price+shortage-reduction-(g.site==='z2_port'&&s.flags.boatFavor?1:0));
 }
 function offer(s,id){
  const g=goods[id];
  if(g.buyer)return g.bids[s.day-1];
- return Math.max(1,Math.floor(g.price*.45));
+ const e=content360.systems.economy;
+ return Math.max(e.minimum,Math.floor(g.price*e.resale));
 }
 function ledgerEntry(s,title,delta=0){
  s.pack.book.push({at:s.actions,title,delta,balance:s.gold});
@@ -850,37 +813,37 @@ function settlePack(s,c,prev){
  initPack(s);
  if(c.spend){take(s,c.spend);ledgerEntry(s,'用掉'+goods[c.spend].name)}
  if(c.gold)ledgerEntry(s,c.text,s.gold-prev.gold);
- if(c.flags?.worked){give(s,'ink');ledgerEntry(s,'書記贈送一瓶烏賊墨')}
- if(c.flags?.courier){give(s,'salt');ledgerEntry(s,'車夫分給你一袋粗海鹽')}
- if(c.flags?.soup){give(s,'bread');ledgerEntry(s,'施粥棚領取一塊黑麥麵包')}
- if(c.flags?.saltGift){s.web.locals.gob=Math.min(10,(s.web.locals.gob||0)+1);ledgerEntry(s,'橋下添鹽 · 石橋拾荒戶評價 +1')}
+ if(c.flags?.worked){give(s,'ink');ledgerEntry(s,lines360.settlePack.note)}
+ if(c.flags?.courier){give(s,'salt');ledgerEntry(s,lines360.settlePack.note_2)}
+ if(c.flags?.soup){give(s,'bread');ledgerEntry(s,lines360.settlePack.note_3)}
+ if(c.flags?.saltGift){s.web.locals.gob=Math.min(10,(s.web.locals.gob||0)+1);ledgerEntry(s,lines360.settlePack.note_4)}
  if(c.flags?.breadGift){
   const b=s.web.bonds.goblin;b.trust=Math.min(10,b.trust+1);b.guard=Math.max(0,b.guard-1);
-  s.web.log.push({at:s.actions,key:'goblin',text:'你將麵包分成兩份。他把一份藏給弟弟。'});
+  s.web.log.push({at:s.actions,key:'goblin',text:lines360.settlePack.text});
  }
 }
 function goodsScene(s,sc){
  const n=s.node;
  const add=(id,text,to,flags)=>{if(qty(s,id))sc.choices.push({text,to,flags,spend:id,hint:'消耗 '+goods[id].name+' ×1'})};
- if(n==='road'||n==='cordon')add('rope','把繩鉤搭上斷牆，翻進後窗。','side',{hooked:true,slipped:true});
- if(n==='silence')add('oil','點亮鯨油燈，伏地尋找血跡。','refuge',{lit:true,rescued:true});
- if(n==='altar')add('bread','把麵包掰開，先讓他挑一半。','bargain',{breadGift:true});
- if(n==='side'&&s.flags.hooked)sc.text='繩子纏住斷牆上一隻石雕的手。你落地時，聽見身後的石指斷了。\n'+sc.text;
- if(n==='refuge'&&s.flags.lit)sc.text='油燒到最後一滴，河岸的碎石上浮出幾枚暗紅的腳印。\n'+sc.text;
- if(n==='bargain'&&s.flags.breadGift)sc.text='他認真比過長短，挑了大的一半，小心用布包好。「這份是我弟弟的。我們分剩下那塊，好嗎？」\n'+sc.text;
+ if(n==='road'||n==='cordon')add('rope',lines360.goodsScene.road,'side',{hooked:true,slipped:true});
+ if(n==='silence')add('oil',lines360.goodsScene.silence,'refuge',{lit:true,rescued:true});
+ if(n==='altar')add('bread',lines360.goodsScene.altar,'bargain',{breadGift:true});
+ if(n==='side'&&s.flags.hooked)sc.text=lines360.goodsScene.side+sc.text;
+ if(n==='refuge'&&s.flags.lit)sc.text=lines360.goodsScene.refuge+sc.text;
+ if(n==='bargain'&&s.flags.breadGift)sc.text=lines360.goodsScene.bargain+sc.text;
  if(n==='deliver'&&qty(s,'salt')){
   const base=sc.choices.find(x=>x.flags?.delivered);
-  if(base)sc.choices.push({...base,text:'留下一袋鹽，讓橋下的人醃魚過冬。',spend:'salt',hint:'消耗粗海鹽 ×1 · 石橋拾荒戶評價額外 +1',flags:{...base.flags,saltGift:true}});
+  if(base)sc.choices.push({...base,text:lines360.goodsScene.deliver,spend:'salt',hint:lines360.goodsScene.deliver_2,flags:{...base.flags,saltGift:true}});
  }
- if(n==='after'&&s.flags.saltGift)sc.text+='\n酒保端來一條鹹魚。魚嘴裡塞著張紙，歪歪扭扭寫著「不欠你的了」。';
+ if(n==='after'&&s.flags.saltGift)sc.text+=lines360.goodsScene.after;
 
- if(n==='side'&&qty(s,'ink')&&!s.flags.inkCopy)sc.choices.push({text:'用烏賊墨謄下姓名，把名冊放回原處。',spend:'ink',to:'altar',flags:{inkCopy:true},discover:'未驚動守鐘人的姓名副本',hint:'消耗烏賊墨 ×1 · 可向公會請領抄錄費'});
+ if(n==='side'&&qty(s,'ink')&&!s.flags.inkCopy)sc.choices.push({text:lines360.goodsScene.side_2,spend:'ink',to:'altar',flags:{inkCopy:true},discover:lines360.goodsScene.side_3,hint:lines360.goodsScene.side_4});
  if(n==='return'&&s.flags.inkCopy&&!s.flags.deposited){
-  sc.text+='\n「行啊，連紙都省下來了。」書記指著你那張副本。「如果肯讓我封存，我還能補你一筆抄錄費。」';
-  sc.choices.push({text:'交存副本，請書記在有人尋親時呈請覆核。',to:'after',flags:{sealed:true,deposited:true},gold:16,h:{eth:3},hint:'報酬 12 G，另加抄錄費 4 G'});
+  sc.text+=lines360.goodsScene.return;
  }
- if(n==='after'&&s.flags.deposited)sc.text+='\n公會已經有人來尋親。書記託酒保告訴你，第一個來問的是個哥布林。';
- if(n==='depart')sc.text+='\n出城後無法買賣。'+(units(s)?'背包裡有 '+units(s)+' 件物品。':'背包裡沒有補給。');
+ append360(s,sc,'goods');
+ if(n==='after'&&s.flags.deposited)sc.text+=lines360.goodsScene.after_2;
+ if(n==='depart')sc.text+=lines360.goodsScene.depart+(units(s)?lines360.goodsScene.depart_2+units(s)+lines360.goodsScene.depart_3:lines360.goodsScene.depart_4);
  return sc;
 }
 
@@ -909,24 +872,24 @@ const inventoryTabs={bag:'背包',kit:'裝備',shop:'商店',relics:'要物',cas
 function relics(s){
  const f=s.flags;
  return [
- [f.portraitExamined&&!f.portrait,'肖像速寫','你用炭筆勾下的手和徽記。原畫仍在畫商那裡。'],
- [f.miloAccepted&&!f.miloKept&&!f.Loin_PrepaidDeath,'洛茵的空鑰匙','黃銅信物。答應守夢之後，記得到酒館赴約。'],
- [f.bellLime,'小鐘內壁的蝕痕','白痕嵌進銅裡，旁邊有一行七三二年的修補記號。'],
- [f.registered,'公會木牌',s.job+' · 登記憑證'],
- [f.writ,'討伐令底稿','「保全證人。」王室法官的簽押仍在。'],
- [hasPrayer335(s),'私人的禱文','路西恩請你別交給教會。'],
- [f.copy,'豁免令拓印','守鐘者依王約免受刀兵。'],
- [f.rubbing,'封蠟拓片','封條上的鐘與眼。'],
- [f.coin,'無面銅幣','向薇拉花 4 G 取得的信物，不折作銅子。'],
- [f.C3_ClaimReceipt,'赤鱗旅舍・債權收執聯','公會續登了三百年房錢。欠客簽名欄只留了半個王印。'],
- [f.portrait,'異常肖像','一張署著未來日期的肖像。'],
- [f.soup&&!f.delivered&&!s.flags.chapel,'湯罐','西城門的石橋下有個孩子在等。'],
- [f.delivered,'刻鐘木匙','守鐘人的弟弟把它留給你。'],
- [f.inkCopy&&!f.deposited,'姓名副本','你用烏賊墨留下的證據。'],
- [f.ledger,'朝聖名冊','末尾的姓氏與你相同。'],
- [f.keptBell,'黃銅鐘',f.promise?'你答應過會把它送回去。':'拿走後，禮拜堂便沒有鐘聲了。'],
- [f.scrap&&!f.matched,'琴底的鐘譜','留一拍，給對方回答。'],
- [f.bandage&&!s.life.used.linen,'西門的紗布','受傷時從戰鬥選項使用，恢復 6 HP。']
+ [f.portraitExamined&&!f.portrait,'肖像速寫',lines360.relics.portraitExamined],
+ [f.miloAccepted&&!f.miloKept&&!f.Loin_PrepaidDeath,lines360.relics.miloAccepted,lines360.relics.miloAccepted_2],
+ [f.bellLime,lines360.relics.bellLime,lines360.relics.bellLime_2],
+ [f.registered,'公會木牌',s.job+lines360.relics.registered],
+ [f.writ,lines360.relics.writ,lines360.relics.writ_2],
+ [hasPrayer335(s),lines360.relics.note,lines360.relics.note_2],
+ [f.copy,lines360.relics.copy,lines360.relics.copy_2],
+ [f.rubbing,'封蠟拓片',lines360.relics.rubbing],
+ [f.coin,'無面銅幣',lines360.relics.coin],
+ [f.C3_ClaimReceipt,lines360.relics.C3_ClaimReceipt,lines360.relics.C3_ClaimReceipt_2],
+ [f.portrait,'異常肖像',lines360.relics.portrait],
+ [f.soup&&!f.delivered&&!s.flags.chapel,'湯罐',lines360.relics.soup],
+ [f.delivered,'刻鐘木匙',lines360.relics.delivered],
+ [f.inkCopy&&!f.deposited,'姓名副本',lines360.relics.inkCopy],
+ [f.ledger,'朝聖名冊',lines360.relics.ledger],
+ [f.keptBell,'黃銅鐘',f.promise?lines360.relics.promise:lines360.relics.promise_2],
+ [f.scrap&&!f.matched,lines360.relics.scrap,lines360.relics.scrap_2],
+ [f.bandage&&!s.life.used.linen,lines360.relics.bandage,lines360.relics.bandage_2]
  ].filter(r=>r[0]);
 }
 function cardItem(icon,title,sub,detail,controls='',extra='',stamp={}){
@@ -1010,12 +973,7 @@ function inventory(s,tab,esc,hours,mode='buy'){
 
 
 // A watch advances only on a paid action. Reading a schedule never runs it.
-const companions={
- elin:{name:'艾莉諾',role:'聖騎士',move:'舉盾',aid:'擋下下一次命中',gift:'在祭壇前替守鐘人作保',rule:'第三日須歸隊。先談妥暫緩討伐，她便能隨你入殿。',join:'「我走在前面。要是哪個不長眼的朝你射箭，至少還有我這面盾。」',exit:'「我答應過你，也答應過手底下那幾個孩子。集合號響了。」她沿著人流逆行，頭也沒回。',end:'艾莉諾把你的名字從傷亡表的空格旁擦掉。她這回終於肯把蘋果留給自己。'},
- philo:{name:'菲洛',role:'精靈學者',move:'解讀鐘律',aid:'本次戰鬥的交涉 +4',gift:'在石階上辨識銘文',rule:'第三日搭船離城。先替她保住署名或取回末頁，她就能託人送稿。',join:'菲洛把最厚的書交給你。「別高興得太早，我的行李還沒拿下來。」',exit:'碼頭的汽笛響了。菲洛從你手裡抽走書袋。「這回得我親自去。別讓他們再把作者寫成佚名。」',end:'菲洛在新稿的第一頁寫下兩個名字。她先寫了自己的，然後把筆遞給你。'},
- vera:{name:'薇拉',role:'情報販子',move:'撒石灰',aid:'下次出手有優勢，恢復 1 SP',gift:'從被封鎖的後窗救人',rule:'不許拿線人換賞金。第三日白晝若仍在城裡，她會去找畫商。',join:'「你知道我一晚收多少嗎？」她翻過酒館門口的木牌。「走吧。趁我還沒想起來。」',exit:'「我賣消息，你賣人。我們的生意做不到一處。」她從帳本割下你的名字。等你趕上樓，帳頁已經燒盡。',end:'薇拉在門口算了好一會兒，最後只收你一杯酒。她在欠帳那欄畫了兩個人。'},
- lucien:{name:'路西恩',role:'神官',move:'包紮',aid:'恢復 10 HP',gift:'破門後護住傷者',rule:'不肯替先拔劍的人祝福。把私禱交給聖座，他也會離開。',join:'他把最後一卷紗布塞進袖口。「我來照料傷者。兩邊都算。」',exit:'路西恩摘下同行的繩結。「我還有我的職責。」他收拾藥箱，走向另一邊。',end:'路西恩把剩下的紗布曬在窗前。風吹過去，像一排很小的白旗。'}
-};
+const companions=structuredClone(content360.actors.companions);
 const ids=Object.keys(companions);
 function initCompany(s){
  if(!s.life)s.life={team:[],left:{},diary:[],work:{},used:{},outbound:[],pair:''};
@@ -1023,9 +981,9 @@ function initCompany(s){
 }
 const hasMate=(s,id)=>!!s.life?.team.includes(id);
 const settled=(s,id)=>id==='elin'?s.flags.truce:id==='philo'?s.flags.copy||s.web.visits.philo===1:true;
-function routine(s,id,at=s.actions){if(id==='vera'&&(s.flags.Vera_SelfSave||s.web?.visits?.vera===-1))return [null,'割帳後失去行蹤'];if(profile2(id)){const h=profile2(id).plan[at];return h?[h.site||null,h.task||'休息']:[null,'已離開']}
+function routine(s,id,at=s.actions){if(id==='vera'&&(s.flags.Vera_SelfSave||s.web?.visits?.vera===-1))return [null,lines360.routine.vera];if(profile2(id)){const h=profile2(id).plan[at];return h?[h.site||null,h.task||'休息']:[null,'已離開']}
  if(id==='elin'&&at>=4&&s.flags.truce)return [null,'橋頭留守'];
- if(id==='lucien'&&s.flags.delivered)return ['temple','為送湯人點燈'];
+ if(id==='lucien'&&s.flags.delivered)return ['temple',lines360.routine.lucien];
  return rules350.routines[id]?.[at]||[null,'已離開'];
 }
 function siteOf(s,id){
@@ -1041,15 +999,15 @@ function remember(s,id,text){
 }
 function inviteReason(s,id){if(profile2(id))return joinReason2(s,id);
  const l=s.life,b=s.web.bonds[id];
- if(s.node!=='hub'||s.actions>=6||s.flags.departure)return '只能在王都籌備期間邀請';
+ if(s.node!=='hub'||s.actions>=6||s.flags.departure)return lines360.inviteReason.departure;
  if(l.left[id])return l.left[id];
  if(hasMate(s,id))return '同行中';
  const site=siteOf(s,id);
  if(!site)return routine(s,id)[1];
- if(!s.flags[id+'Met'])return '先到當地拜訪';
- if(b.guard>=3||s.web.visits[id]===-1)return '對方拒絕同行';
- if(b.trust<1)return '信任不足，先試試再訪';
- if(l.team.length>=2)return '已滿兩人，需先暫別一人';
+ if(!s.flags[id+'Met'])return lines360.inviteReason.note;
+ if(b.guard>=3||s.web.visits[id]===-1)return lines360.inviteReason.note_2;
+ if(b.trust<1)return lines360.inviteReason.note_3;
+ if(l.team.length>=2)return lines360.inviteReason.note_4;
  if(site!==s.place)return '前往會合';
  return '';
 }
@@ -1071,44 +1029,44 @@ function liveWatch(s,c,prev){
  const l=initCompany(s),w=l.work,f=s.flags;
  for(const id of [...l.team]){
   if(s.web.visits[id]===-1||s.web.bonds[id].guard>=3&&!(id==='lucien'&&!f.lucienBreak)){
-   leaveParty(s,id,'信任破裂',id==='vera'||id==='lucien'?null:'「這趟路，請你自己走完。」對方把繩結擱在你手心。');continue;
+   leaveParty(s,id,'信任破裂',id==='vera'||id==='lucien'?null:lines360.liveWatch.vera);continue;
   }
   if(id==='lucien'&&f.lucienBreak)leaveParty(s,id,'祭壇格殺');
-  if(id==='elin'&&f.keptBell&&!f.promise&&f.victory)leaveParty(s,id,'拒絕掠奪','「他已經放下武器了。」她在石階上跪下，解開披風，蓋住他的臉。');
+  if(id==='elin'&&f.keptBell&&!f.promise&&f.victory)leaveParty(s,id,'拒絕掠奪',lines360.liveWatch.elin);
  }
  if(c.time)for(let a=prev.actions+1;a<=s.actions;a++){
-  if(a===1&&!hasMate(s,'elin'))entry(s,'elin','有人把軍令抄了兩遍。她收好沒蓋章的那一份。');
+  if(a===1&&!hasMate(s,'elin'))entry(s,'elin',lines360.liveWatch.note);
   if(a===2){
    if(!hasMate(s,'philo')){
     w.cache=!f.copy&&s.web.visits.philo!==-1;
-    entry(s,'philo',w.cache?'封館前，她把一片夾頁塞進酒館的琴底。可到酒館尋找。':'館門被封。她背著書袋住進渡鴉酒館。');
-   }else entry(s,'philo','她聽見封館的鐘聲，伸手按住了你肩上的書袋。');
+    entry(s,'philo',w.cache?lines360.liveWatch.note_2:lines360.liveWatch.note_3);
+   }else entry(s,'philo',lines360.liveWatch.note_4);
   }
   if(a===3&&w.cache&&!hasMate(s,'vera')&&s.web.visits.vera!==-1&&!f.scrap){
-   w.handoff=true;entry(s,'vera','她發現了菲洛的夾頁，悄悄把副本交給公會。回報時可請書記比對。');
+   w.handoff=true;entry(s,'vera',lines360.liveWatch.scrap);
   }
   if(a===3&&!hasMate(s,'lucien')&&!f.delivered){
-   w.dressing=true;entry(s,'lucien','他到橋下處理擦傷，在西門留下幾卷紗布。');
+   w.dressing=true;entry(s,'lucien',lines360.liveWatch.delivered);
   }
   if(a===4){
    for(const id of ['elin','philo']){
     if(hasMate(s,id)&&!settled(s,id))leaveParty(s,id,id==='elin'?'歸隊執勤':'北上送稿');
-    else if(hasMate(s,id))entry(s,id,id==='elin'?'副官接過兵符。她能陪你越過橋頭。':'她把稿件交給信差，親手撕了船票。');
+    else if(hasMate(s,id))entry(s,id,id==='elin'?lines360.liveWatch.elin_2:lines360.liveWatch.elin_3);
     else entry(s,id,routine(s,id)[1]+'。');
    }
    if(!hasMate(s,'vera')&&!f.merchantMet&&s.web.visits.vera!==-1){
-    w.tip=true;entry(s,'vera','她在市集找到了畫商，留了攤位記號。趁暮色前去一趟。');
+    w.tip=true;entry(s,'vera',lines360.liveWatch.merchantMet);
    }
   }
   if(a===5&&!hasMate(s,'elin')&&w.dressing&&!f.truce&&s.web.visits.elin!==-1){
-   w.stretcher=true;entry(s,'elin','她認出路西恩留在橋邊的白布，派兩名騎士留守後窗。帶著紗布能向他們問路。');
+   w.stretcher=true;entry(s,'elin',lines360.liveWatch.truce);
   }
-  if(a===5&&w.tip&&!f.merchantMet)entry(s,'vera','畫商收走了最後一張畫。她把記號擦掉了。');
-  if(a===6&&!hasMate(s,'lucien')&&f.soup&&!f.delivered)entry(s,'lucien','他去看過橋下的孩子。那罐湯，終究沒能替你送到。');
+  if(a===5&&w.tip&&!f.merchantMet)entry(s,'vera',lines360.liveWatch.merchantMet_2);
+  if(a===6&&!hasMate(s,'lucien')&&f.soup&&!f.delivered)entry(s,'lucien',lines360.liveWatch.soup);
  }
  if(c.flags?.departure){
   l.outbound=[...l.team];l.pair=[...l.team].sort().join('+');
-  for(const id of l.team)remember(s,id,'一起越過西門。');
+  for(const id of l.team)remember(s,id,lines360.liveWatch.note_5);
  }
  if(c.flags?.mateHelp){
   const id=c.flags.mateHelp,b=s.web.bonds[id];b.warm=Math.min(10,b.warm+1);
@@ -1119,72 +1077,49 @@ function liveWatch(s,c,prev){
   l.team=[];
  }
 }
-const exchanges={
- 'elin+philo':'艾莉諾問她：「歷史上有沒有騎士違抗軍令，最後受封的？」\n「有。」菲洛說。「那本書就是他自己寫的。」',
- 'elin+vera':'「我上個月查封過你那間酒館。」\n「記得啊。妳點的燉肉還沒付錢。」艾莉諾走慢了半步。',
- 'elin+lucien':'路西恩將一條白布繫在盾上。艾莉諾問：「這樣他們就不會射我？」\n「這樣我比較容易找到妳。」',
- 'philo+vera':'「妳藏書那晚把床睡塌了。」薇拉說。\n「那是三百年的歷史。」\n「三百年也得賠。」',
- 'lucien+philo':'菲洛問神官：「你們刪掉的那些名字，還有底稿嗎？」\n路西恩指了指自己的額頭。「趁我還記得，妳問吧。」',
- 'lucien+vera':'薇拉悄悄將一袋錢塞進藥箱。「捐款不留名。」\n「妳上次也是這麼說的。」\n「那你怎麼還記得？」'
-};
-function lifeJobs(s,k){
- const w=s.life?.work||{},a=s.actions;
- if(a>=6)return [];
- const out=[];
- if(k==='inn'&&w.cache&&!s.flags.scrap)out.push({text:'翻看琴底的夾頁',to:'scrap',cost:1,hint:'菲洛留下的鐘譜'});
- if(k==='gate'&&w.dressing&&!s.flags.bandage)out.push({text:'取走西門的急救包',to:'linen',cost:1,hint:'路西恩留下的紗布'});
- return out;
-}
-function workScene(s){
- if(!['scrap','linen'].includes(s.node))return;
- const sheet=s.node==='scrap';
- return {title:sheet?'渡鴉酒館・錯了一拍':'西城門・乾淨的布',speaker:'敘事',cast:['hero'],art:sheet?'inn':'chapel',
- text:sheet?'琴底的紙頁上畫著一隻眼。你照著刻痕敲了三下，樓板下有人回了兩下。紙背寫著「留一拍，給對方回答」。':'西門牆根的木箱躺著兩捲紗布。神官在箱蓋上寫著「一人一捲。另一捲留給你的敵人」。',
- choices:[{text:sheet?'記下節奏，將夾頁塞回去。':'拿走其中一捲。',to:'hub',time:1,flags:sheet?{scrap:true}:{bandage:true},discover:sheet?'少一拍的鐘譜':'西門的紗布'},{text:'先回地圖。',to:'hub',free:true}]};
-}
-
+const exchanges=structuredClone(content360.systems.exchanges);
 function withParty(s,sc){
  const n=s.node,l=s.life,f=s.flags;
  if(!l||n==='hub')return sc;
  const inTeam=id=>l.team.includes(id);
  function option(id,text,to,flags={}){
-  if(inTeam(id))sc.choices.push({text,to,flags:{...flags,mateHelp:id},hint:companions[id].name+' · 同行'});
+  if(inTeam(id))sc.choices.push({text,to,flags:{...flags,mateHelp:id},hint:companions[id].name+lines360.withParty.note});
  }
- if(n==='vera'&&s.place==='market')sc.text='薇拉從攤後探出頭來，塞給你一杯酒。「假裝我們只是來逛街的。」\n'+sc.text;
- if(n==='lucien'&&s.place==='gate')sc.text='橋下最後一個傷者已經走了。你沿著石階下去，看見有人把一具薄棺抬了過來。\n'+sc.text;
- if(n==='return'&&l.work.handoff)sc.choices.push({text:'拿琴底的副本對照筆錄，讓公會保管原件。',to:'after',gold:12,flags:{sealed:true,matched:true},h:{eth:3},discover:'兩份相同的鐘譜'});
- if(n==='after'&&f.matched)sc.text='「這是那個賣酒的送來的。她說，學者總把紙看得太重。」書記對著兩張紙輕敲桌面，最後一拍，他也停了手。\n'+sc.text;
- if(n==='silence'&&l.work.stretcher&&f.bandage)sc.choices.push({text:'用西門的紗布認出救護隊，向留守的騎士問路。',to:'refuge',flags:{rescued:true},discover:'白布下的記號'});
- if(n==='depart')sc.text+='\n'+(l.team.length?'與你出城的有'+l.team.map(id=>companions[id].name).join('、')+'。':'你將獨自出城。');
+ if(n==='vera'&&s.place==='market')sc.text=lines360.withParty.vera+sc.text;
+ if(n==='lucien'&&s.place==='gate')sc.text=lines360.withParty.lucien+sc.text;
+ append360(s,sc,'party');
+ if(n==='after'&&f.matched)sc.text=lines360.withParty.after+sc.text;
+ if(n==='silence'&&l.work.stretcher&&f.bandage)sc.choices.push({text:lines360.withParty.silence,to:'refuge',flags:{rescued:true},discover:lines360.withParty.silence_2});
+ if(n==='depart')sc.text+='\n'+(l.team.length?lines360.withParty.depart+l.team.map(id=>companions[id].name).join('、')+'。':lines360.withParty.depart_2);
  if(['road','cordon','silence'].includes(n)&&exchanges[l.pair]&&((n==='road'&&['early','hold'].includes(f.departure))||n!=='road'))sc.text=exchanges[l.pair]+'\n'+sc.text;
  if(['road','silence','breach','altar','battle','bargain','side'].includes(n)&&l.team.length){
   sc.cast=[...new Set([sc.cast[0],...l.team,...sc.cast.slice(1)])];
  }
- if(n==='road')option('philo','讓菲洛念出石階下的銘文。','side',{inscription:true});
- if(n==='side'&&f.inscription)sc.text='「寄存處。」她吹去石粉。「我一直以為這三個字是某位聖人的名字。」\n'+sc.text;
- if(n==='silence')option('vera','請薇拉循後窗的暗記尋人。','refuge',{rescued:true});
- if(n==='cordon')option('vera','跟薇拉鑽過弓手腳下的水渠。','side',{slipped:true});
- if(n==='breach')option('lucien','讓路西恩先給他止血。','bargain',{medic:true});
+ if(n==='road')option('philo',lines360.withParty.road,'side',{inscription:true});
+ if(n==='side'&&f.inscription)sc.text=lines360.withParty.side+sc.text;
+ if(n==='silence')option('vera',lines360.withParty.silence_3,'refuge',{rescued:true});
+ if(n==='cordon')option('vera',lines360.withParty.cordon,'side',{slipped:true});
+ if(n==='breach')option('lucien',lines360.withParty.breach,'bargain',{medic:true});
  if(n==='altar'){
-  option('elin','請艾莉諾解劍，以騎士之名作保。','bargain',{sworn:true});
-  if(f.scrap)sc.choices.push({text:'照琴底的鐘譜敲門，留出最後一拍。',to:'bargain',flags:{answered:true}});
-  if(inTeam('lucien'))for(const c of sc.choices)if(c.flags?.firstAggression)c.hint='先動武失去作證資格，格殺會決裂';
+  option('elin',lines360.withParty.altar,'bargain',{sworn:true});
+  if(f.scrap)sc.choices.push({text:lines360.withParty.scrap,to:'bargain',flags:{answered:true}});
+  if(inTeam('lucien'))for(const c of sc.choices)if(c.flags?.firstAggression)c.hint=lines360.withParty.altar_2;
  }
  if(n==='bargain'){
-  if(f.sworn)sc.text='艾莉諾將佩劍平放在他膝前。「你替我看著。等我們談完，再還我。」\n'+sc.text;
-  if(f.answered)sc.text='缺的那一拍從門裡響起。他將門打開了。\n'+sc.text;
-  if(f.medic)sc.text='血跡慢慢停在紗布的邊緣。他怔怔地望著替他包紮的手。\n'+sc.text;
+  if(f.sworn)sc.text=lines360.withParty.sworn+sc.text;
+  if(f.answered)sc.text=lines360.withParty.answered+sc.text;
+  if(f.medic)sc.text=lines360.withParty.medic+sc.text;
  }
  if(n==='after'){
 
-  sc.choices=sc.choices.filter(c=>!c.flags?.confidant||!['拒絕掠奪','因你先拔劍而離開','信任破裂'].includes(l.left[c.flags.confidant]));
+  sc.choices=sc.choices.filter(c=>!c.flags?.confidant||!['拒絕掠奪',lines360.withParty.after_2,'信任破裂'].includes(l.left[c.flags.confidant]));
   if(inTeam('philo')&&s.actions>=4&&sc.speaker==='菲洛的信'){
-   sc.speaker='菲洛';sc.cast=['hero','philo'];sc.text=sc.text.replace(/酒保遞來一封信[^」]*」/,'菲洛攤開揉皺的船票。「我會記得這一天。我很少有機會親手放棄一個早就選好的明天。」');
+   sc.speaker='菲洛';sc.cast=['hero','philo'];sc.text=sc.text.replace(/酒保遞來一封信[^」]*」/,lines360.withParty.after_3);
   }
-  for(const c of sc.choices)if(c.flags?.confidant==='philo'&&inTeam('philo'))c.text=c.text.replace('給菲洛回信','找菲洛談談');
+  for(const c of sc.choices)if(c.flags?.confidant==='philo'&&inTeam('philo'))c.text=c.text.replace(lines360.withParty.after_4,lines360.withParty.after_5);
   for(const id of l.team){
    const b=s.web.bonds[id];
-   if(!cut336(s,id)&&!profile2(id)&&b.trust>0&&b.guard<3&&!sc.choices.some(c=>c.flags?.confidant===id))sc.choices.push({text:'留下'+companions[id].name+'，說起那個冬天。',to:'lastDream',flags:{confidant:id},rel:{[id]:1},hint:'同行者 · 只選一人'});
+   if(!cut336(s,id)&&!profile2(id)&&b.trust>0&&b.guard<3&&!sc.choices.some(c=>c.flags?.confidant===id))sc.choices.push({text:'留下'+companions[id].name+lines360.withParty.after_6,to:'lastDream',flags:{confidant:id},rel:{[id]:1},hint:lines360.withParty.after_7});
   }
  }
  if(n==='end'&&l.finished?.length)sc.text+='\n\n'+l.finished.map(id=>companions[id].end).join('\n');
@@ -1219,7 +1154,7 @@ function giveAid(s,act){
 }
 function partyLine(s){
  const l=s.life,tip=l.diary.at(-1);
- return '<div class="partyLine"><button class="flat" data-modal="team">同行 '+l.team.length+'/2　'+(l.team.map(k=>companions[k].name).join('、')||'尋找旅伴')+' ›</button><span>'+(s.node==='battle'?'支援每人一次，不耗回合。':s.flags.departure?'旅程中無法更換同伴。':s.actions===6?'已到離城時刻，隊伍確定。':tip&&tip.at===s.actions?companions[tip.id].name+' · '+tip.text:'邀請、移動與暫別不耗時。')+'</span></div>';
+ return '<div class="partyLine"><button class="flat" data-modal="team">同行 '+l.team.length+'/2　'+(l.team.map(k=>companions[k].name).join('、')||'尋找旅伴')+' ›</button><span>'+(s.node==='battle'?lines360.partyLine.battle:s.flags.departure?lines360.partyLine.departure:s.actions===6?lines360.partyLine.departure_2:tip&&tip.at===s.actions?companions[tip.id].name+' · '+tip.text:lines360.partyLine.departure_3)+'</span></div>';
 }
 function companyBook(s,places,hours,portrait,esc){
  const l=s.life,active=s.node==='hub'&&s.actions<6&&!s.flags.departure;
@@ -1242,48 +1177,13 @@ function companyBook(s,places,hours,portrait,esc){
 
 // Each entry refers to a local community, never an entire ancestry.
 // faction = [name, desk, appointment, privilege, mandate, internal dispute]
-const houses={
- guild:['冒險者公會','guild','見習稽核員','結案時可另封證詞並領稽核津貼 6 G','核對委託和失物的去向','書記想留下底稿，出資人只想要一張收據。'],
- crown:['拉特爾王國','yard','隨軍見證人','第三日圍城可令弓手放下弓','保全王室法官要的人證','軍方派想搶在天黑前破門，和平派要求帶回活口。'],
- church:['光明教廷','temple','施濟所執事','破門時能以救護名義叫停交戰','照料傷患與無名死者','慈悲派替陌生人守夢，淨化派要求逐一登記。'],
- moon:['七曜學會','library','月曜抄錄員','在森林辨認回音，免檢定進入後窗','找出可以重現的夢境證據','月曜學者爭論夢中人的同意能否帶到白天。'],
- north:['北境魔族','gate','共存派信使','破門後可請邊民帶路尋找倖存者','替越境的家庭傳遞口信','共存派仍在通信，孤立派主張燒盡通往南方的橋。']
-};
+const houses=structuredClone(content360.world.houses);
 // ancestry, community, venue, title, encounter, community action, rival action, sponsor, rival, letter, consequence
-const streets={
- human:['人類','西街軍眷','yard','多領的一份餉','老婦把兒子的陣亡證明攤開。背面有昨天的指印。「他昨晚回家了，還說欠隔壁三個月的房錢。」','替家屬申請覆核，讓他自己出庭。','照陣亡名冊銷戶，將遺餉送入救濟箱。','crown','church','老婦寄來庭期，還邀你吃飯。','門板上釘了封條。隔壁的房東替他留了門。'],
- elf:['精靈','灰精靈譯社','library','一封寫了六十年的信','譯者每隔十年才刻一個字。最後一筆落下時，收信人的孫女正來申請焚信。「祖父不想讓人讀到他的乳名。」','交還譯社，請他們當面譯給家屬。','交給教廷，依遺囑焚毀原件。','moon','church','譯者在回信上刻了第一筆。','紙灰裡有半個沒燒完的名字。'],
- demon:['魔族','角魔渡戶','gate','角上的紅線','角魔婦人把紅線從斷角上解下來。城門衛兵說那是北軍的記號。她說，線的另一頭拴著一個在人群裡走丟的孩子。','接好紅線，帶她去找北境接應人。','收走紅線，交給王國查驗來歷。','north','crown','兩根角抵在一起，紅線終於垂了下來。','城門掛起相同的紅線，等另一端的人自己找來。'],
- dwarf:['矮人','銅砧工坊','guild','第七枚鉚釘','老矮人拆開軍靴，指著內側的記號。「這孩子死了三年。軍需處還在用他的名字驗貨。」','讓工坊留存樣靴，請公會追查貨源。','交還軍需處，領取封存費。','guild','crown','工坊寄來一枚刻著真名的鉚釘。','下一批靴子抹掉了所有工匠的名字。'],
- beast:['獸人','狼族車隊','yard','項圈的價錢','狼族車伕把一枚銅圈砸在桌上。巡官要他出示贖身證。「我生來就是自由民。給我開一張，倒成了我真的有過主人。」','請車隊作證，在戶籍寫下自由出生。','替他付清名義上的贖金，讓商隊先走。','crown','guild','車隊捎來一張蓋了王印的出生證。','車隊順利過關。銅圈被掛回了櫃檯。'],
- gob:['哥布林','石橋拾荒戶','gate','不見的門牌','小工匠把兩百枚門牌串成一條項鍊。昨夜巡隊拆了橋下的門。今晚若有人死去，還知道該去哪裡敲門嗎？','替他把門牌釘回石墩。','把門牌上繳，供巡隊清點住戶。','north','crown','石墩背面多了一張去禮拜堂的圖。','巡隊沿著門牌挨家點名。'],
- dragon:['龍族','赤鱗旅舍','inn','三百年的房錢','店主從衣袖抖落幾片龍鱗。帳上最後一位欠客是早已亡國的國王。「他說明天付。你們人類的明天是多久？」','替她向公會續登債權。','替王室買斷帳頁，註銷舊債。','guild','crown','她在帳上把你的名字寫進客人那一欄。','旅舍把國王那間房重新租了出去。'],
- fae:['妖精','檐下妖精','inn','雨中的下午','一隻妖精穿著用糖紙摺的小裙子，數出一百枚銀格羅申。「我想買你小時候的一個下午。你母親也記得，那就還有一份。」','賣給她那個下雨的下午。','扣下糖紙，請神官解除記憶契約。','moon','church','糖紙上畫著兩個人共撐一把傘。你認不出其中任何一人。','妖精退回檐下，把雨聲一顆顆裝回布袋。'],
- giant:['巨人','觀星石匠','library','比王國更老的傷口','巨人的指尖從天窗伸進來，停在一條被當成國境的石縫上。「那是我摔倒時磕的。那年還沒有人替土地取名字。」','替石匠錄下他的證詞。','交還王室測繪官，沿用舊界。','moon','crown','地圖上第一次寫了畫圖人的年齡。','石匠收走了借給學者的星盤。'],
- sea:['海族','潮汐街船戶','market','沉船底下的家','鮫人的索賠書泡得皺巴巴的。沉船壓垮了她的屋頂。打撈人說，水深六十尺的地方不會有街道。','讓公會先賠房屋，再准打撈。','先打撈王國的冬糧。','guild','crown','一條水下街道被添進了索賠簿。','冬糧運上岸時，網裡還掛著半扇窗。'],
- blood:['血族','緋月契約所','market','空腹的簽名','年輕血族指著一份供血契約。供血人三天沒吃飯，正盯著簽約才給的麵包。「他明早後悔怎麼辦？」','請施濟所先供餐，明日再簽。','依照商契當場見證，讓雙方取酬。','church','guild','明早，供血人把價錢翻了一倍。','麵包吃完時，供血人問起了解約的價錢。'],
- dead:['亡者','歸還者互助會','temple','父親的請柬','精靈父親用絲帶綁住鬆脫的下顎。「女兒明天出嫁。神官說死人不能當證婚人。那我坐親友席行嗎？」','請修女在親友席添一把椅子。','將歸還者的行蹤報給巡隊。','church','crown','婚宴散了。那把椅子上留著一枝白花。','巡隊送去一張代為宣讀的賀詞。'],
- made:['人造生命','陶心抄寫房','guild','第九次辭職','陶土少女的手指已經磨平。每當她遞出辭呈，主人就換掉她記得那件事的部分。這次她把辭呈刻在背上。','把她的辭呈寄往北境庇護站。','把刻字拓下來，交給製作者研究。','north','moon','庇護站的回信裡，她第一次用了左手。','新送到的抄寫員有一雙完好的手。']
-};
-const faces={
- lily:['無名女子','身分未明','夢裡的海','她也有拒絕回答的自由。'],
- elin:['艾莉諾','聖騎士','騎士駐地 · 前兩日','她要把一整隊人活著帶回家。'],
- philo:['菲洛','精靈學者','首日古籍館 · 次日酒館','她願意交換祕密，也會追究署名。'],
- vera:['薇拉','情報販子','渡鴉酒館','她只把第二杯酒當作約定。'],
- lucien:['路西恩','神官','大教堂','他不相信每句私禱都該交給教廷。'],
- clerk:['公會書記','公會職員','冒險公會','他需要一份經得起查驗的報告。'],
- merchant:['畫商','來歷不詳','橋頭市集 · 暮色起至第三日白晝','那幅肖像畫的是尚未到來的一天。'],
- brother:['橋下的弟弟','哥布林','西城門 · 先到教堂取湯','他餓著肚子，還記得給哥哥留一半。'],
- goblin:['守鐘人','哥布林','西郊禮拜堂','他在等一個曾經送湯給他的人。']
-};
+const streets=structuredClone(content360.world.streets);
+const faces=structuredClone(content360.actors.faces);
 
-const visits={
- elin:['yard','一張空白的傷亡表','她正在表上寫自己的名字。「他們說這樣不吉利。可真出了事，誰敢把隊長算進傷亡？」','在下方簽名，答應替她作證。','把表呈給軍官，要求更換指揮。','crown','她把筆一轉。「那就由你來叫我停手。」','她掰斷了那支筆。「下次要告我，當著我的面。」'],
- philo:['library','被擦掉的署名','「我活得夠久，能親眼看著自己的文章成為古代佚名文獻。」她遞來一塊橡皮。「這一頁呢？」','補上菲洛的名字，將副本寄還譯社。','刪去署名，拿去換學會的推薦信。','moon','她把回音的讀法寫在你手心。「這個可以不署名。」','她寄來一頁空白的紙，末尾倒是簽了全名。'],
- vera:['inn','第二杯酒','你回來時，她的杯底還溫著。「今晚我放假。隔桌在談西郊的密道，你可以過去。或者，坐下。」','坐到打烊，讓她挑今晚的酒。','記下她的線人，賣給公會。','guild','她在你袖口縫了一張小路圖。「別讓我白等第三杯。」','她從帳本上割走了寫著你名字的那一角。'],
- lucien:['temple','沒有封蠟的私禱','「那篇禱文末尾有兩個字，你讀過嗎？是『別來』。」他把手掌按在紙上。「他們打算把它改成『降臨』。」','替他保管原文，拒絕交給聖座。','交出私人禱文，接受聖座的推薦。','church','神官在你掌心畫了一個止戰的手勢。','神官依舊為你祝福。他把剩下的信鎖了起來。']
-};
-const ties={elin:'human',philo:'elf',vera:'dragon',lucien:'dead'};
+const visits=structuredClone(content360.world.visits);
+const ties=structuredClone(content360.actors.ties);
 function weave(s){
  if(s.web)return s.web;
  const w=s.web={bonds:{},renown:{},locals:{},posts:{},cases:{},visits:{},log:[]};
@@ -1309,43 +1209,17 @@ function available(s,k){
 function leads(s,k){
  const w=weave(s),out=[];
  if(s.actions>=6)return out;
- const offer=(to,text,hint)=>out.push({to,text,hint,cost:1});
- for(const id of available(s,k))offer('visit_'+id,faces[id][0]+' · '+visits[id][1],'再訪 · '+(w.bonds[id].trust<1?'仍有戒心，需社群引介':'私下談談'));
- for(const [id,h] of Object.entries(houses))if(h[1]===k&&eligible(w,id))offer('post_'+id,'受任 · '+h[2],h[3]);
+ const offer=(to,text,hint)=>out.push({choiceId:'hub.'+to,to,text,hint,cost:1});
+ for(const id of available(s,k))offer('visit_'+id,faces[id][0]+' · '+visits[id][1],lines360.leads.note+(w.bonds[id].trust<1?lines360.leads.note_2:'私下談談'));
+ for(const [id,h] of Object.entries(houses))if(h[1]===k&&eligible(w,id))offer('post_'+id,lines360.leads.note_3+h[2],h[3]);
  for(const [id,r] of Object.entries(streets))if(r[2]===k&&!w.cases[id]&&short337(s))offer('case_'+id,r[3],r[0]+' · '+r[1]);
  return out;
 }
-const back={text:'先告辭，回到地圖。',free:true,to:'hub'};
-const decide=(text,effect,hint,other={})=>({text,effect,hint,time:1,to:'hub',...other});
 function threadScene(s){
- const [type,id]=s.node.split('_');
- if(type==='witness'){
-  const w=weave(s);
-  return {title:'王都・證人席',speaker:'公會書記',cast:['hero','clerk'],art:'guild',text:'「請一戶人家按手印就好。每個來作保的人，往後都要跟你一起承擔這份證詞。」',choices:[
-   ...Object.keys(w.cases).filter(k=>value(w.locals,k)>=2).map(k=>({text:'請'+streets[k][1]+'作保。',to:'after',flags:{referral:k,sealed:true},gold:12,h:{rep:3,eth:3},hint:houses[streets[k][7]][0]+'聲望 +1 · 社群人情 −1'})),
-   {text:'收回證詞，重新填寫。',free:true,to:'return'}]};
- }
- if(!['case','visit','post'].includes(type))return;
- const w=weave(s),site=s.place,art=site==='temple'?'chapel':['inn','market'].includes(site)?'inn':'guild';
- const make=(title,speaker,text,choices,actor)=>({title:'王都・'+title,speaker,text,choices:[...choices,back],art,cast:actor?['hero',actor]:['hero']});
- if(type==='case'){
-  const [race,community,,title,story,a,b,x,y]=streets[id];
-  const extra=id==='fae'?{gold:money338.rain,flags:{soldRain:true}}:{};
-  return make(title,community+' · '+race,story,[
-   decide(a,{local:[id,1]},houses[x][0]+'推薦'+(id==='fae'?' · +100 G，永遠失去這段記憶':''),extra),
-   decide(b,{local:[id,-1]},houses[y][0]+'酬金 · +5 G',{gold:5})]);
- }
- if(type==='post'){
-  const [name,,job,benefit,task,dispute]=houses[id];
-  return make(job,name,dispute+'\n「'+task+'。願意接下這份差事，就把你的名字寫在這裡。」\n'+benefit+'。聲望跌至負值時暫停授權。',[
-   decide('簽署委任狀，領取印信。',{post:id},'可兼任 · '+job,{discover:job+'印信'})]);
- }
- const [,title,story,a,b,x,yes,no]=visits[id],friend=ties[id],ok=w.bonds[id].trust>=1||value(w.locals,friend)>0;
- const why=ok?story:'對方沒有讓你坐下。'+streets[friend][1]+'的人若肯替你引介，或許還有轉圜的餘地。';
- const paths=[];
- if(ok)paths.push(decide(a,{visit:[id,1]},['見證停兵','辨認回音','取得小路圖','止戰手勢'][Object.keys(visits).indexOf(id)],id==='vera'?{flags:{shortcut:true}}:{}));
- paths.push(decide(b,{visit:[id,-1]},houses[x][0]+'推薦 · +6 G，損害私交',{gold:6}));
- return make(title,faces[id][0],ok?why:why+'\n你依然可以透過門外等候的官員告發對方。',paths,id);
+ const kind=index360.get(s.node)?.kind;
+ if(kind!=='thread'&&kind!=='work')return;
+ if(kind==='thread')weave(s);
+ return render360(s,kind)
 }
 function record(s,c,before,scene){
  const w=weave(s),f=c.flags||{},e=c.effect||{},node=before.node;
@@ -1359,22 +1233,23 @@ function record(s,c,before,scene){
  const rep=(k,n)=>bump(w.renown,k,n);
  const local=(k,n)=>bump(w.locals,k,n);
  for(const id of scene.cast)if(w.bonds[id]&&!c.free)w.bonds[id].seen=true;
- if(f.keptBell&&!f.promise)bond('lily',-1,0,1,'你將鐘帶回了夢裡。');
+ if(f.keptBell&&!f.promise)bond('lily',-1,0,1,lines360.record.keptBell);
 
  if(node==='dream1'||node==='dream2')bond('lily',0,c.trait==='faith'||c.trait==='boundary'?1:0,c.trait==='hunger'?1:0,c.text);
  for(const [id,n] of Object.entries(c.rel||{}))bond(id,Math.sign(n),Math.max(0,n),n<0?2:0,c.text);
- if(f.confidant)bond(f.confidant,1,1,-1,'你把那個冬天的事說了出來。');
- if(f.registered){rep('guild',1);bond('clerk',1,0,0,'接下西郊委託。')}
- if(f.worked||f.writ){rep('guild',1);bond('clerk',1,1,0,c.text)}
- if(f.truce){rep('crown',2);local('human',1)}
- if(f.archive){rep('moon',1);local('elf',1)}
- if(f.copy){rep('moon',1);rep('church',-1)}
- if(f.soup)rep('church',1);
- if(f.delivered){rep('church',1);local('gob',2);bond('brother',2,2,0,'你送來熱湯，他交出木匙。')}
+ if(f.confidant)bond(f.confidant,1,1,-1,lines360.record.confidant);
+ const frame={...before,selected:c,next:s};
+ for(const rule of content360.effects.relationships){
+  if(!read360(rule.when,frame))continue;
+  for(const [house,n] of Object.entries(rule.renown))rep(house,n);
+  for(const [community,n] of Object.entries(rule.local))local(community,n);
+  const b=rule.bond;
+  if(b)bond(b.actor,b.trust,b.warm,b.guard,b.line?lines360.record[b.line]:c.text)
+ }
  if(node==='merchant')bond('merchant',f.portrait?2:0,1,s.flags.portraitExamined?2:0,c.text);
  if(f.referral){
   const k=f.referral,r=streets[k];local(k,-1);rep(r[7],1);
-  log('case_'+k,r[1]+'替你擔保，'+houses[r[7]][0]+'收下證詞。');
+  log('case_'+k,r[1]+lines360.record.referral+houses[r[7]][0]+lines360.record.referral_2);
  }
  if(f.dreamSide)bond('lily',f.dreamCup?1:0,1,f.dreamFace?1:0,c.text);
  if(e.local){
@@ -1384,11 +1259,12 @@ function record(s,c,before,scene){
  }
  if(e.visit){
   const [id,n]=e.visit;w.visits[id]=n;
-  bond(id,3*n,n>0?2:-1,n>0?-1:4,visits[id][n>0?6:7]);
-  bump(s.relation,id,3*n);rep(visits[id][5],n>0?-1:2);local(ties[id],n);
+  const delta=content360.effects.visit[n>0?'positive':'negative'];
+  bond(id,delta.trust,delta.warmth,delta.guard,visits[id][n>0?6:7]);
+  bump(s.relation,id,delta.relation);rep(visits[id][5],delta.renown);local(ties[id],delta.local);
  }
  if(e.post){w.posts[e.post]=true;log('post_'+e.post,'受任為'+houses[e.post][2]+'。')}
- if(s.node==='battle'&&!c.trial&&!c.ink&&!c.settle)bond('goblin',-2,0,3,'你們曾經兵刃相見。');
+ if(s.node==='battle'&&!c.trial&&!c.ink&&!c.settle)bond('goblin',-2,0,3,lines360.record.battle);
  if(s.node==='bargain')bond('goblin',1,1,-1,c.text);
  if(f.rescued||f.family){local('gob',1);bond('goblin',2,1,-1,c.text)}
  if(f.keptBell||f.bellLeft||f.pact){
@@ -1399,9 +1275,9 @@ function record(s,c,before,scene){
   bond('clerk',f.concealed?-1:1,0,f.concealed?1:0,c.text);
   if(f.published||f.anonymous){rep('crown',2);rep('north',-1);local('gob',-2)}
   if(f.sealed){rep('north',1);local('gob',1)}
-  if(w.visits.elin===1)bond('elin',f.concealed?-3:1,0,f.concealed?3:0,f.concealed?'你簽過名，最後卻不肯作證。':'報告裡留有你承諾的證詞。');
+  if(w.visits.elin===1)bond('elin',f.concealed?-3:1,0,f.concealed?3:0,f.concealed?lines360.record.concealed:lines360.record.concealed_2);
  }
- if(node==='refuge')bond('brother',1,1,0,'你在橋下見到兄弟兩人。');
+ if(node==='refuge')bond('brother',1,1,0,lines360.record.refuge);
  const shifts=Object.keys(houses).filter(k=>value(w.renown,k)!==value(before.web.renown,k)).map(k=>{
   const diff=value(w.renown,k)-value(before.web.renown,k);
   const change=w.posts[k]&&licensed(w,k)!==licensed(before.web,k)?(licensed(w,k)?'復職':'停權'):eligible(w,k)&&!eligible(before.web,k)?'可受任':'';
@@ -1415,61 +1291,50 @@ function record(s,c,before,scene){
 function colorScene(s,sc){
  const w=weave(s),v=w.visits,f=s.flags,n=s.node;
  const add=(text,to,flags,more={})=>sc.choices.push({text,to,flags,...more});
- const permit=id=>licensed(w,id);
  if(n==='hub')return sc;
 
  if(n==='altar'&&value(w.locals,'gob')<0)for(const c of sc.choices)if(c.roll)c.roll={...c.roll,dc:c.roll.dc+2};
  if(n==='merchant'&&value(w.locals,'sea')>=2){
   const offer=sc.choices.find(c=>c.gold===-9);
-  if(offer){offer.gold=-6;offer.text='報上潮汐街的門牌，以熟客價買畫。';sc.text+='\n「船戶替你付過三枚了。」'}
+  if(offer){offer.gold=-6;offer.text=lines360.colorScene.merchant;sc.text+=lines360.colorScene.merchant_2}
  }
- if(n==='orders'&&v.elin<0)sc.text='「你上回要人撤換我。這次帶了什麼？」她把公文接過去。\n'+sc.text;
+ if(n==='orders'&&v.elin<0)sc.text=lines360.colorScene.orders+sc.text;
 
 
 
- if(n==='altar'&&v.lucien<0)sc.choices=sc.choices.filter(c=>!c.text.includes('私人祈禱文'));
+ if(n==='altar'&&v.lucien<0)sc.choices=sc.choices.filter(c=>c.choiceId!=='altar.06');
  if(n==='road'&&v.lucien<0)sc.choices=sc.choices.filter(c=>!c.flags?.prayed);
 
+ append360(s,sc,'color');
+ if(n==='altar'&&value(w.locals,'gob')<0)sc.text+=lines360.colorScene.altar_2;
+ if(n==='bargain'&&f.neighbor)sc.text=lines360.colorScene.bargain+sc.text;
  if(n==='return'){
-  const willing=Object.keys(w.cases).filter(k=>value(w.locals,k)>=2);
-  if(willing.length) add('請街坊作保，讓證人自己決定公開哪些事。','witness',{}, {hint:'選擇一位擔保人 · 12 G'});
- }
- if(n==='cordon'&&(permit('crown')||v.elin>0))add(permit('crown')?'出示隨軍印信，叫弓手撤離。':'叫出艾莉諾的名字，提醒她傷亡表上的簽名。','road',{stoodDown:true},{rel:{elin:1}});
- if(n==='road'&&(permit('moon')||v.philo>0))add('讀出回音的間隔，找到後窗。','side',{decoded:true});
- if(n==='breach'&&(permit('church')||v.lucien>0))add('打出救護手勢，請兩邊先止血。','bargain',{medic:true});
- if(n==='silence'&&(permit('north')||w.cases.gob>0))add(permit('north')?'請北境接應人帶路。':'照石墩背面的路圖尋人。','refuge',{rescued:true},{discover:'橋下的倖存者'});
- if(n==='altar'&&value(w.locals,'gob')>=2&&!f.delivered)add('照橋下的規矩，先敲門，再報上自己的姓名。','bargain',{neighbor:true});
- if(n==='altar'&&value(w.locals,'gob')<0)sc.text+='\n「橋下有人提醒過我，小心你。」他把鐘收進衣領。';
- if(n==='bargain'&&f.neighbor)sc.text='「原來替我們釘門牌的人就是你。」\n'+sc.text;
- if(n==='return'){
-  if(permit('guild'))add('用稽核員印信封存證詞，另領津貼。','after',{sealed:true,audited:true},{gold:18,h:{eth:4,rep:2},hint:'共 18 G'});
-  if(v.elin>0)sc.text+='\n傷亡表上還有你的簽名。如果只說事情已經結束，艾莉諾就等不到你的證詞。';
+  if(v.elin>0)sc.text+=lines360.colorScene.return;
  }
  if(n==='after'){
   night336(s,sc);
-  if(v.vera>0&&sc.speaker==='薇拉')sc.text=sc.text.replace('還欠我一杯','才請過我一杯');
-  if(f.referral)sc.text='公會的傳票有了第二個收件人。'+streets[f.referral][1]+'的人在門外向你點點頭。\n'+sc.text;
+  if(v.vera>0&&sc.speaker==='薇拉')sc.text=sc.text.replace(lines360.colorScene.after,lines360.colorScene.after_2);
+  if(f.referral)sc.text=lines360.colorScene.referral+streets[f.referral][1]+lines360.colorScene.referral_2+sc.text;
   const letters=Object.keys(w.cases).map(id=>streets[id][w.cases[id]>0?9:10]);
   for(const id in v)if(v[id]<0)letters.push(visits[id][7]);
-  if(letters.length)sc.text+='\n酒保推來一疊便條。\n'+letters.join('\n');
+  if(letters.length)sc.text+=lines360.colorScene.after_3+letters.join('\n');
   for(const id in v)if(!cut336(s,id)&&v[id]>0&&w.bonds[id].trust>=2&&w.bonds[id].warm>=2&&w.bonds[id].guard<3){
-   const label=id==='philo'&&s.actions>=4&&!s.life?.team.includes('philo')?'給菲洛回信':'找'+faces[id][0]+'談談';
-   add(label+'，告訴對方那個冬天的事。','lastDream',{confidant:id},{rel:{[id]:1},hint:'只剩一晚 · 選一人傾訴'});
+   const label=id==='philo'&&s.actions>=4&&!s.life?.team.includes('philo')?lines360.colorScene.philo:'找'+faces[id][0]+'談談';
+   add(label+lines360.colorScene.after_4,'lastDream',{confidant:id},{rel:{[id]:1},hint:lines360.colorScene.after_5});
   }
  }
  if(n==='lastDream'&&(!f.pact||f.keptBell||f.pactAnswer350)){
-  if(w.bonds.lily.guard>=2)sc.text+='\n她將椅子往後移。「今天我不想讓你坐得那麼近。」';
+  if(w.bonds.lily.guard>=2)sc.text+=lines360.colorScene.lastDream;
   if(w.bonds.lily.guard>=2)sc.choices=sc.choices.filter(c=>c.ending!=='空座之邀');
-  if(f.confidant)sc.text=({elin:'艾莉諾解下佩劍。「這回我只聽，不作證。」',philo:'菲洛收到的第一份私人夢境紀錄，末尾寫著「請別發表」。',lucien:'路西恩將告解室的門打開。「趁還沒進去，我可以用朋友的身分聽。」',vera:'薇拉把店門鎖了，翻過沙漏，然後把它橫放。'})[f.confidant]+'\n'+sc.text+'\n「你跟'+faces[f.confidant][0]+'說的時候，也說那是你最幸福的冬天嗎？」';
-  sc.text+=f.soldRain?'\n她問起你母親撐傘的樣子。你張開嘴，卻只嚐到糖紙的甜味。':'\n她問起你母親撐傘的樣子。你記得那天下午，母親把傘全斜向了你。';
-  if(!f.soldRain&&w.bonds.lily.guard<2)add('把那個下雨的下午說給她聽。','end',{sharedRain:true},{ending:'空座之邀',rel:{lily:1},trait:'connection'});
+  if(f.confidant)sc.text=({elin:lines360.colorScene.elin,philo:lines360.colorScene.philo_2,lucien:lines360.colorScene.lucien,vera:lines360.colorScene.vera})[f.confidant]+'\n'+sc.text+'\n「你跟'+faces[f.confidant][0]+lines360.colorScene.confidant;
+  sc.text+=f.soldRain?lines360.colorScene.soldRain:lines360.colorScene.soldRain_2;
  }
- if(n==='end'&&f.sharedRain)sc.text+='\n床前有兩行濕腳印，捱得很近，像是共用一把傘。';
+ if(n==='end'&&f.sharedRain)sc.text+=lines360.colorScene.end;
  return sc;
 }
 function watchwords(s){
  const w=weave(s),m=w.log.at(-1);
- if(!m)return '城裡的人會記得你的選擇。';
+ if(!m)return lines360.watchwords.note;
  return (faces[m.key]?.[0]||streets[m.key.slice(5)]?.[1]||houses[m.key.slice(5)]?.[0]||'王都')+' · '+m.text;
 }
 function folio(s,tab,esc,places,portrait,hours){
@@ -1497,12 +1362,12 @@ function folio(s,tab,esc,places,portrait,hours){
 
 
 // Window end is exclusive. Multi-step errands must have enough watches left.
-const hours=['第一日・白晝','第一日・暮色','第二日・白晝','第二日・暮色','第三日・白晝','第三日・暮色','第三日・入夜'];
+const hours=structuredClone(content360.world.hours);
 const lastWatch=hours.length-1;
-const windows={library:2,orders:4,merchant:5,gate:lastWatch};
-const canDream=s=>hasPrayer335(s)||s.flags.archive||s.hidden.fai>=R337.gates.loft;
-const canTrade=s=>s.life?.work.tip||s.flags.marketTip337||s.hidden.des>=R337.gates.merchant||s.flags.archive||s.flags.veraMet;
-const trustedByElin=s=>s.relation.elin>=2||s.flags.order_forgery||s.flags.writ||hasPrayer335(s)||s.flags.copy;
+const windows=structuredClone({...content360.world.windows,gate:lastWatch});
+const canDream=s=>read360(content360.systems.canDream,s);
+const canTrade=s=>read360(content360.systems.canTrade,s);
+const trustedByElin=s=>read360(content360.systems.trustedByElin,s);
 
 function agenda(s){
  const f=s.flags,a=s.actions,atInn=a>=windows.library;
@@ -1512,22 +1377,22 @@ function agenda(s){
   const state=done?'完成':remaining<steps?'錯過':f.departure?'離城':!ready?'待機':remaining===steps?'限時':'可行動';
   rows.push({id,title,place,until,state,detail:state==='錯過'?miss:detail});
  }
- add('book','古籍館的末頁','library',windows.library,f.copy,
-  f.copy?'袖口裡藏著豁免令。':f.archive?'趁封館前找菲洛拓印末頁。':'先研究古籍，再拓印末頁。共需兩個時段。',
-  a<2?'時間只夠研究古籍，來不及拓印。':'館門已封，末頁被教會帶走。',f.archive?1:2);
- add('philo','鐘與眼的符號',atInn?'inn':'library',windows.orders,f.philoMet,
-  f.philoMet?'已記下菲洛畫的符號。':atInn?'菲洛藏在酒館樓上，第三日離城。':'菲洛在古籍館。封館後去酒館找她。','菲洛已離城。可到館門拓下暗紋。');
+ add('book',lines360.agenda.note,'library',windows.library,f.copy,
+  f.copy?lines360.agenda.copy:f.archive?lines360.agenda.archive:lines360.agenda.archive_2,
+  a<2?lines360.agenda.note_2:lines360.agenda.note_3,f.archive?1:2);
+ add('philo',lines360.agenda.note_4,atInn?'inn':'library',windows.orders,f.philoMet,
+  f.philoMet?lines360.agenda.philoMet:atInn?lines360.agenda.philoMet_2:lines360.agenda.philoMet_3,lines360.agenda.philoMet_4);
  add('truce','暫緩討伐','yard',windows.orders,f.truce,
-  f.truce?'艾莉諾會守在橋頭。':!f.elinMet?'先拜訪艾莉諾，再請她暫緩出兵。':trustedByElin(s)?'已有足夠的信任或證據。':'可嘗試說服，底稿、豁免令拓印或持有的私禱可免檢定。',
-  a<4?'來不及分兩次拜訪，仍可搶先出城。':'騎士已出兵，無法在城內停兵。',f.elinMet?1:2);
+  f.truce?lines360.agenda.truce:!f.elinMet?lines360.agenda.elinMet:trustedByElin(s)?lines360.agenda.elinMet_2:lines360.agenda.elinMet_3,
+  a<4?lines360.agenda.note_5:lines360.agenda.note_6,f.elinMet?1:2);
  add('merchant','肖像畫商','market',windows.merchant,f.merchantMet,
-  f.merchantMet?'攤位只剩空畫框。':a<1?'第一日暮色抵達橋頭。':canTrade(s)?'第三日暮色收攤，可調查或購買。':'向薇拉或菲洛打聽畫商的去處。',
-  a<5?'來不及打聽攤位了。':'畫商已經收攤。',a>=1&&!canTrade(s)?2:1,a>=1&&canTrade(s));
- add('soup','石橋下的晚餐',f.soup?'gate':'temple',windows.gate,f.delivered,
-  f.delivered?'孩子留下一柄刻了鐘的木匙。':f.soup?'去西城門，把熱湯送到橋下。':'施粥棚缺人，還得留時間送一趟湯。',
-  f.soup?'湯已涼了，沒能趕在關門前交給孩子。':'已來不及幫工再送湯。',f.soup?1:2);
+  f.merchantMet?lines360.agenda.merchantMet:a<1?lines360.agenda.merchantMet_2:canTrade(s)?lines360.agenda.merchantMet_3:lines360.agenda.merchantMet_4,
+  a<5?lines360.agenda.note_7:lines360.agenda.note_8,a>=1&&!canTrade(s)?2:1,a>=1&&canTrade(s));
+ add('soup',lines360.agenda.note_9,f.soup?'gate':'temple',windows.gate,f.delivered,
+  f.delivered?lines360.agenda.delivered:f.soup?lines360.agenda.soup:lines360.agenda.soup_2,
+  f.soup?lines360.agenda.soup_3:lines360.agenda.soup_4,f.soup?1:2);
  if(canDream(s)||f.dreamSide)add('dream','閣樓的夢','inn',windows.gate,f.dreamSide,
-  f.dreamSide?'海上那張桌子，有兩只杯子。':'暮色時，酒館閣樓有一間空房。','你沒有再回到那場夢裡。',1,a%2===1);
+  f.dreamSide?lines360.agenda.dreamSide:lines360.agenda.dreamSide_2,lines360.agenda.dreamSide_3,1,a%2===1);
  return rows;
 }
 
@@ -1536,21 +1401,21 @@ function warnings(s){
  const a=s.actions,f=s.flags;
  if(a>=lastWatch||f.departure||!f.registered)return [];
  const lines=[];
- if(a===0&&!f.archive)lines.push('想拓印末頁，得先趁白晝去古籍館。');
- if(a===1)lines.push('下一時段封館，菲洛轉往酒館。');
- if(a===2&&!f.elinMet)lines.push('想暫緩討伐，這一刻得先拜訪艾莉諾。');
+ if(a===0&&!f.archive)lines.push(lines360.warnings.archive);
+ if(a===1)lines.push(lines360.warnings.note);
+ if(a===2&&!f.elinMet)lines.push(lines360.warnings.elinMet);
  if(a===3){
-  if(!s.quill?.done?.vow&&bookData.events.some(e=>e.id==='vow'))lines.push('大教堂借夢的信封，只等到這個暮色。');
-  if(!f.truce)lines.push(f.elinMet?'這是請艾莉諾停兵的最後機會。':'下一時段騎士就會包圍禮拜堂。');
-  if(!f.philoMet)lines.push('菲洛即將離城。');
+  if(!s.quill?.done?.vow&&bookData.events.some(e=>e.id==='vow'))lines.push(lines360.warnings.vow);
+  if(!f.truce)lines.push(f.elinMet?lines360.warnings.elinMet_2:lines360.warnings.elinMet_3);
+  if(!f.philoMet)lines.push(lines360.warnings.philoMet);
  }
- if(a===3&&!f.merchantMet&&!canTrade(s))lines.push('要趕上畫商，得先找薇拉或菲洛。');
- if(a===4&&!f.soup)lines.push('現在到教堂幫工，還來得及送湯。');
- if(a===4&&!f.merchantMet&&canTrade(s))lines.push('畫商即將收攤。');
+ if(a===3&&!f.merchantMet&&!canTrade(s))lines.push(lines360.warnings.merchantMet);
+ if(a===4&&!f.soup)lines.push(lines360.warnings.soup);
+ if(a===4&&!f.merchantMet&&canTrade(s))lines.push(lines360.warnings.merchantMet_2);
  if(a===5){
-  lines.push(f.truce?'最後一個時段。騎士會遵守約定。':'再做一件事，騎士就會破門。現在出發仍來得及。');
-  if(f.soup&&!f.delivered)lines.push('送湯的最後機會。');
-  if(canDream(s)&&!f.dreamSide)lines.push('今晚還能在閣樓入夢。');
+  lines.push(f.truce?lines360.warnings.truce:lines360.warnings.truce_2);
+  if(f.soup&&!f.delivered)lines.push(lines360.warnings.soup_2);
+  if(canDream(s)&&!f.dreamSide)lines.push(lines360.warnings.dreamSide);
  }
  return lines;
 }
@@ -1559,7 +1424,7 @@ function eventChanges(before,after){
  if(!before.flags.registered||before.flags.departure)return [];
  if(after.flags.departure){
   const left=agenda(before).filter(e=>!['完成','錯過'].includes(e.state)).map(e=>e.title);
-  return left.length?[{at:after.actions,message:'離城時尚未完成 · '+left.join('、')}]:[];
+  return left.length?[{at:after.actions,message:lines360.eventChanges.message+left.join('、')}]:[];
  }
  const prior=new Map(agenda(before).map(e=>[e.id,e.state]));
  return agenda(after).filter(e=>prior.get(e.id)!==e.state&&['完成','錯過'].includes(e.state))
@@ -1570,15 +1435,7 @@ function eventChanges(before,after){
 
 // World time is measured only in completed preparations. Looking around is free.
 
-const places={
- guild:['冒險公會',46,46,'羽毛筆刮著紙。有人在懸賞單背後，寫下了另一個價錢。'],
- yard:['騎士駐地',23,21,'練習用的木劍一柄柄倒插在沙桶裡，像是給小孩子立的墓碑。'],
- library:['古籍館',54,17,'窗子太高，光只照得到書架上沒人借的那一排。'],
- temple:['大教堂',82,28,'有人把所有蠟燭剪成一樣高。最矮的那根仍在燃燒。'],
- inn:['渡鴉酒館',30,78,'吧檯上有半杯酒。每個人都說是別人留下的。'],
- market:['橋頭市集',72,75,'一列小攤沿河堤擺開。攤主用壓畫的石頭替客人秤鹽。'],
- gate:['西城門',13,51,'門洞裡的風帶著冷香。西郊的路上，車轍裡積了一層薄霜。']
-};
+const places=structuredClone(content360.world.places);
 function syncClock(s){
  s.actions=Number.isInteger(s.actions)?Math.min(windows.gate,Math.max(0,s.actions)):0;
  s.day=Math.min(3,1+Math.floor(s.actions/2)); s.slot=s.actions===6?2:s.actions%2;
@@ -1588,188 +1445,15 @@ function syncClock(s){
  if(s.node==='hub'&&!s.news.length)addNews(s,headlines(s));
  return s;
 }
-function patrol(s){
- if(s.flags.truce)return 'hold';
- return s.actions<4?'early':s.actions<6?'siege':'late';
-}
-const situations={
- early:'騎士尚未動身。你能先抵達禮拜堂。',
- hold:'艾莉諾守約，騎士團會在橋邊等你回來。',
- siege:'騎士已包圍正門。趕在入夜前出發，仍能介入。',
- late:'鐘聲停了。騎士已破門，去看看他們留下了什麼。'
-};
-function headlines(s){
- const a=s.actions,f=s.flags;
- return [
- '西郊的鐘樓已塌了十年。公會限你第三日入夜前動身。',
- '橋頭來了一個賣畫的。城防隊挨家詢問，昨夜誰聽見了鐘。',
- f.copy?'教會封了古籍館。菲洛把最後一頁的拓印縫在你的袖口。':f.archive?'古籍館大門上了封條。幸好你已記下鐘與眼的符號。':'教會查封古籍館。有人看見菲洛帶著一袋書，往酒館去了。',
- f.truce?'一張印著騎士團火漆的字條送到。調查期間，無人可以破門。':'馬廄已經清空。明早，艾莉諾將率領騎士團出發。',
- f.truce?'橋頭多了兩頂帳篷。艾莉諾把劍留在鞘裡。':'艾莉諾已率隊包圍禮拜堂。她給了裡面的人一個白晝。',
- f.truce?'教堂敲響晚禱鐘。橋頭的騎士點起火把，仍然沒有過橋。':'西郊亮起了火把。現在就走還能趕上，做完下一件事，騎士就會破門。',
- f.truce?'夜色越過河岸。橋頭留著一匹備好的馬，在等你。':'一支折斷的短杖隨騎士的馬車回城。西郊一片寂靜。'
- ][a];
-}
+function patrol(s){return read360(content360.systems.patrol,s)}
+const situations=structuredClone(content360.world.situations);
+function headlines(s){return read360(content360.world.headlines[s.actions],s)}
 function addNews(s,message){
  s.news.push({at:s.actions,message});
 }
-const go=(text,to,extra={})=>({text,to,...extra});
-const scene=(title,text,choices,art='guild',person)=>({title:'王都・'+title,text,choices,art,cast:person?['hero',person]:['hero'],speaker:'敘事'});
-const finish=(text,extra={})=>go(text,'hub',{time:1,...extra});
-const leave=go('暫不決定，回到地圖。','hub',{free:true});
-function district(s,key){
- const f=s.flags,a=s.actions,opts=[];
- const visit=(text,to,hint)=>opts.push(go(text,to,{cost:1,hint}));
- let note='';
- if(a===6)return {opts,note:'城門即將落閂。只能前往西郊。'};
- switch(key){
- case 'guild':
-   visit('訓練或休整','train','查看各項訓練後再決定');
-   if(!f.writ&&a<windows.orders)visit('查閱討伐令的底稿','writ','取得能約束騎士的證據');
-   if(!f.worked)visit('替書記謄寫失物簿','copyJob','工錢 5 G，可能發現線索');
-   break;
- case 'yard':
-   if(a>=windows.orders)note=f.truce?'騎士在橋頭待命。':'騎士團已前往西郊。';
-   else if(!f.elinMet&&a<3)visit('拜訪艾莉諾','elin','談談西郊，取得她的信任');
-   else if(!f.elinMet)note='集合號已經響了。現在趕不及初訪。';
-   else if(!f.truce)visit('請艾莉諾暫緩討伐','orders','信任、底稿、豁免令拓印或持有的私禱可免檢定');
-   else note='艾莉諾已承諾等候你的報告。';
-   if(!f.spar)visit('借用靶場練習','spar','可選擇鍛鍊力量或敏捷');
-   break;
- case 'library':
-   if(a>=windows.library)note=s.life?.team.includes('philo')?'館門已封。菲洛在你身旁。':f.philoMet?'館門已封。窗上留著一道指印。':a<4?'封條還沒乾。菲洛暫避渡鴉酒館。':'教會已收走禁書。菲洛離城了。';
-   else if(!f.philoMet)visit('找菲洛研究古籍','philo','取得鐘與眼的符號');
-   else if(!f.copy)visit('搶救未裝訂的末頁','folio','封館前限定，可取得停兵證據');
-   if(a>=windows.library&&!f.rubbing&&!f.archive)visit('拓下封條上的暗紋','rubbing','另尋辨認守鐘人的線索');
-   break;
- case 'temple':
-   if(!f.lucienMet&&siteOf(s,'lucien')===key)visit('向路西恩請教','lucien','尋找無名聖女的禱文');
-   if(!f.soup&&a<=windows.gate-2)visit('到施粥棚幫工','kitchen','一份送往城外的晚餐');
-   break;
- case 'market':
-   if(f.merchantMet)note='那個攤位只剩一塊空畫框。';
-   else if(a===0)note='畫商將在暮色抵達。';
-   else if(a>=windows.merchant)note='畫商已離城。';
-   else if(canTrade(s))visit('翻看畫商的貨物','merchant','肖像售價 9 G，也可只調查');
-   else note='沒有人願意指路。試試找薇拉或菲洛。';
-   if(!f.courier)visit('替車夫送一趟貨','courier','工錢 4 G，或打聽運貨路線');
-   break;
- case 'inn':
-   if(!f.veraMet&&siteOf(s,'vera')===key)visit('與薇拉喝一杯','vera','打聽捷徑或買下銅幣');
-   if(a>=windows.library&&a<windows.orders&&!f.philoMet)visit('找躲在樓上的菲洛','philo','她只待到第三日白晝');
-   if(!f.dreamSide&&a%2&&canDream(s))visit('在閣樓入夢','dreamSide','恢復生命與技能資源');
-   if(!f.dreamSide&&(!canDream(s)||a%2===0))note=a%2?'入夢需要禱文、古籍符號或深厚的信仰。':'暮色時，閣樓的房間才會空出來。';
-   break;
- case 'gate':
-   if(!f.scout)visit('沿排水渠探路','scout','找到避開正門的入口');
-   if(f.soup&&!f.delivered)visit('送湯到城外的石橋','deliver','把湯交給在橋下等候的人');
-   note=situations[patrol(s)];break;
- }
- if(key==='market'&&!f.veraMet&&siteOf(s,'vera')===key)visit('在攤位旁找薇拉','vera','她正在盯梢畫商');
- if(key==='gate'&&!f.lucienMet&&siteOf(s,'lucien')===key)visit('在橋下找路西恩','lucien','他正在為傷者換藥');
- opts.push(...lifeJobs(s,key),...leads(s,key));
- if(key==='yard'&&!f.drill)visit('實戰演練・發條劍偶','drill','練習破架 · 結束後回滿 HP、SP');
- if(key==='market'&&!f.ferry&&short337(s))visit('碼頭委託・第七趟渡船','ferry','報酬 6 G · 可交涉');
- return {opts,note:note||(!opts.length?'今天暫時沒有別的事了。':'')};
-}
-function cityScenes(s){
- const a=s.actions,f=s.flags,place=s.place||'guild',d=district(s,place),p=patrol(s);
- const trusted=trustedByElin(s);
- const direct=f.truce||p==='early';
- const bargainRoll={stat:'cha',skill:'說服',dc:12,success:'accepted',fail:'refused'};
- const news=f.delivered?'橋下那個孩子的碗洗乾淨了，碗底壓著一根黑羽毛。':'';
- const scenes={
- hub:scene(places[place][0],places[place][3],[
- ...d.opts,...(a<6?[go('休息到下一時段','pause',{hint:'恢復 HP 與 SP',cost:1})]:[]),
- go('出發前往西郊','depart',{hint:'確認後離開王都',free:true})]),
- pause:scene('檐下',headlines(s)+'\n一旦歇下來，再起身就是'+hours[a+1]+'了。',[
- finish('讓這段時間過去。',{rest:true}),leave],'inn'),
- writ:scene('紅筆批示','有兩份命令。謄清的那份寫著「討伐」。底稿上，王室法官寫的是「查明鐘聲來源，保全證人」。\n書記看著窗外。「我每天下午都會忘記鎖這個抽屜。」',[
- finish('抄下原文，請書記見證。',{flags:{writ:true},discover:'附有簽押的底稿',h:{pol:3},trait:'power'}),leave],'guild','clerk'),
- copyJob:scene('失物簿','有七個人來找同一口鐘。最後一個人的筆跡小得要命。\n「他說他沒丟鐘。他丟了一個聽他敲鐘的人。」',[
- finish('照原文謄寫，領取 5 G 和烏賊墨。',{flags:{worked:true},gold:5,discover:'第七名失主',h:{eth:2}}),leave],'guild','clerk'),
- orders:scene('出兵以前','艾莉諾把一柄窄刃劍平放在膝上，逐寸擦亮。\n「妳在等誰下令？」\n「我在等你給我一個可以不下令的理由。」'+(trusted?'\n你已經有足以讓她聽下去的東西。':'\n空口說服她得靠些運氣。有討伐令底稿或豁免令拓印就好了。'),[
- trusted?finish(f.writ?'「命令要妳保全證人。」出示底稿。':hasPrayer335(s)?'出示私禱原件，請她等你調查。':f.copy?'出示豁免令拓印，請她等你調查。':'「妳說過，得把自己的命也算進去。」',{flags:{truce:true},rel:{elin:1},discover:'橋頭的約定',trait:'connection'}):
- go('「就給我一個晚上。我自己進去。」','accepted',{roll:bargainRoll}),leave],'guild','elin'),
- accepted:scene('橋頭的約定','「我會把人留在橋上。」她終於抬起頭。「這句話，你最好也記得。」',[finish('與她立約。',{flags:{truce:true},rel:{elin:1},discover:'橋頭的約定'})],'guild','elin'),
- refused:scene('擦亮的劍','「換成你，會拿一隊人的性命賭這句話嗎？」她把布摺好。「找點證據來。或者，走得比我們快些。」',[finish('記下出兵的時辰。',{h:{pol:1}})],'guild','elin'),
- spar:scene('稻草人','木樁上有幾千道劍痕。你忽然很想試試，能不能把劍刺進別人留下的那一道。',[
- finish('反覆刺向同一處。力量 +1，習得劍術。',{flags:{spar:true},attr:{str:1},skill:'劍術'}),
- finish('繞開吊起的沙袋。敏捷 +1，習得潛行。',{flags:{spar:true},attr:{dex:1},skill:'潛行'}),leave]),
- folio:scene('倒印','書頁背面印著一行反字。菲洛舉起鏡子，念給你聽。\n「守鐘者，依王約免受刀兵。」她眨眨眼。「幸好沒人記得廢掉三百年前的法律。」',[
- finish('把拓印藏進袖口。',{flags:{copy:true},discover:'守鐘者的豁免令',h:{pol:4},trait:'power'}),leave],'guild','philo'),
- rubbing:scene('門上之眼','封蠟上是一隻閉起的眼。你隔著紙擦過它，煤灰裡浮出一枚小鐘。',[
- finish('帶走拓片。',{flags:{rubbing:true},discover:'封蠟上的鐘與眼',attr:{wis:1}}),leave]),
- kitchen:scene('多出的一碗','鍋裡還有一碗湯。廚娘遞給你一只有蓋的罐子。\n「西門外那座石橋。要是那孩子不肯出來，擱在橋洞底下就好。」',[
- finish('領一塊黑麥麵包，接下送湯的差事。',{flags:{soup:true},h:{rel:2},trait:'connection',discover:'送往西門的湯罐'}),leave],'chapel'),
- deliver:scene('石橋下','一隻綠色的小手接走了罐子。片刻後，從橋洞裡遞回一柄木匙，柄上刻著一口鐘。\n「我哥哥也餓。你見了他，記得說湯是熱的。」',[
- finish('收好木匙。',{flags:{delivered:true},h:{eth:3},trait:'boundary',discover:'弟弟的木匙'}),leave],'inn'),
- courier:scene('最後一車','車夫拍了拍身旁的空位。「搬完這幾箱鹽，我就繞西牆回家。你要拿工錢，還是想知道我怎麼省下那筆過路費？」',[
- finish('搬鹽，領取 4 G 和一袋粗海鹽。',{gold:4,flags:{courier:true}}),
- finish('跟車認路，收下一袋粗海鹽。',{flags:{courier:true,shortcut:true},discover:'鹽車的小路'}),leave],'inn'),
- scout:scene('水下的石階','你脫掉靴子涉水而行。出口正對著禮拜堂後窗。有人在窗下墊了一塊矮石頭，方便個子不高的傢伙翻進去。',[
- finish('把這條路畫在袖口。',{flags:{scout:true,shortcut:true},skill:'生存',discover:'西牆的排水渠'}),leave],'chapel'),
- depart:scene('城門最後一盞燈',situations[p]+'\n'+(a<6?'還有 '+(6-a)+' 個時段。一旦出城，便不再回城籌備。':'夜哨已響。門衛為你留了一道縫。')+(f.soup&&!f.delivered?'\n手裡的湯罐還沒送到橋下。':''),[
- go('穿過城門，前往禮拜堂。',direct?'road':p==='siege'?'cordon':'silence',{flags:{departure:p}}),
- go('留在城內，查看地圖。','hub',{free:true})],'chapel'),
- cordon:scene('劍尖前的一步','艾莉諾舉起手，弓弦繃緊。拱門裡傳來一聲極輕的咳嗽。\n「你聽見了？」她問。「我要知道裡頭還有沒有別人。」',[
- ...(f.shortcut?[go('沿小路繞過弓手，從後窗進入。','side',{flags:{slipped:true}})]:[]),
- ...(trusted||f.delivered?[go((f.writ||hasPrayer335(s)||f.copy||f.delivered)?'拿出證物，要求騎士退到橋頭。':'請艾莉諾信你一次，讓騎士退到橋頭。','road',{flags:{stoodDown:true},rel:{elin:1}})]:[]),
- go('「放下弓。讓我跟他談。」','road',{roll:{...bargainRoll,success:'road',fail:'breach'}}),
- go('隨騎士破門。','breach',{h:{eth:-2}})],'chapel','elin'),
- breach:scene('破門','門閂飛出去，擦破了守鐘人的耳朵。他舉起短杖，直衝最先跨過門檻的你。身後的騎士一時不敢放箭。',[
- go('架住短杖，設法讓他停手。','battle',{flags:{breach:true}}),
- ...(f.delivered?[go('大喊「你弟弟說，湯是熱的！」','bargain',{flags:{family:true}})]:[])],'chapel','goblin'),
- silence:scene('鐘聲以後','門閂斷成兩截。牆上有一道很低的血手印，從祭壇往後窗去。騎士搜遍了每個角落，只帶走一柄短杖。\n'+(news||'台階上留著半截銅鏈。誰也沒找到守鐘人。'),[
- ...(f.shortcut||f.delivered?[go(f.delivered?'在橋下敲響木匙，等他探頭。':'循後窗的血跡，找到橋下的守鐘人。','refuge',{flags:{rescued:true},discover:'橋下的倖存者'})]:[]),
- go('沿著銅鏈尋找最後的鐘聲。','echo',{flags:{missing:true},discover:'空殿的回音'})],'chapel'),
- refuge:scene('石橋下的兩兄弟','斗篷下露出兩對眼睛。大的那個正把最後一口乾麵包塞給小的。\n「你要那口鐘嗎？」他把受傷的手縮回去。「我們回那座教堂說。別在這裡嚇他。」',[
- go('扶他回到空無一人的禮拜堂。','bargain',{h:{rel:4},trait:'connection'})],'chapel','goblin'),
- echo:scene('石頭記得','你把耳朵貼在冰涼的石階上。底下傳來敲擊聲，三長，兩短。\n聽到第三遍，你才發現是自己的心跳。',[
- go('把斷鏈埋回去，替他掩去腳印。','resolve',{h:{eth:4},trait:'boundary',flags:{erased:true}}),
- go('把聲音記下來，交給公會。','resolve',{h:{pol:4},trait:'power',flags:{echo:true}})],'chapel')
- };
- return scenes[s.node];
-}
+function cityScenes(s){return render360(s,'city')}
 
-function adaptScene(s,sc){
- const f=s.flags;
- if(s.node==='road'&&f.shortcut){
-  const route=sc.choices.find(c=>c.to==='side'&&!c.roll);
-  if(route)route.text=f.scout?'沿排水渠繞到後窗。':'沿著小路繞到後窗。';
- }
- if(s.node==='after'&&s.actions>=4&&!s.life?.team.includes('philo')&&sc.speaker==='菲洛'){
-  sc.speaker='菲洛的信';sc.cast=['hero'];sc.text='酒保遞來一封信，信封反面還留著書袋的壓痕。\n「我已經上了往北的船。要是你回到這裡，請你記得，以前你總問夢中人是誰。下次，試著問問她，為何偏偏看見了你。」';
- }
- if(['elin','philo','vera','lucien','merchant'].includes(s.node))sc.choices.push(leave);
- if(s.node==='train')sc.choices[sc.choices.length-1]=leave;
- if(s.node==='philo2'&&s.actions>=2)sc.art='inn';
- if(s.node==='elin'&&s.actions%2){sc.title='城內・騎士的晚餐';sc.text=sc.text.replace('午餐','晚餐');}
- if(s.node==='elin2'&&s.actions%2)sc.title='城內・騎士的晚餐';
- if(s.node==='philo'&&s.actions>=2){sc.art='inn';sc.text='菲洛從酒館閣樓的書袋裡抬頭。「小聲點。他們在樓下查禁書。」\n'+sc.text}
- if(s.node==='road'&&f.departure==='hold')sc.text='橋頭的騎士默默讓路。艾莉諾朝你指了指她還未出鞘的劍。\n'+sc.text;
- if(s.node==='road'&&f.departure==='siege')sc.text='弓手往後退了十步，給你讓出一條小徑。\n'+sc.text;
- if(s.node==='altar'){
-  if(f.rubbing)sc.choices.unshift(go('展開封條的拓片，指向那隻眼睛。','symbol',{flags:{recognized:true}}));
-  if(f.delivered)sc.choices.unshift(go('亮出木匙。「你弟弟說，湯是熱的。」','bargain',{flags:{family:true},h:{rel:2},trait:'connection'}));
-  if(f.worked)sc.choices.unshift(go('「你丟的那個聽眾，找到了嗎？」','bargain',{flags:{listener:true},h:{eth:2}}));
- }
- if(s.node==='bargain'){
-  if(f.family)sc.text='他用指尖摸了摸匙柄。「我教他刻的。他把鐘刻得比我好。」\n'+sc.text;
-  if(f.listener)sc.text='他捂住嘴。「我明明跟書記說好，要他把那一行劃掉。」\n'+sc.text;
- }
- if(s.node==='return'&&f.missing){
-  sc.text='「他們說裡頭沒人。」書記翻開一頁空白的報告。「你也這樣寫嗎？」\n'+sc.text;
-  sc.choices[1].text='隱去血手印，將文件密封。';
- }
-
-
-
-
-
- if(s.node==='end'&&f.missing)sc.text+='\n很久以後，你依然會在入睡前，把耳朵貼在地板上。';
- return sc;
-}
+function adaptScene(s,sc){return variants360(s,sc)}
 function visitPlace(s,key){
  if(s.node!=='hub'||s.actions>=windows.gate||!Object.hasOwn(places,key))return s;
  return {...s,place:key};
@@ -1777,140 +1461,73 @@ function visitPlace(s,key){
 function chronicle(s,c,before){
  s.news.push(...eventChanges(before,s));
  if(c.time)addNews(s,headlines(s));
- if(c.flags?.soup)addNews(s,'受託送湯。出發前，在西城門把湯送到橋下。');
+ if(c.flags?.soup)addNews(s,lines360.chronicle.note);
  if(c.flags?.departure)addNews(s,'離城。'+situations[c.flags.departure]);
- if(c.flags?.stoodDown)addNews(s,'艾莉諾收劍，命令弓手撤開。');
- if(c.flags?.family)addNews(s,'那柄木匙讓守鐘人放下了戒心。');
- if(c.flags?.rescued)addNews(s,'循線尋回受傷的守鐘人。');
- if(c.flags?.missing)addNews(s,'沒有找到守鐘人。禮拜堂只剩回音。');
+ if(c.flags?.stoodDown)addNews(s,lines360.chronicle.note_2);
+ if(c.flags?.family)addNews(s,lines360.chronicle.note_3);
+ if(c.flags?.rescued)addNews(s,lines360.chronicle.note_4);
+ if(c.flags?.missing)addNews(s,lines360.chronicle.note_5);
 }
 
+const stats=structuredClone(content360.systems.stats);
+const hiddenNames=structuredClone(content360.systems.hiddenNames);
+const people=structuredClone(content360.actors.people);
 
-
-
-
-const stats={str:'力量',dex:'敏捷',con:'體質',int:'智力',wis:'感知',cha:'魅力'};
-const hiddenNames={pol:'政治',des:'慾望',rep:'名聲',rel:'人際',fai:'信仰',eth:'人倫'};
-const people={drill:'發條劍偶',ferry:'溺亡的船夫',hero:'朝聖者',lily:'無名女子',vera:'薇拉',elin:'艾莉諾',philo:'菲洛',lucien:'路西恩',clerk:'公會書記',goblin:'守鐘人',merchant:'畫商'};
-
-const base=()=>{const s={version:1,canon335:true,place:"guild",news:[],node:'dream1',day:1,slot:0,attr:{str:10,dex:11,con:10,int:13,wis:12,cha:12},hidden:{...R337.base},rulesVersion:350,energy337:0,trait:{},relation:{vera:0,elin:0,philo:0,lucien:0,lily:0},flags:{},training:{},skills:[],job:'無名朝聖者',gold:18,hp:28,maxhp:28,sp:3,maxsp:3,history:[],discovered:[],battle:null,last:null,ending:null,actions:0};weave(s);initCompany(s);initPack(s);apprenticeship(s);return journal337(s)};
-const mod=n=>Math.floor((n-10)/2);
+const base=()=>{const s={...structuredClone(content360.systems.initial),hidden:{...R337.base}};weave(s);initCompany(s);initPack(s);apprenticeship(s);return journal337(s)};
+const mod=n=>Math.floor((n-content360.systems.checks.base)/content360.systems.checks.step);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const h=(s,k)=>s.hidden[k], f=(s,k)=>!!s.flags[k], a=(s,k)=>s.attr[k];
-const n=(text,to,more={})=>({text,to,...more});
-const check=(stat,dc,skill,success,fail,partial)=>({stat,dc,skill,success,fail,partial});
-const line=(s,variants,base)=>{for(const [cond,txt] of variants)if(cond(s))return txt;return base};
 function persona(s){
- const t=s.trait;
- const candidates=[
- ['power','權力的觀察者',s.hidden.pol>=R337.gates.power],
- ['boundary','自守的異端',s.hidden.eth>=R337.gates.boundary],
- ['detached','孤絕的朝聖者',s.hidden.rel<=R337.gates.detached],
- ['connection','有牽掛的信徒',s.hidden.rel>=R337.gates.connection],
- ['hunger','無饜的追尋者',s.hidden.des>=R337.gates.hunger],
- ['faith','虔誠的狂信者',s.hidden.fai>=R337.gates.faith],
- ['doubt','懷疑的朝聖者',true]
- ].filter(([key,_,eligible])=>eligible&&(t[key]||0)>=2).sort((x,y)=>(t[y[0]]||0)-(t[x[0]]||0));
- return candidates[0]?.[1]||'異常的常人';
+ const {minimum,traits,default:fallback}=content360.systems.personality;
+ let best=-Infinity,name=fallback;
+ for(const t of traits){
+  const score=s.trait[t.trait]||0;
+  if(score<minimum||score<=best)continue;
+  if(t.value&&!operate360(t.comparison,s.hidden[t.value],R337.gates[t.trait]))continue;
+  best=score;name=t.name
+ }
+ return name
 }
 function voice(s,context){
- const p=persona(s);
- const guild={
- '權力的觀察者':'「籍貫填在這裡就好了？對了，誰負責審閱尋人的委託？」',
- '自守的異端':'「死後聯絡人留空吧。我不希望別人替我承擔我自己選擇的麻煩。」',
- '孤絕的朝聖者':'「沒有聯絡人。也沒有要找我的人。」',
- '有牽掛的信徒':'「死後聯絡人……暫時別填。我希望以後不需要您通知任何人。」',
- '無饜的追尋者':'「特長可以寫尋人嗎？連名字都不知道的人，你們找過嗎？」',
- '虔誠的狂信者':'「我還不知道該去哪裡。願神指引我，先從這裡開始。」',
- '懷疑的朝聖者':'「我的資料照實填。請問這裡有核實過的尋人紀錄嗎？」'
- };
- const hub={
- '權力的觀察者':'騎士有她的授權，神官有他的教會。你有一張木牌，以及他們都還不知道的目的。',
- '自守的異端':'不要為了找到她而在每個人的生命裡留下未經同意的缺口。這是你暫時給自己的規矩。',
- '孤絕的朝聖者':'只要在必須說話的時候開口，其餘的時間也可以安靜地活過去。',
- '有牽掛的信徒':s.flags.veraMet?'你竟然有點想知道，今天薇拉有沒有喝到一杯熱酒。這念頭令人意外，又不壞。':'你想起尋牛的那張告示。左耳缺了一角，遠遠地應該就認得出來。',
- '無饜的追尋者':'你開始覺得每一個空閒的上午，都是她還沒有被找到的時間。',
- '虔誠的狂信者':'要是這世上還有她走過的痕跡，便沒有真正無意義的委託。',
- '懷疑的朝聖者':'先找能相互印證的事。夢裡的臉並不是證據，哪怕它是你唯一想看到的東西。'
- };
- if(context==='guild')return guild[p]||'「死後聯絡人嗎？這個欄位可真有冒險者公會的風格。」';
- if(context==='hub')return hub[p]||'你喜歡這種不必向任何人說明去處的日子。今天先把下一程的路費掙到。';
- const lookup={
- '權力的觀察者':{greet:'「在這種地方，名字最好等到有人需要它再說。」',altar:'他想，人們往往把不可替代的東西稱為神。其實權力也是同一回事。',end:'「我得先知道，是誰在替這個故事決定價錢。」'},
- '自守的異端':{greet:'「勞煩了。我的事我自己處理，不必為此替我擔保。」',altar:'有些問題值得他付出一切，但那個「一切」不該包括別人尚未答應交付的東西。',end:'「若是需要誰來決定代價，那個人至少應該是我。」'},
- '孤絕的朝聖者':{greet:'「我是來辦一件私事。別的就不必了。」',altar:'他聽見身後腳步聲。很奇怪，曾幾何時，那些聲音已經不像旅伴，更像隔著牆的噪音。',end:'「你們不用知道。我自己會繼續找。」'},
- '有牽掛的信徒':{greet:'「承蒙照顧。日後有什麼事，記得找我。」',altar:'他想起有人在酒館為他留了半張椅子。想起她之前，竟有片刻先想起了那張椅子。',end:'「我會繼續找。不過下次出門，至少先跟你們說一聲。」'},
- '無饜的追尋者':{greet:'「謝謝。要是你知道哪裡還有更多，我願意另外付錢。」',altar:'他想拿走那座神像、牆上的字、沾在鐘上的灰。任何曾與她有關的東西，都不該被留在這裡。',end:'「已經到這裡了，我不可能把剩下的東西留給別人。」'},
- '虔誠的狂信者':{greet:'「無論如何，多謝你讓我離她又近了一些。」',altar:'他忽然覺得，這些被磨掉的臉不是褻瀆。凡人的手原來也會在某個瞬間，懂得自己不配塑造什麼。',end:'「倘若前方真是深淵，至少我會親自向它證實一件事。」'},
- '懷疑的朝聖者':{greet:'「多謝。順便問一句，你親眼見過，還是聽人說的？」',altar:'相似處過於精確，而矛盾又沒有消失。他感到興奮——一向自以為是答案的夢，原來還可以成為問題。',end:'「我還沒有找到她。幸好，我終於知道了從哪裡開始懷疑。」'}
- };
- return lookup[p]?.[context]||{greet:'「叫我朝聖者吧。名字這東西，等熟了再說。」',altar:'他一直都知道，正常人不會出現在這裡。這個念頭沒有使他難堪，反倒讓他鬆了一口氣。',end:'「總得親眼看一看。來都來了。」'}[context];
+ const key=persona(s),v=content360.actors.voices;
+ const line=v[context]?.[key]||v.lookup[key]?.[context]||v.default[context];
+ return read360(line,s)
 }
 function identity(s){
- if(s.flags.chapel&&s.flags.keptBell&&s.hidden.fai>=R337.gates.faith&&s.hidden.eth<=45)return '見證者・褻瀆祭司的候選者';
- if(s.flags.chapel&&s.hidden.pol>=26&&s.flags.published)return '見證者・權力的觀察者';
- if(s.flags.chapel&&s.hidden.eth>=66&&s.relation.elin>=2)return '見證者・異端騎士的候選者';
- if(s.flags.chapel&&s.flags.archive&&s.attr.int>=14)return '見證者・夢境研究者';
- if(s.flags.chapel&&s.flags.pact)return '見證者・私人誓約者';
- if(s.flags.chapel)return '聽見鐘聲的人';
+ if(s.flags.chapel&&s.flags.keptBell&&s.hidden.fai>=R337.gates.faith&&s.hidden.eth<=45)return lines360.identity.chapel;
+ if(s.flags.chapel&&s.hidden.pol>=26&&s.flags.published)return lines360.identity.chapel_2;
+ if(s.flags.chapel&&s.hidden.eth>=66&&s.relation.elin>=2)return lines360.identity.chapel_3;
+ if(s.flags.chapel&&s.flags.archive&&s.attr.int>=14)return lines360.identity.chapel_4;
+ if(s.flags.chapel&&s.flags.pact)return lines360.identity.chapel_5;
+ if(s.flags.chapel)return lines360.identity.chapel_6;
  if(s.flags.registered)return s.job;
- return '無名朝聖者';
+ return lines360.identity.note;
 }
 function sceneClock335(s){
- if([...fires337,'dream1','dream2','past1','past2','past3','wake'].includes(s.node))return '初雪月八日 · 序章';
- if(['pennyReply','pennyBridge','pennyBell'].includes(s.node))return '翌晨 · 委託回音';
- if(s.node.startsWith('penny'))return '回到公會 · 不耗時段';
- return (s.flags.departure?'出城時刻 · ':'')+hours[s.actions]
+ if([...fires337,'dream1','dream2','past1','past2','past3','wake'].includes(s.node))return lines360.sceneClock335.note;
+ if(['pennyReply','pennyBridge','pennyBell'].includes(s.node))return lines360.sceneClock335.note_2;
+ if(s.node.startsWith('penny'))return lines360.sceneClock335.note_3;
+ return (s.flags.departure?lines360.sceneClock335.departure:'')+hours[s.actions]
 }
-const objectives=s=>s.node.startsWith('past')?'回想那個冬天，寫下尋人啟事。':s.node.startsWith('penny')?'兩枚銅子的委託 · '+pennySummary335(s.flags):s.ending?'序章與第一章已結束。重開旅程可探索不同的人格與事件。':!f(s,'registered')?'找出夢中人的身分。前往冒險者公會。':f(s,'chapel')?(s.node==='return'?'回到公會，決定如何處置你的發現。':'夜已深，回到旅館。'):s.flags.departure?'查明鐘聲的來源。':s.actions>=6?'城門即將關閉，前往西郊。':'調查西郊鐘聲。第三日入夜前可隨時出發。';
-function getScene(s){if(s.push337)return extra337(s);const orig=extra337(s)||interlude336(s)||extraScene335(s)||combatScene(s,goodsScene(s,plainScene(s)));if(s.node==='return')for(const c of orig.choices){const f=c.flags;if(c.to==='after'&&c.gold===12&&(f?.published||f?.concealed||f?.anonymous||f?.sealed)&&!f.matched&&!f.referral&&!f.deposited&&!f.audited)c.standardReport=true}return patchScene335(s,chapterScene350(s,teach338(s,flow337(s,tell336(s,decorate335(s,vScene(s,orig)))))))}
+const objectives=s=>s.node.startsWith('past')?lines360.objectives.note:s.node.startsWith('penny')?lines360.objectives.note_2+pennySummary335(s.flags):s.ending?lines360.objectives.note_3:!f(s,'registered')?lines360.objectives.note_4:f(s,'chapel')?(s.node==='return'?lines360.objectives.return:lines360.objectives.return_2):s.flags.departure?lines360.objectives.departure:s.actions>=6?lines360.objectives.departure_2:lines360.objectives.departure_3;
+// Resolve data first. Native encounter systems decorate a fresh scene, then the
+// author's project overrides only the choices that actually survived the gates.
+function getScene(s){
+ if(s.push337)return extra337(s);
+ const orig=extraScene335(s)||combatScene(s,goodsScene(s,plainScene(s)));
+ if(s.node==='return')for(const c of orig.choices){
+  const f=c.flags;
+  if(c.to==='after'&&c.gold===money338.report&&(f?.published||f?.concealed||f?.anonymous||f?.sealed)&&!f.matched&&!f.referral&&!f.deposited&&!f.audited)c.standardReport=true
+ }
+ const scene=vScene(s,orig);
+ return [decorate335,tell336,flow337,teach338,chapterScene350,patchScene335]
+  .reduce((current,apply)=>apply(s,current),scene)
+}
 function plainScene(s){
-const special=workScene(s)||threadScene(s);if(special)return special;const city=cityScenes(s);if(city){if(s.node==="hub")city.voice=voice(s,"hub");return withParty(s,colorScene(s,city))}
-const scenes={
-dream1:{title:'序章・不曾醒來的海',art:'dream',cast:[],speaker:'夢',caption:'第十九次。',text:'海上沒有風。\n女人坐在離海面三寸的階梯上，腳踝以下被白霧吞沒。你曾在夢裡走到她身旁；也曾在某個夢裡，同她住過一整個冬天。\n唯有她的臉，每次醒來都少掉一部分。',choices:[n('「妳是誰？」','dream2',{h:{des:1,fai:1},trait:'hunger'}),n('在她開口前，先看清她的面容。','dream2',{h:{fai:-2,des:1},trait:'doubt'}),n('坐在她身旁，什麼也不問。','dream2',{h:{fai:2,des:-2},trait:'faith'})]},
-dream2:{title:'序章・不曾醒來的海',art:'dream',cast:['lily'],speaker:'無名女子',text:s.trait.doubt?'「你一直在看我的臉。上一次，你也在找我臉上的錯誤嗎？」\n她笑了。那個笑容的形狀，你確信自己從未見過，卻在胸口某處引出一陣熟悉的痛。':s.trait.faith?'「坐吧。」\n她把手放在階梯上。你不確定那是否算作邀請，只知道自己並不需要更多。\n過了很久，她才問：「醒來以後，你還有想見的人嗎？」':'「你的問題越來越少了。」\n她轉過臉，像是在對一個已經死去的人說話。\n「第一次，你問我從哪裡來。第二次，你問我會不會走。現在，你只問我是誰。」',choices:[n('「我想在清醒的時候找到妳。」','past1',{h:{des:2,fai:1},trait:'hunger'}),n('「我不知道。也許我從來沒有真正見過妳。」','past1',{h:{fai:-4,des:-1},trait:'doubt'}),n('「如果會，那是我的事。不是妳的責任。」','past1',{h:{eth:4,rel:2},trait:'boundary'})]},
-wake:{title:'序章・尋人啟事',art:'inn',cast:['hero'],speaker:'朝聖者',text:"天剛亮。你把沾了墨的紙攤在窗邊，想趁光線好，再替她添上兩筆。\n眼睛的顏色，說話時嘴角的樣子。剛才還記得的。\n你把那張紙翻過來。尋人啟事上，從頭到尾只剩一句。\n「我們一起過了一個冬天。」\n你連她叫什麼都不知道。屋外有人挑著水桶經過，你忽然想，今天可以跟著他走到大路上。",choices:[n('帶上積蓄，天亮就出發。','guild',{flags:{savings:true},h:{des:1},trait:'hunger'}),n('把尋人啟事留在門上，踏上大路。','guild',{flags:{notice:true},h:{fai:-3},trait:'doubt'}),n('給鄰居留一封信，告訴他自己會離開。','guild',{flags:{letter:true},h:{rel:4,eth:2},trait:'connection'})]},
-guild:{title:'第一章・凡人的嚮往',art:'guild',cast:['hero','clerk'],speaker:'公會書記',text:"初雪月十一日，王都。\n冒險者公會的木板上，左邊一張尋牛，右邊一張找丈夫。牛的左耳缺了一角。丈夫愛在雨天唱歌，唱到第三句就忘詞。\n兩張都比你寫得詳細。你往旁邊挪了挪，讓人貼上兩張討伐魔王的委託。\n書記沒抬頭。「姓名、籍貫、特長。最後一欄是死後聯絡人，沒有也可以不填。」\n你報上自己的名字。聽起來像是別人的名字。",voice:voice(s,'guild'),choices:[n('登記為戰士・我會用劍。','guild2',{job:'戰士',skill:'劍術',attr:{str:1}}),n('登記為學徒法師・我會讀書。','guild2',{job:'法師',skill:'奧秘',attr:{int:1}}),n('登記為遊蕩者・我擅長找東西。','guild2',{job:'盜賊',skill:'巧手',attr:{dex:1}}),n('登記為修士・我有自己的信仰。','guild2',{job:'神官',skill:'宗教',attr:{wis:1}}),n('登記為吟遊詩人・我比較擅長說話。','guild2',{job:'吟遊詩人',skill:'說服',attr:{cha:1}}),n('登記為遊俠・我習慣獨自旅行。','guild2',{job:'遊俠',skill:'生存',attr:{dex:1}})]},
-guild2:{title:'第一章・凡人的嚮往',art:'guild',cast:['hero','clerk'],speaker:'公會書記',text:"書記把公會木牌推給你，又指了指一張褪色的委託。\n「西郊廢棄禮拜堂。鐘樓塌了十年，昨晚又有人聽見鐘聲。跑一趟，把見到的寫下來。十二枚銀格羅申。」\n你心算了一遍。省著點用，足夠再走一段路。\n鐘聲跟她有沒有關係，你一點也不知道。至少眼前這張紙上寫了個你能去的地方。",choices:[n('「有了這筆旅費，我就能繼續找人。這一趟我去。」','hub',{h:{des:2,fai:1},trait:'faith',flags:{registered:true}}),n('「如果查出的事另有人出價，報酬還能再談嗎？」','hub',{h:{pol:6},trait:'power',flags:{registered:true}}),n('「有人失蹤嗎？我需要知道事情的全貌。」','hub',{h:{eth:3,rel:2},trait:'connection',flags:{registered:true}})]},
-
-elin:{title:'城內・騎士的午餐',art:'guild',cast:['hero','elin'],speaker:'艾莉諾',text:"聖騎士的午餐是麵包和兩個蘋果。聽說你在找人，她把較大的一個推給你，抽出一張巡邏用的紙。\n「姓名？」\n你搖頭。\n「那她從哪裡來？我可以問問守門的人。」\n你只好告訴她那個冬天的事。她等了好久，筆尖在紙上洇開一個圓點。\n「夢裡？」她擱下筆。「你肯跑西郊這一趟，就是為了找她？」",choices:[n('「找人。救人也可以，兩件事並不衝突。」','elin2',{h:{rel:4,eth:4},trait:'connection',rel:{elin:2}}),n('「我很清楚這不是正常理由。正因如此，我想親自查證。」','elin2',{h:{fai:-2,eth:2},trait:'doubt',rel:{elin:1},flags:{honestElin:true}}),n('「如果我說是為了王國，妳就會相信嗎？」','elin2',{h:{pol:5,eth:-3},trait:'power',rel:{elin:-1}})]},
-elin2:{title:'城內・騎士的午餐',art:'guild',cast:['hero','elin'],speaker:'艾莉諾',text:s.relation.elin>=2?'「那麼至少把自己的命也列進要救的名單。」\n她停頓片刻，似乎覺得自己說得過於親密。於是又板起臉：「不介意的話，我可以教你怎樣握劍。正常人不是靠夢境擋刀的。」':s.flags.honestElin?'「……至少不是那種把信仰掛在嘴上、卻從不肯承認自己害怕的人。」\n她從劍袋取出一段綁帶。「拿去。活著回來再告訴我答案。」':'「不會。」\n她回答得太快，你一時間分不清她是在否定你，還是在否定她自己的王國。\n「不過，既然你沒有說謊，我可以教你怎麼在撤退時活下來。」',choices:[n('接受指導並道謝。','hub',{attr:{str:1,con:1},skill:'劍術',flags:{elinMet:true,knightAdvice:true},time:1,h:{rel:2},trait:'connection'}),n('「我有自己的辦法。不過謝謝妳。」','hub',{flags:{elinMet:true},time:1,h:{rel:-2},trait:'detached'})]},
-philo:{title:'城內・歷史不可靠',art:'guild',cast:['hero','philo'],speaker:'菲洛',text:"「兩個人有沒有可能做同一個夢？」\n菲洛把手裡的書闔上。「譬如？」\n你說起那年冬天。兩隻碗，一扇看得見雪的窗。你記得她坐在哪一邊，卻想不起她的臉。\n「假如我問她，窗子在左手還是右手，她會怎麼答？」\n你把雙手翻來覆去地看。精靈把紙往你這邊推了推。\n「先寫下你記得的。要是有一天她也來問，我們就有兩份可以比了。」",choices:[n('寫下夢境筆記交給她，留下幾處空白。','philo2',{h:{pol:5,fai:-2},trait:'power',rel:{philo:1},flags:{notes:true}}),n('「先告訴我妳知道的歷史。研究不是單方面的。」','philo2',{h:{eth:3,pol:2},trait:'boundary',rel:{philo:1}}),n('「如果妳能告訴我她是誰，代價隨妳開。」','philo2',{h:{des:3,eth:-5},trait:'hunger',rel:{philo:2},flags:{researchPact:true}})]},
-philo2:{title:'城內・歷史不可靠',art:'guild',cast:['hero','philo'],speaker:'菲洛',text:'菲洛把一截書頁放在你手上，紙像死去的樹皮。\n「西郊的鐘樓總會在它不應該響的時候響起。聽見的人認為自己找到了信仰，實際上是信仰先找到了他們。」\n她給你畫了一個鐘與眼睛的古老符號。\n「別急著叫它神。如果那個詞有意義，就別把它用在一切你無法解釋的東西上。」',choices:[n('研讀禁書節錄，記下符號。','hub',{flags:{philoMet:true,archive:true},attr:{int:1,wis:1},skill:'調查',time:1}),n('「那它也可能比神更好，不是嗎？」','hub',{h:{fai:2,des:1},trait:'faith',flags:{philoMet:true,archive:true},attr:{int:1},time:1})]},
-vera:{title:'城內・半杯酒',art:'inn',cast:['hero','vera'],speaker:'薇拉',text:'薇拉端起你的酒杯，先替你喝了一口。\n「不是下毒，只是你一直望著門，像等什麼人。我最討厭有人把酒放涼。」\n她掏出一小枚銅幣，在桌沿轉著。見你不肯說在等誰，她隨口猜了一個最荒唐的。\n「想找魔王的很多，想見魔王的很少。你知道兩者的差別嗎？第一種人會買刀，第二種人會被賣刀的人騙。」',choices:[n('「那妳會賣我什麼？」','vera2',{h:{pol:3,des:2},trait:'power',rel:{vera:1}}),n('「妳挺有趣。下次我請妳喝，酒不會放涼。」','vera2',{h:{rel:5},trait:'connection',rel:{vera:2}}),n('「我只需要情報，不需要同行人。」','vera2',{h:{rel:-5,pol:3},trait:'detached',rel:{vera:-1}})]},
-vera2:{title:'城內・半杯酒',art:'inn',cast:['hero','vera'],speaker:'薇拉',text:s.relation.vera>=2?'她突然笑出聲，把銅幣放在你掌心。「借你看一會兒，想留著就付四枚銀格羅申。」她指著杯口比了個圈。\n「這杯酒我可記住了。有人在舊教堂後面收購沒畫完的肖像。後窗沒上鎖，可以從那裡進去。」\n「回來記得請我。不是為了錢——只是想看看你會不會回來。」':'「消息免費，因為你看起來已經被人騙得差不多了。」\n她把銅幣遞給你端詳。「想買就付四枚銀格羅申。教堂後方有一道不掛鎖的窗。至於門，我勸你別當英雄。」',choices:[n('讓她收回銅幣，記下後窗的捷徑。','hub',{flags:{veraMet:true,shortcut:true},attr:{dex:1},skill:'潛行',time:1}),n('付 4 G 買下刻著無面女人的銅幣。','hub',{cond:s.gold>=4,gold:-4,flags:{veraMet:true,coin:true},time:1,h:{des:2},trait:'hunger'})]},
-lucien:{title:'城內・神不需要名字',art:'chapel',cast:['hero','lucien'],speaker:'路西恩',text:'神官正在為一個無人認領的棺木祈禱。念到亡者姓名時，他停了一息，然後省略那個位置。\n「沒有名字，也可以被愛。」\n他聽完你的夢，並不驚訝。\n「如果神真的出現在你面前，你打算求祂什麼？」',choices:[n('「不求什麼。我只是想知道祂是否存在。」','lucien2',{h:{fai:3,des:-4},trait:'faith',rel:{lucien:2}}),n('「我不想讓一個完全不知名的人占據我的全部人生。」','lucien2',{h:{fai:-5,eth:3},trait:'boundary',rel:{lucien:1}}),n('「希望祂也有一件非我不可的事。」','lucien2',{h:{des:4,fai:2},trait:'hunger',rel:{lucien:2}}),n('「如果神能呼喚我，其他人也一定願意相信這是真的。」','lucien2',{h:{pol:6,fai:-2},trait:'power',rel:{lucien:1}})]},
-lucien2:{title:'城內・神不需要名字',art:'chapel',cast:['hero','lucien'],speaker:'路西恩',text:'他將棺木上的白布重新理平。\n「我不會告訴你這是恩典還是錯誤。兩種說法都太容易了。」\n「舊禮拜堂裡，曾經有過一名不肯承認自己是聖徒的女子。沒有人知道她的名字。信徒卻為她留下了私人的祈禱文。」\n他把一頁紙交給你。「別把它交給教會。至少，等你讀完再說。」',choices:[n('閱讀祈禱文，向他道謝。','hub',{flags:{lucienMet:true,prayer:true},attr:{wis:1},skill:'宗教',time:1}),n('「如果她不願意成為聖徒，還需要我們替她保存這些嗎？」','hub',{flags:{lucienMet:true,prayer:true},attr:{wis:1},h:{eth:4,fai:-1},trait:'boundary',time:1})]},
-merchant:{title:'隱藏事件・肖像商人',art:'inn',cast:['hero','merchant'],speaker:'畫商',caption:'一件不應存在的貨物。',text:'畫商的臉藏在一頂寬帽下。他的商品全都背對著街道。\n「別碰別的。你要找的在這裡。」\n他翻過一幅畫。畫裡的男人站在一張高背椅旁，臉與你只有七分相似。女人則從他的背後伸出一隻手，遮住他的眼睛。\n畫布右下角寫著一個尚未到來的日期。',choices:[n('買下肖像，把疑問留到以後。','merchant2',{cond:s.gold>=(s.web?.locals.sea>=2?6:9),gold:-9,flags:{portrait:true},h:{des:3},trait:'hunger'}),n('檢查畫布上的年代與魔力。','merchant2',{roll:check('int',12,'調查','merchant2','merchantFail','merchantFail')}),n('不買，詢問畫中另一個人是誰。','merchant2',{h:{des:-2,fai:-2},trait:'doubt',flags:{portraitQuestion:true}})]},
-merchantFail:{title:'隱藏事件・肖像商人',art:'inn',cast:['hero','merchant'],speaker:'畫商',text:'你湊得太近，發現畫布上的黑色已經染到手指。畫商立刻把畫收走。\n「你已經記住了，不是嗎？」\n他說得像是這比買賣本身更危險。',choices:[n('記下畫框的紋樣。','hub',{flags:{merchantMet:true,portraitMemory:true},time:1,attr:{wis:1},discover:'未完成的肖像'})]},
-merchant2:{title:'隱藏事件・肖像商人',art:'inn',cast:['hero','merchant'],speaker:'畫商',text:s.flags.portrait?'「你是第一個來買的人嗎？」他自己似乎也不知道。\n你接過畫。畫布沒有重量，倒像從你記憶裡取下了一塊什麼。':s.flags.portraitExamined?'畫框背面有教會封存遺物的徽記。不是魔力偽造；反而是畫布從未被畫過，顏色像在纖維中慢慢長出來。\n你用炭筆在紙背勾出輪廓和徽記。畫商把那行日期擦掉，收回了畫。「現在你已經知道得夠多了。」':'「你問得像一個還相信面孔的人。」\n他沒有回答，只把畫倒扣回去。「等你真的見到她，再來看看自己的問題是不是還一樣。」',choices:[n('離開攤位。','hub',{flags:{merchantMet:true},time:1,discover:'未完成的肖像'})]},
-dreamSide:{title:'隱藏夢境・兩只杯子',art:'dream',cast:['lily'],speaker:'無名女子',caption:'她將另一只杯子翻了過來。',text:'一張桌子擱在看不見邊界的海中央。你熟悉桌面的裂紋，卻不記得自己曾在何處見過。 女人坐在桌子另一頭，沒有看你。她面前放著兩只空杯。 「有時候我夢見一個人。他總在問我是誰。」 她捏住杯沿，像是在衡量某件十分平庸而令她困擾的事。 「奇怪的是，我知道他每次醒來都會忘記。」'.replaceAll(' ','\n'),choices:[n('「那妳夢見他的時候，他也有一張臉嗎？」','hub',{flags:{dreamSide:true,dreamFace:true},discover:'第二只杯子',time:1,rest:true,h:{fai:-3,des:2},trait:'doubt'}),n('「倘若妳希望他記得，為什麼不告訴他名字？」','hub',{flags:{dreamSide:true,dreamName:true},discover:'第二只杯子',time:1,rest:true,h:{des:2,pol:2},trait:'power'}),n('替她將另一只杯子倒滿，不再追問。','hub',{flags:{dreamSide:true,dreamCup:true},discover:'第二只杯子',time:1,rest:true,h:{rel:3,des:-3},trait:'connection'})]},
-train:{title:'城內・訓練',art:'guild',cast:['hero'],speaker:'朝聖者',text:'你把時間花在可以掌握的東西上。無論夢境是否真實，手裡的劍、書頁上的字、呼吸時胸口的重量都不會為了那張臉而憑空消失。',choices:[n('劍術與體能・力量 +1、體質 +1','hub',{attr:{str:1,con:1},skill:'劍術',time:1}),n('研讀史籍・智力 +1、感知 +1','hub',{attr:{int:1,wis:1},skill:'調查',time:1}),n('潛行與反應・敏捷 +1、感知 +1','hub',{attr:{dex:1,wis:1},skill:'潛行',time:1}),n('表演與談判・魅力 +1','hub',{attr:{cha:1},skill:'說服',time:1}),n('休息・恢復生命與技能資源','hub',{rest:true,time:1}),n('返回','hub')]},
-road:{title:'西郊・沒有風的森林',art:'chapel',cast:['hero'],speaker:'敘事',text:'山路上所有鳥都在同一棵樹上停止鳴叫。\n禮拜堂沒有鐘樓，只有一座被藤蔓纏住的拱門。濕泥上有一串腳印：往裡去的深，往外回來的淺。\n你聞到一絲冷香，像夢醒前那個女人的衣領。',choices:[n('從正門進入。','altar'),n('走薇拉提供的捷徑。','side',{cond:f(s,'shortcut')}),n('觀察泥地與鐘聲來源。','side',{roll:check('wis',12,'調查','side','roadFail','roadFail'),cond:a(s,'wis')>=12}),n('輕聲背誦神官交給你的祈禱文。','altar',{cond:hasPrayer335(s),flags:{prayed:true},h:{fai:2},trait:'faith'})]},
-roadFail:{title:'西郊・沒有風的森林',art:'chapel',cast:['hero'],speaker:'敘事',text:'你蹲下時，腳印的輪廓慢慢變得清楚。那不是人的腳印，而是有人拿著人的鞋子，一腳一腳地按進泥裡。\n你還沒來得及細想，鐘聲便從正門後面傳來。',choices:[n('循聲而入。','altar',{flags:{footprints:true}})]},
-side:{title:'西郊・無名遺物',art:'chapel',cast:['hero'],speaker:'敘事',text:'窗下有一個鉛盒。裡面不是聖物，而是一串極普通的鑰匙，以及一份被剪去右半頁的朝聖名冊。最末一行的姓氏，恰好與你相同。\n你發現自己的手在抖。不是恐懼。',choices:[n('保存名冊。','altar',{flags:{ledger:true},attr:{wis:1},discover:'被剪去的名冊'}),n('默默放回原位。','altar',{h:{eth:4,des:-2},trait:'boundary'})]},
-altar:{title:'西郊・無面聖女',art:'chapel',cast:['hero','goblin'],speaker:'守鐘人',caption:'鐘響了。',text:'禮拜堂的神像沒有面容。\n一名披著破斗篷的魔物正在替它擦拭石座，抹布的一角繡著黃花。你認出他是哥布林。他手裡的鐘只有拇指大小，敲一聲卻像整座城在顫抖。\n「你也是來帶走她的嗎？」他沒有舉起武器，只攥緊了那個鐘。\n「她說過，今天有人會來。她沒告訴我是好人還是壞人。」',voice:voice(s,'altar'),choices:[n('「她是誰？你又是怎麼知道我會來的？」','bargain',{h:{des:1},trait:'hunger',roll:check('cha',13,'說服','bargain','anger','bargain')}),n('展示古籍中的鐘與眼睛符號。','symbol',{cond:f(s,'archive'),flags:{recognized:true}}),n('唸出無名聖女的私人祈禱文。','symbol',{cond:hasPrayer335(s),flags:{recognized:true},h:{fai:2},trait:'faith'}),n('「我不是來帶走她的。我想知道她願不願意見我。」','bargain',{cond:h(s,'eth')>=58,roll:check('cha',10,'說服','bargain','anger','bargain'),h:{eth:3,rel:2},trait:'boundary'}),n('展開買來的肖像。','portraitReveal',{cond:f(s,'portrait')}),n('拿出炭筆速寫，描述畫上的手。','portraitSketch',{cond:!f(s,'portrait')&&f(s,'portraitExamined')}),n('拔出武器，要求交出那個鐘。','battle',{h:{eth:-4,des:2},trait:'hunger',flags:{firstAggression:true}})]},
-anger:{title:'西郊・無面聖女',art:'chapel',cast:['hero','goblin'],speaker:'守鐘人',text:'「你們每個人都說自己只是想知道。」\n他將那個鐘往胸前一收。鐘聲把碎玻璃震落。\n「上一個也是。最後他把她的名字寫在刀上，說只要殺完所有妨礙他的人，她就會出來。」',choices:[n('收起武器，再詢問他上個朝聖者的事。','bargain',{roll:check('wis',12,'洞悉','bargain','battle','battle'),h:{eth:2},trait:'boundary'}),n('不再交涉。','battle',{h:{eth:-3},trait:'detached'})]},
-symbol:{title:'西郊・被遺忘的福音',art:'chapel',cast:['hero','goblin'],speaker:'守鐘人',text:'他盯著你手上的文字，放下了鐘。\n「我一直以為，沒有第二個人還知道這句話。」\n他掀開神像腳下的地毯，露出刻滿名字的石碑。最舊的名字已經磨平，最新的卻連灰塵都沒有。\n「他們都來過。都以為自己是唯一的。」',choices:[n('閱讀石碑並詢問他是否見過夢中人。','bargain',{flags:{pilgrims:true},attr:{int:1},discover:'第一批朝聖者'}),n('「如果他們有資格見她，我也有。」','bargain',{h:{des:3,fai:1},trait:'hunger',flags:{pilgrims:true},discover:'第一批朝聖者'})]},
-portraitReveal:{title:'西郊・未完成的肖像',art:'dream',cast:[],speaker:'守鐘人',text:'他看見畫的那一刻退了半步。\n「不對。她昨天還沒有手。」\n你回想畫商攤位上的畫，突然不能確定當時那隻手是否真的存在。\n「別再讓我看了，」他說，「她不是每一次都畫完自己。」',choices:[n('收起肖像，要求他說出全部已知的事情。','bargain',{flags:{portraitChanged:true},discover:'會生長的畫'}),n('讓他再看一眼，觀察畫是否改變。','bargain',{h:{eth:-5,des:2},trait:'hunger',flags:{portraitChanged:true},discover:'會生長的畫'})]},
-bargain:{title:'西郊・一個小小的鐘',art:'chapel',cast:['hero','goblin'],speaker:'守鐘人',text:'「我從來沒見過她的臉。」\n守鐘人坐在石階上，說起某個冬天：他快要餓死時，夢裡有個女人替他端來一碗湯。之後他便留在這裡。\n「她也會夢見你。但每次醒來，她都忘了你的名字。」\n他將鐘放在石階上。\n「你要拿就拿吧。只是，拿走以後，這裡就沒有鐘聲了。」',choices:[n('「留下來吧。她若是真的，總不至於只剩一個鐘。」','resolve',{h:{eth:4,fai:2,des:-4},trait:'boundary',flags:{spared:true,bellLeft:true}}),n('「借給我。等找到她，我會親自送回來。」','resolve',{h:{rel:3,eth:2},trait:'connection',flags:{spared:true,keptBell:true,promise:true}}),n('「她忘了名字？那我會讓她記住。」取走鐘。','resolve',{h:{des:4,eth:-5},trait:'hunger',flags:{spared:true,keptBell:true}}),n('「你替我守在此處；日後我會給你一個身分。」','resolve',{cond:h(s,'pol')>=24,h:{pol:5,rel:1},trait:'power',flags:{spared:true,pact:true}})]},
-battle:{title:'西郊・鐘聲中的決鬥',art:'chapel',cast:['hero','goblin'],speaker:'守鐘人',text:'鐘在地板上滾動。守鐘人攥著短杖站了起來。\n「我不知道你是第幾個。但今天，我不會再把她讓給一個自稱唯一的人。」',choices:[]},
-battleWin:{title:'西郊・沒有掌聲的勝利',art:'chapel',cast:['hero','goblin'],speaker:'敘事',text:'守鐘人跪坐在石階下。短杖斷成兩截；鐘好端端地躺在地上，就像一切只是為了讓你可以拿起它。\n你已經贏了，卻沒能獲得一個答案。\n他抬眼：「你看，你來找她，最後還是和他們一樣。」',choices:[n('放下武器，給他清水。','bargain',{h:{eth:5,rel:3},trait:'connection',rest:false,flags:{victory:true}}),n('撿起鐘，告訴他自己不同。','resolve',{h:{des:3,eth:-5},trait:'hunger',flags:{victory:true,keptBell:true}})]},
-battleLoss:{title:'西郊・另一種失敗',art:'chapel',cast:['hero','goblin'],speaker:'守鐘人',text:'你醒來時，身上披著他的舊斗篷。短杖被放得很遠。\n「你說你想見她，不是想死在這裡。」\n你突然意識到，第一個阻止你把世界當作朝聖祭品的人，不是一名騎士。',choices:[n('「……多謝。我們能重新談談嗎？」','bargain',{h:{rel:4,eth:2},trait:'connection',flags:{defeated:true},rest:true}),n('沉默地離開鐘樓。','resolve',{h:{rel:-4,fai:-2},trait:'detached',flags:{defeated:true,bellLeft:true},rest:true})]},
-resolve:{title:'西郊・無面之人',art:'dream',cast:['lily'],speaker:'無名女子',caption:'她第一次留下了聲音。',text:(s.flags.dreamFace?'神像沒有臉，你卻想起桌上的兩只空杯。她曾說自己也夢見一個人。\n':s.flags.dreamName?'你想起她指尖摩挲杯沿的聲音，竟與這一聲鐘鳴如此相像。\n':s.flags.dreamCup?'石階上有一只裂了口的杯子。你不由自主地想把它扶正。\n':'')+'教堂忽然安靜了。\n你望向沒有面容的神像。它沒有動，卻有一種被注視的感覺從後頸一直蔓延到指尖。\n「你原來會為這種事停下來。」\n你確信那聲音不是從石頭裡傳出的。那是夢境裡的女人。\n「我想知道，你本來可以做什麼，卻沒有做呢？」',choices:[n('「我在等妳告訴我，我應該怎麼稱呼妳。」','return',{h:{fai:2,des:1},trait:'faith',rel:{lily:2},flags:{chapel:true}}),n('「總有一天，我會想知道妳是不是妳。」','return',{h:{fai:-5,des:-1},trait:'doubt',rel:{lily:1},flags:{chapel:true}}),n('「妳現在也有想問我的問題了。這很公平。」','return',{h:{pol:4,rel:2},trait:'power',rel:{lily:3},flags:{chapel:true}}),n('「我不是每一件事都會答應妳。」','return',{h:{eth:5,rel:1},trait:'boundary',rel:{lily:2},flags:{chapel:true}})]},
-return:{title:'王都・如何講述真相',art:'guild',cast:['hero','clerk'],speaker:'公會書記',text:'書記在報告紙上沾了一滴墨。「所以，是魔物，還是什麼異常現象？」\n這本來只是一次無人關心的低階委託。你突然明白，選擇如何描述今天的事情，便決定了第一個版本的歷史。\n「會有人查閱這份報告。照實說就行，但先想想，你想讓誰看見它。」',choices:[n('公開調查結果與自己的姓名。','after',{h:{rep:14,pol:3},flags:{published:true},gold:12,trait:'power'}),n('隱去守鐘人，將文件密封。','after',{h:{rep:2,eth:4},flags:{sealed:true},gold:12,trait:'boundary'}),n('只承認魔物事件已經結束。其他都是私事。','after',{h:{rep:4,rel:-2},flags:{concealed:true},gold:12,trait:'detached'}),n('以公會的名義公開功績，不提自己的名字。','after',{h:{rep:1,pol:5},flags:{anonymous:true},gold:12,trait:'power'})]},
-after:{title:'王都・夜裡的座位',art:'inn',cast:['hero',...(s.relation.elin>=2?['elin']:s.relation.vera>=2?['vera']:s.relation.philo>=1?['philo']:['lucien'])],speaker:s.relation.elin>=2?'艾莉諾':s.relation.vera>=2?'薇拉':s.relation.philo>=1?'菲洛':'路西恩',text:s.relation.elin>=2?'「你今天說話的方式……」艾莉諾頓了一下。\n她把你的杯子填滿。「也沒什麼。只是你出發前，還比較像一個在問路的人。」\n「現在，你像一個已經找到方向的人。或者，你已經不在乎自己走到哪裡了。」':s.relation.vera>=2?'薇拉把一杯酒推給你。\n「終於回來了。還欠我一杯，你卻好像先欠了某個女人一輩子。」\n她笑了笑，用指節敲敲你的杯沿。「記得是誰先請你的。」':s.relation.philo>=1?'「你帶回來的不是答案，是一條足以讓答案繼續增殖的矛盾。」\n菲洛望著你，笑容越來越淡。「以前你總問夢中人是誰。現在你開始問，她如何看待你。這個差別值得記錄。」':'「你看起來沒變。但我總覺得，有一個地方先你一步抵達了遠方。」\n路西恩沒有祝福你，只是替你點亮第二根蠟燭。「假如她也開始尋找你，你會讓她找到嗎？」',voice:voice(s,'end'),choices:[n('夜深了，回房間休息。','lastDream')]},
-lastDream:{title:'第一章終幕・第三次的空座',art:'dream',cast:['lily'],speaker:'無名女子',text:s.flags.keptBell?'你沒有敲鐘，鐘卻在桌上響了。\n夢裡的女人坐在原來的階梯上。她身旁多了一個空位。\n「你把它帶回來了。」她說，「可我並沒有請你帶任何東西。」\n她看著空位：「那麼，你希望我用什麼交換？」':s.flags.pactAnswer350?'她沒有催你。海水漫過第一級石階。':s.flags.pact?'女人沒有站在海上。她站在一座漆黑的城市上方，向你展示無數沒有臉的人。\n「你替他取了名字嗎？」\n她微笑。「那麼，也替我決定一個吧。不過，別替我決定我應該是誰。」':'夢中的海退去了。\n原來海底是一條長得看不見盡頭的道路。女人站在道路盡頭，她的臉依舊不可回憶。\n「有人說你今天來找我。」\n她像是第一次對你感到好奇：「下次，是不是該輪到我找你？」',choices:[n('伸出手，但不再向前一步。','end',{consent350:'stop',ending:'空座之邀',h:{rel:3,eth:2},trait:'boundary'}),n('「只要妳還在，我會找到妳。」','end',{ending:'未完成的朝聖',h:{fai:2,des:2},trait:'faith'}),n('睜開眼睛，記下夢境中所有的矛盾。','end',{ending:'醒來的人',h:{fai:-5,des:-2},trait:'doubt'}),n('「不。這次換妳來。」','end',{consent350:'equal',ending:'反轉的注視',cond:h(s,'pol')>=24||s.relation.lily>=3,h:{pol:3,des:1},trait:'power'})]},
-end:{title:'第一章・終',art:'dream',cast:[],speaker:'旅程紀錄',text:({'空座之邀':s.flags.sharedRain?'你說起傘沿滴下來的雨，一滴一滴，全落在母親那邊的鞋尖上。\n她靜靜聽完，往旁邊挪了半個位子。「下回下雨，我也想去。」\n醒來時，窗外一片晴朗。':'你伸手，卻沒有去握她的手。她低頭看了一會兒，自己把那隻手放進你的掌心。你沒有收攏手指，等她自己鬆開。\n醒來後，你發現手裡只有旅館被褥的一角。這件事比任何神蹟都顯得私人。\n你尚未找到她，但下一次，也許她會認出你。','未完成的朝聖':'你答應了她一件她沒有要求的事。\n醒來後，窗外的人還在為麵包的價錢爭吵。床邊擺著公會木牌。'+(s.flags.coin?'無面銅幣壓在木牌上。':'')+(s.life?.finished?.length?'你默念一遍同行旅伴的名字。':'')+'\n再走一天，你想。也許就能離她近一點。','醒來的人':'你睜開眼。她在消失以前，臉上似乎有一絲不悅。或者那也只是你最新編造的解釋。\n你記下夢境的時間、物件和矛盾。最後一欄留白。\n這次你沒有寫她的名字——你第一次把不知道當成一個真正的答案。','反轉的注視':'她怔了一下。然後笑了，那笑聲既沒有神性，也沒有威嚴。\n「你真是個不禮貌的凡人。」\n翌日清晨，公會收到一封並未署名的委託，內容只有一句：替我找到這個男人。'})[s.ending]||'你仍叫不出她的名字。',voice:'' ,choices:[]}
-};
-const current=scenes[s.node]||scenes.dream1;return withParty(s,colorScene(s,adaptScene(s,{...current,choices:current.choices.filter(c=>c.cond!==false)})));
+const special=threadScene(s);if(special)return special;const city=cityScenes(s);if(city){if(s.node==="hub")city.voice=voice(s,"hub");return withParty(s,colorScene(s,city))}
+const current=render360(s,'main')||render360(s,'main',content360.systems.initial.node);
+return withParty(s,colorScene(s,adaptScene(s,current)));
 }
-
-
-
-
-
-
 
 const increment=(obj,delta,lo,hi)=>{for(const [k,v] of Object.entries(delta||{}))obj[k]=clamp((obj[k]||0)+v,lo,hi)};
 function chooseCore337(s,c,rng,raw){
@@ -1919,16 +1536,17 @@ function chooseCore337(s,c,rng,raw){
  apprenticeship(s);
  if((c.trial||c.settle)&&(before.flags[c.trial||'ferry']||before.node!==({red337:'redNotice337',siege337:'cordon'}[c.trial]||c.trial||'ferry')))return before;
  s.last=null;
- increment(s.hidden,c.h,0,100);
+ const bounds=content360.systems.bounds;
+ increment(s.hidden,c.h,...bounds.hidden);
  if(c.trait)s.trait[c.trait]=(s.trait[c.trait]||0)+1;
- increment(s.relation,c.rel,-10,10);
- const prevCon=s.attr.con;increment(s.attr,c.attr,1,20);
- if(s.attr.con>prevCon){s.maxhp+=(s.attr.con-prevCon)*2;s.hp=Math.min(s.maxhp,s.hp+(s.attr.con-prevCon)*2)}
+ increment(s.relation,c.rel,...bounds.relation);
+ const prevCon=s.attr.con;increment(s.attr,c.attr,...bounds.attr);
+ if(s.attr.con>prevCon){s.maxhp+=(s.attr.con-prevCon)*bounds.constitutionHP;s.hp=Math.min(s.maxhp,s.hp+(s.attr.con-prevCon)*bounds.constitutionHP)}
  Object.assign(s.flags,c.flags||{});
  if(c.skill&&!s.skills.includes(c.skill))s.skills.push(c.skill);
  if(c.job)s.job=c.job;
  if(c.gold)s.gold=Math.max(0,s.gold+c.gold);
- if(c.time){if(at+c.time>6)throw Error("Time exceeded");s.actions+=c.time;syncClock(s)}
+ if(c.time){if(at+c.time>lastWatch)throw Error("Time exceeded");s.actions+=c.time;syncClock(s)}
  if(c.rest){s.hp=s.maxhp;s.sp=s.maxsp;}
  if(c.discover&&!s.discovered.includes(c.discover))s.discovered.push(c.discover);
  let to=c.to;
@@ -1941,14 +1559,10 @@ function chooseCore337(s,c,rng,raw){
  if(!c.free)s.history.push({at,place:before.place,time:c.time||0,scene:source,text:c.text,person:persona(s),result:s.last});
  s.node=to;vApply(s,c);record(s,c,before,scene);syncClock(s);chronicle(s,c,before);liveWatch(s,c,before);settlePack(s,c,before);
  if(to==='battle'){late2(s,c);beginTrial(s,c.ink?.encounter?'duel_'+c.ink.encounter.foe:c.settle?'ferry':c.trial)}
- else if(c.settle)reportTrial(s,'ferry','peace',0,['你在岸上喚出阿渡的名字。']);
- else if(c.time&&!c.rest)earn(s,2,source);
+ else if(c.settle)reportTrial(s,'ferry','peace',0,[lines360.chooseCore337.note]);
+ else if(c.time&&!c.rest)earn(s,bounds.actionXP,source);
  return completed335(s,c,before,scene);
 }
-
-
-
-
 
 // A fixed city plan, engraved once. The pins are native HTML buttons.
 function cityPlate(){
@@ -2043,16 +1657,6 @@ function schedule(s,encode){
  rows.map(e=>eventRow(s,e)).join('');
 }
 
-
-
-
-
-
-
-
-
-
-
 installWorld();install337();
 const STORAGE='venus-event-'+bookData.id+'-'+release,app=document.querySelector('#app'),toast=document.querySelector('#toast');
 let shopMode='buy',s=null,home=true,overlay=null,timer;try{let save=JSON.parse(localStorage.getItem(STORAGE));if(save?.version===1&&save.attr&&save.hidden&&save.flags&&save.relation&&save.trait&&Array.isArray(save.history)&&Array.isArray(save.skills)&&Array.isArray(save.discovered)){migrate335(save);syncClock(save);weave(save);initCompany(save);initPack(save);apprenticeship(save);getScene(save);s=save}}catch{}
@@ -2070,7 +1674,7 @@ function top(){
  return '<header class="top'+(home?'':' travel339')+'"><div class="brand"><div class="mark"><span>♄</span></div><div><h1>維納斯之夢</h1><small>SOMNIUM VENERIS</small></div></div><nav class="toolbar" aria-label="遊戲選單">'+(home?start:nav339())+'</nav></header>'
 }
 function meter(value,max,cl=''){return '<div class="meter '+cl+'"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div>'}
-function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.5.0</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章與第一章｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
+function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.6.0</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章與第一章｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
 const spriteIndex={hero:0,elin:1,philo:2,vera:3,lucien:4,clerk:5,goblin:6,merchant:7,lily:0,nun010:0,boy011:0,bread011:0,drill:0,ferry:0};
 function spriteMarkup(id,portrait=false){if(bySkin343.has(id))return artSpan343(id);if(Object.hasOwn(crestNames338,id))return badge338(id);const a=byId(bookData.actors,id);if(a)id=a.base;return '<div class="pixel '+(portrait?'mini':'')+'" style="--sx:'+((spriteIndex[id]%4)/3*100)+'%;--sy:'+((spriteIndex[id]>=4)?100:0)+'%" data-sprite="'+esc(id)+'" aria-label="'+esc(a?.name||people[id]||looks[id]||id)+'"><canvas width="40" height="64"></canvas></div>'}
 function stage(scene){scene=stageArt343(scene,s);if(fires337.includes(s.node))return hearth337(scene);if(scene.alias||scene.artwork||scene.extra)return vStage(scene);return '<section class="stage '+scene.art+'" aria-label="'+esc(scene.title)+'"><div class="art"></div><div class="stageInfo">'+esc(scene.title)+'<small>'+sceneClock335(s)+'</small></div><div class="spriteRow">'+scene.cast.map((id,i)=>'<div class="spriteWrap '+(i===scene.cast.length-1?'focus':'')+'">'+spriteMarkup(id)+'<span class="sname">'+esc(people[id]||name343(id)||id)+'</span></div>').join('')+'</div>'+(scene.caption?'<div class="sceneCaption">'+esc(scene.caption)+'</div>':'')+'</section>'}
@@ -2233,7 +1837,7 @@ function quickMeet(){
  if(s.actions>=6)return '';
  return '<div class="localDesk"><button class="flat" data-nav="map">返回地圖 ↑</button><button class="flat" data-modal="calendar">查看時限</button></div>'+supplyButton(s)+trainingLink()+mapLinks(s,esc);
 }
-function start(){CleanupTheater();s=base();s.node='fire337';s.run337=Date.now();home=false;overlay=null;if(!save())notify('無法自動存檔。');render();window.scrollTo(0,0)}
+function start(){CleanupTheater();s=base();s.node=content360.systems.entry;s.run337=Date.now();home=false;overlay=null;if(!save())notify('無法自動存檔。');render();window.scrollTo(0,0)}
 app.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;if(overlay&&!t.closest('.overlay'))return;
  if(t.closest('.gallery342')&&['atlas342','films342'].includes(overlay))return handle342(t);

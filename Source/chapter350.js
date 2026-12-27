@@ -1,46 +1,13 @@
 // Shared by the game and editor previews. Only include material available in chapter one.
-function chapterScene350(s,sc){
- const f=s.flags,n=s.node,t=rules350.choices;
- const add=line=>{sc.text+='\n'+line};
- if(n==='elin'){
-  if(s.job==='戰士'){add(t.seal);add(t.soldier)}else add(t.elin)
- }
- if(n==='ink:lamp'&&s.job==='渡夢人')add(t.lorin);
- if(n==='ink:key'&&s.job==='渡夢人')add(t.lorinKey);
- if(n==='rubbing')add(t.drawing);
- if(n==='after'&&f.audited)add(t.parchment);
- if(n==='cordon'||(n==='battle'&&s.battle?.kind==='siege337'&&s.battle.turn===1))add(t.forefront);
- if(n==='hub'&&s.place==='inn'&&f.miloAccepted&&!f.miloKept&&!f.departure&&s.slot===0&&s.actions<5)
-  add('房門外空蕩蕩的。等到暮色再回來，給米洛留一盞燈。');
- if(n==='lastDream'&&f.pact&&!f.keptBell&&!f.pactAnswer350){
-  sc.choices=['respect','listen'].map(key=>({text:t[key],to:'lastDream',flags:{pactAnswer350:key}}))
- }
- return sc
-}
+function chapterScene350(s,sc){return variants360(s,sc,'chapter')}
 function afterChoice350(s,c,old){
- const n=old.node,f=s.flags;
- if(n==='elin')f.orderSealSource=old.job==='戰士'?'training':'elin';
- if(n==='merchant'&&hasMate(old,'vera'))f.coldWaxRecognized=true;
- if(n==='ink:lamp'){
-  f.lorinMet350=true;
-  if(old.job==='渡夢人')f.lorinProfession=true
- }
- if(n==='ink:key')f.lorinKey350=true;
- if(n==='visit_elin')f.sawBlankRoll350=true;
- if(n==='cordon'&&hasMate(old,'vera'))f.veraCordon350=true;
- if(n==='lime336'&&hasMate(old,'lucien'))f.lucienLime350=true;
- if(n==='lime336'&&hasMate(old,'philo'))f.philoLime350=true;
- if(n==='lastDream'&&c.consent350&&s.node==='end')f.inviteAnswer350=c.consent350;
- if(n==='ink:night'&&s.node==='ink:bread'&&qty(old,'bread')>qty(s,'bread'))f.miloBread350=true
+ applyEffects360(content360.effects.afterChoice[old.node],s,c,old)
 }
 function journal350(s){
  const f=s.flags,k=s.Knowledge,w=s.WorldState,l=s.ItemLedger;
  const ledger=s.VenusState??={};
  const sources={};
- if(f.pact&&f.pactAnswer350==='respect')sources.pact='respect';
- if(f.inviteAnswer350==='stop'&&k.ch1_ending==='invite'&&!f.sharedRain)sources.invitation='stop';
- if(f.inviteAnswer350==='equal'&&k.ch1_ending==='reversed')sources.invitation='equal';
- if(f.miloKept&&f.miloBread350&&!f.Loin_PrepaidDeath)sources.milo='shared';
+ for(const rule of content360.effects.consent)if(read360(rule.when,s))sources[rule.key]=rule.name;
  // Derived, never incremented on repaint, save, rewind or cross-run unlocks.
  Object.assign(ledger,{venus_detachment_stage:w.venus_detachment_stage,venus_consent:Object.keys(sources).length,
   consent_sources:sources,ch1_ending:k.ch1_ending,ext_flags:k.flags.filter(x=>x.startsWith('Ext_'))});
@@ -104,9 +71,9 @@ function lots350(s,id,amount,cost){
 
 function witnessNotes350(s){
  const k=s.Knowledge,lines=[];
- if(k?.seal_source)lines.push((k.seal_source==='training'?'軍中操典裡的斷劍壓盾。':'艾莉諾指給我看。')+'軍令上缺了御前止戈紅蠟。');
- if(k?.cold_wax)lines.push('薇拉聞到驗蹟庭冷蠟的霉味。她讓我檢查畫背。');
- if(k?.escort_explained)lines.push('洛茵說，渡夢人能替陌生人照路，卻不能代親人接引。');
- if(k?.blank_note)lines.push('未來肖像　·　時間裂縫的最後一欄仍是空的。');
+ if(k?.seal_source)lines.push((k.seal_source==='training'?lines360.witnessNotes350.note:lines360.witnessNotes350.note_2)+lines360.witnessNotes350.note_3);
+ if(k?.cold_wax)lines.push(lines360.witnessNotes350.note_4);
+ if(k?.escort_explained)lines.push(lines360.witnessNotes350.note_5);
+ if(k?.blank_note)lines.push(lines360.witnessNotes350.note_6);
  return lines.length?'<details class="leaf337"><summary>我聽見的話　·　'+lines.length+'</summary>'+lines.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':''
 }

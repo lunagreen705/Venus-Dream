@@ -1,15 +1,11 @@
 // Upper volume v9, appendices 03 and 04. This small dictionary is shared by
 // the studio, playtest, exported game and desktop build. No future plot text here.
-const money338={unit:'銀格羅申',copper:10,gold:20,caravan:15,report:12,copy:16,audit:18,rain:100};
+const money338=structuredClone(content360.world.money338);
 const currency338='1 G ＝ 1 枚王都標準銀格羅申 ＝ '+money338.copper+' 銅子。1 枚金索利都 ＝ '+money338.gold+' G。';
-const origins338={
- person:'有理智的當事人',spirit:'保有意識的亡者',
- returned:'735 年失控還屍者',beast:'巨神殘骸畸變獸',
- craft:'失控造物或演訓機關',echo:'潮間帶無名殘響'
-};
-const originalOrigins338={bell:'person',siege337:'person',drill:'craft',red337:'returned',z2_bell:'spirit',ferry:'spirit'};
-const crestNames338={mine338:'廢礦・裂盔',patrol338:'渡口・鈴竿',dummy338:'校場・劍偶',boat338:'船夫・河燈',guard338:'先鋒營・紅蠟白盾'};
-const originalLooks338={red337:['goblin','mine338'],z2_bell:['goblin','patrol338'],drill:['clerk','dummy338'],ferry:['clerk','boat338'],siege337:['elin','guard338']};
+const origins338=structuredClone(content360.world.origins338);
+const originalOrigins338=structuredClone(content360.world.originalOrigins338);
+const crestNames338=structuredClone(content360.world.crestNames338);
+const originalLooks338=structuredClone(content360.world.originalLooks338);
 function normalizeFoes338(rows){
  for(const o of rows){
   if(o.origin338!=null)continue;

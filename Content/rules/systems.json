@@ -1,0 +1,855 @@
+{
+  "entry": "fire337",
+  "vocations": {
+    "戰士": [
+      "str",
+      "破勢斬",
+      "命中額外削架 1",
+      "城垛反擊",
+      "先架盾免傷，敵人出招時反擊 9 點。",
+      [
+        "鐵壁",
+        "防禦時再減傷 3"
+      ],
+      [
+        "劍鬥士",
+        "對失衡者傷害 +5"
+      ]
+    ],
+    "法師": [
+      "int",
+      "奧術爆發",
+      "命中灼燒 2 回合，每回合 2 點",
+      "凍結時刻",
+      "造成 5 點傷害，封住本回合的攻擊。",
+      [
+        "餘燼",
+        "灼燒每次多 2 點"
+      ],
+      [
+        "引流",
+        "普通攻擊命中恢復 1 SP"
+      ]
+    ],
+    "盜賊": [
+      "dex",
+      "精準偷襲",
+      "有優勢時命中追加 4 點",
+      "煙幕",
+      "無傷避開本回合，下次攻擊有優勢。",
+      [
+        "割喉",
+        "敵人半血以下時傷害 +4"
+      ],
+      [
+        "巧步",
+        "觀察時免傷"
+      ]
+    ],
+    "神官": [
+      "wis",
+      "祝聖擊",
+      "命中恢復 3 HP",
+      "告解",
+      "恢復 9 HP，本回合減傷一半。",
+      [
+        "施恩",
+        "祝聖擊命中再回復 3 HP"
+      ],
+      [
+        "誓約",
+        "生命不足一半時減傷 3"
+      ]
+    ],
+    "吟遊詩人": [
+      "cha",
+      "不協和音",
+      "命中使敵方本次攻擊檢定 −5、後續交涉 +3",
+      "止戈曲",
+      "本回合免傷，下一次交涉 +6。",
+      [
+        "使節",
+        "交涉檢定 +3"
+      ],
+      [
+        "挽歌",
+        "技能命中追加 3 點傷害"
+      ]
+    ],
+    "遊俠": [
+      "dex",
+      "追獵射擊",
+      "命中標記獵物，後續攻擊命中 +2",
+      "繫索箭",
+      "必中 6 點、削架 2，標記獵物。",
+      [
+        "獵手",
+        "對已標記者傷害 +3"
+      ],
+      [
+        "斥候",
+        "開戰即獲攻擊優勢"
+      ]
+    ]
+  },
+  "thresholds": [
+    0,
+    2,
+    6,
+    10
+  ],
+  "trials": {
+    "drill": {
+      "name": "發條劍偶",
+      "hp": 15,
+      "ac": 10,
+      "pattern": [
+        "斬",
+        "重",
+        "架"
+      ],
+      "art": "guild",
+      "title": "騎士駐地・木頭心臟",
+      "intro": "木偶胸口寫著「請別刺臉」。你繞到背後，才看見一個小小的手印。\n「木匠照著他兒子的模樣刻的。」看場的老兵替木偶上緊發條。「知道這件事以後，有幾個人專挑臉打。」",
+      "line": "木劍離地三寸，鋸屑從木偶的袖口簌簌落下。",
+      "win": "木劍脫手。你聽見木偶胸口輕輕響了一聲，像有人終於鬆了口氣。老兵替你把擦破的手掌裹好。",
+      "loss": "老兵扳下銅閘，把你從沙堆裡拎起來。「記住它抬肩的樣子。真刀可不會等我拉閘。」"
+    },
+    "ferry": {
+      "name": "溺亡的船夫",
+      "hp": 21,
+      "ac": 11,
+      "pattern": [
+        "斬",
+        "架",
+        "重",
+        "抽"
+      ],
+      "art": "inn",
+      "title": "橋頭市集・第七趟渡船",
+      "intro": "橋墩下，一具浮腫的屍體正拿船槳敲門。每敲一下，嘴裡便吐出半口河水。\n「他一天渡六趟船。第七趟回家。」屋裡有人隔著門說，「請你讓他停下來。我已經替他開過三次門了。」\n門框上還留著他的小名，阿渡。",
+      "line": "船槳朝你橫掃過來。門裡的女人死死抵住門閂。",
+      "win": "船槳攔腰折斷。女人從門縫裡遞來幾枚濕漉漉的銀錢。你低頭看去，船夫的右手還在泥地裡一下一下地敲。",
+      "peace": "你喊了一聲阿渡。他抬起頭來。\n「今晚別敲了，好嗎？」\n船夫在石階上坐下。門裡的人也貼著門坐下來。兩個人隔著一寸厚的木板，聽了許久的水聲。",
+      "loss": "槳背砸得你眼前發白。等攤販把你拖上岸時，船夫已經回到那扇門前。"
+    },
+    "bell": {
+      "name": "守鐘人",
+      "hp": 25,
+      "ac": 12,
+      "pattern": [
+        "斬",
+        "抽",
+        "重",
+        "架",
+        "斬",
+        "重"
+      ],
+      "line": "守鐘人攥緊短杖。"
+    }
+  },
+  "vendors": {
+    "guild": {
+      "name": "渡鴉補給所",
+      "site": "冒險公會",
+      "faction": "guild",
+      "mark": "冒險者公會",
+      "say": "「想省下繩子的錢？也成。到時候我收兩倍的打撈費。」"
+    },
+    "yard": {
+      "name": "灰砧武具鋪",
+      "site": "騎士駐地",
+      "faction": "crown",
+      "mark": "拉特爾王國",
+      "say": "牆上掛著一排缺口的劍。老闆說，那些是有人活著帶回來的。"
+    },
+    "temple": {
+      "name": "白燭藥房",
+      "site": "大教堂",
+      "faction": "church",
+      "mark": "光明教廷",
+      "say": "「一瓶喝的，一瓶留給倒在路旁的人。若是你倒下，就盼別人也買了兩瓶。」"
+    },
+    "market": {
+      "name": "河岸行商",
+      "site": "橋頭市集",
+      "faction": "sea",
+      "mark": "潮汐街船戶",
+      "say": "「壓價傷感情。想省錢的話，幫船戶說兩句公道話吧。」"
+    }
+  },
+  "sockets": {
+    "weapon": "武器",
+    "armor": "防具",
+    "charm": "飾品"
+  },
+  "goods": {
+    "sword": {
+      "name": "練習短劍",
+      "site": "yard",
+      "price": 7,
+      "qty": 1,
+      "icon": "sword",
+      "detail": "命中 +1，物理與職業攻擊皆適用。",
+      "slot": "weapon",
+      "hit": 1
+    },
+    "axe": {
+      "name": "黑鐵手斧",
+      "site": "yard",
+      "price": 12,
+      "qty": 1,
+      "icon": "axe",
+      "detail": "每次命中傷害 +2。",
+      "slot": "weapon",
+      "damage": 2
+    },
+    "staff": {
+      "name": "空心銀杖",
+      "site": "temple",
+      "price": 11,
+      "qty": 1,
+      "icon": "staff",
+      "detail": "職業技能命中 +2、傷害 +1。",
+      "slot": "weapon",
+      "skillHit": 2,
+      "skillDamage": 1
+    },
+    "leather": {
+      "name": "鹽鞣皮甲",
+      "site": "yard",
+      "price": 8,
+      "qty": 1,
+      "icon": "armor",
+      "detail": "護甲等級 AC +1。",
+      "slot": "armor",
+      "ac": 1
+    },
+    "mail": {
+      "name": "鉚釘鎖甲",
+      "site": "yard",
+      "price": 16,
+      "qty": 1,
+      "icon": "armor",
+      "detail": "護甲等級 AC +2。",
+      "slot": "armor",
+      "ac": 2
+    },
+    "brooch": {
+      "name": "見證人胸針",
+      "site": "guild",
+      "price": 8,
+      "qty": 1,
+      "icon": "seal",
+      "detail": "魅力檢定與戰鬥交涉 +2。",
+      "slot": "charm",
+      "cha": 2
+    },
+    "lens": {
+      "name": "七曜透鏡",
+      "site": "market",
+      "price": 7,
+      "qty": 1,
+      "icon": "lens",
+      "detail": "智力及感知檢定 +2。",
+      "slot": "charm",
+      "int": 2,
+      "wis": 2
+    },
+    "thorn": {
+      "name": "荊棘指環",
+      "site": "temple",
+      "price": 10,
+      "qty": 1,
+      "icon": "seal",
+      "detail": "受擊時減免 1 點傷害。",
+      "slot": "charm",
+      "resist": 1
+    },
+    "red": {
+      "name": "緋紅藥水",
+      "site": "temple",
+      "price": 4,
+      "qty": 3,
+      "icon": "red",
+      "detail": "恢復 10 點生命。",
+      "heal": 10
+    },
+    "blue": {
+      "name": "醒夢露",
+      "site": "temple",
+      "price": 4,
+      "qty": 2,
+      "icon": "blue",
+      "detail": "恢復 2 點技能資源。",
+      "sp": 2
+    },
+    "bread": {
+      "name": "黑麥麵包",
+      "site": "guild",
+      "price": 2,
+      "qty": 3,
+      "icon": "bread",
+      "detail": "恢復 4 點生命，也能在祭壇分享。",
+      "heal": 4
+    },
+    "rope": {
+      "name": "帶鉤麻繩",
+      "site": "guild",
+      "price": 4,
+      "qty": 2,
+      "icon": "rope",
+      "detail": "森林或包圍時攀進後窗，免檢定。",
+      "tool": true
+    },
+    "oil": {
+      "name": "一盞鯨油燈",
+      "site": "market",
+      "price": 5,
+      "qty": 1,
+      "icon": "lamp",
+      "detail": "第三日入夜，在空殿循血跡尋人。",
+      "tool": true
+    },
+    "salt": {
+      "name": "粗海鹽",
+      "site": "market",
+      "price": 3,
+      "qty": 2,
+      "icon": "parcel",
+      "detail": "藥房收購。可留到軍隊出發後再賣。",
+      "buyer": "temple",
+      "bids": [
+        4,
+        5,
+        7
+      ]
+    },
+    "linenRoll": {
+      "name": "亞麻布卷",
+      "site": "guild",
+      "price": 4,
+      "qty": 2,
+      "icon": "parcel",
+      "detail": "武具鋪收購，用來縫製甲襯。",
+      "buyer": "yard",
+      "bids": [
+        7,
+        6,
+        5
+      ]
+    },
+    "ink": {
+      "name": "烏賊墨",
+      "site": "market",
+      "price": 3,
+      "qty": 2,
+      "icon": "ink",
+      "detail": "公會收購。進入後窗還可抄下名冊。",
+      "buyer": "guild",
+      "bids": [
+        4,
+        7,
+        5
+      ]
+    }
+  },
+  "exchanges": {
+    "elin+philo": "艾莉諾問她：「歷史上有沒有騎士違抗軍令，最後受封的？」\n「有。」菲洛說。「那本書就是他自己寫的。」",
+    "elin+vera": "「我上個月查封過你那間酒館。」\n「記得啊。妳點的燉肉還沒付錢。」艾莉諾走慢了半步。",
+    "elin+lucien": "路西恩將一條白布繫在盾上。艾莉諾問：「這樣他們就不會射我？」\n「這樣我比較容易找到妳。」",
+    "philo+vera": "「妳藏書那晚把床睡塌了。」薇拉說。\n「那是三百年的歷史。」\n「三百年也得賠。」",
+    "lucien+philo": "菲洛問神官：「你們刪掉的那些名字，還有底稿嗎？」\n路西恩指了指自己的額頭。「趁我還記得，妳問吧。」",
+    "lucien+vera": "薇拉悄悄將一袋錢塞進藥箱。「捐款不留名。」\n「妳上次也是這麼說的。」\n「那你怎麼還記得？」"
+  },
+  "stats": {
+    "str": "力量",
+    "dex": "敏捷",
+    "con": "體質",
+    "int": "智力",
+    "wis": "感知",
+    "cha": "魅力"
+  },
+  "hiddenNames": {
+    "pol": "政治",
+    "des": "慾望",
+    "rep": "名聲",
+    "rel": "人際",
+    "fai": "信仰",
+    "eth": "人倫"
+  },
+  "loot337": {
+    "charm337": [
+      "木雕護符",
+      "charm",
+      "說服 +1。"
+    ],
+    "core337": [
+      "強化發條核心",
+      "charm",
+      "裝備後，首擊直接破勢。"
+    ],
+    "hook337": [
+      "潮蝕船鉤",
+      "weapon",
+      "對亡者傷害 +30%。"
+    ],
+    "token337": [
+      "735 河道封鎖舊船牌",
+      null,
+      "封河的年份和船名刻在背面。"
+    ],
+    "reed337": [
+      "銅鈴竹節",
+      "charm",
+      "開戰時回復 1 SP。"
+    ],
+    "hammer337": [
+      "舊鐘錘",
+      "charm",
+      "破勢值提高 25%。"
+    ],
+    "bone337": [
+      "骨血小鐘",
+      "weapon",
+      "攻擊傷害 +3。"
+    ],
+    "shell337": [
+      "先鋒護甲",
+      "armor",
+      "減傷 3。"
+    ],
+    "ore337": [
+      "強化素材",
+      null,
+      "礦場帶回的精煉鐵。"
+    ],
+    "copy337": [
+      "無紅蠟的密令副本",
+      null,
+      "軍方副署指向賽維爾。"
+    ]
+  },
+  "routes337": {
+    "bell": "bellkeeper",
+    "ferry": "ferryman",
+    "drill": "drill",
+    "duel_z2_bell": "patrol",
+    "siege337": "siege",
+    "red337": "red"
+  },
+  "endings337": {
+    "空座之邀": "invite",
+    "未完成的朝聖": "pilgrimage",
+    "醒來的人": "awake",
+    "反轉的注視": "reversed",
+    "三人份的天明": "milo_dawn"
+  },
+  "peers337": {
+    "elin": "ELN",
+    "philo": "PHL",
+    "vera": "VER",
+    "lucien": "LUC",
+    "lorin": "LOI"
+  },
+  "fires337": [
+    "fire337",
+    "bowl337",
+    "spoon337",
+    "cloth337",
+    "salt337"
+  ],
+  "endKeys335": {
+    "空座之邀": "endSeat",
+    "未完成的朝聖": "endPilgrim",
+    "醒來的人": "endAwake",
+    "反轉的注視": "endGaze"
+  },
+  "proofs": [
+    [
+      "order_forgery",
+      "軍令篡改鐵證",
+      "未蓋紅蠟的討伐軍令",
+      "法官原稿還寫著「保全證人」。",
+      {
+        "$op": [
+          "||",
+          {
+            "$get": "flags.sawOrder"
+          },
+          {
+            "$get": "flags.command337"
+          }
+        ]
+      },
+      {
+        "$get": "flags.writ"
+      }
+    ],
+    [
+      "forged_manuscript",
+      "洗名偽造鐵證",
+      "佚名的古稿，封面標著三百年前。",
+      "菲洛的環杖暗記標出三十年前才有的精靈新詞。",
+      {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "||",
+              {
+                "$get": "flags.archive"
+              },
+              {
+                "$get": "flags.copy"
+              }
+            ]
+          },
+          {
+            "$get": "flags.sawManuscript"
+          }
+        ]
+      },
+      {
+        "$get": "flags.Philo_Neologism"
+      }
+    ],
+    [
+      "prayer_forgery",
+      "改禱滅口鐵證",
+      "印行的禱詞寫著「降臨」。",
+      "無封蠟的「別來」與鐘口生石灰蝕痕。",
+      {
+        "$get": "flags.printPrayer"
+      },
+      {
+        "$op": [
+          "&&",
+          {
+            "$op": [
+              "&&",
+              {
+                "$context": "hasPrayer335"
+              },
+              {
+                "$op": [
+                  "===",
+                  {
+                    "$get": "web.visits.lucien"
+                  },
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "$get": "flags.bellLime"
+          }
+        ]
+      }
+    ],
+    [
+      "time_rift",
+      "時間裂縫筆記",
+      "尚未到來的日期與畫背封存徽記。",
+      "守鐘人記得，昨天畫裡還沒有那隻手。",
+      {
+        "$get": "flags.canvasSeal"
+      },
+      {
+        "$get": "flags.portraitChanged"
+      }
+    ]
+  ],
+  "initial": {
+    "version": 1,
+    "canon335": true,
+    "place": "guild",
+    "news": [],
+    "node": "dream1",
+    "day": 1,
+    "slot": 0,
+    "attr": {
+      "str": 10,
+      "dex": 11,
+      "con": 10,
+      "int": 13,
+      "wis": 12,
+      "cha": 12
+    },
+    "rulesVersion": 350,
+    "energy337": 0,
+    "trait": {},
+    "relation": {
+      "vera": 0,
+      "elin": 0,
+      "philo": 0,
+      "lucien": 0,
+      "lily": 0
+    },
+    "flags": {},
+    "training": {},
+    "skills": [],
+    "job": "無名朝聖者",
+    "gold": 18,
+    "hp": 28,
+    "maxhp": 28,
+    "sp": 3,
+    "maxsp": 3,
+    "history": [],
+    "discovered": [],
+    "battle": null,
+    "last": null,
+    "ending": null,
+    "actions": 0
+  },
+  "personality": {
+    "minimum": 2,
+    "default": "異常的常人",
+    "traits": [
+      {
+        "trait": "power",
+        "name": "權力的觀察者",
+        "value": "pol",
+        "comparison": ">="
+      },
+      {
+        "trait": "boundary",
+        "name": "自守的異端",
+        "value": "eth",
+        "comparison": ">="
+      },
+      {
+        "trait": "detached",
+        "name": "孤絕的朝聖者",
+        "value": "rel",
+        "comparison": "<="
+      },
+      {
+        "trait": "connection",
+        "name": "有牽掛的信徒",
+        "value": "rel",
+        "comparison": ">="
+      },
+      {
+        "trait": "hunger",
+        "name": "無饜的追尋者",
+        "value": "des",
+        "comparison": ">="
+      },
+      {
+        "trait": "faith",
+        "name": "虔誠的狂信者",
+        "value": "fai",
+        "comparison": ">="
+      },
+      {
+        "trait": "doubt",
+        "name": "懷疑的朝聖者"
+      }
+    ]
+  },
+  "trustedByElin": {
+    "$op": [
+      "||",
+      {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "||",
+              {
+                "$op": [
+                  "||",
+                  {
+                    "$op": [
+                      ">=",
+                      {
+                        "$get": "relation.elin"
+                      },
+                      2
+                    ]
+                  },
+                  {
+                    "$get": "flags.order_forgery"
+                  }
+                ]
+              },
+              {
+                "$get": "flags.writ"
+              }
+            ]
+          },
+          {
+            "$context": "hasPrayer335"
+          }
+        ]
+      },
+      {
+        "$get": "flags.copy"
+      }
+    ]
+  },
+  "patrol": {
+    "$if": [
+      {
+        "$get": "flags.truce"
+      },
+      "hold",
+      {
+        "$if": [
+          {
+            "$op": [
+              "<",
+              {
+                "$get": "actions"
+              },
+              4
+            ]
+          },
+          "early",
+          {
+            "$if": [
+              {
+                "$op": [
+                  "<",
+                  {
+                    "$get": "actions"
+                  },
+                  6
+                ]
+              },
+              "siege",
+              "late"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "checks": {
+    "normal": 2,
+    "advantage": 3,
+    "sides": 6,
+    "keep": 2,
+    "trained": 2,
+    "special": 5,
+    "base": 10,
+    "step": 2,
+    "advantageFlags": {
+      "orders": "order_forgery",
+      "merchant": "time_rift",
+      "altar": "forged_manuscript",
+      "anger": "prayer_forgery",
+      "cordon": "order_forgery"
+    },
+    "pushMargin": 2
+  },
+  "economy": {
+    "shortageDay": 3,
+    "shortage": 1,
+    "favor": 2,
+    "resale": 0.45,
+    "minimum": 1
+  },
+  "damage": {
+    "skillDie": 3,
+    "basic": 4,
+    "veteranRank": 4,
+    "veteran": 1,
+    "thief": 4,
+    "throat": 4,
+    "elegy": 3,
+    "hunter": 3,
+    "exposed": 1,
+    "hook": 1.3,
+    "block": 3,
+    "floor": 1
+  },
+  "bounds": {
+    "hidden": [
+      0,
+      100
+    ],
+    "relation": [
+      -10,
+      10
+    ],
+    "attr": [
+      1,
+      20
+    ],
+    "constitutionHP": 2,
+    "actionXP": 2
+  },
+  "canTrade": {
+    "$op": [
+      "||",
+      {
+        "$op": [
+          "||",
+          {
+            "$op": [
+              "||",
+              {
+                "$op": [
+                  "||",
+                  {
+                    "$get": "life.work.tip"
+                  },
+                  {
+                    "$get": "flags.marketTip337"
+                  }
+                ]
+              },
+              {
+                "$op": [
+                  ">=",
+                  {
+                    "$get": "hidden.des"
+                  },
+                  {
+                    "$context": "gate.merchant"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "$get": "flags.archive"
+          }
+        ]
+      },
+      {
+        "$get": "flags.veraMet"
+      }
+    ]
+  },
+  "canDream": {
+    "$op": [
+      "||",
+      {
+        "$op": [
+          "||",
+          {
+            "$context": "hasPrayer335"
+          },
+          {
+            "$get": "flags.archive"
+          }
+        ]
+      },
+      {
+        "$op": [
+          ">=",
+          {
+            "$get": "hidden.fai"
+          },
+          {
+            "$context": "gate.loft"
+          }
+        ]
+      }
+    ]
+  }
+}

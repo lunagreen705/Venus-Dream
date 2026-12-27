@@ -1,0 +1,6998 @@
+[
+  {
+    "id": "dream1",
+    "kind": "main",
+    "title": "序章・不曾醒來的海",
+    "art": "dream",
+    "cast": [],
+    "speaker": "夢",
+    "caption": "第十九次。",
+    "text": "海上沒有風。\n女人坐在離海面三寸的階梯上，腳踝以下被白霧吞沒。你曾在夢裡走到她身旁；也曾在某個夢裡，同她住過一整個冬天。\n唯有她的臉，每次醒來都少掉一部分。",
+    "choices": [
+      {
+        "choiceId": "dream1.01",
+        "text": "「妳是誰？」",
+        "to": "dream2",
+        "h": {
+          "des": 1,
+          "fai": 1
+        },
+        "trait": "hunger"
+      },
+      {
+        "choiceId": "dream1.02",
+        "text": "在她開口前，先看清她的面容。",
+        "to": "dream2",
+        "h": {
+          "fai": -2,
+          "des": 1
+        },
+        "trait": "doubt"
+      },
+      {
+        "choiceId": "dream1.03",
+        "text": "坐在她身旁，什麼也不問。",
+        "to": "dream2",
+        "h": {
+          "fai": 2,
+          "des": -2
+        },
+        "trait": "faith"
+      }
+    ],
+    "editor": {
+      "options": [
+        "dream1.01",
+        "dream1.02",
+        "dream1.03"
+      ]
+    }
+  },
+  {
+    "id": "dream2",
+    "kind": "main",
+    "title": "序章・不曾醒來的海",
+    "art": "dream",
+    "cast": [
+      "lily"
+    ],
+    "speaker": "無名女子",
+    "text": {
+      "$if": [
+        {
+          "$get": "trait.doubt"
+        },
+        "「你一直在看我的臉。上一次，你也在找我臉上的錯誤嗎？」\n她笑了。那個笑容的形狀，你確信自己從未見過，卻在胸口某處引出一陣熟悉的痛。",
+        {
+          "$if": [
+            {
+              "$get": "trait.faith"
+            },
+            "「坐吧。」\n她把手放在階梯上。你不確定那是否算作邀請，只知道自己並不需要更多。\n過了很久，她才問：「醒來以後，你還有想見的人嗎？」",
+            "「你的問題越來越少了。」\n她轉過臉，像是在對一個已經死去的人說話。\n「第一次，你問我從哪裡來。第二次，你問我會不會走。現在，你只問我是誰。」"
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "dream2.01",
+        "text": "「我想在清醒的時候找到妳。」",
+        "to": "past1",
+        "h": {
+          "des": 2,
+          "fai": 1
+        },
+        "trait": "hunger"
+      },
+      {
+        "choiceId": "dream2.02",
+        "text": "「我不知道。也許我從來沒有真正見過妳。」",
+        "to": "past1",
+        "h": {
+          "fai": -4,
+          "des": -1
+        },
+        "trait": "doubt"
+      },
+      {
+        "choiceId": "dream2.03",
+        "text": "「如果會，那是我的事。不是妳的責任。」",
+        "to": "past1",
+        "h": {
+          "eth": 4,
+          "rel": 2
+        },
+        "trait": "boundary"
+      }
+    ],
+    "editor": {
+      "text": "「你的問題越來越少了。」\n她轉過臉，像是在對一個已經死去的人說話。\n「第一次，你問我從哪裡來。第二次，你問我會不會走。現在，你只問我是誰。」",
+      "options": [
+        "dream2.01",
+        "dream2.02",
+        "dream2.03"
+      ]
+    }
+  },
+  {
+    "id": "past1",
+    "kind": "extra",
+    "title": "序章・那個冬天　1／3",
+    "speaker": "朝聖者",
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "voice": "",
+    "text": "光明曆七四二年，初雪月八日。第十九次夢醒。\n你在家裡的桌邊睜開眼。粥冷了，窗紙剛透出一點灰白。你想寫一張尋人啟事，筆尖懸在紙上。\n那是你一生中最幸福的一個冬天。可是，該從哪裡寫起？\n\n那年冬天，你知道死者回來了嗎？",
+    "choices": [
+      {
+        "choiceId": "past1.01",
+        "text": "我替鄰居開了門。三天前，我才替他抬過棺。",
+        "to": "past2",
+        "flags": {
+          "snowDoor": true
+        },
+        "h": {
+          "rel": 4,
+          "fai": -2
+        },
+        "trait": "connection"
+      },
+      {
+        "choiceId": "past1.02",
+        "text": "我在城門抄名冊。照長官的意思，把回來的人又劃掉了一次。",
+        "to": "past2",
+        "flags": {
+          "inkLine": true
+        },
+        "h": {
+          "pol": 5,
+          "eth": -2
+        },
+        "trait": "power"
+      },
+      {
+        "choiceId": "past1.03",
+        "text": "我獨自住在山裡，只聽過傳聞。那年我夜夜閂門禱告。",
+        "to": "past2",
+        "flags": {
+          "cabinLatch": true
+        },
+        "h": {
+          "fai": 2,
+          "rel": -3
+        },
+        "trait": "detached"
+      }
+    ],
+    "editor": {
+      "options": [
+        "past1.01",
+        "past1.02",
+        "past1.03"
+      ]
+    }
+  },
+  {
+    "id": "past2",
+    "kind": "extra",
+    "title": "序章・那個冬天　2／3",
+    "speaker": "朝聖者",
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "voice": "",
+    "text": "你畫了一道眉毛，又用濕指尖抹去。紙面起了毛。\n\n她的臉又淡了一點。你還記得什麼？",
+    "choices": [
+      {
+        "choiceId": "past2.01",
+        "text": "她吃到一半睡著了。那晚我第一次向神明道謝，什麼也沒求。",
+        "to": "past3",
+        "flags": {
+          "thanksOnly": true
+        },
+        "h": {
+          "fai": 2,
+          "des": -2
+        },
+        "trait": "faith"
+      },
+      {
+        "choiceId": "past2.02",
+        "text": "她說想獨自看雪。我回屋添了炭，讓她的粥一直溫著。",
+        "to": "past3",
+        "flags": {
+          "warmBowl": true
+        },
+        "h": {
+          "eth": 3,
+          "des": -2
+        },
+        "trait": "boundary"
+      },
+      {
+        "choiceId": "past2.03",
+        "text": "她說吃完就得醒了。那碗粥，我一粒米一粒米地吃。",
+        "to": "past3",
+        "flags": {
+          "lastGrain": true
+        },
+        "h": {
+          "des": 3
+        },
+        "trait": "hunger"
+      }
+    ],
+    "editor": {
+      "options": [
+        "past2.01",
+        "past2.02",
+        "past2.03"
+      ]
+    }
+  },
+  {
+    "id": "past3",
+    "kind": "extra",
+    "title": "序章・那個冬天　3／3",
+    "speaker": "朝聖者",
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "voice": "",
+    "text": "墨水沿著指縫流下來。六年了，有些事你的手還記得。\n\n悲之凜冬結束後，你靠什麼過日子？",
+    "choices": [
+      {
+        "choiceId": "past3.01",
+        "text": "替人寫陳情書。我知道哪扇門該敲，哪扇門得先塞錢。",
+        "to": "wake",
+        "flags": {
+          "petition": true
+        },
+        "h": {
+          "pol": 4,
+          "rep": 1
+        },
+        "trait": "power"
+      },
+      {
+        "choiceId": "past3.02",
+        "text": "替人送信。我從不拆信，也從不留下來吃飯。",
+        "to": "wake",
+        "flags": {
+          "courierPast": true
+        },
+        "h": {
+          "rep": 2,
+          "rel": -3
+        },
+        "trait": "detached"
+      },
+      {
+        "choiceId": "past3.03",
+        "text": "替人守夢。後來那些人家吃飯，總會替我多擺一雙筷子。",
+        "to": "wake",
+        "flags": {
+          "dreamWatch": true
+        },
+        "h": {
+          "rel": 4,
+          "eth": 2
+        },
+        "trait": "connection"
+      }
+    ],
+    "editor": {
+      "options": [
+        "past3.01",
+        "past3.02",
+        "past3.03"
+      ]
+    }
+  },
+  {
+    "id": "wake",
+    "kind": "main",
+    "title": "序章・尋人啟事",
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "朝聖者",
+    "text": "天剛亮。你把沾了墨的紙攤在窗邊，想趁光線好，再替她添上兩筆。\n眼睛的顏色，說話時嘴角的樣子。剛才還記得的。\n你把那張紙翻過來。尋人啟事上，從頭到尾只剩一句。\n「我們一起過了一個冬天。」\n你連她叫什麼都不知道。屋外有人挑著水桶經過，你忽然想，今天可以跟著他走到大路上。",
+    "choices": [
+      {
+        "choiceId": "wake.01",
+        "text": "帶上積蓄，天亮就出發。",
+        "to": "guild",
+        "flags": {
+          "savings": true
+        },
+        "h": {
+          "des": 1
+        },
+        "trait": "hunger"
+      },
+      {
+        "choiceId": "wake.02",
+        "text": "把尋人啟事留在門上，踏上大路。",
+        "to": "guild",
+        "flags": {
+          "notice": true
+        },
+        "h": {
+          "fai": -3
+        },
+        "trait": "doubt"
+      },
+      {
+        "choiceId": "wake.03",
+        "text": "給鄰居留一封信，告訴他自己會離開。",
+        "to": "guild",
+        "flags": {
+          "letter": true
+        },
+        "h": {
+          "rel": 4,
+          "eth": 2
+        },
+        "trait": "connection"
+      }
+    ],
+    "editor": {
+      "options": [
+        "wake.01",
+        "wake.02",
+        "wake.03"
+      ]
+    }
+  },
+  {
+    "id": "guild",
+    "kind": "main",
+    "title": "第一章・凡人的嚮往",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "speaker": "公會書記",
+    "text": "初雪月十一日，王都。\n冒險者公會的木板上，左邊一張尋牛，右邊一張找丈夫。牛的左耳缺了一角。丈夫愛在雨天唱歌，唱到第三句就忘詞。\n兩張都比你寫得詳細。你往旁邊挪了挪，讓人貼上兩張討伐魔王的委託。\n書記沒抬頭。「姓名、籍貫、特長。最後一欄是死後聯絡人，沒有也可以不填。」\n你報上自己的名字。聽起來像是別人的名字。",
+    "voice": {
+      "$context": "voice.guild"
+    },
+    "choices": [
+      {
+        "choiceId": "guild.01",
+        "text": "登記為戰士・我會用劍。",
+        "to": "guild2",
+        "job": "戰士",
+        "skill": "劍術",
+        "attr": {
+          "str": 1
+        }
+      },
+      {
+        "choiceId": "guild.02",
+        "text": "登記為學徒法師・我會讀書。",
+        "to": "guild2",
+        "job": "法師",
+        "skill": "奧秘",
+        "attr": {
+          "int": 1
+        }
+      },
+      {
+        "choiceId": "guild.03",
+        "text": "登記為遊蕩者・我擅長找東西。",
+        "to": "guild2",
+        "job": "盜賊",
+        "skill": "巧手",
+        "attr": {
+          "dex": 1
+        }
+      },
+      {
+        "choiceId": "guild.04",
+        "text": "登記為修士・我有自己的信仰。",
+        "to": "guild2",
+        "job": "神官",
+        "skill": "宗教",
+        "attr": {
+          "wis": 1
+        }
+      },
+      {
+        "choiceId": "guild.05",
+        "text": "登記為吟遊詩人・我比較擅長說話。",
+        "to": "guild2",
+        "job": "吟遊詩人",
+        "skill": "說服",
+        "attr": {
+          "cha": 1
+        }
+      },
+      {
+        "choiceId": "guild.06",
+        "text": "登記為遊俠・我習慣獨自旅行。",
+        "to": "guild2",
+        "job": "遊俠",
+        "skill": "生存",
+        "attr": {
+          "dex": 1
+        }
+      }
+    ],
+    "editor": {
+      "voice": "「死後聯絡人嗎？這個欄位可真有冒險者公會的風格。」",
+      "options": [
+        "guild.01",
+        "guild.02",
+        "guild.03",
+        "guild.04",
+        "guild.05",
+        "guild.06",
+        {
+          "choiceId": "guild.variant7",
+          "text": "登記為渡夢人"
+        }
+      ]
+    }
+  },
+  {
+    "id": "guild2",
+    "kind": "main",
+    "title": "第一章・凡人的嚮往",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "speaker": "公會書記",
+    "text": "書記把公會木牌推給你，又指了指一張褪色的委託。\n「西郊廢棄禮拜堂。鐘樓塌了十年，昨晚又有人聽見鐘聲。跑一趟，把見到的寫下來。十二枚銀格羅申。」\n你心算了一遍。省著點用，足夠再走一段路。\n鐘聲跟她有沒有關係，你一點也不知道。至少眼前這張紙上寫了個你能去的地方。",
+    "choices": [
+      {
+        "choiceId": "guild2.01",
+        "text": "「有了這筆旅費，我就能繼續找人。這一趟我去。」",
+        "to": "hub",
+        "h": {
+          "des": 2,
+          "fai": 1
+        },
+        "trait": "faith",
+        "flags": {
+          "registered": true
+        }
+      },
+      {
+        "choiceId": "guild2.02",
+        "text": "「如果查出的事另有人出價，報酬還能再談嗎？」",
+        "to": "hub",
+        "h": {
+          "pol": 6
+        },
+        "trait": "power",
+        "flags": {
+          "registered": true
+        }
+      },
+      {
+        "choiceId": "guild2.03",
+        "text": "「有人失蹤嗎？我需要知道事情的全貌。」",
+        "to": "hub",
+        "h": {
+          "eth": 3,
+          "rel": 2
+        },
+        "trait": "connection",
+        "flags": {
+          "registered": true
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "guild2.01",
+        "guild2.02",
+        "guild2.03"
+      ]
+    }
+  },
+  {
+    "id": "elin",
+    "kind": "main",
+    "title": "城內・騎士的午餐",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "speaker": "艾莉諾",
+    "text": "聖騎士的午餐是麵包和兩個蘋果。聽說你在找人，她把較大的一個推給你，抽出一張巡邏用的紙。\n「姓名？」\n你搖頭。\n「那她從哪裡來？我可以問問守門的人。」\n你只好告訴她那個冬天的事。她等了好久，筆尖在紙上洇開一個圓點。\n「夢裡？」她擱下筆。「你肯跑西郊這一趟，就是為了找她？」",
+    "choices": [
+      {
+        "choiceId": "elin.01",
+        "text": "「找人。救人也可以，兩件事並不衝突。」",
+        "to": "elin2",
+        "h": {
+          "rel": 4,
+          "eth": 4
+        },
+        "trait": "connection",
+        "rel": {
+          "elin": 2
+        }
+      },
+      {
+        "choiceId": "elin.02",
+        "text": "「我很清楚這不是正常理由。正因如此，我想親自查證。」",
+        "to": "elin2",
+        "h": {
+          "fai": -2,
+          "eth": 2
+        },
+        "trait": "doubt",
+        "rel": {
+          "elin": 1
+        },
+        "flags": {
+          "honestElin": true
+        }
+      },
+      {
+        "choiceId": "elin.03",
+        "text": "「如果我說是為了王國，妳就會相信嗎？」",
+        "to": "elin2",
+        "h": {
+          "pol": 5,
+          "eth": -3
+        },
+        "trait": "power",
+        "rel": {
+          "elin": -1
+        }
+      },
+      {
+        "choiceId": "elin.04",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "elin.01",
+        "elin.02",
+        "elin.03",
+        "elin.04"
+      ]
+    }
+  },
+  {
+    "id": "elin2",
+    "kind": "main",
+    "title": "城內・騎士的午餐",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "speaker": "艾莉諾",
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            ">=",
+            {
+              "$get": "relation.elin"
+            },
+            2
+          ]
+        },
+        "「那麼至少把自己的命也列進要救的名單。」\n她停頓片刻，似乎覺得自己說得過於親密。於是又板起臉：「不介意的話，我可以教你怎樣握劍。正常人不是靠夢境擋刀的。」",
+        {
+          "$if": [
+            {
+              "$get": "flags.honestElin"
+            },
+            "「……至少不是那種把信仰掛在嘴上、卻從不肯承認自己害怕的人。」\n她從劍袋取出一段綁帶。「拿去。活著回來再告訴我答案。」",
+            "「不會。」\n她回答得太快，你一時間分不清她是在否定你，還是在否定她自己的王國。\n「不過，既然你沒有說謊，我可以教你怎麼在撤退時活下來。」"
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "elin2.01",
+        "text": "接受指導並道謝。",
+        "to": "hub",
+        "attr": {
+          "str": 1,
+          "con": 1
+        },
+        "skill": "劍術",
+        "flags": {
+          "elinMet": true,
+          "knightAdvice": true
+        },
+        "time": 1,
+        "h": {
+          "rel": 2
+        },
+        "trait": "connection"
+      },
+      {
+        "choiceId": "elin2.02",
+        "text": "「我有自己的辦法。不過謝謝妳。」",
+        "to": "hub",
+        "flags": {
+          "elinMet": true
+        },
+        "time": 1,
+        "h": {
+          "rel": -2
+        },
+        "trait": "detached"
+      }
+    ],
+    "editor": {
+      "text": "「不會。」\n她回答得太快，你一時間分不清她是在否定你，還是在否定她自己的王國。\n「不過，既然你沒有說謊，我可以教你怎麼在撤退時活下來。」",
+      "options": [
+        "elin2.01",
+        "elin2.02"
+      ]
+    }
+  },
+  {
+    "id": "philo",
+    "kind": "main",
+    "title": "城內・歷史不可靠",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "philo"
+    ],
+    "speaker": "菲洛",
+    "text": "「兩個人有沒有可能做同一個夢？」\n菲洛把手裡的書闔上。「譬如？」\n你說起那年冬天。兩隻碗，一扇看得見雪的窗。你記得她坐在哪一邊，卻想不起她的臉。\n「假如我問她，窗子在左手還是右手，她會怎麼答？」\n你把雙手翻來覆去地看。精靈把紙往你這邊推了推。\n「先寫下你記得的。要是有一天她也來問，我們就有兩份可以比了。」",
+    "choices": [
+      {
+        "choiceId": "philo.01",
+        "text": "寫下夢境筆記交給她，留下幾處空白。",
+        "to": "philo2",
+        "h": {
+          "pol": 5,
+          "fai": -2
+        },
+        "trait": "power",
+        "rel": {
+          "philo": 1
+        },
+        "flags": {
+          "notes": true
+        }
+      },
+      {
+        "choiceId": "philo.02",
+        "text": "「先告訴我妳知道的歷史。研究不是單方面的。」",
+        "to": "philo2",
+        "h": {
+          "eth": 3,
+          "pol": 2
+        },
+        "trait": "boundary",
+        "rel": {
+          "philo": 1
+        }
+      },
+      {
+        "choiceId": "philo.03",
+        "text": "「如果妳能告訴我她是誰，代價隨妳開。」",
+        "to": "philo2",
+        "h": {
+          "des": 3,
+          "eth": -5
+        },
+        "trait": "hunger",
+        "rel": {
+          "philo": 2
+        },
+        "flags": {
+          "researchPact": true
+        }
+      },
+      {
+        "choiceId": "philo.04",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "philo.01",
+        "philo.02",
+        "philo.03",
+        "philo.04"
+      ]
+    }
+  },
+  {
+    "id": "philo2",
+    "kind": "main",
+    "title": "城內・歷史不可靠",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "philo"
+    ],
+    "speaker": "菲洛",
+    "text": "菲洛把一截書頁放在你手上，紙像死去的樹皮。\n「西郊的鐘樓總會在它不應該響的時候響起。聽見的人認為自己找到了信仰，實際上是信仰先找到了他們。」\n她給你畫了一個鐘與眼睛的古老符號。\n「別急著叫它神。如果那個詞有意義，就別把它用在一切你無法解釋的東西上。」",
+    "choices": [
+      {
+        "choiceId": "philo2.01",
+        "text": "研讀禁書節錄，記下符號。",
+        "to": "hub",
+        "flags": {
+          "philoMet": true,
+          "archive": true
+        },
+        "attr": {
+          "int": 1,
+          "wis": 1
+        },
+        "skill": "調查",
+        "time": 1
+      },
+      {
+        "choiceId": "philo2.02",
+        "text": "「那它也可能比神更好，不是嗎？」",
+        "to": "hub",
+        "h": {
+          "fai": 2,
+          "des": 1
+        },
+        "trait": "faith",
+        "flags": {
+          "philoMet": true,
+          "archive": true
+        },
+        "attr": {
+          "int": 1
+        },
+        "time": 1
+      }
+    ],
+    "editor": {
+      "options": [
+        "philo2.01",
+        "philo2.02"
+      ]
+    }
+  },
+  {
+    "id": "vera",
+    "kind": "main",
+    "title": "城內・半杯酒",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "vera"
+    ],
+    "speaker": "薇拉",
+    "text": "薇拉端起你的酒杯，先替你喝了一口。\n「不是下毒，只是你一直望著門，像等什麼人。我最討厭有人把酒放涼。」\n她掏出一小枚銅幣，在桌沿轉著。見你不肯說在等誰，她隨口猜了一個最荒唐的。\n「想找魔王的很多，想見魔王的很少。你知道兩者的差別嗎？第一種人會買刀，第二種人會被賣刀的人騙。」",
+    "choices": [
+      {
+        "choiceId": "vera.01",
+        "text": "「那妳會賣我什麼？」",
+        "to": "vera2",
+        "h": {
+          "pol": 3,
+          "des": 2
+        },
+        "trait": "power",
+        "rel": {
+          "vera": 1
+        }
+      },
+      {
+        "choiceId": "vera.02",
+        "text": "「妳挺有趣。下次我請妳喝，酒不會放涼。」",
+        "to": "vera2",
+        "h": {
+          "rel": 5
+        },
+        "trait": "connection",
+        "rel": {
+          "vera": 2
+        }
+      },
+      {
+        "choiceId": "vera.03",
+        "text": "「我只需要情報，不需要同行人。」",
+        "to": "vera2",
+        "h": {
+          "rel": -5,
+          "pol": 3
+        },
+        "trait": "detached",
+        "rel": {
+          "vera": -1
+        }
+      },
+      {
+        "choiceId": "vera.04",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "vera.01",
+        "vera.02",
+        "vera.03",
+        "vera.04"
+      ]
+    }
+  },
+  {
+    "id": "vera2",
+    "kind": "main",
+    "title": "城內・半杯酒",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "vera"
+    ],
+    "speaker": "薇拉",
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            ">=",
+            {
+              "$get": "relation.vera"
+            },
+            2
+          ]
+        },
+        "她突然笑出聲，把銅幣放在你掌心。「借你看一會兒，想留著就付四枚銀格羅申。」她指著杯口比了個圈。\n「這杯酒我可記住了。有人在舊教堂後面收購沒畫完的肖像。後窗沒上鎖，可以從那裡進去。」\n「回來記得請我。不是為了錢——只是想看看你會不會回來。」",
+        "「消息免費，因為你看起來已經被人騙得差不多了。」\n她把銅幣遞給你端詳。「想買就付四枚銀格羅申。教堂後方有一道不掛鎖的窗。至於門，我勸你別當英雄。」"
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "vera2.01",
+        "text": "讓她收回銅幣，記下後窗的捷徑。",
+        "to": "hub",
+        "flags": {
+          "veraMet": true,
+          "shortcut": true
+        },
+        "attr": {
+          "dex": 1
+        },
+        "skill": "潛行",
+        "time": 1
+      },
+      {
+        "choiceId": "vera2.02",
+        "text": "付 4 G 買下刻著無面女人的銅幣。",
+        "to": "hub",
+        "cond": {
+          "$op": [
+            ">=",
+            {
+              "$get": "gold"
+            },
+            4
+          ]
+        },
+        "gold": -4,
+        "flags": {
+          "veraMet": true,
+          "coin": true
+        },
+        "time": 1,
+        "h": {
+          "des": 2
+        },
+        "trait": "hunger"
+      }
+    ],
+    "editor": {
+      "text": "「消息免費，因為你看起來已經被人騙得差不多了。」\n她把銅幣遞給你端詳。「想買就付四枚銀格羅申。教堂後方有一道不掛鎖的窗。至於門，我勸你別當英雄。」",
+      "options": [
+        "vera2.01",
+        "vera2.02"
+      ]
+    }
+  },
+  {
+    "id": "lucien",
+    "kind": "main",
+    "title": "城內・神不需要名字",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "lucien"
+    ],
+    "speaker": "路西恩",
+    "text": "神官正在為一個無人認領的棺木祈禱。念到亡者姓名時，他停了一息，然後省略那個位置。\n「沒有名字，也可以被愛。」\n他聽完你的夢，並不驚訝。\n「如果神真的出現在你面前，你打算求祂什麼？」",
+    "choices": [
+      {
+        "choiceId": "lucien.01",
+        "text": "「不求什麼。我只是想知道祂是否存在。」",
+        "to": "lucien2",
+        "h": {
+          "fai": 3,
+          "des": -4
+        },
+        "trait": "faith",
+        "rel": {
+          "lucien": 2
+        }
+      },
+      {
+        "choiceId": "lucien.02",
+        "text": "「我不想讓一個完全不知名的人占據我的全部人生。」",
+        "to": "lucien2",
+        "h": {
+          "fai": -5,
+          "eth": 3
+        },
+        "trait": "boundary",
+        "rel": {
+          "lucien": 1
+        }
+      },
+      {
+        "choiceId": "lucien.03",
+        "text": "「希望祂也有一件非我不可的事。」",
+        "to": "lucien2",
+        "h": {
+          "des": 4,
+          "fai": 2
+        },
+        "trait": "hunger",
+        "rel": {
+          "lucien": 2
+        }
+      },
+      {
+        "choiceId": "lucien.04",
+        "text": "「如果神能呼喚我，其他人也一定願意相信這是真的。」",
+        "to": "lucien2",
+        "h": {
+          "pol": 6,
+          "fai": -2
+        },
+        "trait": "power",
+        "rel": {
+          "lucien": 1
+        }
+      },
+      {
+        "choiceId": "lucien.05",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "lucien.01",
+        "lucien.02",
+        "lucien.03",
+        "lucien.04",
+        "lucien.05"
+      ]
+    }
+  },
+  {
+    "id": "lucien2",
+    "kind": "main",
+    "title": "城內・神不需要名字",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "lucien"
+    ],
+    "speaker": "路西恩",
+    "text": "他將棺木上的白布重新理平。\n「我不會告訴你這是恩典還是錯誤。兩種說法都太容易了。」\n「舊禮拜堂裡，曾經有過一名不肯承認自己是聖徒的女子。沒有人知道她的名字。信徒卻為她留下了私人的祈禱文。」\n他把一頁紙交給你。「別把它交給教會。至少，等你讀完再說。」",
+    "choices": [
+      {
+        "choiceId": "lucien2.01",
+        "text": "閱讀祈禱文，向他道謝。",
+        "to": "hub",
+        "flags": {
+          "lucienMet": true,
+          "prayer": true
+        },
+        "attr": {
+          "wis": 1
+        },
+        "skill": "宗教",
+        "time": 1
+      },
+      {
+        "choiceId": "lucien2.02",
+        "text": "「如果她不願意成為聖徒，還需要我們替她保存這些嗎？」",
+        "to": "hub",
+        "flags": {
+          "lucienMet": true,
+          "prayer": true
+        },
+        "attr": {
+          "wis": 1
+        },
+        "h": {
+          "eth": 4,
+          "fai": -1
+        },
+        "trait": "boundary",
+        "time": 1
+      }
+    ],
+    "editor": {
+      "options": [
+        "lucien2.01",
+        "lucien2.02"
+      ]
+    }
+  },
+  {
+    "id": "merchant",
+    "kind": "main",
+    "title": "隱藏事件・肖像商人",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "merchant"
+    ],
+    "speaker": "畫商",
+    "caption": "一件不應存在的貨物。",
+    "text": "畫商的臉藏在一頂寬帽下。他的商品全都背對著街道。\n「別碰別的。你要找的在這裡。」\n他翻過一幅畫。畫裡的男人站在一張高背椅旁，臉與你只有七分相似。女人則從他的背後伸出一隻手，遮住他的眼睛。\n畫布右下角寫著一個尚未到來的日期。",
+    "choices": [
+      {
+        "choiceId": "merchant.01",
+        "text": "買下肖像，把疑問留到以後。",
+        "to": "merchant2",
+        "cond": {
+          "$op": [
+            ">=",
+            {
+              "$get": "gold"
+            },
+            {
+              "$if": [
+                {
+                  "$op": [
+                    ">=",
+                    {
+                      "$get": "web.locals.sea"
+                    },
+                    2
+                  ]
+                },
+                6,
+                9
+              ]
+            }
+          ]
+        },
+        "gold": -9,
+        "flags": {
+          "portrait": true
+        },
+        "h": {
+          "des": 3
+        },
+        "trait": "hunger"
+      },
+      {
+        "choiceId": "merchant.02",
+        "text": "檢查畫布上的年代與魔力。",
+        "to": "merchant2",
+        "roll": {
+          "stat": "int",
+          "dc": 12,
+          "skill": "調查",
+          "success": "merchant2",
+          "fail": "merchantFail",
+          "partial": "merchantFail"
+        }
+      },
+      {
+        "choiceId": "merchant.03",
+        "text": "不買，詢問畫中另一個人是誰。",
+        "to": "merchant2",
+        "h": {
+          "des": -2,
+          "fai": -2
+        },
+        "trait": "doubt",
+        "flags": {
+          "portraitQuestion": true
+        }
+      },
+      {
+        "choiceId": "merchant.04",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "merchant.01",
+        "merchant.02",
+        "merchant.03",
+        "merchant.04"
+      ]
+    }
+  },
+  {
+    "id": "merchantFail",
+    "kind": "main",
+    "title": "隱藏事件・肖像商人",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "merchant"
+    ],
+    "speaker": "畫商",
+    "text": "你湊得太近，發現畫布上的黑色已經染到手指。畫商立刻把畫收走。\n「你已經記住了，不是嗎？」\n他說得像是這比買賣本身更危險。",
+    "choices": [
+      {
+        "choiceId": "merchantFail.01",
+        "text": "記下畫框的紋樣。",
+        "to": "hub",
+        "flags": {
+          "merchantMet": true,
+          "portraitMemory": true
+        },
+        "time": 1,
+        "attr": {
+          "wis": 1
+        },
+        "discover": "未完成的肖像"
+      }
+    ],
+    "editor": {
+      "options": [
+        "merchantFail.01"
+      ]
+    }
+  },
+  {
+    "id": "merchant2",
+    "kind": "main",
+    "title": "隱藏事件・肖像商人",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "merchant"
+    ],
+    "speaker": "畫商",
+    "text": {
+      "$if": [
+        {
+          "$get": "flags.portrait"
+        },
+        "「你是第一個來買的人嗎？」他自己似乎也不知道。\n你接過畫。畫布沒有重量，倒像從你記憶裡取下了一塊什麼。",
+        {
+          "$if": [
+            {
+              "$get": "flags.portraitExamined"
+            },
+            "畫框背面有教會封存遺物的徽記。不是魔力偽造；反而是畫布從未被畫過，顏色像在纖維中慢慢長出來。\n你用炭筆在紙背勾出輪廓和徽記。畫商把那行日期擦掉，收回了畫。「現在你已經知道得夠多了。」",
+            "「你問得像一個還相信面孔的人。」\n他沒有回答，只把畫倒扣回去。「等你真的見到她，再來看看自己的問題是不是還一樣。」"
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "merchant2.01",
+        "text": "離開攤位。",
+        "to": "hub",
+        "flags": {
+          "merchantMet": true
+        },
+        "time": 1,
+        "discover": "未完成的肖像"
+      }
+    ],
+    "editor": {
+      "text": "「你問得像一個還相信面孔的人。」\n他沒有回答，只把畫倒扣回去。「等你真的見到她，再來看看自己的問題是不是還一樣。」",
+      "options": [
+        "merchant2.01"
+      ]
+    }
+  },
+  {
+    "id": "dreamSide",
+    "kind": "main",
+    "title": "隱藏夢境・兩只杯子",
+    "art": "dream",
+    "cast": [
+      "lily"
+    ],
+    "speaker": "無名女子",
+    "caption": "她將另一只杯子翻了過來。",
+    "text": "一張桌子擱在看不見邊界的海中央。你熟悉桌面的裂紋，卻不記得自己曾在何處見過。\n女人坐在桌子另一頭，沒有看你。她面前放著兩只空杯。\n「有時候我夢見一個人。他總在問我是誰。」\n她捏住杯沿，像是在衡量某件十分平庸而令她困擾的事。\n「奇怪的是，我知道他每次醒來都會忘記。」",
+    "choices": [
+      {
+        "choiceId": "dreamSide.01",
+        "text": "「那妳夢見他的時候，他也有一張臉嗎？」",
+        "to": "hub",
+        "flags": {
+          "dreamSide": true,
+          "dreamFace": true
+        },
+        "discover": "第二只杯子",
+        "time": 1,
+        "rest": true,
+        "h": {
+          "fai": -3,
+          "des": 2
+        },
+        "trait": "doubt"
+      },
+      {
+        "choiceId": "dreamSide.02",
+        "text": "「倘若妳希望他記得，為什麼不告訴他名字？」",
+        "to": "hub",
+        "flags": {
+          "dreamSide": true,
+          "dreamName": true
+        },
+        "discover": "第二只杯子",
+        "time": 1,
+        "rest": true,
+        "h": {
+          "des": 2,
+          "pol": 2
+        },
+        "trait": "power"
+      },
+      {
+        "choiceId": "dreamSide.03",
+        "text": "替她將另一只杯子倒滿，不再追問。",
+        "to": "hub",
+        "flags": {
+          "dreamSide": true,
+          "dreamCup": true
+        },
+        "discover": "第二只杯子",
+        "time": 1,
+        "rest": true,
+        "h": {
+          "rel": 3,
+          "des": -3
+        },
+        "trait": "connection"
+      }
+    ],
+    "editor": {
+      "options": [
+        "dreamSide.01",
+        "dreamSide.02",
+        "dreamSide.03"
+      ]
+    }
+  },
+  {
+    "id": "train",
+    "kind": "main",
+    "title": "城內・訓練",
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "朝聖者",
+    "text": "你把時間花在可以掌握的東西上。無論夢境是否真實，手裡的劍、書頁上的字、呼吸時胸口的重量都不會為了那張臉而憑空消失。",
+    "choices": [
+      {
+        "choiceId": "train.01",
+        "text": "劍術與體能・力量 +1、體質 +1",
+        "to": "hub",
+        "attr": {
+          "str": 1,
+          "con": 1
+        },
+        "skill": "劍術",
+        "time": 1
+      },
+      {
+        "choiceId": "train.02",
+        "text": "研讀史籍・智力 +1、感知 +1",
+        "to": "hub",
+        "attr": {
+          "int": 1,
+          "wis": 1
+        },
+        "skill": "調查",
+        "time": 1
+      },
+      {
+        "choiceId": "train.03",
+        "text": "潛行與反應・敏捷 +1、感知 +1",
+        "to": "hub",
+        "attr": {
+          "dex": 1,
+          "wis": 1
+        },
+        "skill": "潛行",
+        "time": 1
+      },
+      {
+        "choiceId": "train.04",
+        "text": "表演與談判・魅力 +1",
+        "to": "hub",
+        "attr": {
+          "cha": 1
+        },
+        "skill": "說服",
+        "time": 1
+      },
+      {
+        "choiceId": "train.05",
+        "text": "休息・恢復生命與技能資源",
+        "to": "hub",
+        "rest": true,
+        "time": 1
+      },
+      {
+        "choiceId": "train.06",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "train.01",
+        "train.02",
+        "train.03",
+        "train.04",
+        "train.05",
+        "train.06"
+      ]
+    }
+  },
+  {
+    "id": "road",
+    "kind": "main",
+    "title": "西郊・沒有風的森林",
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "text": "山路上所有鳥都在同一棵樹上停止鳴叫。\n禮拜堂沒有鐘樓，只有一座被藤蔓纏住的拱門。濕泥上有一串腳印：往裡去的深，往外回來的淺。\n你聞到一絲冷香，像夢醒前那個女人的衣領。",
+    "choices": [
+      {
+        "choiceId": "road.01",
+        "text": "從正門進入。",
+        "to": "altar"
+      },
+      {
+        "choiceId": "road.02",
+        "text": "走薇拉提供的捷徑。",
+        "to": "side",
+        "cond": {
+          "$op": [
+            "!",
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.shortcut"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "road.03",
+        "text": "觀察泥地與鐘聲來源。",
+        "to": "side",
+        "roll": {
+          "stat": "wis",
+          "dc": 12,
+          "skill": "調查",
+          "success": "side",
+          "fail": "roadFail",
+          "partial": "roadFail"
+        },
+        "cond": {
+          "$op": [
+            ">=",
+            {
+              "$get": "attr.wis"
+            },
+            12
+          ]
+        }
+      },
+      {
+        "choiceId": "road.04",
+        "text": "輕聲背誦神官交給你的祈禱文。",
+        "to": "altar",
+        "cond": {
+          "$context": "hasPrayer335"
+        },
+        "flags": {
+          "prayed": true
+        },
+        "h": {
+          "fai": 2
+        },
+        "trait": "faith"
+      },
+      {
+        "choiceId": "road.color5",
+        "stage": "color",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$context": "licensed.moon"
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.visits.philo"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "text": "讀出回音的間隔，找到後窗。",
+        "to": "side",
+        "flags": {
+          "decoded": true
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "road.01",
+        "road.03",
+        {
+          "choiceId": "road.variant3",
+          "text": "沿著小路繞到後窗。"
+        },
+        {
+          "choiceId": "road.variant4",
+          "text": "沿排水渠繞到後窗。"
+        },
+        "road.04"
+      ]
+    }
+  },
+  {
+    "id": "roadFail",
+    "kind": "main",
+    "title": "西郊・沒有風的森林",
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "text": "你蹲下時，腳印的輪廓慢慢變得清楚。那不是人的腳印，而是有人拿著人的鞋子，一腳一腳地按進泥裡。\n你還沒來得及細想，鐘聲便從正門後面傳來。",
+    "choices": [
+      {
+        "choiceId": "roadFail.01",
+        "text": "循聲而入。",
+        "to": "altar",
+        "flags": {
+          "footprints": true
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "roadFail.01"
+      ]
+    }
+  },
+  {
+    "id": "side",
+    "kind": "main",
+    "title": "西郊・無名遺物",
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "text": "窗下有一個鉛盒。裡面不是聖物，而是一串極普通的鑰匙，以及一份被剪去右半頁的朝聖名冊。最末一行的姓氏，恰好與你相同。\n你發現自己的手在抖。不是恐懼。",
+    "choices": [
+      {
+        "choiceId": "side.01",
+        "text": "保存名冊。",
+        "to": "altar",
+        "flags": {
+          "ledger": true
+        },
+        "attr": {
+          "wis": 1
+        },
+        "discover": "被剪去的名冊"
+      },
+      {
+        "choiceId": "side.02",
+        "text": "默默放回原位。",
+        "to": "altar",
+        "h": {
+          "eth": 4,
+          "des": -2
+        },
+        "trait": "boundary"
+      }
+    ],
+    "editor": {
+      "options": [
+        "side.01",
+        "side.02"
+      ]
+    }
+  },
+  {
+    "id": "altar",
+    "kind": "main",
+    "title": "西郊・無面聖女",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "守鐘人",
+    "caption": "鐘響了。",
+    "text": "禮拜堂的神像沒有面容。\n一名披著破斗篷的魔物正在替它擦拭石座，抹布的一角繡著黃花。你認出他是哥布林。他手裡的鐘只有拇指大小，敲一聲卻像整座城在顫抖。\n「你也是來帶走她的嗎？」他沒有舉起武器，只攥緊了那個鐘。\n「她說過，今天有人會來。她沒告訴我是好人還是壞人。」",
+    "voice": {
+      "$context": "voice.altar"
+    },
+    "choices": [
+      {
+        "choiceId": "altar.01",
+        "text": "「你丟的那個聽眾，找到了嗎？」",
+        "to": "bargain",
+        "flags": {
+          "listener": true
+        },
+        "h": {
+          "eth": 2
+        },
+        "when": {
+          "$get": "flags.worked"
+        }
+      },
+      {
+        "choiceId": "altar.02",
+        "text": "亮出木匙。「你弟弟說，湯是熱的。」",
+        "to": "bargain",
+        "flags": {
+          "family": true
+        },
+        "h": {
+          "rel": 2
+        },
+        "trait": "connection",
+        "when": {
+          "$get": "flags.delivered"
+        }
+      },
+      {
+        "choiceId": "altar.03",
+        "text": "展開封條的拓片，指向那隻眼睛。",
+        "to": "symbol",
+        "flags": {
+          "recognized": true
+        },
+        "when": {
+          "$get": "flags.rubbing"
+        }
+      },
+      {
+        "choiceId": "altar.04",
+        "text": "「她是誰？你又是怎麼知道我會來的？」",
+        "to": "bargain",
+        "h": {
+          "des": 1
+        },
+        "trait": "hunger",
+        "roll": {
+          "stat": "cha",
+          "dc": 13,
+          "skill": "說服",
+          "success": "bargain",
+          "fail": "anger",
+          "partial": "bargain"
+        }
+      },
+      {
+        "choiceId": "altar.05",
+        "text": "展示古籍中的鐘與眼睛符號。",
+        "to": "symbol",
+        "cond": {
+          "$op": [
+            "!",
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.archive"
+                }
+              ]
+            }
+          ]
+        },
+        "flags": {
+          "recognized": true
+        }
+      },
+      {
+        "choiceId": "altar.06",
+        "text": "唸出無名聖女的私人祈禱文。",
+        "to": "symbol",
+        "cond": {
+          "$context": "hasPrayer335"
+        },
+        "flags": {
+          "recognized": true
+        },
+        "h": {
+          "fai": 2
+        },
+        "trait": "faith"
+      },
+      {
+        "choiceId": "altar.07",
+        "text": "「我不是來帶走她的。我想知道她願不願意見我。」",
+        "to": "bargain",
+        "cond": {
+          "$op": [
+            ">=",
+            {
+              "$get": "hidden.eth"
+            },
+            58
+          ]
+        },
+        "roll": {
+          "stat": "cha",
+          "dc": 10,
+          "skill": "說服",
+          "success": "bargain",
+          "fail": "anger",
+          "partial": "bargain"
+        },
+        "h": {
+          "eth": 3,
+          "rel": 2
+        },
+        "trait": "boundary"
+      },
+      {
+        "choiceId": "altar.08",
+        "text": "展開買來的肖像。",
+        "to": "portraitReveal",
+        "cond": {
+          "$op": [
+            "!",
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.portrait"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "altar.09",
+        "text": "拿出炭筆速寫，描述畫上的手。",
+        "to": "portraitSketch",
+        "cond": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "!",
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$op": [
+                        "!",
+                        {
+                          "$get": "flags.portrait"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$get": "flags.portraitExamined"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "altar.10",
+        "text": "拔出武器，要求交出那個鐘。",
+        "to": "battle",
+        "h": {
+          "eth": -4,
+          "des": 2
+        },
+        "trait": "hunger",
+        "flags": {
+          "firstAggression": true
+        }
+      },
+      {
+        "choiceId": "altar.color11",
+        "stage": "color",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.locals.gob"
+                },
+                2
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            }
+          ]
+        },
+        "text": "照橋下的規矩，先敲門，再報上自己的姓名。",
+        "to": "bargain",
+        "flags": {
+          "neighbor": true
+        }
+      }
+    ],
+    "editor": {
+      "voice": "他一直都知道，正常人不會出現在這裡。這個念頭沒有使他難堪，反倒讓他鬆了一口氣。",
+      "options": [
+        "altar.04",
+        "altar.10",
+        "altar.08",
+        "altar.09",
+        "altar.05",
+        "altar.06",
+        "altar.07",
+        "altar.03",
+        "altar.02",
+        "altar.01"
+      ]
+    }
+  },
+  {
+    "id": "anger",
+    "kind": "main",
+    "title": "西郊・無面聖女",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "守鐘人",
+    "text": "「你們每個人都說自己只是想知道。」\n他將那個鐘往胸前一收。鐘聲把碎玻璃震落。\n「上一個也是。最後他把她的名字寫在刀上，說只要殺完所有妨礙他的人，她就會出來。」",
+    "choices": [
+      {
+        "choiceId": "anger.01",
+        "text": "收起武器，再詢問他上個朝聖者的事。",
+        "to": "bargain",
+        "roll": {
+          "stat": "wis",
+          "dc": 12,
+          "skill": "洞悉",
+          "success": "bargain",
+          "fail": "battle",
+          "partial": "battle"
+        },
+        "h": {
+          "eth": 2
+        },
+        "trait": "boundary"
+      },
+      {
+        "choiceId": "anger.02",
+        "text": "不再交涉。",
+        "to": "battle",
+        "h": {
+          "eth": -3
+        },
+        "trait": "detached"
+      }
+    ],
+    "editor": {
+      "options": [
+        "anger.01",
+        "anger.02"
+      ]
+    }
+  },
+  {
+    "id": "symbol",
+    "kind": "main",
+    "title": "西郊・被遺忘的福音",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "守鐘人",
+    "text": "他盯著你手上的文字，放下了鐘。\n「我一直以為，沒有第二個人還知道這句話。」\n他掀開神像腳下的地毯，露出刻滿名字的石碑。最舊的名字已經磨平，最新的卻連灰塵都沒有。\n「他們都來過。都以為自己是唯一的。」",
+    "choices": [
+      {
+        "choiceId": "symbol.01",
+        "text": "閱讀石碑並詢問他是否見過夢中人。",
+        "to": "bargain",
+        "flags": {
+          "pilgrims": true
+        },
+        "attr": {
+          "int": 1
+        },
+        "discover": "第一批朝聖者"
+      },
+      {
+        "choiceId": "symbol.02",
+        "text": "「如果他們有資格見她，我也有。」",
+        "to": "bargain",
+        "h": {
+          "des": 3,
+          "fai": 1
+        },
+        "trait": "hunger",
+        "flags": {
+          "pilgrims": true
+        },
+        "discover": "第一批朝聖者"
+      }
+    ],
+    "editor": {
+      "options": [
+        "symbol.01",
+        "symbol.02"
+      ]
+    }
+  },
+  {
+    "id": "portraitReveal",
+    "kind": "main",
+    "title": "西郊・未完成的肖像",
+    "art": "dream",
+    "cast": [],
+    "speaker": "守鐘人",
+    "text": "他看見畫的那一刻退了半步。\n「不對。她昨天還沒有手。」\n你回想畫商攤位上的畫，突然不能確定當時那隻手是否真的存在。\n「別再讓我看了，」他說，「她不是每一次都畫完自己。」",
+    "choices": [
+      {
+        "choiceId": "portraitReveal.01",
+        "text": "收起肖像，要求他說出全部已知的事情。",
+        "to": "bargain",
+        "flags": {
+          "portraitChanged": true
+        },
+        "discover": "會生長的畫"
+      },
+      {
+        "choiceId": "portraitReveal.02",
+        "text": "讓他再看一眼，觀察畫是否改變。",
+        "to": "bargain",
+        "h": {
+          "eth": -5,
+          "des": 2
+        },
+        "trait": "hunger",
+        "flags": {
+          "portraitChanged": true
+        },
+        "discover": "會生長的畫"
+      }
+    ],
+    "editor": {
+      "options": [
+        "portraitReveal.01",
+        "portraitReveal.02"
+      ]
+    }
+  },
+  {
+    "id": "bargain",
+    "kind": "main",
+    "title": "西郊・一個小小的鐘",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "守鐘人",
+    "text": "「我從來沒見過她的臉。」\n守鐘人坐在石階上，說起某個冬天：他快要餓死時，夢裡有個女人替他端來一碗湯。之後他便留在這裡。\n「她也會夢見你。但每次醒來，她都忘了你的名字。」\n他將鐘放在石階上。\n「你要拿就拿吧。只是，拿走以後，這裡就沒有鐘聲了。」",
+    "choices": [
+      {
+        "choiceId": "bargain.01",
+        "text": "「留下來吧。她若是真的，總不至於只剩一個鐘。」",
+        "to": "resolve",
+        "h": {
+          "eth": 4,
+          "fai": 2,
+          "des": -4
+        },
+        "trait": "boundary",
+        "flags": {
+          "spared": true,
+          "bellLeft": true
+        }
+      },
+      {
+        "choiceId": "bargain.02",
+        "text": "「借給我。等找到她，我會親自送回來。」",
+        "to": "resolve",
+        "h": {
+          "rel": 3,
+          "eth": 2
+        },
+        "trait": "connection",
+        "flags": {
+          "spared": true,
+          "keptBell": true,
+          "promise": true
+        }
+      },
+      {
+        "choiceId": "bargain.03",
+        "text": "「她忘了名字？那我會讓她記住。」取走鐘。",
+        "to": "resolve",
+        "h": {
+          "des": 4,
+          "eth": -5
+        },
+        "trait": "hunger",
+        "flags": {
+          "spared": true,
+          "keptBell": true
+        }
+      },
+      {
+        "choiceId": "bargain.04",
+        "text": "「你替我守在此處；日後我會給你一個身分。」",
+        "to": "resolve",
+        "cond": {
+          "$op": [
+            ">=",
+            {
+              "$get": "hidden.pol"
+            },
+            24
+          ]
+        },
+        "h": {
+          "pol": 5,
+          "rel": 1
+        },
+        "trait": "power",
+        "flags": {
+          "spared": true,
+          "pact": true
+        }
+      },
+      {
+        "choiceId": "bargain.interlude5",
+        "stage": "interlude",
+        "when": {
+          "$op": [
+            "!",
+            {
+              "$get": "flags.bellLime"
+            }
+          ]
+        },
+        "text": "蹲下來，看看小鐘的內壁。",
+        "to": "lime336",
+        "free": true,
+        "hint": "不取走鐘 · 不耗時段"
+      }
+    ],
+    "editor": {
+      "options": [
+        "bargain.01",
+        "bargain.02",
+        "bargain.03",
+        "bargain.04",
+        "bargain.interlude5"
+      ]
+    }
+  },
+  {
+    "id": "battleWin",
+    "kind": "main",
+    "title": "西郊・收刀以前",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "敘事",
+    "text": "短杖落在石階上。守鐘人的手還握著一根繫鐘的線。刀鋒正抵住他喉前的衣領。",
+    "choices": [
+      {
+        "choiceId": "battleWin.01",
+        "text": "刀背壓服，收劍給他清水。",
+        "to": "bargain",
+        "h": {
+          "eth": 5,
+          "rel": 3
+        },
+        "trait": "connection",
+        "rest": false,
+        "flags": {
+          "victory": true
+        },
+        "hint": "留活口 · 舊鐘錘 · 旅伴留隊"
+      },
+      {
+        "choiceId": "battleWin.02",
+        "text": "順勢格殺，奪走骨血小鐘。",
+        "to": "resolve",
+        "h": {
+          "des": 3,
+          "eth": -5
+        },
+        "trait": "hunger",
+        "flags": {
+          "victory": true,
+          "keptBell": true
+        },
+        "hint": "無法挽回 · 強奪小鐘並失去見證人"
+      }
+    ],
+    "editor": {
+      "options": [
+        "battleWin.01",
+        "battleWin.02"
+      ]
+    }
+  },
+  {
+    "id": "battleLoss",
+    "kind": "main",
+    "title": "西郊・另一種失敗",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "守鐘人",
+    "text": "你醒來時，身上披著他的舊斗篷。短杖被放得很遠。\n「你說你想見她，不是想死在這裡。」\n你突然意識到，第一個阻止你把世界當作朝聖祭品的人，不是一名騎士。",
+    "choices": [
+      {
+        "choiceId": "battleLoss.01",
+        "text": "「……多謝。我們能重新談談嗎？」",
+        "to": "bargain",
+        "h": {
+          "rel": 4,
+          "eth": 2
+        },
+        "trait": "connection",
+        "flags": {
+          "defeated": true
+        },
+        "rest": true
+      },
+      {
+        "choiceId": "battleLoss.02",
+        "text": "沉默地離開鐘樓。",
+        "to": "resolve",
+        "h": {
+          "rel": -4,
+          "fai": -2
+        },
+        "trait": "detached",
+        "flags": {
+          "defeated": true,
+          "bellLeft": true
+        },
+        "rest": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "battleLoss.01",
+        "battleLoss.02"
+      ]
+    }
+  },
+  {
+    "id": "resolve",
+    "kind": "main",
+    "title": "西郊・無面之人",
+    "art": "dream",
+    "cast": [
+      "lily"
+    ],
+    "speaker": "無名女子",
+    "caption": "她第一次留下了聲音。",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$if": [
+            {
+              "$get": "flags.dreamFace"
+            },
+            "神像沒有臉，你卻想起桌上的兩只空杯。她曾說自己也夢見一個人。\n",
+            {
+              "$if": [
+                {
+                  "$get": "flags.dreamName"
+                },
+                "你想起她指尖摩挲杯沿的聲音，竟與這一聲鐘鳴如此相像。\n",
+                {
+                  "$if": [
+                    {
+                      "$get": "flags.dreamCup"
+                    },
+                    "石階上有一只裂了口的杯子。你不由自主地想把它扶正。\n",
+                    ""
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "教堂忽然安靜了。\n你望向沒有面容的神像。它沒有動，卻有一種被注視的感覺從後頸一直蔓延到指尖。\n「你原來會為這種事停下來。」\n你確信那聲音不是從石頭裡傳出的。那是夢境裡的女人。\n「我想知道，你本來可以做什麼，卻沒有做呢？」"
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "resolve.01",
+        "text": "「我在等妳告訴我，我應該怎麼稱呼妳。」",
+        "to": "return",
+        "h": {
+          "fai": 2,
+          "des": 1
+        },
+        "trait": "faith",
+        "rel": {
+          "lily": 2
+        },
+        "flags": {
+          "chapel": true
+        }
+      },
+      {
+        "choiceId": "resolve.02",
+        "text": "「總有一天，我會想知道妳是不是妳。」",
+        "to": "return",
+        "h": {
+          "fai": -5,
+          "des": -1
+        },
+        "trait": "doubt",
+        "rel": {
+          "lily": 1
+        },
+        "flags": {
+          "chapel": true
+        }
+      },
+      {
+        "choiceId": "resolve.03",
+        "text": "「妳現在也有想問我的問題了。這很公平。」",
+        "to": "return",
+        "h": {
+          "pol": 4,
+          "rel": 2
+        },
+        "trait": "power",
+        "rel": {
+          "lily": 3
+        },
+        "flags": {
+          "chapel": true
+        }
+      },
+      {
+        "choiceId": "resolve.04",
+        "text": "「我不是每一件事都會答應妳。」",
+        "to": "return",
+        "h": {
+          "eth": 5,
+          "rel": 1
+        },
+        "trait": "boundary",
+        "rel": {
+          "lily": 2
+        },
+        "flags": {
+          "chapel": true
+        }
+      }
+    ],
+    "editor": {
+      "text": "教堂忽然安靜了。\n你望向沒有面容的神像。它沒有動，卻有一種被注視的感覺從後頸一直蔓延到指尖。\n「你原來會為這種事停下來。」\n你確信那聲音不是從石頭裡傳出的。那是夢境裡的女人。\n「我想知道，你本來可以做什麼，卻沒有做呢？」",
+      "options": [
+        "resolve.01",
+        "resolve.02",
+        "resolve.03",
+        "resolve.04"
+      ]
+    }
+  },
+  {
+    "id": "return",
+    "kind": "main",
+    "title": "王都・如何講述真相",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "speaker": "公會書記",
+    "text": "書記在報告紙上沾了一滴墨。「所以，是魔物，還是什麼異常現象？」\n這本來只是一次無人關心的低階委託。你突然明白，選擇如何描述今天的事情，便決定了第一個版本的歷史。\n「會有人查閱這份報告。照實說就行，但先想想，你想讓誰看見它。」",
+    "choices": [
+      {
+        "choiceId": "return.01",
+        "text": "公開調查結果與自己的姓名。",
+        "to": "after",
+        "h": {
+          "rep": 14,
+          "pol": 3
+        },
+        "flags": {
+          "published": true
+        },
+        "gold": 12,
+        "trait": "power"
+      },
+      {
+        "choiceId": "return.02",
+        "text": "隱去守鐘人，將文件密封。",
+        "to": "after",
+        "h": {
+          "rep": 2,
+          "eth": 4
+        },
+        "flags": {
+          "sealed": true
+        },
+        "gold": 12,
+        "trait": "boundary"
+      },
+      {
+        "choiceId": "return.03",
+        "text": "只承認魔物事件已經結束。其他都是私事。",
+        "to": "after",
+        "h": {
+          "rep": 4,
+          "rel": -2
+        },
+        "flags": {
+          "concealed": true
+        },
+        "gold": 12,
+        "trait": "detached"
+      },
+      {
+        "choiceId": "return.04",
+        "text": "以公會的名義公開功績，不提自己的名字。",
+        "to": "after",
+        "h": {
+          "rep": 1,
+          "pol": 5
+        },
+        "flags": {
+          "anonymous": true
+        },
+        "gold": 12,
+        "trait": "power"
+      },
+      {
+        "choiceId": "return.color5",
+        "stage": "color",
+        "when": {
+          "$context": "witness"
+        },
+        "text": "請街坊作保，讓證人自己決定公開哪些事。",
+        "to": "witness",
+        "flags": {},
+        "hint": "選擇一位擔保人 · 12 G"
+      },
+      {
+        "choiceId": "return.color6",
+        "stage": "color",
+        "when": {
+          "$context": "licensed.guild"
+        },
+        "text": "用稽核員印信封存證詞，另領津貼。",
+        "to": "after",
+        "flags": {
+          "sealed": true,
+          "audited": true
+        },
+        "gold": 18,
+        "h": {
+          "eth": 4,
+          "rep": 2
+        },
+        "hint": "共 18 G"
+      },
+      {
+        "choiceId": "return.party7",
+        "stage": "party",
+        "when": {
+          "$get": "life.work.handoff"
+        },
+        "text": "拿琴底的副本對照筆錄，讓公會保管原件。",
+        "to": "after",
+        "gold": 12,
+        "flags": {
+          "sealed": true,
+          "matched": true
+        },
+        "h": {
+          "eth": 3
+        },
+        "discover": "兩份相同的鐘譜"
+      },
+      {
+        "choiceId": "return.goods8",
+        "stage": "goods",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$get": "flags.inkCopy"
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.deposited"
+                }
+              ]
+            }
+          ]
+        },
+        "text": "交存副本，請書記在有人尋親時呈請覆核。",
+        "to": "after",
+        "flags": {
+          "sealed": true,
+          "deposited": true
+        },
+        "gold": 16,
+        "h": {
+          "eth": 3
+        },
+        "hint": "報酬 12 G，另加抄錄費 4 G"
+      }
+    ],
+    "editor": {
+      "options": [
+        "return.01",
+        "return.02",
+        "return.03",
+        "return.04",
+        {
+          "choiceId": "return.variant5",
+          "text": "隱去血手印，將文件密封。"
+        },
+        "return.color5",
+        "return.color6",
+        "return.goods8",
+        "return.party7"
+      ]
+    }
+  },
+  {
+    "id": "after",
+    "kind": "main",
+    "title": "王都・夜裡的座位",
+    "art": "inn",
+    "cast": [
+      "hero",
+      {
+        "$spread": {
+          "$if": [
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "relation.elin"
+                },
+                2
+              ]
+            },
+            [
+              "elin"
+            ],
+            {
+              "$if": [
+                {
+                  "$op": [
+                    ">=",
+                    {
+                      "$get": "relation.vera"
+                    },
+                    2
+                  ]
+                },
+                [
+                  "vera"
+                ],
+                {
+                  "$if": [
+                    {
+                      "$op": [
+                        ">=",
+                        {
+                          "$get": "relation.philo"
+                        },
+                        1
+                      ]
+                    },
+                    [
+                      "philo"
+                    ],
+                    [
+                      "lucien"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "speaker": {
+      "$if": [
+        {
+          "$op": [
+            ">=",
+            {
+              "$get": "relation.elin"
+            },
+            2
+          ]
+        },
+        "艾莉諾",
+        {
+          "$if": [
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "relation.vera"
+                },
+                2
+              ]
+            },
+            "薇拉",
+            {
+              "$if": [
+                {
+                  "$op": [
+                    ">=",
+                    {
+                      "$get": "relation.philo"
+                    },
+                    1
+                  ]
+                },
+                "菲洛",
+                "路西恩"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            ">=",
+            {
+              "$get": "relation.elin"
+            },
+            2
+          ]
+        },
+        "「你今天說話的方式……」艾莉諾頓了一下。\n她把你的杯子填滿。「也沒什麼。只是你出發前，還比較像一個在問路的人。」\n「現在，你像一個已經找到方向的人。或者，你已經不在乎自己走到哪裡了。」",
+        {
+          "$if": [
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "relation.vera"
+                },
+                2
+              ]
+            },
+            "薇拉把一杯酒推給你。\n「終於回來了。還欠我一杯，你卻好像先欠了某個女人一輩子。」\n她笑了笑，用指節敲敲你的杯沿。「記得是誰先請你的。」",
+            {
+              "$if": [
+                {
+                  "$op": [
+                    ">=",
+                    {
+                      "$get": "relation.philo"
+                    },
+                    1
+                  ]
+                },
+                "「你帶回來的不是答案，是一條足以讓答案繼續增殖的矛盾。」\n菲洛望著你，笑容越來越淡。「以前你總問夢中人是誰。現在你開始問，她如何看待你。這個差別值得記錄。」",
+                "「你看起來沒變。但我總覺得，有一個地方先你一步抵達了遠方。」\n路西恩沒有祝福你，只是替你點亮第二根蠟燭。「假如她也開始尋找你，你會讓她找到嗎？」"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "voice": {
+      "$context": "voice.end"
+    },
+    "choices": [
+      {
+        "choiceId": "after.01",
+        "text": "夜深了，回房間休息。",
+        "to": "lastDream"
+      }
+    ],
+    "editor": {
+      "speaker": "路西恩",
+      "text": "「你看起來沒變。但我總覺得，有一個地方先你一步抵達了遠方。」\n路西恩沒有祝福你，只是替你點亮第二根蠟燭。「假如她也開始尋找你，你會讓她找到嗎？」",
+      "voice": "「總得親眼看一看。來都來了。」",
+      "cast": [
+        "hero",
+        "lucien"
+      ],
+      "options": [
+        "after.01"
+      ]
+    }
+  },
+  {
+    "id": "lastDream",
+    "kind": "main",
+    "title": "第一章終幕・第三次的空座",
+    "art": "dream",
+    "cast": [
+      "lily"
+    ],
+    "speaker": "無名女子",
+    "text": {
+      "$if": [
+        {
+          "$get": "flags.keptBell"
+        },
+        "你沒有敲鐘，鐘卻在桌上響了。\n夢裡的女人坐在原來的階梯上。她身旁多了一個空位。\n「你把它帶回來了。」她說，「可我並沒有請你帶任何東西。」\n她看著空位：「那麼，你希望我用什麼交換？」",
+        {
+          "$if": [
+            {
+              "$get": "flags.pactAnswer350"
+            },
+            "她沒有催你。海水漫過第一級石階。",
+            {
+              "$if": [
+                {
+                  "$get": "flags.pact"
+                },
+                "女人沒有站在海上。她站在一座漆黑的城市上方，向你展示無數沒有臉的人。\n「你替他取了名字嗎？」\n她微笑。「那麼，也替我決定一個吧。不過，別替我決定我應該是誰。」",
+                "夢中的海退去了。\n原來海底是一條長得看不見盡頭的道路。女人站在道路盡頭，她的臉依舊不可回憶。\n「有人說你今天來找我。」\n她像是第一次對你感到好奇：「下次，是不是該輪到我找你？」"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "lastDream.01",
+        "text": "伸出手，但不再向前一步。",
+        "to": "end",
+        "consent350": "stop",
+        "ending": "空座之邀",
+        "h": {
+          "rel": 3,
+          "eth": 2
+        },
+        "trait": "boundary"
+      },
+      {
+        "choiceId": "lastDream.02",
+        "text": "「只要妳還在，我會找到妳。」",
+        "to": "end",
+        "ending": "未完成的朝聖",
+        "h": {
+          "fai": 2,
+          "des": 2
+        },
+        "trait": "faith"
+      },
+      {
+        "choiceId": "lastDream.03",
+        "text": "睜開眼睛，記下夢境中所有的矛盾。",
+        "to": "end",
+        "ending": "醒來的人",
+        "h": {
+          "fai": -5,
+          "des": -2
+        },
+        "trait": "doubt"
+      },
+      {
+        "choiceId": "lastDream.04",
+        "text": "「不。這次換妳來。」",
+        "to": "end",
+        "consent350": "equal",
+        "ending": "反轉的注視",
+        "cond": {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "hidden.pol"
+                },
+                24
+              ]
+            },
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "relation.lily"
+                },
+                3
+              ]
+            }
+          ]
+        },
+        "h": {
+          "pol": 3,
+          "des": 1
+        },
+        "trait": "power"
+      },
+      {
+        "choiceId": "lastDream.color5",
+        "stage": "color",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$op": [
+                    "||",
+                    {
+                      "$op": [
+                        "||",
+                        {
+                          "$op": [
+                            "!",
+                            {
+                              "$get": "flags.pact"
+                            }
+                          ]
+                        },
+                        {
+                          "$get": "flags.keptBell"
+                        }
+                      ]
+                    },
+                    {
+                      "$get": "flags.pactAnswer350"
+                    }
+                  ]
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$get": "flags.soldRain"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "<",
+                {
+                  "$get": "web.bonds.lily.guard"
+                },
+                2
+              ]
+            }
+          ]
+        },
+        "text": "把那個下雨的下午說給她聽。",
+        "to": "end",
+        "flags": {
+          "sharedRain": true
+        },
+        "ending": "空座之邀",
+        "rel": {
+          "lily": 1
+        },
+        "trait": "connection"
+      }
+    ],
+    "editor": {
+      "text": "夢中的海退去了。\n原來海底是一條長得看不見盡頭的道路。女人站在道路盡頭，她的臉依舊不可回憶。\n「有人說你今天來找我。」\n她像是第一次對你感到好奇：「下次，是不是該輪到我找你？」\n她問起你母親撐傘的樣子。你記得那天下午，母親把傘全斜向了你。",
+      "options": [
+        "lastDream.01",
+        "lastDream.02",
+        "lastDream.03",
+        "lastDream.color5",
+        "lastDream.04"
+      ]
+    }
+  },
+  {
+    "id": "pause",
+    "kind": "city",
+    "title": "王都・檐下",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$op": [
+            "+",
+            {
+              "$op": [
+                "+",
+                {
+                  "$context": "headlines"
+                },
+                "\n一旦歇下來，再起身就是"
+              ]
+            },
+            {
+              "$index": [
+                {
+                  "$context": "hours"
+                },
+                {
+                  "$op": [
+                    "+",
+                    {
+                      "$get": "actions"
+                    },
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "了。"
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "pause.01",
+        "text": "讓這段時間過去。",
+        "to": "hub",
+        "time": 1,
+        "rest": true
+      },
+      {
+        "choiceId": "pause.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "text": "西郊的鐘樓已塌了十年。公會限你第三日入夜前動身。\n一旦歇下來，再起身就是第一日・暮色了。",
+      "options": [
+        "pause.01",
+        "pause.02"
+      ]
+    }
+  },
+  {
+    "id": "writ",
+    "kind": "city",
+    "title": "王都・紅筆批示",
+    "text": "有兩份命令。謄清的那份寫著「討伐」。底稿上，王室法官寫的是「查明鐘聲來源，保全證人」。\n書記看著窗外。「我每天下午都會忘記鎖這個抽屜。」",
+    "choices": [
+      {
+        "choiceId": "writ.01",
+        "text": "抄下原文，請書記見證。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "writ": true
+        },
+        "discover": "附有簽押的底稿",
+        "h": {
+          "pol": 3
+        },
+        "trait": "power"
+      },
+      {
+        "choiceId": "writ.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "writ.01",
+        "writ.02"
+      ]
+    }
+  },
+  {
+    "id": "copyJob",
+    "kind": "city",
+    "title": "王都・失物簿",
+    "text": "有七個人來找同一口鐘。最後一個人的筆跡小得要命。\n「他說他沒丟鐘。他丟了一個聽他敲鐘的人。」",
+    "choices": [
+      {
+        "choiceId": "copyJob.01",
+        "text": "照原文謄寫，領取 5 G 和烏賊墨。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "worked": true
+        },
+        "gold": 5,
+        "discover": "第七名失主",
+        "h": {
+          "eth": 2
+        }
+      },
+      {
+        "choiceId": "copyJob.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "copyJob.01",
+        "copyJob.02"
+      ]
+    }
+  },
+  {
+    "id": "orders",
+    "kind": "city",
+    "title": "王都・出兵以前",
+    "text": {
+      "$op": [
+        "+",
+        "艾莉諾把一柄窄刃劍平放在膝上，逐寸擦亮。\n「妳在等誰下令？」\n「我在等你給我一個可以不下令的理由。」",
+        {
+          "$if": [
+            {
+              "$context": "trusted"
+            },
+            "\n你已經有足以讓她聽下去的東西。",
+            "\n空口說服她得靠些運氣。有討伐令底稿或豁免令拓印就好了。"
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "orders.01",
+        "text": "「命令要妳保全證人。」出示底稿。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "truce": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "discover": "橋頭的約定",
+        "trait": "connection",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$context": "trusted"
+            },
+            {
+              "$get": "flags.writ"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "orders.02",
+        "text": "出示私禱原件，請她等你調查。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "truce": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "discover": "橋頭的約定",
+        "trait": "connection",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$context": "trusted"
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$get": "flags.writ"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$context": "hasPrayer335"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "orders.03",
+        "text": "出示豁免令拓印，請她等你調查。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "truce": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "discover": "橋頭的約定",
+        "trait": "connection",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$context": "trusted"
+                    },
+                    {
+                      "$op": [
+                        "!",
+                        {
+                          "$get": "flags.writ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$context": "hasPrayer335"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$get": "flags.copy"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "orders.04",
+        "text": "「妳說過，得把自己的命也算進去。」",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "truce": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "discover": "橋頭的約定",
+        "trait": "connection",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$context": "trusted"
+                    },
+                    {
+                      "$op": [
+                        "!",
+                        {
+                          "$get": "flags.writ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$context": "hasPrayer335"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.copy"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "orders.05",
+        "text": "「就給我一個晚上。我自己進去。」",
+        "to": "accepted",
+        "roll": {
+          "stat": "cha",
+          "skill": "說服",
+          "dc": 12,
+          "success": "accepted",
+          "fail": "refused"
+        },
+        "when": {
+          "$op": [
+            "!",
+            {
+              "$context": "trusted"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "orders.06",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "text": "艾莉諾把一柄窄刃劍平放在膝上，逐寸擦亮。\n「妳在等誰下令？」\n「我在等你給我一個可以不下令的理由。」\n空口說服她得靠些運氣。有討伐令底稿或豁免令拓印就好了。",
+      "options": [
+        "orders.05",
+        "orders.06",
+        "orders.01",
+        "orders.02",
+        "orders.03",
+        "orders.04"
+      ]
+    }
+  },
+  {
+    "id": "accepted",
+    "kind": "city",
+    "title": "王都・橋頭的約定",
+    "text": "「我會把人留在橋上。」她終於抬起頭。「這句話，你最好也記得。」",
+    "choices": [
+      {
+        "choiceId": "accepted.01",
+        "text": "與她立約。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "truce": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "discover": "橋頭的約定"
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "accepted.01"
+      ]
+    }
+  },
+  {
+    "id": "refused",
+    "kind": "city",
+    "title": "王都・擦亮的劍",
+    "text": "「換成你，會拿一隊人的性命賭這句話嗎？」她把布摺好。「找點證據來。或者，走得比我們快些。」",
+    "choices": [
+      {
+        "choiceId": "refused.01",
+        "text": "記下出兵的時辰。",
+        "to": "hub",
+        "time": 1,
+        "h": {
+          "pol": 1
+        }
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "refused.01"
+      ]
+    }
+  },
+  {
+    "id": "spar",
+    "kind": "city",
+    "title": "王都・稻草人",
+    "text": "木樁上有幾千道劍痕。你忽然很想試試，能不能把劍刺進別人留下的那一道。",
+    "choices": [
+      {
+        "choiceId": "spar.01",
+        "text": "反覆刺向同一處。力量 +1，習得劍術。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "spar": true
+        },
+        "attr": {
+          "str": 1
+        },
+        "skill": "劍術"
+      },
+      {
+        "choiceId": "spar.02",
+        "text": "繞開吊起的沙袋。敏捷 +1，習得潛行。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "spar": true
+        },
+        "attr": {
+          "dex": 1
+        },
+        "skill": "潛行"
+      },
+      {
+        "choiceId": "spar.03",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "spar.01",
+        "spar.02",
+        "spar.03"
+      ]
+    }
+  },
+  {
+    "id": "folio",
+    "kind": "city",
+    "title": "王都・倒印",
+    "text": "書頁背面印著一行反字。菲洛舉起鏡子，念給你聽。\n「守鐘者，依王約免受刀兵。」她眨眨眼。「幸好沒人記得廢掉三百年前的法律。」",
+    "choices": [
+      {
+        "choiceId": "folio.01",
+        "text": "把拓印藏進袖口。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "copy": true
+        },
+        "discover": "守鐘者的豁免令",
+        "h": {
+          "pol": 4
+        },
+        "trait": "power"
+      },
+      {
+        "choiceId": "folio.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero",
+      "philo"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "folio.01",
+        "folio.02"
+      ]
+    }
+  },
+  {
+    "id": "rubbing",
+    "kind": "city",
+    "title": "王都・門上之眼",
+    "text": "封蠟上是一隻閉起的眼。你隔著紙擦過它，煤灰裡浮出一枚小鐘。",
+    "choices": [
+      {
+        "choiceId": "rubbing.01",
+        "text": "帶走拓片。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "rubbing": true
+        },
+        "discover": "封蠟上的鐘與眼",
+        "attr": {
+          "wis": 1
+        }
+      },
+      {
+        "choiceId": "rubbing.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "rubbing.01",
+        "rubbing.02"
+      ]
+    }
+  },
+  {
+    "id": "kitchen",
+    "kind": "city",
+    "title": "王都・多出的一碗",
+    "text": "鍋裡還有一碗湯。廚娘遞給你一只有蓋的罐子。\n「西門外那座石橋。要是那孩子不肯出來，擱在橋洞底下就好。」",
+    "choices": [
+      {
+        "choiceId": "kitchen.01",
+        "text": "領一塊黑麥麵包，接下送湯的差事。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "soup": true
+        },
+        "h": {
+          "rel": 2
+        },
+        "trait": "connection",
+        "discover": "送往西門的湯罐"
+      },
+      {
+        "choiceId": "kitchen.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "kitchen.01",
+        "kitchen.02"
+      ]
+    }
+  },
+  {
+    "id": "deliver",
+    "kind": "city",
+    "title": "王都・石橋下",
+    "text": "一隻綠色的小手接走了罐子。片刻後，從橋洞裡遞回一柄木匙，柄上刻著一口鐘。\n「我哥哥也餓。你見了他，記得說湯是熱的。」",
+    "choices": [
+      {
+        "choiceId": "deliver.01",
+        "text": "收好木匙。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "delivered": true
+        },
+        "h": {
+          "eth": 3
+        },
+        "trait": "boundary",
+        "discover": "弟弟的木匙"
+      },
+      {
+        "choiceId": "deliver.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "deliver.01",
+        "deliver.02"
+      ]
+    }
+  },
+  {
+    "id": "courier",
+    "kind": "city",
+    "title": "王都・最後一車",
+    "text": "車夫拍了拍身旁的空位。「搬完這幾箱鹽，我就繞西牆回家。你要拿工錢，還是想知道我怎麼省下那筆過路費？」",
+    "choices": [
+      {
+        "choiceId": "courier.01",
+        "text": "搬鹽，領取 4 G 和一袋粗海鹽。",
+        "to": "hub",
+        "time": 1,
+        "gold": 4,
+        "flags": {
+          "courier": true
+        }
+      },
+      {
+        "choiceId": "courier.02",
+        "text": "跟車認路，收下一袋粗海鹽。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "courier": true,
+          "shortcut": true
+        },
+        "discover": "鹽車的小路"
+      },
+      {
+        "choiceId": "courier.03",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "courier.01",
+        "courier.02",
+        "courier.03"
+      ]
+    }
+  },
+  {
+    "id": "scout",
+    "kind": "city",
+    "title": "王都・水下的石階",
+    "text": "你脫掉靴子涉水而行。出口正對著禮拜堂後窗。有人在窗下墊了一塊矮石頭，方便個子不高的傢伙翻進去。",
+    "choices": [
+      {
+        "choiceId": "scout.01",
+        "text": "把這條路畫在袖口。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "scout": true,
+          "shortcut": true
+        },
+        "skill": "生存",
+        "discover": "西牆的排水渠"
+      },
+      {
+        "choiceId": "scout.02",
+        "text": "暫不決定，回到地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "scout.01",
+        "scout.02"
+      ]
+    }
+  },
+  {
+    "id": "depart",
+    "kind": "city",
+    "title": "王都・城門最後一盞燈",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$op": [
+            "+",
+            {
+              "$op": [
+                "+",
+                {
+                  "$index": [
+                    {
+                      "$context": "situations"
+                    },
+                    {
+                      "$context": "patrol"
+                    }
+                  ]
+                },
+                "\n"
+              ]
+            },
+            {
+              "$if": [
+                {
+                  "$op": [
+                    "<",
+                    {
+                      "$get": "actions"
+                    },
+                    6
+                  ]
+                },
+                {
+                  "$op": [
+                    "+",
+                    {
+                      "$op": [
+                        "+",
+                        "還有 ",
+                        {
+                          "$op": [
+                            "-",
+                            6,
+                            {
+                              "$get": "actions"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    " 個時段。一旦出城，便不再回城籌備。"
+                  ]
+                },
+                "夜哨已響。門衛為你留了一道縫。"
+              ]
+            }
+          ]
+        },
+        {
+          "$if": [
+            {
+              "$op": [
+                "&&",
+                {
+                  "$get": "flags.soup"
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$get": "flags.delivered"
+                    }
+                  ]
+                }
+              ]
+            },
+            "\n手裡的湯罐還沒送到橋下。",
+            ""
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "depart.01",
+        "text": "穿過城門，前往禮拜堂。",
+        "to": {
+          "$if": [
+            {
+              "$op": [
+                "||",
+                {
+                  "$get": "flags.truce"
+                },
+                {
+                  "$op": [
+                    "===",
+                    {
+                      "$context": "patrol"
+                    },
+                    "early"
+                  ]
+                }
+              ]
+            },
+            "road",
+            {
+              "$if": [
+                {
+                  "$op": [
+                    "===",
+                    {
+                      "$context": "patrol"
+                    },
+                    "siege"
+                  ]
+                },
+                "cordon",
+                "silence"
+              ]
+            }
+          ]
+        },
+        "flags": {
+          "departure": {
+            "$context": "patrol"
+          }
+        }
+      },
+      {
+        "choiceId": "depart.02",
+        "text": "留在城內，查看地圖。",
+        "to": "hub",
+        "free": true
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "text": "騎士尚未動身。你能先抵達禮拜堂。\n還有 6 個時段。一旦出城，便不再回城籌備。\n你將獨自出城。\n出城後無法買賣。背包裡沒有補給。",
+      "options": [
+        "depart.01",
+        "depart.02"
+      ]
+    }
+  },
+  {
+    "id": "cordon",
+    "kind": "city",
+    "title": "王都・劍尖前的一步",
+    "text": "艾莉諾舉起手，弓弦繃緊。拱門裡傳來一聲極輕的咳嗽。\n「你聽見了？」她問。「我要知道裡頭還有沒有別人。」",
+    "choices": [
+      {
+        "choiceId": "cordon.01",
+        "text": "沿小路繞過弓手，從後窗進入。",
+        "to": "side",
+        "flags": {
+          "slipped": true
+        },
+        "when": {
+          "$get": "flags.shortcut"
+        }
+      },
+      {
+        "choiceId": "cordon.02",
+        "text": "拿出證物，要求騎士退到橋頭。",
+        "to": "road",
+        "flags": {
+          "stoodDown": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "||",
+                {
+                  "$context": "trusted"
+                },
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            },
+            {
+              "$op": [
+                "||",
+                {
+                  "$op": [
+                    "||",
+                    {
+                      "$op": [
+                        "||",
+                        {
+                          "$get": "flags.writ"
+                        },
+                        {
+                          "$context": "hasPrayer335"
+                        }
+                      ]
+                    },
+                    {
+                      "$get": "flags.copy"
+                    }
+                  ]
+                },
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "cordon.03",
+        "text": "請艾莉諾信你一次，讓騎士退到橋頭。",
+        "to": "road",
+        "flags": {
+          "stoodDown": true
+        },
+        "rel": {
+          "elin": 1
+        },
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "||",
+                {
+                  "$context": "trusted"
+                },
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$op": [
+                    "||",
+                    {
+                      "$op": [
+                        "||",
+                        {
+                          "$op": [
+                            "||",
+                            {
+                              "$get": "flags.writ"
+                            },
+                            {
+                              "$context": "hasPrayer335"
+                            }
+                          ]
+                        },
+                        {
+                          "$get": "flags.copy"
+                        }
+                      ]
+                    },
+                    {
+                      "$get": "flags.delivered"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "cordon.04",
+        "text": "「放下弓。讓我跟他談。」",
+        "to": "road",
+        "roll": {
+          "stat": "cha",
+          "skill": "說服",
+          "dc": 12,
+          "success": "road",
+          "fail": "breach"
+        }
+      },
+      {
+        "choiceId": "cordon.05",
+        "text": "隨騎士破門。",
+        "to": "breach",
+        "h": {
+          "eth": -2
+        }
+      },
+      {
+        "choiceId": "cordon.color6",
+        "stage": "color",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$context": "licensed.crown"
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.visits.elin"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "text": {
+          "$if": [
+            {
+              "$context": "licensed.crown"
+            },
+            "出示隨軍印信，叫弓手撤離。",
+            "叫出艾莉諾的名字，提醒她傷亡表上的簽名。"
+          ]
+        },
+        "to": "road",
+        "flags": {
+          "stoodDown": true
+        },
+        "rel": {
+          "elin": 1
+        }
+      },
+      {
+        "choiceId": "cordon.siege7",
+        "stage": "siege",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.siege337"
+                }
+              ]
+            },
+            {
+              "$context": "siegeTrial"
+            }
+          ]
+        },
+        "text": "【亮刃】突破先鋒和弓手封鎖。",
+        "hint": "軍方密令副本與護具",
+        "to": "battle",
+        "trial": "siege337"
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "cordon.04",
+        "cordon.05",
+        "cordon.03",
+        "cordon.02",
+        "cordon.01"
+      ]
+    }
+  },
+  {
+    "id": "breach",
+    "kind": "city",
+    "title": "王都・破門",
+    "text": "門閂飛出去，擦破了守鐘人的耳朵。他舉起短杖，直衝最先跨過門檻的你。身後的騎士一時不敢放箭。",
+    "choices": [
+      {
+        "choiceId": "breach.01",
+        "text": "架住短杖，設法讓他停手。",
+        "to": "battle",
+        "flags": {
+          "breach": true
+        }
+      },
+      {
+        "choiceId": "breach.02",
+        "text": "大喊「你弟弟說，湯是熱的！」",
+        "to": "bargain",
+        "flags": {
+          "family": true
+        },
+        "when": {
+          "$get": "flags.delivered"
+        }
+      },
+      {
+        "choiceId": "breach.color3",
+        "stage": "color",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$context": "licensed.church"
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.visits.lucien"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "text": "打出救護手勢，請兩邊先止血。",
+        "to": "bargain",
+        "flags": {
+          "medic": true
+        }
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "breach.01",
+        "breach.02"
+      ]
+    }
+  },
+  {
+    "id": "silence",
+    "kind": "city",
+    "title": "王都・鐘聲以後",
+    "text": {
+      "$op": [
+        "+",
+        "門閂斷成兩截。牆上有一道很低的血手印，從祭壇往後窗去。騎士搜遍了每個角落，只帶走一柄短杖。\n",
+        {
+          "$op": [
+            "||",
+            {
+              "$if": [
+                {
+                  "$get": "flags.delivered"
+                },
+                "橋下那個孩子的碗洗乾淨了，碗底壓著一根黑羽毛。",
+                ""
+              ]
+            },
+            "台階上留著半截銅鏈。誰也沒找到守鐘人。"
+          ]
+        }
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "silence.01",
+        "text": "在橋下敲響木匙，等他探頭。",
+        "to": "refuge",
+        "flags": {
+          "rescued": true
+        },
+        "discover": "橋下的倖存者",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "||",
+                {
+                  "$get": "flags.shortcut"
+                },
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            },
+            {
+              "$get": "flags.delivered"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "silence.02",
+        "text": "循後窗的血跡，找到橋下的守鐘人。",
+        "to": "refuge",
+        "flags": {
+          "rescued": true
+        },
+        "discover": "橋下的倖存者",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "||",
+                {
+                  "$get": "flags.shortcut"
+                },
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.delivered"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "silence.03",
+        "text": "沿著銅鏈尋找最後的鐘聲。",
+        "to": "echo",
+        "flags": {
+          "missing": true
+        },
+        "discover": "空殿的回音"
+      },
+      {
+        "choiceId": "silence.color4",
+        "stage": "color",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$context": "licensed.north"
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.cases.gob"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "text": {
+          "$if": [
+            {
+              "$context": "licensed.north"
+            },
+            "請北境接應人帶路。",
+            "照石墩背面的路圖尋人。"
+          ]
+        },
+        "to": "refuge",
+        "flags": {
+          "rescued": true
+        },
+        "discover": "橋下的倖存者"
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "text": "門閂斷成兩截。牆上有一道很低的血手印，從祭壇往後窗去。騎士搜遍了每個角落，只帶走一柄短杖。\n台階上留著半截銅鏈。誰也沒找到守鐘人。",
+      "options": [
+        "silence.03",
+        "silence.01",
+        "silence.02"
+      ]
+    }
+  },
+  {
+    "id": "refuge",
+    "kind": "city",
+    "title": "王都・石橋下的兩兄弟",
+    "text": "斗篷下露出兩對眼睛。大的那個正把最後一口乾麵包塞給小的。\n「你要那口鐘嗎？」他把受傷的手縮回去。「我們回那座教堂說。別在這裡嚇他。」",
+    "choices": [
+      {
+        "choiceId": "refuge.01",
+        "text": "扶他回到空無一人的禮拜堂。",
+        "to": "bargain",
+        "h": {
+          "rel": 4
+        },
+        "trait": "connection"
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "refuge.01"
+      ]
+    }
+  },
+  {
+    "id": "echo",
+    "kind": "city",
+    "title": "王都・石頭記得",
+    "text": "你把耳朵貼在冰涼的石階上。底下傳來敲擊聲，三長，兩短。\n聽到第三遍，你才發現是自己的心跳。",
+    "choices": [
+      {
+        "choiceId": "echo.01",
+        "text": "把斷鏈埋回去，替他掩去腳印。",
+        "to": "resolve",
+        "h": {
+          "eth": 4
+        },
+        "trait": "boundary",
+        "flags": {
+          "erased": true
+        }
+      },
+      {
+        "choiceId": "echo.02",
+        "text": "把聲音記下來，交給公會。",
+        "to": "resolve",
+        "h": {
+          "pol": 4
+        },
+        "trait": "power",
+        "flags": {
+          "echo": true
+        }
+      }
+    ],
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事",
+    "editor": {
+      "options": [
+        "echo.01",
+        "echo.02"
+      ]
+    }
+  },
+  {
+    "id": "portraitSketch",
+    "kind": "extra",
+    "title": "西郊・炭筆下的手",
+    "speaker": "守鐘人",
+    "text": "他低頭看你從畫商攤前帶走的炭筆速寫，指著那幾道細線。\n「不對。她昨天還沒有手。」\n你盯著自己勾出的五根手指。你確定那時看見了嗎？",
+    "voice": "",
+    "art": "dream",
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "portraitSketch.01",
+        "text": "摺起速寫，問他昨天看見了什麼。",
+        "to": "bargain",
+        "flags": {
+          "portraitChanged": true
+        },
+        "discover": "會生長的畫"
+      }
+    ],
+    "editor": {
+      "options": [
+        "portraitSketch.01"
+      ]
+    }
+  },
+  {
+    "id": "pennyDesk",
+    "kind": "extra",
+    "title": "兩枚銅子的委託・櫃檯下",
+    "speaker": "公會書記",
+    "text": {
+      "$op": [
+        "+",
+        "書記把報酬數給你，拿起下一張單子。「兩個銅子？就原諒他吧。」\n櫃檯下伸出一隻綠色的小手，一把抽走羽毛筆，在單子上畫了一口鐘。\n「借去買燈油的。我攢了好久，要買一把小鉗子。」\n「找人的窗口要門牌。」\n「收租的每次都找得到我們。」孩子把鐘畫得更大了一點。「他是我哥哥。」",
+        {
+          "$if": [
+            {
+              "$get": "flags.sealed"
+            },
+            "\n書記把封好的舊案收進抽屜，另取了一張新紙。",
+            ""
+          ]
+        }
+      ]
+    },
+    "voice": "",
+    "art": "guild",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "choices": [
+      {
+        "choiceId": "pennyDesk.01",
+        "text": "蹲下來，聽他說完。",
+        "to": "pennyTell",
+        "flags": {
+          "pennyCase": true
+        }
+      },
+      {
+        "choiceId": "pennyDesk.02",
+        "text": "把筆留給孩子，離開櫃檯。",
+        "to": "after",
+        "flags": {
+          "pennySkipped": true
+        }
+      }
+    ],
+    "editor": {
+      "text": "書記把報酬數給你，拿起下一張單子。「兩個銅子？就原諒他吧。」\n櫃檯下伸出一隻綠色的小手，一把抽走羽毛筆，在單子上畫了一口鐘。\n「借去買燈油的。我攢了好久，要買一把小鉗子。」\n「找人的窗口要門牌。」\n「收租的每次都找得到我們。」孩子把鐘畫得更大了一點。「他是我哥哥。」",
+      "options": [
+        "pennyDesk.01",
+        "pennyDesk.02"
+      ]
+    }
+  },
+  {
+    "id": "pennyTell",
+    "kind": "extra",
+    "title": "兩枚銅子的委託・你見過他嗎",
+    "speaker": "守鐘人的弟弟",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$op": [
+            "+",
+            {
+              "$op": [
+                "+",
+                {
+                  "$op": [
+                    "+",
+                    {
+                      "$if": [
+                        {
+                          "$get": "flags.delivered"
+                        },
+                        {
+                          "$op": [
+                            "+",
+                            {
+                              "$op": [
+                                "+",
+                                {
+                                  "$op": [
+                                    "+",
+                                    "「上回的湯，」他認出了你，「你替我帶話了嗎？」",
+                                    "\n"
+                                  ]
+                                },
+                                {
+                                  "$if": [
+                                    {
+                                      "$get": "flags.family"
+                                    },
+                                    "「帶了。他聽見了。」",
+                                    "你搖搖頭。「那你等等，這回我自己說。」"
+                                  ]
+                                }
+                              ]
+                            },
+                            "\n"
+                          ]
+                        },
+                        ""
+                      ]
+                    },
+                    "「你見過我哥哥嗎？」"
+                  ]
+                },
+                "\n"
+              ]
+            },
+            {
+              "$if": [
+                {
+                  "$get": "flags.rescued"
+                },
+                "你提起橋下那兩雙眼睛。孩子捂住臉。「他叫我數到五十。我數到二十就睜開眼，他還在穿鞋。」\n「後來呢？」\n「我又閉上了呀。」",
+                {
+                  "$if": [
+                    {
+                      "$get": "flags.killedKeeper"
+                    },
+                    "你告訴他，哥哥不會再回來了。孩子把委託單壓平，手一直按著哥哥的名字。",
+                    {
+                      "$if": [
+                        {
+                          "$get": "flags.sawAltar"
+                        },
+                        "「他正拿塊布擦石座。」\n「什麼顏色？」\n「邊上繡了朵黃花。」\n他捏緊筆，添了一小格。「還有我一條枕巾。」",
+                        {
+                          "$if": [
+                            {
+                              "$get": "flags.sawBreach"
+                            },
+                            "你說破門時，門板上的木閂擦過了哥哥的耳朵。孩子往前挪了半步，把自己的耳朵湊過來。「比給我看。哪裡？」",
+                            {
+                              "$if": [
+                                {
+                                  "$op": [
+                                    "||",
+                                    {
+                                      "$get": "flags.sawPrint"
+                                    },
+                                    {
+                                      "$get": "flags.missing"
+                                    }
+                                  ]
+                                },
+                                "你只說牆上有個小小的血手印。他踮起腳來，比著你說的高度。\n「我怕你認錯人。」\n「我只是想知道，還要長多少。」",
+                                "你想了想，告訴他：「這一段我沒看清。」"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "$if": [
+            {
+              "$get": "flags.keptBell"
+            },
+            "\n他最後才指了指你腰間的鐘。「那一件，哪天還？」",
+            ""
+          ]
+        }
+      ]
+    },
+    "voice": "",
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "pennyTell.01",
+        "text": "接過那張畫了鐘的委託單。",
+        "to": "pennyWrite",
+        "flags": {},
+        "when": {
+          "$op": [
+            "!",
+            {
+              "$get": "flags.keptBell"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "pennyTell.02",
+        "text": "「等我今晚做完這場夢，明早還你。」",
+        "to": "pennyWrite",
+        "flags": {
+          "pennyDue": true
+        },
+        "when": {
+          "$get": "flags.keptBell"
+        }
+      },
+      {
+        "choiceId": "pennyTell.03",
+        "text": "「鐘我不還。」",
+        "to": "pennyWrite",
+        "flags": {
+          "pennyRefused": true
+        },
+        "when": {
+          "$get": "flags.keptBell"
+        }
+      }
+    ],
+    "editor": {
+      "text": "「你見過我哥哥嗎？」",
+      "options": [
+        "pennyTell.01",
+        "pennyTell.02",
+        "pennyTell.03"
+      ]
+    }
+  },
+  {
+    "id": "pennyWrite",
+    "kind": "extra",
+    "title": "兩枚銅子的委託・空白的一行",
+    "speaker": "守鐘人的弟弟",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$op": [
+            "+",
+            {
+              "$if": [
+                {
+                  "$get": "flags.pennyRefused"
+                },
+                "他去對面窗口另填了一張追討銅鐘的單子。回來時，手裡還捏著第一張。\n",
+                ""
+              ]
+            },
+            "他把委託單轉向你。紙上畫的鐘下面，還剩下一行空白。\n「字可以寫小一點。要給他留個地方簽名。」"
+          ]
+        },
+        {
+          "$if": [
+            {
+              "$get": "flags.sealed"
+            },
+            "\n書記指指空白的紙。「舊證詞仍然封存。這一件只寫他自己說的話。」",
+            ""
+          ]
+        }
+      ]
+    },
+    "voice": "",
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "pennyWrite.01",
+        "text": "正式立案，註明「只請本人簽回，不得押送」。",
+        "to": "after",
+        "flags": {
+          "pennyFile": true
+        }
+      },
+      {
+        "choiceId": "pennyWrite.02",
+        "text": "請施粥棚的廚房帶話。",
+        "to": "after",
+        "flags": {
+          "pennyKitchen": true
+        }
+      },
+      {
+        "choiceId": "pennyWrite.03",
+        "text": "用兩枚銅子替哥哥清帳。",
+        "to": "after",
+        "flags": {
+          "pennyPaid": true
+        }
+      },
+      {
+        "choiceId": "pennyWrite.04",
+        "text": "把筆放回去，讓他自己決定。",
+        "to": "after",
+        "flags": {
+          "pennyPen": true
+        }
+      }
+    ],
+    "editor": {
+      "text": "他把委託單轉向你。紙上畫的鐘下面，還剩下一行空白。\n「字可以寫小一點。要給他留個地方簽名。」",
+      "options": [
+        "pennyWrite.01",
+        "pennyWrite.02",
+        "pennyWrite.03",
+        "pennyWrite.04"
+      ]
+    }
+  },
+  {
+    "id": "pennyReply",
+    "kind": "extra",
+    "title": "兩枚銅子的委託・翌晨",
+    "speaker": "守鐘人的弟弟",
+    "text": {
+      "$op": [
+        "+",
+        "隔天清早，孩子正坐在公會的窗臺上。",
+        {
+          "$if": [
+            {
+              "$get": "flags.pennyFile"
+            },
+            {
+              "$if": [
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$op": [
+                        "&&",
+                        {
+                          "$op": [
+                            "&&",
+                            {
+                              "$get": "flags.pennyFile"
+                            },
+                            {
+                              "$op": [
+                                "!",
+                                {
+                                  "$get": "flags.killedKeeper"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$op": [
+                            "!",
+                            {
+                              "$get": "flags.missing"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$op": [
+                        "||",
+                        {
+                          "$op": [
+                            "||",
+                            {
+                              "$get": "flags.rescued"
+                            },
+                            {
+                              "$get": "flags.sawAltar"
+                            }
+                          ]
+                        },
+                        {
+                          "$get": "flags.sawBreach"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "\n送件人照約定沒押人回來，只帶回委託單。哥哥在「不得押送」下面歪歪斜斜簽了四個字。「尚欠一枚」。\n孩子把紙折進懷裡。「走吧，給你看他怎麼還。」",
+                "\n退件上只有「未遇本人」。孩子把紙翻過來，畫了條繞過水窪的路。\n「這條是明天的。」"
+              ]
+            },
+            {
+              "$if": [
+                {
+                  "$get": "flags.pennyKitchen"
+                },
+                {
+                  "$op": [
+                    "+",
+                    {
+                      "$if": [
+                        {
+                          "$get": "flags.delivered"
+                        },
+                        "\n你把刻著鐘的木匙穿過罐耳，請廚房認著這個記號送湯。",
+                        "\n你在湯罐上畫了把小鉗子，請廚房照這個記號帶話。"
+                      ]
+                    },
+                    "\n跟著空罐回來的有一枚銅子。孩子把它翻了又翻。「這是誰還的呢？」"
+                  ]
+                },
+                {
+                  "$if": [
+                    {
+                      "$get": "flags.pennyPaid"
+                    },
+                    "\n昨天替哥哥清了帳，今天他已買到鉗子。他在尋牛的告示旁貼了一張招工單。\n「徵一人扶梯子。要會吹口哨。只收哥哥。」",
+                    "\n你昨天放回羽毛筆，他就自己爬上跑腿人的板車。今早車子又從這裡出發。\n「求人辦事得付錢。跟著走，免費。」他給你挪了一個位子。"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "voice": "",
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "pennyReply.01",
+        "text": "跟他去橋下看看。",
+        "to": "pennyBridge",
+        "flags": {
+          "pennySigned": true
+        },
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$get": "flags.pennyFile"
+                    },
+                    {
+                      "$op": [
+                        "!",
+                        {
+                          "$get": "flags.killedKeeper"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$get": "flags.missing"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "||",
+                {
+                  "$op": [
+                    "||",
+                    {
+                      "$get": "flags.rescued"
+                    },
+                    {
+                      "$get": "flags.sawAltar"
+                    }
+                  ]
+                },
+                {
+                  "$get": "flags.sawBreach"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "pennyReply.02",
+        "text": "把約好的黃銅鐘交還給他。",
+        "to": "pennyBell",
+        "flags": {
+          "keptBell": false,
+          "bellReturned": true,
+          "promise": false
+        },
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "!",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$op": [
+                        "&&",
+                        {
+                          "$op": [
+                            "&&",
+                            {
+                              "$get": "flags.pennyFile"
+                            },
+                            {
+                              "$op": [
+                                "!",
+                                {
+                                  "$get": "flags.killedKeeper"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$op": [
+                            "!",
+                            {
+                              "$get": "flags.missing"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$op": [
+                        "||",
+                        {
+                          "$op": [
+                            "||",
+                            {
+                              "$get": "flags.rescued"
+                            },
+                            {
+                              "$get": "flags.sawAltar"
+                            }
+                          ]
+                        },
+                        {
+                          "$get": "flags.sawBreach"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "&&",
+                {
+                  "$get": "flags.keptBell"
+                },
+                {
+                  "$get": "flags.pennyDue"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "pennyReply.03",
+        "text": "把回音記進旅誌。",
+        "to": "end",
+        "flags": {
+          "pennyClosed": true
+        },
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "!",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$op": [
+                        "&&",
+                        {
+                          "$op": [
+                            "&&",
+                            {
+                              "$get": "flags.pennyFile"
+                            },
+                            {
+                              "$op": [
+                                "!",
+                                {
+                                  "$get": "flags.killedKeeper"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$op": [
+                            "!",
+                            {
+                              "$get": "flags.missing"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$op": [
+                        "||",
+                        {
+                          "$op": [
+                            "||",
+                            {
+                              "$get": "flags.rescued"
+                            },
+                            {
+                              "$get": "flags.sawAltar"
+                            }
+                          ]
+                        },
+                        {
+                          "$get": "flags.sawBreach"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$get": "flags.keptBell"
+                    },
+                    {
+                      "$get": "flags.pennyDue"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "editor": {
+      "text": "隔天清早，孩子正坐在公會的窗臺上。",
+      "options": [
+        "pennyReply.01",
+        "pennyReply.02",
+        "pennyReply.03"
+      ]
+    }
+  },
+  {
+    "id": "pennyBridge",
+    "kind": "extra",
+    "title": "兩枚銅子的委託・七個日子",
+    "speaker": "敘事",
+    "text": "橋洞底下，一塊門板架在兩只木箱上。哥哥低頭補鞋，弟弟蹲著替他拉線。\n「他補好一雙，才夠還我一枚。」孩子指著門板上的七個日期。每修好一雙鞋，就要在那天底下畫一雙腳印。\n「那怎麼寫了七個？」\n「前六個他要買飯。」",
+    "voice": "",
+    "art": "chapel",
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "pennyBridge.01",
+        "text": "把約好的黃銅鐘交還給他。",
+        "to": "pennyBell",
+        "flags": {
+          "keptBell": false,
+          "bellReturned": true,
+          "promise": false
+        },
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$get": "flags.keptBell"
+            },
+            {
+              "$get": "flags.pennyDue"
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "pennyBridge.02",
+        "text": "把回音記進旅誌。",
+        "to": "end",
+        "flags": {
+          "pennyClosed": true
+        },
+        "when": {
+          "$op": [
+            "!",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$get": "flags.keptBell"
+                },
+                {
+                  "$get": "flags.pennyDue"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "pennyBridge.01",
+        "pennyBridge.02"
+      ]
+    }
+  },
+  {
+    "id": "pennyBell",
+    "kind": "extra",
+    "title": "兩枚銅子的委託・還鐘",
+    "speaker": "守鐘人的弟弟",
+    "text": "你解下黃銅鐘，放在他伸出的手裡。他先拿它量了量紙上那口鐘，然後把畫得太大的那一道邊塗掉。\n「這一筆清了。」他把小鐘貼在耳旁。",
+    "voice": "",
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "pennyBell.01",
+        "text": "把回音記進旅誌。",
+        "to": "end",
+        "flags": {
+          "pennyClosed": true
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "pennyBell.01"
+      ]
+    }
+  },
+  {
+    "id": "end",
+    "kind": "main",
+    "title": "第一章・終",
+    "art": "dream",
+    "cast": [],
+    "speaker": "旅程紀錄",
+    "text": {
+      "$op": [
+        "||",
+        {
+          "$index": [
+            {
+              "空座之邀": {
+                "$if": [
+                  {
+                    "$get": "flags.sharedRain"
+                  },
+                  "你說起傘沿滴下來的雨，一滴一滴，全落在母親那邊的鞋尖上。\n她靜靜聽完，往旁邊挪了半個位子。「下回下雨，我也想去。」\n醒來時，窗外一片晴朗。",
+                  "你伸手，卻沒有去握她的手。她低頭看了一會兒，自己把那隻手放進你的掌心。你沒有收攏手指，等她自己鬆開。\n醒來後，你發現手裡只有旅館被褥的一角。這件事比任何神蹟都顯得私人。\n你尚未找到她，但下一次，也許她會認出你。"
+                ]
+              },
+              "未完成的朝聖": {
+                "$op": [
+                  "+",
+                  {
+                    "$op": [
+                      "+",
+                      {
+                        "$op": [
+                          "+",
+                          "你答應了她一件她沒有要求的事。\n醒來後，窗外的人還在為麵包的價錢爭吵。床邊擺著公會木牌。",
+                          {
+                            "$if": [
+                              {
+                                "$get": "flags.coin"
+                              },
+                              "無面銅幣壓在木牌上。",
+                              ""
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "$if": [
+                          {
+                            "$get": "life.finished.length"
+                          },
+                          "你默念一遍同行旅伴的名字。",
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  "\n再走一天，你想。也許就能離她近一點。"
+                ]
+              },
+              "醒來的人": "你睜開眼。她在消失以前，臉上似乎有一絲不悅。或者那也只是你最新編造的解釋。\n你記下夢境的時間、物件和矛盾。最後一欄留白。\n這次你沒有寫她的名字——你第一次把不知道當成一個真正的答案。",
+              "反轉的注視": "她怔了一下。然後笑了，那笑聲既沒有神性，也沒有威嚴。\n「你真是個不禮貌的凡人。」\n翌日清晨，公會收到一封並未署名的委託，內容只有一句：替我找到這個男人。"
+            },
+            {
+              "$get": "ending"
+            }
+          ]
+        },
+        "你仍叫不出她的名字。"
+      ]
+    },
+    "voice": "",
+    "choices": [
+      {
+        "choiceId": "end.epilogue1",
+        "stage": "epilogue",
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$get": "flags.pennyCase"
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$context": "final"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.pennyClosed"
+                }
+              ]
+            }
+          ]
+        },
+        "text": "翌晨，去看那張畫了鐘的委託單。",
+        "to": "pennyReply"
+      }
+    ],
+    "editor": {
+      "text": "依終幕選擇顯示結局。可用條件版本分別改寫四種結局及分享雨天的變體。",
+      "options": [
+        "end.epilogue1"
+      ]
+    }
+  },
+  {
+    "id": "palm336",
+    "kind": "extra",
+    "title": "大教堂・洗不掉的墨",
+    "speaker": "洛茵",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$if": [
+            {
+              "$get": "flags.miloAccepted"
+            },
+            "你摺過的信封還在口袋裡。她看了一眼，沒有問你去過哪裡。\n",
+            ""
+          ]
+        },
+        "她用濕布擦了兩次左手。掌紋裡，米洛兩個字寫了又寫，底下是昨夜的日期。\n「那位太太半年前就付過錢。她一直抓著我的手，直到天快亮。」\n「我跑回酒館，門口只剩濕腳印。早潮把一雙空鞋推回了石階。」\n她把布疊好，乾淨的一面朝上，蓋住了手。"
+      ]
+    },
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "lorin"
+    ],
+    "voice": "",
+    "choices": [
+      {
+        "choiceId": "palm336.01",
+        "text": "替她把清水換掉。",
+        "to": "hub",
+        "flags": {
+          "palmSeen": true
+        },
+        "hint": "不耗時段"
+      }
+    ],
+    "editor": {
+      "text": "她用濕布擦了兩次左手。掌紋裡，米洛兩個字寫了又寫，底下是昨夜的日期。\n「那位太太半年前就付過錢。她一直抓著我的手，直到天快亮。」\n「我跑回酒館，門口只剩濕腳印。早潮把一雙空鞋推回了石階。」\n她把布疊好，乾淨的一面朝上，蓋住了手。",
+      "options": [
+        "palm336.01"
+      ]
+    }
+  },
+  {
+    "id": "lime336",
+    "kind": "extra",
+    "title": "西郊・鐘口的白痕",
+    "speaker": "守鐘人",
+    "text": {
+      "$op": [
+        "+",
+        {
+          "$op": [
+            "+",
+            "他把小鐘往你這邊偏了一點，手始終捏著鐘耳。\n內壁有一道發白的凹痕。你以為是灰，指腹摸過去，銅面已經蝕空了。修補匠在旁邊刻了「七三二」。\n「生石灰。」他把鐘轉回去。「別用嘴吹。」",
+            {
+              "$if": [
+                {
+                  "$op": [
+                    "includes",
+                    {
+                      "$get": "life.team"
+                    },
+                    "lucien"
+                  ]
+                },
+                "\n路西恩退後半步，右手掩住喉頭。「西郊那股石灰味……十年了還沒散乾淨。」",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "$if": [
+            {
+              "$get": "flags.writ"
+            },
+            "\n你把底稿上那個「保」字看了一遍。墨落在紙上，比這道傷晚了整整十年。",
+            ""
+          ]
+        }
+      ]
+    },
+    "art": "chapel",
+    "cast": {
+      "$if": [
+        {
+          "$op": [
+            "includes",
+            {
+              "$get": "life.team"
+            },
+            "lucien"
+          ]
+        },
+        [
+          "hero",
+          "lucien",
+          "goblin"
+        ],
+        [
+          "hero",
+          "goblin"
+        ]
+      ]
+    },
+    "voice": "",
+    "choices": [
+      {
+        "choiceId": "lime336.01",
+        "text": "記下內壁的刻痕，把手收回來。",
+        "to": "bargain",
+        "flags": {
+          "bellLime": true
+        },
+        "hint": "不耗時段"
+      }
+    ],
+    "editor": {
+      "text": "他把小鐘往你這邊偏了一點，手始終捏著鐘耳。\n內壁有一道發白的凹痕。你以為是灰，指腹摸過去，銅面已經蝕空了。修補匠在旁邊刻了「七三二」。\n「生石灰。」他把鐘轉回去。「別用嘴吹。」",
+      "cast": [
+        "hero",
+        "goblin"
+      ],
+      "options": [
+        "lime336.01"
+      ]
+    }
+  },
+  {
+    "id": "ash336",
+    "kind": "extra",
+    "title": "渡鴉酒館・帳房",
+    "speaker": "敘事",
+    "text": "酒桶的暗格開著。裝路費的袋子、通關文書，連壓紙的那枚錢都不見了。\n你用火鉗撥開細灰，只夾出一截帳簿的銅線。樓下，灰鼠會開出第一筆懸賞。\n從你在公會交出名單算起，爐邊的沙漏只夠走五分鐘。",
+    "art": "inn",
+    "cast": [
+      "hero"
+    ],
+    "voice": "",
+    "choices": [
+      {
+        "choiceId": "ash336.01",
+        "text": "把空酒桶推回牆邊。",
+        "to": "hub",
+        "flags": {
+          "ashesSeen": true
+        },
+        "hint": "不耗時段"
+      }
+    ],
+    "editor": {
+      "options": [
+        "ash336.01"
+      ]
+    }
+  },
+  {
+    "id": "vowEcho336",
+    "kind": "extra",
+    "title": "守夢・第一盞燈",
+    "speaker": "洛茵",
+    "text": "「修會裡有個故事。第一個守夢的是個老太太，沒人記得她的名字。」\n「一個孩子凍死在她門口。那天夜裡，她還是把硬麵包掰了一半，坐在門邊陪他吃。」\n洛茵掰開手裡的麵包，停了一下，又將其中一塊分成兩份。\n「米洛說門外的姊姊手很涼，卻把麵包分得很勻。你遇見的那位女子，是不是也在怕黑？」",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "lorin"
+    ],
+    "voice": "",
+    "choices": [
+      {
+        "choiceId": "vowEcho336.01",
+        "text": "接住她遞來的那一份。",
+        "to": "hub",
+        "flags": {
+          "watchTold": true
+        },
+        "hint": "不耗時段"
+      }
+    ],
+    "editor": {
+      "options": [
+        "vowEcho336.01"
+      ]
+    }
+  },
+  {
+    "id": "boat336",
+    "kind": "extra",
+    "title": "橋頭・門內的小名",
+    "speaker": "洛茵",
+    "text": "「她喊的始終是阿渡。」洛茵往河燈裡添了一點油。\n「那是他的小名。」\n你等著她把話說完。她用拇指替燈芯擋了一陣風。\n「有時候卡在門外，比喊錯一次就永別好受。」",
+    "art": "inn",
+    "cast": [
+      "hero",
+      "lorin"
+    ],
+    "voice": "",
+    "choices": [
+      {
+        "choiceId": "boat336.01",
+        "text": "把河燈放回水面。",
+        "to": "hub",
+        "flags": {
+          "boatAsked": true
+        },
+        "hint": "不耗時段"
+      }
+    ],
+    "editor": {
+      "options": [
+        "boat336.01"
+      ]
+    }
+  },
+  {
+    "id": "visit_elin",
+    "kind": "thread",
+    "title": "王都・一張空白的傷亡表",
+    "speaker": "艾莉諾",
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.elin.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.human"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "她正在表上寫自己的名字。「他們說這樣不吉利。可真出了事，誰敢把隊長算進傷亡？」",
+        "對方沒有讓你坐下。西街軍眷的人若肯替你引介，或許還有轉圜的餘地。\n你依然可以透過門外等候的官員告發對方。"
+      ]
+    },
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero",
+      "elin"
+    ],
+    "choices": [
+      {
+        "choiceId": "visit_elin.01",
+        "text": "在下方簽名，答應替她作證。",
+        "effect": {
+          "visit": [
+            "elin",
+            1
+          ]
+        },
+        "hint": "見證停兵",
+        "time": 1,
+        "to": "hub",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.elin.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.human"
+                },
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "visit_elin.02",
+        "text": "把表呈給軍官，要求更換指揮。",
+        "effect": {
+          "visit": [
+            "elin",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國推薦 · +6 G，損害私交",
+        "time": 1,
+        "to": "hub",
+        "gold": 6
+      },
+      {
+        "choiceId": "visit_elin.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "text": "她正在表上寫自己的名字。「他們說這樣不吉利。可真出了事，誰敢把隊長算進傷亡？」",
+      "art": "guild",
+      "options": [
+        "visit_elin.01",
+        "visit_elin.02",
+        "visit_elin.03"
+      ]
+    }
+  },
+  {
+    "id": "visit_philo",
+    "kind": "thread",
+    "title": "王都・被擦掉的署名",
+    "speaker": "菲洛",
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.philo.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.elf"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "「我活得夠久，能親眼看著自己的文章成為古代佚名文獻。」她遞來一塊橡皮。「這一頁呢？」",
+        "對方沒有讓你坐下。灰精靈譯社的人若肯替你引介，或許還有轉圜的餘地。\n你依然可以透過門外等候的官員告發對方。"
+      ]
+    },
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero",
+      "philo"
+    ],
+    "choices": [
+      {
+        "choiceId": "visit_philo.01",
+        "text": "補上菲洛的名字，將副本寄還譯社。",
+        "effect": {
+          "visit": [
+            "philo",
+            1
+          ]
+        },
+        "hint": "辨認回音",
+        "time": 1,
+        "to": "hub",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.philo.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.elf"
+                },
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "visit_philo.02",
+        "text": "刪去署名，拿去換學會的推薦信。",
+        "effect": {
+          "visit": [
+            "philo",
+            -1
+          ]
+        },
+        "hint": "七曜學會推薦 · +6 G，損害私交",
+        "time": 1,
+        "to": "hub",
+        "gold": 6
+      },
+      {
+        "choiceId": "visit_philo.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "text": "「我活得夠久，能親眼看著自己的文章成為古代佚名文獻。」她遞來一塊橡皮。「這一頁呢？」",
+      "art": "guild",
+      "options": [
+        "visit_philo.01",
+        "visit_philo.02",
+        "visit_philo.03"
+      ]
+    }
+  },
+  {
+    "id": "visit_vera",
+    "kind": "thread",
+    "title": "王都・第二杯酒",
+    "speaker": "薇拉",
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.vera.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.dragon"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "你回來時，她的杯底還溫著。「今晚我放假。隔桌在談西郊的密道，你可以過去。或者，坐下。」",
+        "對方沒有讓你坐下。赤鱗旅舍的人若肯替你引介，或許還有轉圜的餘地。\n你依然可以透過門外等候的官員告發對方。"
+      ]
+    },
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero",
+      "vera"
+    ],
+    "choices": [
+      {
+        "choiceId": "visit_vera.01",
+        "text": "坐到打烊，讓她挑今晚的酒。",
+        "effect": {
+          "visit": [
+            "vera",
+            1
+          ]
+        },
+        "hint": "取得小路圖",
+        "time": 1,
+        "to": "hub",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.vera.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.dragon"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "flags": {
+          "shortcut": true
+        }
+      },
+      {
+        "choiceId": "visit_vera.02",
+        "text": "記下她的線人，賣給公會。",
+        "effect": {
+          "visit": [
+            "vera",
+            -1
+          ]
+        },
+        "hint": "冒險者公會推薦 · +6 G，損害私交",
+        "time": 1,
+        "to": "hub",
+        "gold": 6
+      },
+      {
+        "choiceId": "visit_vera.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "text": "你回來時，她的杯底還溫著。「今晚我放假。隔桌在談西郊的密道，你可以過去。或者，坐下。」",
+      "art": "inn",
+      "options": [
+        "visit_vera.01",
+        "visit_vera.02",
+        "visit_vera.03"
+      ]
+    }
+  },
+  {
+    "id": "visit_lucien",
+    "kind": "thread",
+    "title": "王都・沒有封蠟的私禱",
+    "speaker": "路西恩",
+    "text": {
+      "$if": [
+        {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.lucien.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.dead"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "「那篇禱文末尾有兩個字，你讀過嗎？是『別來』。」他把手掌按在紙上。「他們打算把它改成『降臨』。」",
+        "對方沒有讓你坐下。歸還者互助會的人若肯替你引介，或許還有轉圜的餘地。\n你依然可以透過門外等候的官員告發對方。"
+      ]
+    },
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero",
+      "lucien"
+    ],
+    "choices": [
+      {
+        "choiceId": "visit_lucien.01",
+        "text": "替他保管原文，拒絕交給聖座。",
+        "effect": {
+          "visit": [
+            "lucien",
+            1
+          ]
+        },
+        "hint": "止戰手勢",
+        "time": 1,
+        "to": "hub",
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.lucien.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.dead"
+                },
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "choiceId": "visit_lucien.02",
+        "text": "交出私人禱文，接受聖座的推薦。",
+        "effect": {
+          "visit": [
+            "lucien",
+            -1
+          ]
+        },
+        "hint": "光明教廷推薦 · +6 G，損害私交",
+        "time": 1,
+        "to": "hub",
+        "gold": 6
+      },
+      {
+        "choiceId": "visit_lucien.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "text": "「那篇禱文末尾有兩個字，你讀過嗎？是『別來』。」他把手掌按在紙上。「他們打算把它改成『降臨』。」",
+      "art": "chapel",
+      "options": [
+        "visit_lucien.01",
+        "visit_lucien.02",
+        "visit_lucien.03"
+      ]
+    }
+  },
+  {
+    "id": "case_human",
+    "kind": "thread",
+    "title": "王都・多領的一份餉",
+    "speaker": "西街軍眷 · 人類",
+    "text": "老婦把兒子的陣亡證明攤開。背面有昨天的指印。「他昨晚回家了，還說欠隔壁三個月的房錢。」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_human.01",
+        "text": "替家屬申請覆核，讓他自己出庭。",
+        "effect": {
+          "local": [
+            "human",
+            1
+          ]
+        },
+        "hint": "拉特爾王國推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_human.02",
+        "text": "照陣亡名冊銷戶，將遺餉送入救濟箱。",
+        "effect": {
+          "local": [
+            "human",
+            -1
+          ]
+        },
+        "hint": "光明教廷酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_human.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_human.01",
+        "case_human.02",
+        "case_human.03"
+      ]
+    }
+  },
+  {
+    "id": "case_elf",
+    "kind": "thread",
+    "title": "王都・一封寫了六十年的信",
+    "speaker": "灰精靈譯社 · 精靈",
+    "text": "譯者每隔十年才刻一個字。最後一筆落下時，收信人的孫女正來申請焚信。「祖父不想讓人讀到他的乳名。」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_elf.01",
+        "text": "交還譯社，請他們當面譯給家屬。",
+        "effect": {
+          "local": [
+            "elf",
+            1
+          ]
+        },
+        "hint": "七曜學會推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_elf.02",
+        "text": "交給教廷，依遺囑焚毀原件。",
+        "effect": {
+          "local": [
+            "elf",
+            -1
+          ]
+        },
+        "hint": "光明教廷酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_elf.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_elf.01",
+        "case_elf.02",
+        "case_elf.03"
+      ]
+    }
+  },
+  {
+    "id": "case_demon",
+    "kind": "thread",
+    "title": "王都・角上的紅線",
+    "speaker": "角魔渡戶 · 魔族",
+    "text": "角魔婦人把紅線從斷角上解下來。城門衛兵說那是北軍的記號。她說，線的另一頭拴著一個在人群裡走丟的孩子。",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_demon.01",
+        "text": "接好紅線，帶她去找北境接應人。",
+        "effect": {
+          "local": [
+            "demon",
+            1
+          ]
+        },
+        "hint": "北境魔族推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_demon.02",
+        "text": "收走紅線，交給王國查驗來歷。",
+        "effect": {
+          "local": [
+            "demon",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_demon.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_demon.01",
+        "case_demon.02",
+        "case_demon.03"
+      ]
+    }
+  },
+  {
+    "id": "case_dwarf",
+    "kind": "thread",
+    "title": "王都・第七枚鉚釘",
+    "speaker": "銅砧工坊 · 矮人",
+    "text": "老矮人拆開軍靴，指著內側的記號。「這孩子死了三年。軍需處還在用他的名字驗貨。」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_dwarf.01",
+        "text": "讓工坊留存樣靴，請公會追查貨源。",
+        "effect": {
+          "local": [
+            "dwarf",
+            1
+          ]
+        },
+        "hint": "冒險者公會推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_dwarf.02",
+        "text": "交還軍需處，領取封存費。",
+        "effect": {
+          "local": [
+            "dwarf",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_dwarf.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_dwarf.01",
+        "case_dwarf.02",
+        "case_dwarf.03"
+      ]
+    }
+  },
+  {
+    "id": "case_beast",
+    "kind": "thread",
+    "title": "王都・項圈的價錢",
+    "speaker": "狼族車隊 · 獸人",
+    "text": "狼族車伕把一枚銅圈砸在桌上。巡官要他出示贖身證。「我生來就是自由民。給我開一張，倒成了我真的有過主人。」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_beast.01",
+        "text": "請車隊作證，在戶籍寫下自由出生。",
+        "effect": {
+          "local": [
+            "beast",
+            1
+          ]
+        },
+        "hint": "拉特爾王國推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_beast.02",
+        "text": "替他付清名義上的贖金，讓商隊先走。",
+        "effect": {
+          "local": [
+            "beast",
+            -1
+          ]
+        },
+        "hint": "冒險者公會酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_beast.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_beast.01",
+        "case_beast.02",
+        "case_beast.03"
+      ]
+    }
+  },
+  {
+    "id": "case_gob",
+    "kind": "thread",
+    "title": "王都・不見的門牌",
+    "speaker": "石橋拾荒戶 · 哥布林",
+    "text": "小工匠把兩百枚門牌串成一條項鍊。昨夜巡隊拆了橋下的門。今晚若有人死去，還知道該去哪裡敲門嗎？",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_gob.01",
+        "text": "替他把門牌釘回石墩。",
+        "effect": {
+          "local": [
+            "gob",
+            1
+          ]
+        },
+        "hint": "北境魔族推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_gob.02",
+        "text": "把門牌上繳，供巡隊清點住戶。",
+        "effect": {
+          "local": [
+            "gob",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_gob.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_gob.01",
+        "case_gob.02",
+        "case_gob.03"
+      ]
+    }
+  },
+  {
+    "id": "case_dragon",
+    "kind": "thread",
+    "title": "王都・三百年的房錢",
+    "speaker": "赤鱗旅舍 · 龍族",
+    "text": "店主從衣袖抖落幾片龍鱗。帳上最後一位欠客是早已亡國的國王。「他說明天付。你們人類的明天是多久？」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_dragon.01",
+        "text": "替她向公會續登債權。",
+        "effect": {
+          "local": [
+            "dragon",
+            1
+          ]
+        },
+        "hint": "冒險者公會推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_dragon.02",
+        "text": "替王室買斷帳頁，註銷舊債。",
+        "effect": {
+          "local": [
+            "dragon",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_dragon.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "inn",
+      "options": [
+        "case_dragon.01",
+        "case_dragon.02",
+        "case_dragon.03"
+      ]
+    }
+  },
+  {
+    "id": "case_fae",
+    "kind": "thread",
+    "title": "王都・雨中的下午",
+    "speaker": "檐下妖精 · 妖精",
+    "text": "一隻妖精穿著用糖紙摺的小裙子，數出一百枚銀格羅申。「我想買你小時候的一個下午。你母親也記得，那就還有一份。」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_fae.01",
+        "text": "賣給她那個下雨的下午。",
+        "effect": {
+          "local": [
+            "fae",
+            1
+          ]
+        },
+        "hint": "七曜學會推薦 · +100 G，永遠失去這段記憶",
+        "time": 1,
+        "to": "hub",
+        "gold": {
+          "$context": "rain"
+        },
+        "flags": {
+          "soldRain": true
+        }
+      },
+      {
+        "choiceId": "case_fae.02",
+        "text": "扣下糖紙，請神官解除記憶契約。",
+        "effect": {
+          "local": [
+            "fae",
+            -1
+          ]
+        },
+        "hint": "光明教廷酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_fae.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "inn",
+      "options": [
+        "case_fae.01",
+        "case_fae.02",
+        "case_fae.03"
+      ]
+    }
+  },
+  {
+    "id": "case_giant",
+    "kind": "thread",
+    "title": "王都・比王國更老的傷口",
+    "speaker": "觀星石匠 · 巨人",
+    "text": "巨人的指尖從天窗伸進來，停在一條被當成國境的石縫上。「那是我摔倒時磕的。那年還沒有人替土地取名字。」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_giant.01",
+        "text": "替石匠錄下他的證詞。",
+        "effect": {
+          "local": [
+            "giant",
+            1
+          ]
+        },
+        "hint": "七曜學會推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_giant.02",
+        "text": "交還王室測繪官，沿用舊界。",
+        "effect": {
+          "local": [
+            "giant",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_giant.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_giant.01",
+        "case_giant.02",
+        "case_giant.03"
+      ]
+    }
+  },
+  {
+    "id": "case_sea",
+    "kind": "thread",
+    "title": "王都・沉船底下的家",
+    "speaker": "潮汐街船戶 · 海族",
+    "text": "鮫人的索賠書泡得皺巴巴的。沉船壓垮了她的屋頂。打撈人說，水深六十尺的地方不會有街道。",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_sea.01",
+        "text": "讓公會先賠房屋，再准打撈。",
+        "effect": {
+          "local": [
+            "sea",
+            1
+          ]
+        },
+        "hint": "冒險者公會推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_sea.02",
+        "text": "先打撈王國的冬糧。",
+        "effect": {
+          "local": [
+            "sea",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_sea.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "inn",
+      "options": [
+        "case_sea.01",
+        "case_sea.02",
+        "case_sea.03"
+      ]
+    }
+  },
+  {
+    "id": "case_blood",
+    "kind": "thread",
+    "title": "王都・空腹的簽名",
+    "speaker": "緋月契約所 · 血族",
+    "text": "年輕血族指著一份供血契約。供血人三天沒吃飯，正盯著簽約才給的麵包。「他明早後悔怎麼辦？」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_blood.01",
+        "text": "請施濟所先供餐，明日再簽。",
+        "effect": {
+          "local": [
+            "blood",
+            1
+          ]
+        },
+        "hint": "光明教廷推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_blood.02",
+        "text": "依照商契當場見證，讓雙方取酬。",
+        "effect": {
+          "local": [
+            "blood",
+            -1
+          ]
+        },
+        "hint": "冒險者公會酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_blood.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "inn",
+      "options": [
+        "case_blood.01",
+        "case_blood.02",
+        "case_blood.03"
+      ]
+    }
+  },
+  {
+    "id": "case_dead",
+    "kind": "thread",
+    "title": "王都・父親的請柬",
+    "speaker": "歸還者互助會 · 亡者",
+    "text": "精靈父親用絲帶綁住鬆脫的下顎。「女兒明天出嫁。神官說死人不能當證婚人。那我坐親友席行嗎？」",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_dead.01",
+        "text": "請修女在親友席添一把椅子。",
+        "effect": {
+          "local": [
+            "dead",
+            1
+          ]
+        },
+        "hint": "光明教廷推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_dead.02",
+        "text": "將歸還者的行蹤報給巡隊。",
+        "effect": {
+          "local": [
+            "dead",
+            -1
+          ]
+        },
+        "hint": "拉特爾王國酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_dead.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "chapel",
+      "options": [
+        "case_dead.01",
+        "case_dead.02",
+        "case_dead.03"
+      ]
+    }
+  },
+  {
+    "id": "case_made",
+    "kind": "thread",
+    "title": "王都・第九次辭職",
+    "speaker": "陶心抄寫房 · 人造生命",
+    "text": "陶土少女的手指已經磨平。每當她遞出辭呈，主人就換掉她記得那件事的部分。這次她把辭呈刻在背上。",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "choices": [
+      {
+        "choiceId": "case_made.01",
+        "text": "把她的辭呈寄往北境庇護站。",
+        "effect": {
+          "local": [
+            "made",
+            1
+          ]
+        },
+        "hint": "北境魔族推薦",
+        "time": 1,
+        "to": "hub"
+      },
+      {
+        "choiceId": "case_made.02",
+        "text": "把刻字拓下來，交給製作者研究。",
+        "effect": {
+          "local": [
+            "made",
+            -1
+          ]
+        },
+        "hint": "七曜學會酬金 · +5 G",
+        "time": 1,
+        "to": "hub",
+        "gold": 5
+      },
+      {
+        "choiceId": "case_made.03",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ],
+    "editor": {
+      "art": "guild",
+      "options": [
+        "case_made.01",
+        "case_made.02",
+        "case_made.03"
+      ]
+    }
+  },
+  {
+    "id": "fire337",
+    "kind": "extra",
+    "title": "序章・灶邊溫粥",
+    "speaker": "那年冬天",
+    "text": "你已經記不清這是那年冬天的第幾場雪。只記得屋子很小，灶火熄得很快。\n一扇蒙霜的小窗。兩只粗陶碗。她背對窗戶坐著，爐煙遮住了臉。",
+    "art": "inn",
+    "voice": "",
+    "cast": [],
+    "choices": [
+      {
+        "choiceId": "fire337.01",
+        "text": "往泥爐添入濕柴。",
+        "to": "bowl337",
+        "flags": {
+          "warmed337": true
+        }
+      },
+      {
+        "choiceId": "fire337.02",
+        "text": "俯身撥旺炭火。",
+        "to": "bowl337",
+        "flags": {
+          "coals337": true
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "fire337.01",
+        "fire337.02"
+      ]
+    }
+  },
+  {
+    "id": "bowl337",
+    "kind": "extra",
+    "title": "序章・手心微溫",
+    "speaker": "無名女子",
+    "text": "炭火爆出一粒火星。她的手縮回半寸，又慢慢伸回陶碗邊，隔著白霧停住。\n「……活著的東西，原來都是這麼燙的嗎？」",
+    "art": "inn",
+    "voice": "",
+    "cast": [],
+    "choices": [
+      {
+        "choiceId": "bowl337.01",
+        "text": "將木勺擺進她掌心。",
+        "to": "spoon337",
+        "flags": {
+          "spoon337": true
+        }
+      },
+      {
+        "choiceId": "bowl337.02",
+        "text": "替她把滑落的舊布披回肩上。",
+        "to": "cloth337",
+        "flags": {
+          "cloth337": true
+        }
+      },
+      {
+        "choiceId": "bowl337.03",
+        "text": "什麼也不說，只與她並排端碗。",
+        "to": "salt337",
+        "flags": {
+          "salt337": true
+        }
+      }
+    ],
+    "editor": {
+      "options": [
+        "bowl337.01",
+        "bowl337.02",
+        "bowl337.03"
+      ]
+    }
+  },
+  {
+    "id": "spoon337",
+    "kind": "extra",
+    "title": "序章・一粒米",
+    "speaker": "那年冬天",
+    "text": "她盯著木勺停了兩秒，指尖冰得嚇人，卻笨拙地替你一粒米、一粒米數起碗邊。\n爐火驟暗。遠方傳來一聲碎冰的巨響。",
+    "art": "inn",
+    "voice": "",
+    "cast": [],
+    "choices": [
+      {
+        "choiceId": "spoon337.01",
+        "text": "在海潮聲裡睜眼。",
+        "to": "dream1",
+        "flags": {}
+      }
+    ],
+    "editor": {
+      "options": [
+        "spoon337.01"
+      ]
+    }
+  },
+  {
+    "id": "cloth337",
+    "kind": "extra",
+    "title": "序章・門先別開",
+    "speaker": "無名女子",
+    "text": "她沒有躲，只微微側頭望向墨黑窗外。\n「外頭很吵。門先別開。」\n爐火驟暗。遠方傳來一聲碎冰的巨響。",
+    "art": "inn",
+    "voice": "",
+    "cast": [],
+    "choices": [
+      {
+        "choiceId": "cloth337.01",
+        "text": "在海潮聲裡睜眼。",
+        "to": "dream1",
+        "flags": {}
+      }
+    ],
+    "editor": {
+      "options": [
+        "cloth337.01"
+      ]
+    }
+  },
+  {
+    "id": "salt337",
+    "kind": "extra",
+    "title": "序章・無鹽的白粥",
+    "speaker": "那年冬天",
+    "text": "兩人各喝了一口無鹽白粥。爐灰旁留下一縷極淡的海鹽氣息。\n爐火驟暗。遠方傳來一聲碎冰的巨響。",
+    "art": "inn",
+    "voice": "",
+    "cast": [],
+    "choices": [
+      {
+        "choiceId": "salt337.01",
+        "text": "在海潮聲裡睜眼。",
+        "to": "dream1",
+        "flags": {}
+      }
+    ],
+    "editor": {
+      "options": [
+        "salt337.01"
+      ]
+    }
+  },
+  {
+    "id": "redNotice337",
+    "kind": "extra",
+    "title": "冒險公會・礦坑紅單",
+    "speaker": "公會書記",
+    "text": "西郊廢礦。紅單上特地補了一行：「仍能答話者，撤單。」\n值夜的衛兵在下面畫了兩個圈。天亮前他又去叫過兩次，那具穿著舊軍衣的殘骸只顧揮斧。",
+    "art": "guild",
+    "voice": "",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "choices": [
+      {
+        "choiceId": "redNotice337.01",
+        "text": "交給衛兵，繞過礦口。",
+        "to": "hub",
+        "flags": {
+          "redClosed": true
+        },
+        "free": true
+      },
+      {
+        "choiceId": "redNotice337.02",
+        "text": "接下紅單，進礦坑。",
+        "to": "battle",
+        "flags": {
+          "redClosed": true
+        },
+        "short": true,
+        "trial": "red337",
+        "hint": "街巷短時 · 醒夢露與強化素材",
+        "when": {
+          "$context": "short"
+        }
+      },
+      {
+        "choiceId": "redNotice337.03",
+        "text": "先放回去。",
+        "to": "hub",
+        "flags": {},
+        "free": true
+      }
+    ],
+    "editor": {
+      "options": [
+        "redNotice337.01",
+        "redNotice337.02",
+        "redNotice337.03"
+      ]
+    }
+  },
+  {
+    "id": "hub",
+    "kind": "city",
+    "title": {
+      "$op": [
+        "+",
+        "王都・",
+        {
+          "$index": [
+            {
+              "$index": [
+                {
+                  "$context": "places"
+                },
+                {
+                  "$context": "place"
+                }
+              ]
+            },
+            0
+          ]
+        }
+      ]
+    },
+    "text": {
+      "$index": [
+        {
+          "$index": [
+            {
+              "$context": "places"
+            },
+            {
+              "$context": "place"
+            }
+          ]
+        },
+        3
+      ]
+    },
+    "choices": [
+      {
+        "choiceId": "hub.01",
+        "provide": "district"
+      },
+      {
+        "choiceId": "hub.02",
+        "text": "休息到下一時段",
+        "to": "pause",
+        "hint": "恢復 HP 與 SP",
+        "cost": 1,
+        "when": {
+          "$op": [
+            "<",
+            {
+              "$get": "actions"
+            },
+            6
+          ]
+        }
+      },
+      {
+        "choiceId": "hub.03",
+        "text": "出發前往西郊",
+        "to": "depart",
+        "hint": "確認後離開王都",
+        "free": true
+      }
+    ],
+    "art": "guild",
+    "cast": [
+      "hero"
+    ],
+    "speaker": "敘事"
+  },
+  {
+    "id": "battle",
+    "kind": "main",
+    "title": "西郊・鐘聲中的決鬥",
+    "art": "chapel",
+    "cast": [
+      "hero",
+      "goblin"
+    ],
+    "speaker": "守鐘人",
+    "text": "鐘在地板上滾動。守鐘人攥著短杖站了起來。\n「我不知道你是第幾個。但今天，我不會再把她讓給一個自稱唯一的人。」",
+    "choices": []
+  },
+  {
+    "id": "scrap",
+    "kind": "work",
+    "title": "渡鴉酒館・錯了一拍",
+    "speaker": "敘事",
+    "cast": [
+      "hero"
+    ],
+    "art": "inn",
+    "text": "琴底的紙頁上畫著一隻眼。你照著刻痕敲了三下，樓板下有人回了兩下。紙背寫著「留一拍，給對方回答」。",
+    "choices": [
+      {
+        "text": "記下節奏，將夾頁塞回去。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "scrap": true
+        },
+        "discover": "少一拍的鐘譜",
+        "choiceId": "scrap.01"
+      },
+      {
+        "text": "先回地圖。",
+        "to": "hub",
+        "free": true,
+        "choiceId": "scrap.02"
+      }
+    ]
+  },
+  {
+    "id": "linen",
+    "kind": "work",
+    "title": "西城門・乾淨的布",
+    "speaker": "敘事",
+    "cast": [
+      "hero"
+    ],
+    "art": "chapel",
+    "text": "西門牆根的木箱躺著兩捲紗布。神官在箱蓋上寫著「一人一捲。另一捲留給你的敵人」。",
+    "choices": [
+      {
+        "text": "拿走其中一捲。",
+        "to": "hub",
+        "time": 1,
+        "flags": {
+          "bandage": true
+        },
+        "discover": "西門的紗布",
+        "choiceId": "linen.01"
+      },
+      {
+        "text": "先回地圖。",
+        "to": "hub",
+        "free": true,
+        "choiceId": "linen.02"
+      }
+    ]
+  },
+  {
+    "id": "post_guild",
+    "kind": "thread",
+    "title": "王都・見習稽核員",
+    "speaker": "冒險者公會",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "text": "書記想留下底稿，出資人只想要一張收據。\n「核對委託和失物的去向。願意接下這份差事，就把你的名字寫在這裡。」\n結案時可另封證詞並領稽核津貼 6 G。聲望跌至負值時暫停授權。",
+    "choices": [
+      {
+        "choiceId": "post_guild.01",
+        "text": "簽署委任狀，領取印信。",
+        "effect": {
+          "post": "guild"
+        },
+        "hint": "可兼任 · 見習稽核員",
+        "time": 1,
+        "to": "hub",
+        "discover": "見習稽核員印信"
+      },
+      {
+        "choiceId": "post_guild.02",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ]
+  },
+  {
+    "id": "post_crown",
+    "kind": "thread",
+    "title": "王都・隨軍見證人",
+    "speaker": "拉特爾王國",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "text": "軍方派想搶在天黑前破門，和平派要求帶回活口。\n「保全王室法官要的人證。願意接下這份差事，就把你的名字寫在這裡。」\n第三日圍城可令弓手放下弓。聲望跌至負值時暫停授權。",
+    "choices": [
+      {
+        "choiceId": "post_crown.01",
+        "text": "簽署委任狀，領取印信。",
+        "effect": {
+          "post": "crown"
+        },
+        "hint": "可兼任 · 隨軍見證人",
+        "time": 1,
+        "to": "hub",
+        "discover": "隨軍見證人印信"
+      },
+      {
+        "choiceId": "post_crown.02",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ]
+  },
+  {
+    "id": "post_church",
+    "kind": "thread",
+    "title": "王都・施濟所執事",
+    "speaker": "光明教廷",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "text": "慈悲派替陌生人守夢，淨化派要求逐一登記。\n「照料傷患與無名死者。願意接下這份差事，就把你的名字寫在這裡。」\n破門時能以救護名義叫停交戰。聲望跌至負值時暫停授權。",
+    "choices": [
+      {
+        "choiceId": "post_church.01",
+        "text": "簽署委任狀，領取印信。",
+        "effect": {
+          "post": "church"
+        },
+        "hint": "可兼任 · 施濟所執事",
+        "time": 1,
+        "to": "hub",
+        "discover": "施濟所執事印信"
+      },
+      {
+        "choiceId": "post_church.02",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ]
+  },
+  {
+    "id": "post_moon",
+    "kind": "thread",
+    "title": "王都・月曜抄錄員",
+    "speaker": "七曜學會",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "text": "月曜學者爭論夢中人的同意能否帶到白天。\n「找出可以重現的夢境證據。願意接下這份差事，就把你的名字寫在這裡。」\n在森林辨認回音，免檢定進入後窗。聲望跌至負值時暫停授權。",
+    "choices": [
+      {
+        "choiceId": "post_moon.01",
+        "text": "簽署委任狀，領取印信。",
+        "effect": {
+          "post": "moon"
+        },
+        "hint": "可兼任 · 月曜抄錄員",
+        "time": 1,
+        "to": "hub",
+        "discover": "月曜抄錄員印信"
+      },
+      {
+        "choiceId": "post_moon.02",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ]
+  },
+  {
+    "id": "post_north",
+    "kind": "thread",
+    "title": "王都・共存派信使",
+    "speaker": "北境魔族",
+    "art": {
+      "$context": "siteArt"
+    },
+    "cast": [
+      "hero"
+    ],
+    "text": "共存派仍在通信，孤立派主張燒盡通往南方的橋。\n「替越境的家庭傳遞口信。願意接下這份差事，就把你的名字寫在這裡。」\n破門後可請邊民帶路尋找倖存者。聲望跌至負值時暫停授權。",
+    "choices": [
+      {
+        "choiceId": "post_north.01",
+        "text": "簽署委任狀，領取印信。",
+        "effect": {
+          "post": "north"
+        },
+        "hint": "可兼任 · 共存派信使",
+        "time": 1,
+        "to": "hub",
+        "discover": "共存派信使印信"
+      },
+      {
+        "choiceId": "post_north.02",
+        "text": "先告辭，回到地圖。",
+        "free": true,
+        "to": "hub"
+      }
+    ]
+  },
+  {
+    "id": "witness",
+    "kind": "thread",
+    "title": "王都・證人席",
+    "speaker": "公會書記",
+    "cast": [
+      "hero",
+      "clerk"
+    ],
+    "art": "guild",
+    "text": "「請一戶人家按手印就好。每個來作保的人，往後都要跟你一起承擔這份證詞。」",
+    "choices": [
+      {
+        "choiceId": "witness.invite",
+        "provide": "witness",
+        "text": "請{community}作保。",
+        "to": "after",
+        "flags": {
+          "sealed": true
+        },
+        "gold": 12,
+        "h": {
+          "rep": 3,
+          "eth": 3
+        },
+        "hint": "{house}聲望 +1 · 社群人情 −1"
+      },
+      {
+        "choiceId": "witness.back",
+        "text": "收回證詞，重新填寫。",
+        "free": true,
+        "to": "return"
+      }
+    ]
+  }
+]

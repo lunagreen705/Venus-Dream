@@ -64,4 +64,4 @@ for i,(row,companions) in enumerate(zip(rows("上",1379,10,4),rows("中",1025,10
     tables["endings"].append(dict(id=keys[i],name=row[0],rule=row[3],tag=tags[i],companions=dict(zip(["ELN","PHL","VER","LUC","LOI"],companions[1:]))))
 if "五" not in upper[1648] or "HP" not in lower[1905] or "ANT_06" not in middle[995] or "venus_consent" not in tables["consent"]:
     raise ValueError("正式文件段落已改變，請重新對照欄位。")
-(source/"canon350.json").write_text(json.dumps(tables,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")
+(source.parent/"Content"/"author"/"canon.json").write_text(json.dumps(tables,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")

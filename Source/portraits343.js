@@ -2,7 +2,7 @@
 // Only chapter portraits are shipped in player builds.
 const byRole343=new Map(chapter343.map(r=>[r[1],r]));
 const bySkin343=new Map(chapter343.flatMap(([no,key,name,src,alts])=>(alts.length?alts:[['','']]).map(([label,suffix])=>['p'+no+suffix,{name,label,key}])));
-const foes343={drill:['dummy338','p052'],ferry:['boat338','p053'],z2_bell:['patrol338','p054'],siege337:['guard338','p055'],red337:['mine338','p056']};
+const foes343=structuredClone(content360.actors.foes343);
 function battleLook343(id,look){
  const d=Object.hasOwn(foes343,id)&&foes343[id];
  // 055 的基礎造型保留在圖鑑。軍令現場使用上冊第 67 頁的先鋒營徽記。

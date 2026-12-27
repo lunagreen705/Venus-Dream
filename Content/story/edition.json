@@ -377,22 +377,6 @@
     ],
     "difficulty": "iron_blood"
   },
-  "finish337": {
-    "id": "battleWin",
-    "title": "西郊・收刀以前",
-    "speaker": "敘事",
-    "text": "短杖落在石階上。守鐘人的手還握著一根繫鐘的線。刀鋒正抵住他喉前的衣領。",
-    "art": "chapel",
-    "voice": "",
-    "cast": [
-      "hero",
-      "goblin"
-    ],
-    "labels": [
-      "刀背壓服，收劍給他清水。",
-      "順勢格殺，奪走骨血小鐘。"
-    ]
-  },
   "cards337": {
     "ELN": [
       [

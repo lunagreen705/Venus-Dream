@@ -1,0 +1,486 @@
+{
+  "scenes": {
+    "road": [
+      {
+        "when": {
+          "$get": "flags.shortcut"
+        },
+        "choice": "road.02",
+        "labelId": {
+          "$if": [
+            {
+              "$get": "flags.scout"
+            },
+            "road.variant4",
+            "road.variant3"
+          ]
+        }
+      },
+      {
+        "when": {
+          "$op": [
+            "===",
+            {
+              "$get": "flags.departure"
+            },
+            "hold"
+          ]
+        },
+        "before": "橋頭的騎士默默讓路。艾莉諾朝你指了指她還未出鞘的劍。\n"
+      },
+      {
+        "when": {
+          "$op": [
+            "===",
+            {
+              "$get": "flags.departure"
+            },
+            "siege"
+          ]
+        },
+        "before": "弓手往後退了十步，給你讓出一條小徑。\n"
+      }
+    ],
+    "after": [
+      {
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$op": [
+                        "&&",
+                        {
+                          "$op": [
+                            ">=",
+                            {
+                              "$get": "actions"
+                            },
+                            4
+                          ]
+                        },
+                        {
+                          "$op": [
+                            "!",
+                            {
+                              "$op": [
+                                "includes",
+                                {
+                                  "$get": "life.team"
+                                },
+                                "philo"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$op": [
+                        "<",
+                        {
+                          "$get": "relation.elin"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$op": [
+                    "<",
+                    {
+                      "$get": "relation.vera"
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "relation.philo"
+                },
+                1
+              ]
+            }
+          ]
+        },
+        "set": {
+          "speaker": "菲洛的信",
+          "cast": [
+            "hero"
+          ],
+          "text": "酒保遞來一封信，信封反面還留著書袋的壓痕。\n「我已經上了往北的船。要是你回到這裡，請你記得，以前你總問夢中人是誰。下次，試著問問她，為何偏偏看見了你。」"
+        }
+      },
+      {
+        "when": {
+          "$get": "flags.audited"
+        },
+        "stage": "chapter",
+        "append": [
+          "parchment"
+        ]
+      }
+    ],
+    "philo2": [
+      {
+        "when": {
+          "$op": [
+            ">=",
+            {
+              "$get": "actions"
+            },
+            2
+          ]
+        },
+        "set": {
+          "art": "inn"
+        }
+      }
+    ],
+    "elin": [
+      {
+        "when": {
+          "$op": [
+            "%",
+            {
+              "$get": "actions"
+            },
+            2
+          ]
+        },
+        "set": {
+          "title": "城內・騎士的晚餐"
+        },
+        "replace": [
+          "午餐",
+          "晚餐"
+        ]
+      },
+      {
+        "when": {
+          "$op": [
+            "===",
+            {
+              "$get": "job"
+            },
+            "戰士"
+          ]
+        },
+        "stage": "chapter",
+        "append": [
+          "seal",
+          "soldier"
+        ]
+      },
+      {
+        "when": {
+          "$op": [
+            "!",
+            {
+              "$op": [
+                "===",
+                {
+                  "$get": "job"
+                },
+                "戰士"
+              ]
+            }
+          ]
+        },
+        "stage": "chapter",
+        "append": [
+          "elin"
+        ]
+      }
+    ],
+    "elin2": [
+      {
+        "when": {
+          "$op": [
+            "%",
+            {
+              "$get": "actions"
+            },
+            2
+          ]
+        },
+        "set": {
+          "title": "城內・騎士的晚餐"
+        }
+      }
+    ],
+    "philo": [
+      {
+        "when": {
+          "$op": [
+            ">=",
+            {
+              "$get": "actions"
+            },
+            2
+          ]
+        },
+        "set": {
+          "art": "inn"
+        },
+        "before": "菲洛從酒館閣樓的書袋裡抬頭。「小聲點。他們在樓下查禁書。」\n"
+      }
+    ],
+    "bargain": [
+      {
+        "when": {
+          "$get": "flags.family"
+        },
+        "before": "他用指尖摸了摸匙柄。「我教他刻的。他把鐘刻得比我好。」\n"
+      },
+      {
+        "when": {
+          "$get": "flags.listener"
+        },
+        "before": "他捂住嘴。「我明明跟書記說好，要他把那一行劃掉。」\n"
+      }
+    ],
+    "return": [
+      {
+        "when": {
+          "$get": "flags.missing"
+        },
+        "before": "「他們說裡頭沒人。」書記翻開一頁空白的報告。「你也這樣寫嗎？」\n",
+        "choice": "return.02",
+        "labelId": "return.variant5"
+      }
+    ],
+    "end": [
+      {
+        "when": {
+          "$get": "flags.missing"
+        },
+        "after": "\n很久以後，你依然會在入睡前，把耳朵貼在地板上。"
+      }
+    ],
+    "ink:lamp": [
+      {
+        "when": {
+          "$op": [
+            "===",
+            {
+              "$get": "job"
+            },
+            "渡夢人"
+          ]
+        },
+        "stage": "chapter",
+        "append": [
+          "lorin"
+        ]
+      }
+    ],
+    "ink:key": [
+      {
+        "when": {
+          "$op": [
+            "===",
+            {
+              "$get": "job"
+            },
+            "渡夢人"
+          ]
+        },
+        "stage": "chapter",
+        "append": [
+          "lorinKey"
+        ]
+      }
+    ],
+    "rubbing": [
+      {
+        "when": true,
+        "stage": "chapter",
+        "append": [
+          "drawing"
+        ]
+      }
+    ],
+    "cordon": [
+      {
+        "when": true,
+        "stage": "chapter",
+        "append": [
+          "forefront"
+        ]
+      }
+    ],
+    "battle": [
+      {
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "===",
+                {
+                  "$get": "battle.kind"
+                },
+                "siege337"
+              ]
+            },
+            {
+              "$op": [
+                "===",
+                {
+                  "$get": "battle.turn"
+                },
+                1
+              ]
+            }
+          ]
+        },
+        "stage": "chapter",
+        "append": [
+          "forefront"
+        ]
+      }
+    ],
+    "hub": [
+      {
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$op": [
+                    "&&",
+                    {
+                      "$op": [
+                        "&&",
+                        {
+                          "$op": [
+                            "&&",
+                            {
+                              "$op": [
+                                "===",
+                                {
+                                  "$get": "place"
+                                },
+                                "inn"
+                              ]
+                            },
+                            {
+                              "$get": "flags.miloAccepted"
+                            }
+                          ]
+                        },
+                        {
+                          "$op": [
+                            "!",
+                            {
+                              "$get": "flags.miloKept"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$op": [
+                        "!",
+                        {
+                          "$get": "flags.departure"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$op": [
+                    "===",
+                    {
+                      "$get": "slot"
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "<",
+                {
+                  "$get": "actions"
+                },
+                5
+              ]
+            }
+          ]
+        },
+        "stage": "chapter",
+        "append": [
+          "miloDoor"
+        ]
+      }
+    ],
+    "lastDream": [
+      {
+        "when": {
+          "$op": [
+            "&&",
+            {
+              "$op": [
+                "&&",
+                {
+                  "$get": "flags.pact"
+                },
+                {
+                  "$op": [
+                    "!",
+                    {
+                      "$get": "flags.keptBell"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$op": [
+                "!",
+                {
+                  "$get": "flags.pactAnswer350"
+                }
+              ]
+            }
+          ]
+        },
+        "stage": "chapter",
+        "offer": [
+          {
+            "choiceId": "lastDream.respect",
+            "line": "respect",
+            "to": "lastDream",
+            "flags": {
+              "pactAnswer350": "respect"
+            }
+          },
+          {
+            "choiceId": "lastDream.listen",
+            "line": "listen",
+            "to": "lastDream",
+            "flags": {
+              "pactAnswer350": "listen"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

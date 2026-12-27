@@ -70,7 +70,7 @@ async function test(){
  const old=decide().bus;g.closeAudio();
  const fresh=decide().bus;assert.notEqual(old,fresh);assert.equal(fresh.gain.value,.72);
  const e=await loadApp('editor','kit,p,makeGame,inline3');
- const json=JSON.stringify(JSON.parse(fs.readFileSync('choices341.json','utf8')));
+ const json=JSON.stringify(JSON.parse(fs.readFileSync('../Content/presentation/choices.json','utf8')));
  for(const game of [fs.readFileSync('../App/game.html','utf8'),e.kit.core,e.makeGame(e.p,null,await e.inline3(e.p))]){
   assert(game.includes('const choiceBank341='+json+';'));
   assert(game.includes(fs.readFileSync('choices341.js','utf8')));
