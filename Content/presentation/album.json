@@ -437,9 +437,9 @@
   "bg": {
     "inn": "inn",
     "guild": "guild",
-    "temple": "chapel",
-    "market": "inn",
-    "z2_port": "dream",
+    "temple": "temple",
+    "market": "market",
+    "z2_port": "z2_port",
     "gate": "chapel",
     "library": "guild",
     "yard": "guild"

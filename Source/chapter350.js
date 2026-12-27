@@ -1,4 +1,4 @@
-// Shared by the game and editor previews. Only include material available in chapter one.
+// Shared by the game and editor previews. Rebuild first-chapter evidence before applying later decisions.
 function chapterScene350(s,sc){return variants360(s,sc,'chapter')}
 function afterChoice350(s,c,old){
  applyEffects360(content360.effects.afterChoice[old.node],s,c,old)
@@ -25,6 +25,7 @@ function journal350(s){
  // null means the first arc has not been resolved. Only Milo's standalone ending closes it here.
  s.Arc2_WorldSeed={eligible:s.Arc1_Meta.ending_id===null?null:false,world_state_tag:null,active_crises:[],companion_fronts:{}};
  s.rulesVersion=350;
+ if(s.arc)syncArc(s);
  return s
 }
 function upgrade350(s){

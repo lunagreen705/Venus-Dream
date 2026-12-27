@@ -1,38 +1,4 @@
-// These tables and the what-if evaluator belong only to the editor.
-function evaluateArc350(state,x={}){
- const first=state.VenusState||{},a=first.consent_sources||{};
- let points=Number(a.pact==='respect')+Number(['stop','equal'].includes(a.invitation))+Number(a.milo==='shared');
- points+=Number(!!x.honestReunion)+Number(!!(x.respectedIdentity&&x.leftRainOpen))+Number(!!(x.acceptedCause&&x.leftFateOpen));
- if(x.forcedName||x.createdGod)points-=2;
- const closed=x.intercepted||x.bannedFriends||x.specimen;
- points=closed?0:Math.min(6,Math.max(0,points));
- const H={...state.hidden,...x.hidden},war=['war','mediate'].includes(x.stance);
- const notTaken=x.weirDestroyed===false,action=x.action;
- const endings={
-  mortal:x.settled&&(action==='farewell'||action==='stay'),
-  sacrifice:['mediate','save'].includes(x.stance)&&action==='replace'&&(H.eth>=65||x.cassius),
-  mutual_fall:points>=4&&['betray','aid'].includes(x.stance)&&notTaken&&action==='close'&&x.sheAgrees,
-  pure_love:points>=4&&x.weirDestroyed&&x.autonomyIntact&&x.sheAgrees&&(x.colossus||x.throne)&&action==='release',
-  godslayer:x.throne&&action==='burn',
-  salvation:war&&notTaken&&action==='return',
-  possession:H.des>=80&&(x.intercepted||x.bannedFriends)&&points<4,
-  fanaticism:(H.fai>=80||x.religionFounded)&&action==='crown'&&x.ignoredStop,
-  power:H.pol>=40&&(x.seizedPower||x.regentDeal||x.northDeal)&&action==='rule',
-  desecration:state.Knowledge?.blank_note&&x.vessel&&x.specimen&&action==='research'
- };
- const early=first.ch1_ending==='milo_dawn';
- const id=early?'milo_dawn':closed?(endings.desecration?'desecration':endings.possession?'possession':null):Object.keys(endings).find(k=>endings[k])||null;
- const row=canon350.endings.find(r=>r.id===id);
- const tag=row?.tag??null;
- const seed={eligible:id===null?null:!!tag,world_state_tag:tag,active_crises:[],companion_fronts:{}};
- if(id==='pure_love'){
-  seed.active_crises=['aurelia_revanchism','vista_debt_default','elf_living_oath_due','red_clay_resonance'];
-  seed.companion_fronts={ELN:'west_aurelia',PHL:'east_forest',VER:'south_sea',LUC:'west_holy_see',LOI:'red_wastes'}
- }
- const ext=new Set(first.ext_flags||[]);
- if(x.throne&&!early)for(const k of ['Ext_OriginalThrone_Awake','Ext_Saintess_Echo','Ext_NorthThrone_Voice'])ext.add(k);
- return {id,points:early?first.venus_consent:points,companions:row?.companions||{},ext_flags:[...ext],Arc2_WorldSeed:seed}
-}
+function evaluateArc350(state,x={}){return resolveRoutes(state,x,canon350.endings)}
 function audit350(p){
  const out=[];
  const event=id=>p.events.find(e=>e.id===id);
@@ -61,7 +27,7 @@ function canonPanel350(){
  const bosses=C.bosses.map(b=>[b.name,'HP '+b.hp+'　破勢 '+b.poise.join('＋'),'HP '+Math.ceil(b.hp*rules350.story.hp/100)+'　破勢 '+b.poise.map(t=>Math.max(1,t-rules350.story.bossBreak)).join('＋'),b.tactics,b.rewards]);
  const ends=C.endings.map(e=>[e.name,e.rule,e.tag||'第一大章完結',...Object.values(e.companions)]);
  return '<style>.volume350{border-bottom:1px solid #90785355;padding:6px 0}.volume350 summary{cursor:pointer;font-weight:600;padding:5px}.volume350 section{padding:12px 15px;margin:6px 0;background:#88704412;border-left:2px solid #a58b57}.volume350 small{font-weight:bold;opacity:.85}.volume350 p{margin:6px 0;line-height:1.75}</style>'+
- '<h3>正式設定索引　·　作者限定</h3><p>依正式原稿核對。展開條目查看角色掌握的線索、時點與代價。第一章已開放，後續資料供編排與規則驗證。</p>'+
+ '<h3>正式設定索引　·　作者限定</h3><p>依正式原稿核對。展開條目查看角色掌握的線索、時點與代價。四部已串接。下方可試算旅途選擇的結果。</p>'+
  table('四層敘事',C.layers,['分工','落點','演出'])+
  table('上冊 v9　五大勢力',C.powers,['公開立場','實際追求'])+
  table('十八組織',C.orders,['工作與利益','身分'])+
@@ -74,7 +40,7 @@ function canonPanel350(){
  table('反派與灰區人物',C.villains,['語感','動機與破綻'])+
  table('定名配角與渡口群像',C.cast,['條目'])+
  table('下冊 v6　跨部旗標',C.flags,['第一章條件','後續影響'])+
- '<h3>後續系統　·　尚未開放遊玩</h3>'+
+ '<h3>第二至四部　·　旅程與終局</h3>'+
  table('四季循環',C.seasons,['行動','事件','節慶'])+table('立身路線',C.living,['收益','影響'])+
  table('軍教審判',C.trial,['指控','鐵證','結果'])+table('北境遠征',C.march,['官道','地下線'])+
  table('狀態詞條',C.status,['時長','規則'])+table('後三部頭目',bosses,['血與鐵','敘事巡禮','意圖','破局與戰利品'])+

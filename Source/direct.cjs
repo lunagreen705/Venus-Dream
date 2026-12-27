@@ -1,7 +1,7 @@
 module.exports=function(kit,r){
  const player=['stage','sound','player'].map(f=>r(f+'.js')).join('\n');
  function patch(x,y){if(!kit.core.includes(x))throw Error(x);kit.core=kit.core.replace(x,()=>y)}
- kit.css+='\n'+r('theatre.css')+'\n'+r('scene.css')+'\n'+r('ux339.css')+r('panels340.css')+r('gallery342.css');
+ kit.css+='\n'+r('theatre.css')+'\n'+r('scene.css')+'\n'+r('ux339.css')+r('panels340.css')+r('gallery342.css')+r('campaign.css');
  patch('const STORAGE=',player+'\n'+r('perform.js')+'\nconst STORAGE=');
  patch('  if(!restoringIntro&&stage&&cue?.film', '  if(stage&&vEligible(key,s)&&vShow(key,resume))return;\n  if(!restoringIntro&&stage&&cue?.film');
  patch("['quiet','減少動畫']","['quiet','減少動畫'],['noTheatre','略過幻象劇場']");

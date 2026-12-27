@@ -6,6 +6,7 @@ function choiceKey360(id,entry){
 const defaults2=structuredClone(content360.defaults.defaults2);
 // Shared project format. Values remain data even when bundled in a downloadable game.
 const V=structuredClone({...content360.defaults.V,flags:{...edition335.flags,...content360.defaults.V.flags}});
+Object.assign(V.art,content360.journey.backgrounds);
 const looks={...V.ids,lily:'009 無名女子',nun010:'010 洛茵修女',boy011:'011 米洛・空手',bread011:'011 米洛・麵包'};
 function extraActor(p,n){
  if(!n.extra||n.extra===n.speaker||n.extra==='hero')return null;
@@ -425,6 +426,7 @@ function vStart(seed){
   if(r.type==='attr')s.attr[k]=v;
   if(r.type==='h')s.hidden[k]=v;
  }
+ if(/^journey[234]$/.test(seed.mode))return arcPreview(s,Number(seed.mode.at(-1)));
  if(seed.mode==='original')seedOriginal335(s,seed);
  if(seed.mode==='duel'){
   earn(s,6,'測試');s.node='battle';beginTrial(s,'duel_'+seed.foe);
@@ -1513,6 +1515,7 @@ const objectives=s=>s.node.startsWith('past')?lines360.objectives.note:s.node.st
 // Resolve data first. Native encounter systems decorate a fresh scene, then the
 // author's project overrides only the choices that actually survived the gates.
 function getScene(s){
+ if(s.arc)return arcScene(s);
  if(s.push337)return extra337(s);
  const orig=extraScene335(s)||combatScene(s,goodsScene(s,plainScene(s)));
  if(s.node==='return')for(const c of orig.choices){
@@ -1520,8 +1523,9 @@ function getScene(s){
   if(c.to==='after'&&c.gold===money338.report&&(f?.published||f?.concealed||f?.anonymous||f?.sealed)&&!f.matched&&!f.referral&&!f.deposited&&!f.audited)c.standardReport=true
  }
  const scene=vScene(s,orig);
- return [decorate335,tell336,flow337,teach338,chapterScene350,patchScene335]
-  .reduce((current,apply)=>apply(s,current),scene)
+ const result=[decorate335,tell336,flow337,teach338,chapterScene350,patchScene335]
+  .reduce((current,apply)=>apply(s,current),scene);
+ return localStage(s,result)
 }
 function plainScene(s){
 const special=threadScene(s);if(special)return special;const city=cityScenes(s);if(city){if(s.node==="hub")city.voice=voice(s,"hub");return withParty(s,colorScene(s,city))}
@@ -1674,7 +1678,7 @@ function top(){
  return '<header class="top'+(home?'':' travel339')+'"><div class="brand"><div class="mark"><span>♄</span></div><div><h1>維納斯之夢</h1><small>SOMNIUM VENERIS</small></div></div><nav class="toolbar" aria-label="遊戲選單">'+(home?start:nav339())+'</nav></header>'
 }
 function meter(value,max,cl=''){return '<div class="meter '+cl+'"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div>'}
-function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.6.0</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章與第一章｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
+function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.7.0</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章與第一章｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
 const spriteIndex={hero:0,elin:1,philo:2,vera:3,lucien:4,clerk:5,goblin:6,merchant:7,lily:0,nun010:0,boy011:0,bread011:0,drill:0,ferry:0};
 function spriteMarkup(id,portrait=false){if(bySkin343.has(id))return artSpan343(id);if(Object.hasOwn(crestNames338,id))return badge338(id);const a=byId(bookData.actors,id);if(a)id=a.base;return '<div class="pixel '+(portrait?'mini':'')+'" style="--sx:'+((spriteIndex[id]%4)/3*100)+'%;--sy:'+((spriteIndex[id]>=4)?100:0)+'%" data-sprite="'+esc(id)+'" aria-label="'+esc(a?.name||people[id]||looks[id]||id)+'"><canvas width="40" height="64"></canvas></div>'}
 function stage(scene){scene=stageArt343(scene,s);if(fires337.includes(s.node))return hearth337(scene);if(scene.alias||scene.artwork||scene.extra)return vStage(scene);return '<section class="stage '+scene.art+'" aria-label="'+esc(scene.title)+'"><div class="art"></div><div class="stageInfo">'+esc(scene.title)+'<small>'+sceneClock335(s)+'</small></div><div class="spriteRow">'+scene.cast.map((id,i)=>'<div class="spriteWrap '+(i===scene.cast.length-1?'focus':'')+'">'+spriteMarkup(id)+'<span class="sname">'+esc(people[id]||name343(id)||id)+'</span></div>').join('')+'</div>'+(scene.caption?'<div class="sceneCaption">'+esc(scene.caption)+'</div>':'')+'</section>'}
@@ -1745,7 +1749,7 @@ function resultStrip(){
  if(!r||!['report','battleWin','battleLoss','bargain'].includes(s.node)||s.node==='bargain'&&!s.flags.ceasefire)return '';
  return '<div class="afterDuel">'+esc(r.summary)+(r.kind==='drill'?' · 已休整':'')+trainingLink()+'</div>';
 }
-function choiceMarkup(scene){if(s.node==='battle')return battleMarkup();if(s.node==='end'&&!scene.choices.length)return '<div class="panel side"><h2 style="font-size:23px;color:var(--gold);margin:0 0 10px">'+esc(s.ending)+'</h2><p style="margin:0 0 15px;line-height:1.8">最終身分：'+esc(identity(s))+'<br>人格傾向：'+esc(persona(s))+'<br>發現秘密：'+s.discovered.length+' 項</p><button class="choice primary" data-modal="log"><span class="num">Ⅰ</span><span class="ct">回顧本次旅程</span></button><button class="choice" data-action="new"><span class="num">Ⅱ</span><span class="ct">另一次朝聖</span></button></div>';return '<div class="'+(s.node==='hub'?'routeOptions':'choices')+'">'+scene.choices.map((c,i)=>'<button class="choice" data-choice="'+i+'"><span class="num">'+(i+1)+'</span><span class="ct">'+choice339(c)+optionHint(c)+(c.roll?'<small class="check">'+esc(stats[c.roll.stat])+' 2d6・DC '+c.roll.dc+(gear(s,c.roll.stat)?' · 裝備 +'+gear(s,c.roll.stat):'')+'</small>':'')+'</span><span class="endmark">›</span></button>').join('')+'</div>'}
+function choiceMarkup(scene){if(s.node==='battle')return battleMarkup();if(s.node==='end'&&!scene.choices.length)return '<div class="panel side"><h2 style="font-size:23px;color:var(--gold);margin:0 0 10px">'+esc(s.ending)+'</h2><p style="margin:0 0 15px;line-height:1.8">最終身分：'+esc(identity(s))+'<br>人格傾向：'+esc(persona(s))+'<br>發現秘密：'+s.discovered.length+' 項</p>'+(arcReady(s)?'<button class="choice primary" data-arc-start="1"><span class="num">1</span><span class="ct">前往灰堰村　·　第二部</span></button>':'')+'<button class="choice primary" data-modal="log"><span class="num">Ⅰ</span><span class="ct">回顧本次旅程</span></button><button class="choice" data-action="new"><span class="num">Ⅱ</span><span class="ct">另一次朝聖</span></button></div>';return '<div class="'+(s.node==='hub'?'routeOptions':'choices')+'">'+scene.choices.map((c,i)=>'<button class="choice" data-choice="'+i+'"><span class="num">'+(i+1)+'</span><span class="ct">'+choice339(c)+optionHint(c)+(c.roll?'<small class="check">'+esc(stats[c.roll.stat])+' 2d6・DC '+c.roll.dc+(gear(s,c.roll.stat)?' · 裝備 +'+gear(s,c.roll.stat):'')+'</small>':'')+'</span><span class="endmark">›</span></button>').join('')+'</div>'}
 function side(voice){return '<aside class="aside">'+(s.node==='hub'?'<section class="panel side news2"><div class="sidehead"><h2>眾生往來</h2><button class="flat" data-modal="locals">族群委託 ›</button></div><div class="journal">'+esc(watchwords(s))+'</div><button class="flat agenda" data-modal="renown">勢力聲望與受任　›</button></section>':'')+notes(s,voice)+'<section class="panel side"><div class="sidehead"><h2>旅人</h2><button class="flat" data-modal="bag">行囊 '+units(s)+' 件</button></div><div class="char"><div class="portrait">'+spriteMarkup('hero',true)+'</div><div><strong>無名之人</strong><p>'+esc(s.job)+'</p><div class="identity">'+esc(identity(s))+'</div></div></div>' +(s.node==='hub'||resultStrip()?'':trainingLink())+ '<div class="meterlabel"><span>生命</span><b>'+s.hp+'/'+s.maxhp+'</b></div>'+meter(s.hp,s.maxhp)+'<div class="meterlabel"><span>技能資源</span><b>'+s.sp+'/'+s.maxsp+'</b></div>'+meter(s.sp,s.maxsp,'sp')+'<div class="statgrid">'+Object.entries(stats).map(([k,n])=>'<div class="stat"><small>'+n+'</small><b>'+s.attr[k]+'</b><small>'+((mod(s.attr[k])>=0?'+':'')+mod(s.attr[k]))+'</small></div>').join('')+'</div><div class="metaLine"><span>銀幣</span><b>'+s.gold+' G</b><span>護甲 AC</span><b>'+(13+gear(s,'ac')+Math.max(0,mod(s.attr.dex)))+'</b></div><div class="gearRead">'+effects(s)+'</div></section><section class="panel side"><div class="sidehead"><h2>當前目標</h2><small>第 '+Math.min(3,s.day)+' 日</small></div><p class="objective">'+esc(objectives(s))+'</p>'+(s.flags.registered&&!s.flags.departure&&!s.flags.chapel?'<div class="meterlabel"><span>籌備次數</span><b>'+s.actions+'/6</b></div>'+meter(s.actions,6):'')+'</section><section class="panel side"><div class="sidehead"><h2>人格觀察</h2><small>旅誌片段</small></div><span class="tag">'+esc(persona(s))+'</span><p class="journal" style="margin:10px 0 0">'+esc(s.node==='end'||s.flags.chapel?'有些話，他已不再用最初的方式說出口。':s.history.length<4?'一個看似正常的異常者。':'每一次交談，皆在悄悄改變他觀看世界的方式。')+'</p></section><section class="panel side"><div class="sidehead"><h2>線索</h2><small>'+s.discovered.length+' 項秘密</small></div><div class="journal">'+clues335(s)+diary335(s)+'</div></section></aside>'}
 function play(){let sc=getScene(s);return top()+city339(sc)}
 function modal(which){let title='',content='';if(['atlas342','films342'].includes(which)){title=which==='films342'?'影片觀賞':'美術圖鑑';content=content342(which)}else if(which==='more339'){title='旅途選單';content=menus339()}else if(/^plate[0-3]$/.test(which)){title='人物圖鑑';content=castAlbum(which)}else if(which==='cg3'){title='記憶鑑賞';content=cgBook()}else if(which==='journal337'){title='朝聖者手記';content=journalPage337(s)}else if(which==='path'){title='職業養成';content=lessons()}else if(Object.hasOwn(inventoryTabs,which)){title='旅人的行囊';content=inventory(s,which,esc,hours,shopMode)}else if(which==='saves'){title='旅程存檔';content=shelves()}else if(which==='settings'){title='遊戲設定';content=volumePanel340()+choicePanel341()+(!home&&s?'<h3>戰鬥難度</h3>'+difficultyBar337(s):'')+settings()}else if(which==='reading'){title='對話回顧';content=revisit()}else if(which==='check'){title=pending.title;content='<p>'+esc(pending.desc)+'</p><div class="sizes"><button class="flat" data-action="close">返回</button><button class="flat gold2" data-action="accept">'+pending.btn+'</button></div>'}else if(which==='team'){title='旅伴與行蹤';content=companyBook(s,places,hours,spriteMarkup,esc)}else if(['bonds','renown','locals','track'].includes(which)){title='眾生往來';content=folio(s,which,esc,places,spriteMarkup,hours)}else if(which==='calendar'){title='王都行程';content=schedule(s,esc)}else if(which==='help'){title='遊戲規則';content=gameHelp340()}else if(which==='log'){title='朝聖者旅誌';content=diary335(s)+'<button class="flat" data-modal="reading">對話回顧 ›</button><p>身分：'+esc(identity(s))+'　人格：'+esc(persona(s))+'</p><h3>城報與事件</h3>'+s.news.slice().reverse().map(x=>'<div class="history"><small>'+hours[x.at]+'</small>'+esc(x.message)+'</div>').join('')+'<h3>已發現的秘密</h3><p>'+esc(s.discovered.join('、')||'尚未發現')+'</p><h3>行動紀錄</h3>'+s.history.slice().reverse().map(x=>'<div class="history"><small>'+(hours[x.at]?hours[x.at]+' · ':'')+esc(x.scene)+(x.result?' · '+esc(x.result.result):'')+'</small>'+esc(x.text)+'<small>'+esc(x.person)+'</small></div>').join('')}else if(which==='status'){title='角色檔案';content='<p>身分：'+esc(identity(s))+'<br>戰鬥職業：'+esc(s.job)+'<br>人格：'+esc(persona(s))+'</p><h3>專業技能</h3><p>'+esc(s.skills.join('、')||'未取得熟練')+'</p><h3>初次印象與交情</h3>'+vPeople(s)+''+Object.entries(s.relation).map(([k,v])=>'<div class="history">'+esc(people[k])+'　'+(v>=3?'留下深刻印象':v>0?'開始建立關係':v<0?'存在戒心':'尚未深入了解')+'</div>').join('')+diary335(s)+'<h3>物品與線索</h3><p>'+esc([s.flags.portraitExamined?'肖像速寫':null,s.flags.portraitMemory?'記得畫框紋樣':null,s.flags.archive?'鐘眼符號':null,s.flags.inkCopy&&!s.flags.deposited?'姓名副本':null,s.flags.deposited?'姓名副本已交存':null,s.flags.portrait?'異常肖像':null,s.flags.ledger?'朝聖名冊':null,hasPrayer335(s)?'祈禱文':null,s.flags.coin?'無面銅幣':null,s.flags.keptBell?'黃銅鐘':null,s.flags.soup&&!s.flags.delivered&&!s.flags.chapel?'一罐湯':null,s.flags.delivered?'刻鐘的木匙':null,s.flags.writ?'討伐令底稿':null,s.flags.rubbing?'封蠟拓片':null,s.flags.copy?'豁免令拓印':null].filter(Boolean).join('、')||'尚無特殊物品')+'</p>'}else if(which==='new'){title='展開另一場夢？';content='<p>新旅程會替換自動進度。三個手動存檔會保留。</p><button class="choice primary" data-action="confirmnew">開始新的朝聖</button><button class="choice" data-action="close">保留現在的旅程</button>'}
@@ -1771,7 +1775,7 @@ function shelves(){
  for(let i=0;i<=3;i++){
   const record=i?slotData(i):s?{state:s}:null,x=record?.state;
   const label=i?'手動存檔 '+i:'自動進度';
-  html+='<article class="shelf"><small>'+label+'　'+(record?.date?esc(record.date):'')+'</small><strong>'+(x?esc(hours[x.actions]+' · '+getScene(x).title):'空白欄位')+'</strong>'+(x?'<p>'+esc(x.job)+'　'+x.gold+' G　'+esc((x.life?.team||[]).map(k=>companions[k].name).join('、')||'獨行')+'</p>':'')+'<div>'+
+  html+='<article class="shelf"><small>'+label+'　'+(record?.date?esc(record.date):'')+'</small><strong>'+(x?esc((x.arc?.date||hours[x.actions])+' · '+getScene(x).title):'空白欄位')+'</strong>'+(x?'<p>'+esc(x.job)+'　'+x.gold+' G　'+esc((x.life?.team||[]).map(k=>companions[k].name).join('、')||'獨行')+'</p>':'')+'<div>'+
    (i&&s&&!home?'<button class="flat" data-write="'+i+'">'+(x?'覆寫':'儲存')+'</button>':'')+
    (x&&(i||home)?'<button class="flat" data-load="'+i+'">'+(i?'讀取':'繼續旅程')+'</button>':'')+'</div></article>';
  }
@@ -1827,7 +1831,7 @@ function decideUX(i,verified=false){
  const consequence=(c.spend&&qty(s,c.spend)===1&&['ink','bread','z2_tea'].includes(c.spend)||c.ink?.bag?.bread===-1&&qty(s,'bread')===1)?'這會用掉最後一份物品。':s.node==='battleWin'&&c.flags?.keptBell?'守鐘人將死亡，無法再作證。':c.flags?.soldRain?'這段童年記憶會從之後的對話中消失。':c.effect?.visit?.[1]===-1?'這會傷害私交，同行者可能立即離開。':c.flags?.firstAggression?'你將主動開戰。'+(c.hint||''):c.ending?'這會結束本章。':c.time&&s.actions===5?'這會用完最後一個時段，接下來只能出城。':'';
  if(!verified&&consequence)return promptBox('確定這個選擇？',c.text+'　'+consequence,'確定選擇',()=>decideUX(i,true));
  const prev=persona(s),oldRank=rankOf(s),x=choose(s,c);
- if(!c.free&&s.node!=='hub'&&sc.text)x.reading=[...(s.reading||[]),{at:s.actions,title:sc.title,who:sc.speaker,text:sc.text,answer:c.text}].slice(-60);
+ if(!c.free&&!c.key?.startsWith('back')&&s.node!=='hub'&&sc.text)x.reading=[...(s.reading||[]),{at:s.actions,title:sc.title,who:sc.speaker,text:sc.text,answer:c.text}].slice(-60);
  if(!commit(x)||oldRank<rankOf(x))return;
  if(c.flags?.soup||c.flags?.worked||c.flags?.courier)notify(x.pack.book.at(-1).title);
  else if(c.time&&x.life.diary.at(-1)?.at===x.actions)notify(x.life.diary.at(-1).text);
@@ -1854,7 +1858,7 @@ app.addEventListener('click',e=>{
  if(d.filter339&&overlay==='journal337')return filterBoard339(d.filter339);
  if(d.action==='close')return closeBook();
  if(d.action==='accept'){const fn=pending.fn;pending=null;overlay=null;app.querySelector('.overlay')?.remove();fn();return}
- if(d.diff337&&s&&overlay==='settings'){s=difficulty337(s,d.diff337);if(!save())notify('難度未能保存');openBook('settings',true);return}
+ if(d.diff337&&s&&overlay==='settings'){s=difficulty337(s,d.diff337);if(!save())notify('難度未能保存');if(s.arc)render();openBook('settings',true);return}
  if(d.link337&&s&&overlay==='journal337'){
   const next=link337(s,d.link337);if(next===s)return;
   s=next;const ok=save();openBook('journal337',true);
@@ -1915,6 +1919,7 @@ app.addEventListener('click',e=>{
  else if(d.action==='confirmnew')start();
  else if(d.action==='continue'){home=false;restoringIntro=true;try{render()}finally{restoringIntro=false}window.scrollTo(0,0)}
  else if(d.action==='home'){stack340.length=0;overlay=null;origin=null;home=true;render();window.scrollTo(0,0)}
+ else if(d.arcStart&&arcReady(s)&&!getScene(s).choices.length)return commit(beginArc(s));
  else if(d.choice!==undefined)decideUX(+d.choice);
  else if(d.battle==='kill')return promptBox('確定格殺？','這次選擇無法挽回。','格殺',()=>commit(battle(s,'kill')));
  else if(d.battle==='retreat')return promptBox('確定退出戰鬥？',s.battle.kind?.startsWith('duel_')?'依撤離分支繼續，不獲得報酬。':s.battle.kind==='drill'||s.battle.kind==='ferry'?'時段已消耗，無法重開，也無法取得報酬。':'將進入戰敗支線，劇情繼續。','退出戰鬥',()=>commit(battle(s,'retreat')));
@@ -1934,10 +1939,10 @@ document.addEventListener('keydown',e=>{if(reelOpen)return;
   const up=e.key==='PageUp';
   if(up?page339.i>0:page339.i<page339.pages.length-1){e.preventDefault();play340('paper');turn339(up?'prev':'next')}return
  }
- const book={n:'journal337',k:'path',b:'bag',m:'shop',j:'log',p:'team',s:'saves'}[e.key.toLowerCase()];
+ const book=(s?.arc?{n:'journal337',j:'journal337',s:'saves'}:{n:'journal337',k:'path',b:'bag',m:'shop',j:'log',p:'team',s:'saves'})[e.key.toLowerCase()];
  if(book==='journal337')filter339='all';if(book==='shop')shopMode='buy';if(book&&(!home||book==='saves')){e.preventDefault();play340(book==='journal337'||book==='log'?'paper':'tap');openBook(book);return}
  if(home||!/^[1-9]$/.test(e.key))return;
- e.preventDefault();app.querySelectorAll('[data-choice],[data-battle]')[Number(e.key)-1]?.click();
+ e.preventDefault();app.querySelectorAll('[data-choice],[data-battle],[data-arc-start]')[Number(e.key)-1]?.click();
 });
 applyPrefs();mountSound();
 

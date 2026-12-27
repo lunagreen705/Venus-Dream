@@ -55,7 +55,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
  }
  const atBase={inn:'左窗、木桶、矮桌與中央燭光。',guild:'公告牆、懸燈、階梯與深紅長旗。'};
  function place(k,n,g,d,b,ref){
-  const dedicated=['inn','guild','chapel','dream','hearth','map'].includes(k);
+  const dedicated=['temple','market','z2_port','inn','guild','chapel','dream','hearth','map'].includes(k);
   const r=put('place',n,g,dedicated?(['map','hearth'].includes(k)?'程式繪景':'原圖'):b?'借景':'待繪',d,ref,bg(b),{key:k,todo:!dedicated,back:b});
   loc.set(k,r);return r
  }
@@ -72,6 +72,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
   if(!links.has(id))links.set(id,[]);links.get(id).push(k)
  }
  function scene(key,title,group,back,roles,site,info='',extra={}){
+  if(['temple','market','z2_port'].includes(site)&&!extra.custom&&!Object.hasOwn(content360.journey.backgrounds,back))back=site;
   const id=key.split(':').slice(1).join(':'),cue=cues[key]||{},city=loc.get(site);
   const cg=art(cue.cg),b=art(cue.background),actual=extra.custom||b&&'asset:'+b.id||bg(back);
   const names=[...new Set([...roles,...(links.get(id)||[])].filter(k=>cast.has(k)))];
@@ -150,6 +151,10 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
  const extended=new Map(appendix.map(row=>[row[2],row]));
  for(const [t,g,ref,name,desc,state] of plan.rows||[]){
   const x=put(t,name,g,state,desc,ref,'',{future:true,todo:!['地圖參照','連戲參照'].includes(state)});
+  if(t==='place'){
+   const k=({'灰堰村':'village','軍教聯合審判席':'trial','主堰核心':'weir'})[name];
+   if(k)Object.assign(x,{pic:bg(k),state:'原圖',filter:'可觀賞',todo:false,back:k})
+  }
   if(t==='cast'&&extended.has(name)){
    const row=extended.get(name);
    assign343(x,row);
@@ -216,6 +221,7 @@ function tiny342(ref){
  if(kind==='trial')return '<canvas width="40" height="64" data-trial342="'+esc(k)+'"></canvas>';
  if(kind==='icon')return etch(Object.hasOwn(engravings,k)?k:'parcel');
  if(kind==='bg'){
+  if(Object.hasOwn(content360.journey.backgrounds,k))return '<span class="art" style="background:var(--look-bg_'+k+') center/cover no-repeat"></span>';
   if(k==='hearth'||k==='map')return '<span data-svg342="'+k+'"></span>';
   if(Object.hasOwn(artPos342,k))return '<span class="art" style="background-position:'+artPos342[k]+'"></span>';
   return ''

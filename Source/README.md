@@ -2,7 +2,7 @@
 
 從根目錄執行 `node build.cjs --test`。建置會重寫 `App/`，修改請落在原始碼及專案資料。檔名中的數字是模組最初加入的版本，建置仍引用這些檔案。
 
-## v3.6.0 內容讀取順序
+## v3.7.0 內容讀取順序
 
 1. [content360.cjs](content360.cjs) 依 [manifest.json](../Content/manifest.json) 讀取 JSON、檢查參照並產生編輯器目錄。從 [build.cjs](build.cjs) 組裝遊戲與編輯器，兩者均可離線執行。
 2. [runtime360.js](runtime360.js) 只讀取白名單表達式。每次取用都產生新選項，避免角色支援、攻防或編輯器補丁修改到下一輪的資料。
@@ -17,14 +17,17 @@
 | 地區和自訂劇情 | [project.json](../Project/project.json) 中的 events 有 vow、knock、slipway 三組事件，另含職業、商店、敵人與演出。tideStudio 是原有專案 ID。 |
 | 回憶與分歧 | [edition.json](../Content/story/edition.json)、[story335.js](story335.js)、[canon336.js](canon336.js) 處理身世、報告、證物轉手、承諾和結局。 |
 | 排程與交鋒 | [ledger337.js](ledger337.js)、[combat337.js](combat337.js) 管理主行動、街巷短時、手記、檢定、破勢及戰利品。 |
-| 人物與圖像 | [portraits.json](../Content/characters/portraits.json)、[portraits343.js](portraits343.js)、[Assets](../Assets/) 記錄造型與情境。玩家版僅載入 001–056。後續造型、../Content/author/art.json 及三冊核對頁只供作者使用。 |
+| 人物與圖像 | [portraits.json](../Content/characters/portraits.json)、[portraits343.js](portraits343.js)、[Assets](../Assets/) 記錄造型與情境。玩家版載入 001–056 和 journey.art 指定的造型及背景。完整美術表與三冊核對頁只供作者使用。 |
 | 編輯與輸出 | [baseEditor.txt](baseEditor.txt)、[author335.js](author335.js)、[studio338.js](studio338.js)、[save.js](save.js) 負責編輯、檢查、保存及發布。遊戲與編輯器試玩共用引擎。 |
 
 ## 正式設定與執行規則
 
 - [chapter.json](../Content/rules/chapter.json) 保存王都排程、職業台詞、交易上限及難度設定。[chapter350.js](chapter350.js) 在遊戲、試玩與發布包共用。現行 JavaScript 仍負責分歧效果和部分條件。
 - [compileCanon350.py](compileCanon350.py) 由四份 Word 正本抽取[作者表](../Content/author/canon.json)。正本未變時不必執行。換冊後先按篇名校正欄位定位，再由專案根目錄執行 python Source/compileCanon350.py，最後重建。建置會比對原稿雜湊並提醒資料異動。
-- [author350.js](author350.js) 包含作者核對、終局規則與試算。第二部到第四部的數值表和模擬條件尚未成為完整章節。未結算的第二大章資格是 null，〈三人份的天明〉在此結束時為 false。
+- [author350.js](author350.js) 提供三冊核對及試算。終局與同意規則由 [routes.js](routes.js) 共用。未結算時第二大章的資格為 null，米洛獨立結局為 false。
+- [journey.json](../Content/story/journey.json) 存四季故事、證物、三輪指控、美術索引與終局文字。[content360.cjs](content360.cjs) 從正式設定表提取九位頭目的數值、十線識別碼、繼承標籤與五十則旅伴去向。
+- [campaign.js](campaign.js) 處理章節事件、過場對話、路線條件、證物、分歧及自動存檔中的 arc。部首快照只保留本輪資料，不遞迴複製早先的快照。[encounters.js](encounters.js) 處理後三部戰鬥。續篇可由編輯器試玩，改寫仍須修改上述檔案並建置。
+- [test370.cjs](test370.cjs) 驗證十線可達性、兩路遠征、審判、重試、回溯、故事模式、跨部存檔與圖片匯出。調整未由正式設定指定的數值時，請同步更新根目錄說明。
 - [test350.cjs](test350.cjs) 驗證職業與身世交叉、談判及武解、正常路徑三筆同意紀錄、額度、難度、舊檔與十線條件。使用 node build.cjs --test 執行全套。
 - 一般建置只需要 Node.js。若修改 [host.c](host.c)，可在 Source 以 Zig 0.13.0 重建 Windows x64 遊戲與編輯器啟動器。以下命令另存測試檔，驗收後再用正式檔名發布。
 

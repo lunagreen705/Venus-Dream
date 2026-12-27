@@ -14,6 +14,7 @@ function prize337(s,k){
 function difficulty337(s,mode){
  if(!['iron_blood','story'].includes(mode)||mode===s.WorldState?.difficulty)return s;
  const x=structuredClone(s);journal337(x);x.WorldState.difficulty=mode;
+ if(x.arc?.fight)scaleEncounter(x.arc.fight,mode);
  if(x.battle){
   scaleBattle350(x.battle,mode==='story')
  }

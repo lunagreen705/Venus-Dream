@@ -24,5 +24,6 @@ async function loadPortraits343(rows,out){
  }
 }
 await loadPortraits343(chapter343,kit.pics.cast);
+for(const id of content360.journey.art)kit.pics.cast[id]=await pic(id);
 kit.extended343={};
 async function authorPics343(){await loadPortraits343(appendix343,kit.extended343)}

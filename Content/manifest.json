@@ -9,6 +9,7 @@
     "defaults": "rules/defaults",
     "variants": "story/variants",
     "dialogue": "story/dialogue",
+    "journey": "story/journey",
     "effects": "rules/effects"
   },
   "presentation": {

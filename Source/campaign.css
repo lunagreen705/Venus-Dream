@@ -1,0 +1,22 @@
+.stage.village .art{background:var(--look-bg_village) center/cover no-repeat}
+.stage.trial .art{background:var(--look-bg_trial) center/cover no-repeat}
+.stage.weir .art{background:var(--look-bg_weir) center/cover no-repeat}
+.stage.temple .art{background:var(--look-bg_temple) center/cover no-repeat}
+.stage.market .art{background:var(--look-bg_market) center/cover no-repeat}
+.stage.z2_port .art{background:var(--look-bg_z2_port) center/cover no-repeat}
+.journey .arcBand,.journey .arcDuel{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 15px;border-block:1px solid #59473a;background:#211b19;color:#ceb89b;margin-bottom:14px;font-size:14px;letter-spacing:.05em}
+.journey .arcBand b{color:var(--gold);font-weight:500}
+.journey .arcDuel{margin:0;font-size:14px;line-height:1.7}
+.arcDuel>div{flex:1;min-width:130px}
+.journey .arcImage{position:relative;isolation:isolate;background:center/cover;aspect-ratio:2/1;border:1px solid #685744;box-shadow:inset 0 0 32px #100c0d66;overflow:hidden}
+.arcImage:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,#100b0cdd)}
+.arcImage h2{position:absolute;z-index:1;left:4%;bottom:7%;right:3%;margin:0;font-size:clamp(19px,2vw,28px);font-weight:500;letter-spacing:.1em;color:#fff2db;text-shadow:0 2px 5px #160f0f}
+.journey .arcImage .actor342{position:absolute;display:block;height:93%;width:48%;bottom:0;right:0;image-rendering:pixelated;filter:drop-shadow(0 3px 7px #170e0c)}
+.journey .arcNote{color:#d6b885;border-left:2px solid #8c5a3e;background:#bb824511;padding:5px 10px;margin:8px 0 12px;font-size:15px;line-height:1.7}
+.journey .arcText{white-space:pre-line;line-height:1.95;font-size:var(--reading,18px);letter-spacing:.035em}
+.journey .choices .ct small{display:block;font-size:13px;color:#bdab93;margin-top:4px;line-height:1.45}
+.journey .choices button{min-height:50px;height:auto;text-align:left}
+.journey .arcFates{margin-top:12px;padding:16px 22px;line-height:1.8}
+.arcFates b,.arcFates h3{color:var(--gold)}
+.journey .decisionColumn{max-height:none;overflow:visible;position:static}
+@media(max-width:860px){.journey .arcBand{padding:8px;font-size:13px}.journey .arcDuel{font-size:12px}.journey .arcImage{max-height:250px}.journey .choices .ct{white-space:normal}}

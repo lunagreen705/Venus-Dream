@@ -134,6 +134,7 @@ function pressure337(s,c,raw){
  const x=structuredClone(s);x.push337={choice:c,raw};x.last=raw;return x
 }
 function choose(s,c,rng=Math.random){
+ if(s.arc)return advanceArc(s,c,rng);
  if(s.push337){
   if(!['spend','pass'].includes(c.push337)||c.push337==='spend'&&!s.sp)return s;
   const old=structuredClone(s),{choice,raw}=old.push337;delete old.push337;

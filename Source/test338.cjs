@@ -110,7 +110,8 @@ async function run(){
  const c=e.kit.catalog;for(const id of ['guild2','vera2','case_fae'])assert.match(c.find(x=>x.id===id).text,/銀格羅申/);
  for(const k of ['C3_ClaimRenewed','C3_ClaimBoughtOut','C3_ClaimReceipt'])assert(Object.hasOwn(e.V.flags,k));
  assert(!/一百枚金幣|十二枚金幣|四枚金幣/.test(e.kit.core));
- const script=fs.readFileSync('../App/game.html','utf8');assert(script.includes(e.kit.core));assert(!script.includes('upperPanel338('));assert(!/縫腹之王|亨利克四世|瓦倫・灰原|血婚儀/.test(script));
+ const script=fs.readFileSync('../App/game.html','utf8');assert(script.includes(e.kit.core));assert(!script.includes('upperPanel338('));assert(!/audit350\(|canon350=|upperPanel338\(/.test(script));
+ assert(!/縫腹之王|亨利克四世|瓦倫・灰原|血婚儀/.test(JSON.stringify(e.kit.catalog)));
  console.log('PASS v9 studio, 7 prices, 3 injected differences, legacy presets, catalog, editor-only content isolation');
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,5 +1,5 @@
 // Stable identifiers survive project edits and changes of display order.
-// Only chapter portraits are shipped in player builds.
+// The opening album uses chapter portraits. Journey portraits ship separately.
 const byRole343=new Map(chapter343.map(r=>[r[1],r]));
 const bySkin343=new Map(chapter343.flatMap(([no,key,name,src,alts])=>(alts.length?alts:[['','']]).map(([label,suffix])=>['p'+no+suffix,{name,label,key}])));
 const foes343=structuredClone(content360.actors.foes343);
