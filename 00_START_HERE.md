@@ -4,6 +4,8 @@
 
 **B 隊 v3.7.5「北境遠征」遊戲與編輯器整合版**
 
+倉庫目錄與檔案責任請先看[倉庫地圖與維護規則](Guide/REPOSITORY_MAP.md)。
+
 先讀[B4 改寫與手記](Guide/B4Review.md)、[玩家評測和下一輪建議](Guide/PlayerReview375.md)、[B3 跨部與十線核對](Guide/B3Review.md)、[事件與演出分工](Guide/B3Events.md)、[B1、B2 核對與驗收](Guide/StoryReview.md)及[前版紀錄](Guide/v3.7.2_更新與驗收.md)，再按[雙隊工作單](Guide/TEAM.md)選擇任務。主線已整合劇情、校場、遠征、暗巷、頭目、第二與第三批場景、城外石橋、音效及分隊檢查工具。
 
 | 版本辨識 | 內容 |
