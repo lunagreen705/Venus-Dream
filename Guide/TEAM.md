@@ -4,25 +4,34 @@
 
 先讀[接手手冊](../00_START_HERE.md)第 2 節及 [Canon](../Canon/) 四份原稿。兩隊同時開工，各交一份可獨立驗收的成果。**本輪先讓 A 隊完成西郊兩地，B 隊追查賽維爾保密分歧與六證來源。** 以下工單是分派，完成狀態只計入有證據的工作。
 
-## 1. 先認版本
+## 1. 共用版本與開工檢查
 
-| 查核項目 | GitHub 主線 | 本機兩隊共同基準 |
+[A 隊開工單](維納斯之夢_v3.7.0_A隊_美術音效與整合.md)　·　[B 隊開工單](維納斯之夢_v3.7.0_B隊_劇情系統與驗收.md)　·　[交接總表](維納斯之夢_v3.7.0_雙團隊交接總表.md)
+
+GitHub 私人倉庫 [lunagreen705/Venus-Dream](https://github.com/lunagreen705/Venus-Dream)。`handoff/teams-370` 是本輪固定比較起點。`main` 是整合線，A 使用 `team-a/west-art`，B 使用 `team-b/continuity`。四條分支交接時指向同一提交，開發後可各自前進。兩隊不得在同一工作目錄切分支。
+
+| 核對項目 | 同步前主線 `b7757b4` | 本輪共同起點 |
 | --- | --- | --- |
-| 程式 | [main 於本次盤點](https://github.com/lunagreen705/Venus-Dream/commit/b7757b43a15969bb9d70e13e27f2f0ebfc6be4f9) · `b7757b4` | `b7ae951`，包含 `21e3d77`，交接分支 `handoff/teams-370` 再加手冊及檢查工具 |
-| 環境與美術 | 6 張專屬背景，缺本機第二、三批、石橋與新環境音 | 13 張專屬背景、6 段環境音，含 `Source/ambience.js` 和 `Source/test373.cjs` |
-| 獨立重建驗證 | 12 組 Node 測試通過，4,374 條序章一致 | 14 組 Node 測試通過，4,374 條序章一致 |
-| 作者圖鑑 | 地點 12 借景、2 待繪，事件 55 借景 | 地點 7 借景，事件 21 借景。兩套數字不可混算 |
+| 專屬背景 | 6 張 | 13 張，含第二、三批及城外石橋 |
+| 聲音 | 未包含本輪擬音與環境音 | 12 個新音檔，含 6 種環境音，保留舊偏好 |
+| 測試 | 12 組與 4,374 條序章對照 | 14 組與 4,374 條序章對照，另有交接及分隊檢查 |
+| 製作清單 | 12 處借景、2 處待繪，55 件借景事件 | 7 處借景，21 件借景事件 |
 
-- 核對 GitHub 時沒有開放中的 PR 或 issue。`feature/four-books` 落後主線兩筆。本機美術音效與這份交接尚未上傳。兩邊都標 v3.7.0，**要看提交與檔案**。玩家 HTML、含編輯器的發行包及舊交接 ZIP 均不能代替本輪原始碼。
-- 本機主目錄 `Venus-Dream` 留給整合。兩隊使用相鄰的獨立 Git 工作目錄。**已配置的副本直接進入對應目錄**，先查 `git status --short --branch` 及 `git log -1 --oneline`。新電腦拿到含交接分支的完整 Git 副本後，若尚無兩隊分支才執行下列指令。分支已存在則用 `git worktree add 目錄 分支`，不要覆蓋既有改動。
-- 只有遠端舊版時，B 可先在獨立副本核對三冊、重現審判，A 可先做分鏡和道具清單。記錄所用版本。等共同基準可用，移入增量並重跑測試，再驗收接入。跨裝置複製單一工作目錄無法帶走共用 Git 資料。
+[程式與資產提交](https://github.com/lunagreen705/Venus-Dream/commit/63eb0037c15a594d41188805a906fd3bb4f50a39) 已整合原本三筆本機提交。舊工作單上的 `1b8adb3` 僅供追溯。以遠端交接分支為準，不要再套用舊補丁。交接前查無其他隊待合併的新增提交或開放 PR。
+
+**新複製的倉庫**　先正常複製整個私人倉庫。單一 GPT 只需切到自己的追蹤分支。兩隊共用同一個本機倉庫，且尚未建立同名分支或工作目錄時，從主目錄執行下列指令。已配置的工作區直接進入對應目錄。先用 `git worktree list` 核對，不要覆蓋已有改動。
 
 ```sh
-git worktree list
-git rev-parse --verify handoff/teams-370
-git worktree add -b team-a/west-art ../Venus-Team-A handoff/teams-370
-git worktree add -b team-b/continuity ../Venus-Team-B handoff/teams-370
+git fetch origin
+git worktree add --track -b team-a/west-art ../Venus-Team-A origin/team-a/west-art
+git worktree add --track -b team-b/continuity ../Venus-Team-B origin/team-b/continuity
 ```
+
+**兩隊每次開工或送驗前**　先執行 `node Source/checkTeams.cjs --fetch`。它只更新四條遠端追蹤參照，不合併、不改寫工作目錄。要同時測遊戲可執行 `node build.cjs --test --fetch-teams`。一般 `node build.cjs` 會自動以本機參照比對，仍可離線建置。若 GitHub 無法連線或歷史不足，查明警告再認定是否有重複工作。連線失敗不算最新。
+
+- 查看 A、B、main 分別改動哪些原始碼、內容、資產和工作單。先看對方的新增測試或審查報告，再決定要不要繼續製作。L015–L021 逐一比對底圖、旅程索引、清單標記。實際完成仍看圖鑑、遊戲與驗收證據。
+- 同檔同內容可跳過重複套用。素材相同但路徑不同時確認用途。相同路徑改動不同先核對兩邊差異，即使 Git 可自動合併也要測。分類只依檔名、Git 內容與清單，不能判斷不同實作是否達到相同體驗。
+- 同一 Git 倉庫的工作目錄可列出彼此未提交的檔名，其他電腦只看得到已推送的提交。未提交、未推送的工作須互相告知。加 `--json` 可保留比對結果。`node Source/testTeams.cjs` 在暫存倉庫測試同檔、素材與分支差異，不連 GitHub。
 
 ## 2. 工作階段與排程
 
@@ -120,6 +129,7 @@ git worktree add -b team-b/continuity ../Venus-Team-B handoff/teams-370
 ```sh
 git status --short --branch
 git log -1 --oneline
+node Source/checkTeams.cjs --fetch
 node build.cjs --test
 python Ports/venus_reader.py
 python Ports/check_prologue.py
@@ -140,8 +150,8 @@ git diff --check
 
 **給 A 隊**
 
-> 你是《維納斯之夢》A 隊，負責美術、音效、介面和版本整合。先讀 00_START_HERE.md 和 Guide/TEAM.md。使用 Venus-Team-A 的 team-a/west-art，確認含 b7ae951 與本次交接，再建置。依四層架構執行 A1。先做 L015 西郊廢礦、L016 排水渠與後窗及 E121、E029、E053，核對線索時機、交鋒、聲景、圖鑑及編輯器和玩家匯出。A2 先出三幕對照，等 B 判讀。新增 Source/test374.cjs 和 Guide/ArtReview.md。保留原圖、原稿、主線與存檔。回報提交、對照畫面、通過／未測範圍及下一批，不代替 B 改寫劇情。
+> 你是《維納斯之夢》A 隊，負責美術、音效、介面和版本整合。先讀 00_START_HERE.md 和 Guide/TEAM.md。使用 Venus-Team-A 的 team-a/west-art，先跑 node Source/checkTeams.cjs --fetch 核對兩隊進度，再建置。依四層架構執行 A1。先做 L015 西郊廢礦、L016 排水渠與後窗及 E121、E029、E053，核對線索時機、交鋒、聲景、圖鑑及編輯器和玩家匯出。A2 先出三幕對照，等 B 判讀。新增 Source/test374.cjs 和 Guide/ArtReview.md。保留原圖、原稿、主線與存檔。回報提交、對照畫面、通過／未測範圍及下一批，不代替 B 改寫劇情。
 
 **給 B 隊**
 
-> 你是《維納斯之夢》B 隊，負責劇情、遊戲系統與獨立驗收。先讀 00_START_HERE.md 和 Guide/TEAM.md。使用 Venus-Team-B 的 team-b/continuity，確認基準。依四層架構、上 v9、中 v6、下 v6 執行 B1、B2。建置後跑 node Source/checkHandoff.cjs，追查賽維爾保密籌碼，補六證各正反一例、三輪拍證、存讀檔與回溯。正式流程不要用預填樣本。先交 E033、E037、E060 判讀給 A。新增 Guide/StoryReview.md 及 Source/test372.cjs。列明可重現問題與原稿依據，未定因果送作者裁定，不改美術、共用檔或合併主線。
+> 你是《維納斯之夢》B 隊，負責劇情、遊戲系統與獨立驗收。先讀 00_START_HERE.md 和 Guide/TEAM.md。使用 Venus-Team-B 的 team-b/continuity，先跑 node Source/checkTeams.cjs --fetch 核對兩隊進度。依四層架構、上 v9、中 v6、下 v6 執行 B1、B2。建置後跑 node Source/checkHandoff.cjs，追查賽維爾保密籌碼，補六證各正反一例、三輪拍證、存讀檔與回溯。正式流程不要用預填樣本。先交 E033、E037、E060 判讀給 A。新增 Guide/StoryReview.md 及 Source/test372.cjs。列明可重現問題與原稿依據，未定因果送作者裁定，不改美術、共用檔或合併主線。

@@ -8,19 +8,21 @@
 
 | 版本辨識 | 內容 |
 | --- | --- |
-| GitHub [main](https://github.com/lunagreen705/Venus-Dream/commit/b7757b43a15969bb9d70e13e27f2f0ebfc6be4f9) | 本次實查 `b7757b4`，6 張專屬背景，12 組測試。尚未包含本機兩批修改與本手冊更新 |
-| 本機共同起點 | `feature/scene-audio-3` 的 `b7ae951` 已含 `21e3d77`。兩隊從 `handoff/teams-370` 的本輪交接提交分出，含 [checkHandoff.cjs](Source/checkHandoff.cjs)。13 張專屬背景、6 種環境音，14 組測試 |
-| 各隊目錄 | A 用 `Venus-Team-A`，B 用 `Venus-Team-B`。`Venus-Dream` 留作整合。換裝置先確認是否拿到含交接分支的完整 Git 副本 |
+| 固定起點 | [handoff/teams-370](https://github.com/lunagreen705/Venus-Dream/tree/handoff/teams-370) 包含本輪遊戲與編輯器、13 張專屬背景、6 種環境音、工作單和檢查工具 |
+| 分隊開發 | [A 隊](Guide/維納斯之夢_v3.7.0_A隊_美術音效與整合.md) 用 `team-a/west-art`，[B 隊](Guide/維納斯之夢_v3.7.0_B隊_劇情系統與驗收.md) 用 `team-b/continuity`。由 A 在 `main` 整合。詳見[交接總表](Guide/維納斯之夢_v3.7.0_雙團隊交接總表.md) |
+| 開工前 | `node Source/checkTeams.cjs --fetch` 查看另一隊與主線的進度，查到相同檔案先核對。離線建置只比本機可見版本 |
+| 實際驗證 | [checkHandoff.cjs](Source/checkHandoff.cjs) 重現公審與密信。對方已有檔案不等於完成，需再核對遊戲與輸出 |
 
 ## 1. 接手先做這三件事
 
-1. **確認拿到完整開發版。** 根目錄應有 [Canon](Canon/)、[Content](Content/manifest.json)、[Project](Project/project.json)、[Source](Source/README.md)、[Assets](Assets/)、[Guide](Guide/) 和 [Ports](Ports/README.md)。玩家版及遊戲與編輯器整合包均不含完整開發資料。只有遠端舊基準時，先看分工第 1 節。沒有 `App/` 很正常，建置會產生它。
+1. **確認拿到完整開發版。** 根目錄應有 [Canon](Canon/)、[Content](Content/manifest.json)、[Project](Project/project.json)、[Source](Source/README.md)、[Assets](Assets/)、[Guide](Guide/) 和 [Ports](Ports/README.md)。玩家版及遊戲與編輯器整合包均不含完整開發資料。請從私人倉庫取得完整原始碼，見分工第 1 節。沒有 `App/` 很正常，建置會產生它。
 2. **確認版本與既有工作。** 有 Git 的副本先執行下列指令，記下作者尚未提交的修改。ZIP 副本可查 [chapter.json](Content/rules/chapter.json) 的 `edition`。舊存檔內的 `rulesVersion` 不能用來判斷發行版本。
 3. **讀正式設定，再查實作。** 先讀下節四份原稿，再看 [專案總覽](README.md) 和本次任務相關的資料、程式與測試。只要求接手或檢閱時，先回報理解、已完成、缺口、程式與設定的差異及下一步，等待製作指令。
 
 ```sh
 git status --short --branch
 git log -1 --oneline --decorate
+node Source/checkTeams.cjs --fetch
 ```
 
 > 保留原檔，修改另存新版。正式世界觀與人物設定由作者決定。若原稿、作者索引與程式不同，記錄篇名、節點、實際行為和影響，交由作者裁定。不得自行補寫成正式設定。
