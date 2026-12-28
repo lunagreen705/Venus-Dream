@@ -69,7 +69,7 @@ async function check(){
  assert.equal(prop(g.scene(start('deliver','bridge'))),'soup');
  assert(!prop(g.scene(start('refuge','bridge'))));
  assert.equal(g.ambienceLevel(),32);
- assert.equal((g.bedPanel().match(/data-bed="/g)||[]).length,6);
+ assert.equal((g.bedPanel().match(/data-bed="/g)||[]).length,8);
  const desktop=fs.readFileSync('../App/game.html','utf8');
  for(const [name,base64] of Object.entries(g.localFoley)){
   assert(desktop.includes(base64)&&e.kit.core.includes(base64));
@@ -102,11 +102,25 @@ async function check(){
  custom=true;g.syncBed();assert(!g.live());custom=false;
  const set=n=>g.slideBed({type:'change',target:{value:String(n)}});
  set(0);assert(!g.live());set(42);assert.equal(g.live().bus.gain.value,.42);
+ // Both west locations share the mixer's cancellation and priority rules.
+ const pit=g.vStart({mode:'duel',foe:'red337',job:'戰士',at:0,gold:18,rules:[]});
+ enter(pit);const pitBed=g.live();assert.equal(pitBed.id,'mine');
+ g.syncBed();assert.equal(g.live(),pitBed);
+ enter(start('scout','gate'));const steps=g.live();assert.equal(steps.id,'canal');
+ enter(start('side','gate'));assert.equal(g.live(),steps);
+ g.preview(true);g.sampleBed('mine');assert.equal(g.live().id,'mine');
+ g.sampleBed('canal');assert.equal(g.live().id,'canal');
+ g.switchSound340();assert(!g.live()&&!g.fading());
+ g.switchSound340();g.preview(false);assert.equal(g.live().id,'canal');
+ document.hidden=true;g.syncBed();assert(!g.live()&&!g.fading());
+ document.hidden=false;g.syncBed();assert.equal(g.live().id,'canal');
+ g.film(true);assert(!g.live()&&!g.fading());g.film(false);
+ assert.equal(g.live().id,'canal');enter(start('road','gate'));assert(!g.live());
  g.level(75);g.selectChoice341('soft');const a=nodes.at(-1);g.play340('choice');
  assert.notEqual(a.buffer,nodes.at(-1).buffer);assert.equal(a.buffer.hz,24000);
  g.select(null);g.syncBed();assert(!g.live());
  const again=await loadApp('game',keys);
  assert.equal(again.voice341(),'soft');assert.equal(again.ambienceLevel(),42);
- console.log('PASS 373 third batch + bridge, 13 events, 8 districts, props, 6 loops, natural controls, previews, transitions, mute, overrides and reload')
+ console.log('PASS 373 third batch + bridge, 13 events, 8 districts, props, 8 loops, natural controls, previews, transitions, mute, overrides and reload')
 }
 check().catch(e=>{console.error(e.stack.slice(0,600));process.exitCode=1})

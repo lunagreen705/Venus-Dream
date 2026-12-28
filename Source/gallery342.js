@@ -234,7 +234,7 @@ function visual342(row,large=false){
  const group=row.t==='cast'||pic.startsWith('portrait:')?'person':row.t==='craft'&&pic.startsWith('icon:')?'icon':'wide';
  const basePic=tiny342(pic);
  const props=pic==='bg:'+row.back?sceneProps(row.key,row.back):'';
- const figures=row.looks?.length?'<span class="players342">'+row.looks.map(tiny342).join('')+'</span>':'';
+ const figures=row.looks?.length?'<span class="players342"'+(pic==='bg:canal'?' data-plate="canal"':'')+'>'+row.looks.map(tiny342).join('')+'</span>':'';
  const placeholder='<span class="blank342" aria-hidden="true">✧<small>'+esc(row.state)+'</small></span>';
  return '<span class="visual342 '+group+'342'+(large?' large342':'')+'" role="img" aria-label="'+esc(row.name+' · '+row.state)+'">'+(basePic||placeholder)+props+figures+'</span>'
 }

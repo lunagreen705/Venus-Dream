@@ -10,6 +10,8 @@
     "home": "主角住處",
     "town": "王都街道",
     "bridge": "城外石橋",
+    "mine": "西郊廢礦",
+    "canal": "排水渠與後窗",
     "village": "灰堰村",
     "trial": "軍教聯合審判廳",
     "weir": "攔魂鐵堰"
@@ -25,6 +27,8 @@
     "bg_home",
     "bg_town",
     "bg_bridge",
+    "bg_mine",
+    "bg_canal",
     "bg_village",
     "bg_trial",
     "bg_weir",

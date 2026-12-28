@@ -1,6 +1,12 @@
 .stage.gate .art{background:var(--look-bg_gate) center/cover no-repeat}
 .stage.home .art{background:var(--look-bg_home) center/cover no-repeat}
 .stage.town .art{background:var(--look-bg_town) center/cover no-repeat}
+/* The opening narration already contains the first combat log verbatim. */
+.story.fighting.sameIntro .recapLine{display:none}
+.stage.mine .art{background:var(--look-bg_mine) center/cover no-repeat}
+.stage.canal .art{background:var(--look-bg_canal) center/cover no-repeat}
+/* Leave the foothold and the sill visible. Explicit theatre slots own their placement. */
+.story .stage.canal .spriteRow:not(.vPlaced):has(>.spriteWrap:only-child){right:48%}
 .stage.bridge .art{background:var(--look-bg_bridge) center/cover no-repeat}
 .isCity .actionsFrame .district.streetView{
  background:linear-gradient(90deg,#221819fc 5%,#201718e8 46%,#20171896 100%),var(--look-bg_town) center 55%/cover;

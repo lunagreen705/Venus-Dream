@@ -1,3 +1,5 @@
+.preview .stage[data-plate=canal]>.sprite{transform:translateX(-55%)}
+:is(#cue3,#view) .stage[data-plate=canal] .spriteRow:not(.vPlaced):has(>:only-child){right:48%}
 dialog.ivDesk{width:min(1450px,98vw);height:min(890px,96dvh);overflow:auto;background:#181417}
 .ivDesk[open]{display:flex;flex-direction:column}
 .ivBar,.ivPlan,.ivSub,.ivBtns,.ivCast{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

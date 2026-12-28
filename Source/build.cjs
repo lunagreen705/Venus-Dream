@@ -12,9 +12,10 @@ const packed342=obj=>JSON.stringify(obj).replaceAll('<','\\u003c');
 const header=r('routes.js')+'\nconst content360='+packed342(content)+';\nconst lines360=content360.dialogue;\nconst rules350=content360.chapter;\nconst edition335='+packed342(edition)+';\n'+r('backdrops.js')+'\n';
 // Embed the same, validated samples in desktop, editor trials and portable HTML.
 const foley={};
-for(const k of ['room','air','street','river','book','yard','tap','back','paper','walk','touch1','touch2']){
+const beds=['room','air','street','river','book','yard','mine','canal'];
+for(const k of [...beds,'tap','back','paper','walk','touch1','touch2']){
  const wav=fs.readFileSync('../Assets/Audio/fx_'+k+'.wav');
- const loop=['room','air','street','river','book','yard'].includes(k);
+ const loop=beds.includes(k);
  if(wav.toString('ascii',0,4)!=='RIFF'||wav.toString('ascii',8,16)!=='WAVEfmt '||
     wav.readUInt16LE(20)!==1||wav.readUInt16LE(22)!==1||wav.readUInt16LE(34)!==16||
     wav.readUInt32LE(24)!==(loop?12000:24000)||wav.toString('ascii',36,40)!=='data'||

@@ -63,7 +63,7 @@ async function check(){
  assert.equal(prop(g.view(decide('pass'))),'pressed');
  assert.equal(decide('spend').node,'side');
  assert.equal(failure.node,'roadFail');assert.equal(prop(g.view(failure)),'pressed');
- assert.equal(success.node,'side');assert(!prop(g.view(success)));
+ assert.equal(success.node,'side');assert.equal(prop(g.view(success)),'leadBox');
  assert.equal(g.getScene(step(failure,'altar')).art,'chapel');
  assert.equal(g.getScene(start('guild','guild')).art,'guild');
  const closed=start('philo','inn',2);

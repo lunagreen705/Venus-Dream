@@ -676,7 +676,7 @@ function cueForm3(sc,c){
 }
 function cueView3(sc,c){
  const art=sc.n.bg?'background:url('+sc.n.bg+') center/cover':artStyle3(sc.art);
- return `<div class="stage"><div class="art" style="${art}"></div>${sc.n.bg?'':sceneProps(sc.key,sc.art,c)}<div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
+ return `<div class="stage"${sc.art==='canal'&&!sc.n.bg&&!c?.background&&!c?.cg?' data-plate="canal"':''}><div class="art" style="${art}"></div>${sc.n.bg?'':sceneProps(sc.key,sc.art,c)}<div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
 }
 function cuts3(){
  const all=scenes3(p),sc=all.find(r=>r.key===d3.scene)||all[0];d3.scene=sc.key;
@@ -917,9 +917,9 @@ function stageView(n,e,x){
  const chars=x?company343(x.id,x.cast).map(doll).join(''):n.speaker==='narrator'&&!extra?'':doll('hero')+(extra?doll(extra.look):'')+(['hero','narrator'].includes(n.speaker)?'':face?`<img src="${face.img}" alt="">`:doll(a?.base||n.speaker));
  const place=x?scenePlace(x.id,presentation360.album.location):presentation360.album.location[n.id]||e?.place;
  const art=x?.id==='visit_philo'?'inn':siteArt(n.art,place);
- const props=x?sceneProps('orig:'+x.id,art,p.media?.cues?.['orig:'+x.id]):'';
+ const props=x&&!n.bg?sceneProps('orig:'+x.id,art,p.media?.cues?.['orig:'+x.id]):'';
  const backdrop=n.bg?'background:url('+n.bg+') center/cover':artStyle3(art);
- return `<div class="preview"><div class="stage"><div class="art" style="${backdrop}"></div>${props}<span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
+ return `<div class="preview"><div class="stage"${art==='canal'&&!n.bg?' data-plate="canal"':''}><div class="art" style="${backdrop}"></div>${props}<span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
  n.choices.map((c,i)=>{
  const dest=x?'原作選項':targetName(e,c.to);
  const hint=x?'':[(c.foe?'對戰 '+byId(p.foes,c.foe)?.name+' · 勝 → ':c.stat?V.stats[c.stat]+' DC '+c.dc+' · 成功 → ':'→ ')+dest,c.foe?'敗退 → '+targetName(e,c.fail)+(byId(p.foes,c.foe)?.talk?' ／ 和解 → '+targetName(e,c.peace):''):c.stat?'失敗 → '+targetName(e,c.fail):'',c.time?c.time+' 時段':'',c.when.length?'條件 '+c.when.length:'',c.fx.length?'結果 '+c.fx.length:''].filter(Boolean).join('　');

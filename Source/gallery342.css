@@ -45,6 +45,7 @@
 #app .visual342>.crest338{inset:7%;width:86%;height:86%}
 #app .visual342>.etch{position:absolute;width:70%;height:70%;color:#e5c08b}
 #app .visual342>canvas{position:absolute;height:84%;image-rendering:pixelated}
+.players342[data-plate=canal]:has(>:only-child){justify-content:flex-start;padding-left:5%}
 .players342{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:2%;background:linear-gradient(#0001,#140e12a3)}
 #app .players342 :is(.pixel,img){width:auto;height:83%;max-width:42%;object-fit:contain;aspect-ratio:1;margin:0;flex:0 0 auto}
 #app .players342:has(:nth-child(3)) :is(.pixel,img){height:62%}

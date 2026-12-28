@@ -20,6 +20,8 @@ try{
   git('switch','-qc','team-a/west-art');
   write('Source/campaign.js','art\n');write('Guide/筆記.md','same\n');write('Assets/a.png','image');commit();
   write('Assets/Art/bg_mine.png','mine image');
+  write('Assets/Audio/fx_mine.wav','mine audio');
+  write('Assets/Audio/fx_canal.wav','canal audio only');
   write('Content/story/journey.json',JSON.stringify({backgrounds:{mine:'西郊廢礦'},art:['bg_mine']}));
   write('Guide/美術清單_430筆.txt','L015　西郊廢礦　｜　原圖');
   commit();
@@ -30,6 +32,9 @@ try{
   write('other/Source/draft.js','A');write('Source/draft.js','B');
   const check=compare(dir);
   assert(check.work.A.evidence.includes('L015 有圖／已索引／清單原圖'));
+  assert(check.work.A.evidence.includes('L015 有環境音檔'));
+  assert(check.work.A.evidence.includes('L016 有環境音檔'));
+  assert(!check.work.A.evidence.some(line=>line.startsWith('L016 有圖')));
   assert(check.work.B.evidence.includes('已有 Guide/StoryReview.md'));
   assert.deepEqual(check.overlap.map(x=>x.file),['Source/campaign.js']);
   assert.deepEqual(check.identical.map(x=>x.file),['Guide/筆記.md']);

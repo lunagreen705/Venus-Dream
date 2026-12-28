@@ -1,7 +1,7 @@
 // The exported game carries mono PCM so the first tap never waits on a file request.
-// All transitions use the audio clock. The six loops share the UI context, not its volume.
-const placesAudio={home:'room',gate:'air',town:'street',bridge:'river',library:'book',yard:'yard',market:'street'};
-const bedNames={room:'清晨窗邊',air:'城門風聲',street:'王都街巷',river:'橋下流水',book:'古籍翻頁',yard:'木劍演練'};
+// All transitions use the audio clock. The loops share the UI context, not its volume.
+const placesAudio={home:'room',gate:'air',town:'street',bridge:'river',library:'book',yard:'yard',market:'street',mine:'mine',canal:'canal'};
+const bedNames={room:'清晨窗邊',air:'城門風聲',street:'王都街巷',river:'橋下流水',book:'古籍翻頁',yard:'木劍演練',mine:'廢礦落石',canal:'石階滴水'};
 const bedBuffers=new Map();
 let currentBed=null,fadingBed=null,audition='',sampleTimer=null;
 function fxPCM(key){
