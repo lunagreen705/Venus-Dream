@@ -18,11 +18,13 @@
 - **編輯器**　選第二至第四部試玩，可單獨配給一件物品或配給全套。在正式設定索引查看各物品的來源、代價與效果。
 - **手記與場景**　未獲准看傷亡表前，艾莉諾手記 ELN_05 保持封閉。封館後菲洛轉至閣樓，停止提示搶救末頁。校場普通演練與進階試煉均使用騎士駐地背景。
 
-## 目前進度與下一階段目標
+**A1 已完成**　L015、L016 已接入，請直接看[三件事件實測與重現方法](Guide/ArtReview.md)。[B 隊 v3.7.3](https://github.com/lunagreen705/Venus-Dream/commit/df2c4df5105dc06867e903e56b0c09ca3ffc29cb) 的 734 密信與六證也已送驗，未併入 A 隊。
+
+## 分隊時的任務與後續目標
 
 **以 `main` 的 v3.7.2 為目前整合版。** [雙隊工作單](Guide/TEAM.md)保留分工、操作步驟與待查問題。兩隊開工前執行 `node Source/checkTeams.cjs --fetch` 查看變更。固定分支 `handoff/teams-370` 只作歷史比對，新的工作應先核對最新主線。
 
-A 隊已在 `team-a/west-art` 接入 L015、L016，見[西郊驗收與截圖](Guide/ArtReview.md)。B 在 `team-b/continuity` 先查 734 密信保密分歧與六證拍證。`main` 留作整合，開發時分開工作目錄。
+A 在 `team-a/west-art` 先做 L015、L016。B 在 `team-b/continuity` 先查 734 密信保密分歧與六證拍證。`main` 留作整合，開發時分開工作目錄。
 
 001–153 基礎立繪已齊。010 收掌握拳、055 盾面等差分仍待製作。本分支五處借景涉及 15 件主場，另有三件夢境切景需判讀。建置後執行 `node Source/checkHandoff.cjs` 即可重查圖鑑與跨部抽測。
 
@@ -59,6 +61,8 @@ v3.7.0 已加入大教堂、潮音渡口、橋頭市集、灰堰村、軍教聯�
 執行 `node build.cjs --test` 可重建並跑 20 組遊戲與編輯器測試。另用 `node Source/checkHandoff.cjs` 抽查劇情，用 `node Source/testTeams.cjs` 驗證分隊比對工具。測試使用模擬視窗及記憶體存檔。遊戲啟動器已支援獨立圖鑑與時點檔。存檔與編輯器備份保留在本機。
 
 ## 製作與移植
+
+西郊版與 B 隊分支各有 20 組測試。兩隊整合後應同時保留 [test374.cjs](Source/test374.cjs) 及 B 隊的 test372.cjs，共 21 組。
 
 v3.6.0 將序章與第一章的 100 個內建節點、人物資料、劇情變體與規則移入 [Content](Content/manifest.json)。其中 90 幕可在編輯器「原作」頁改寫。另有 3 組地方事件共 12 個節點，仍由 [Project/project.json](Project/project.json) 管理。新增的編號保留原選項的條件和效果。舊專案可沿用原本的選項文字。
 

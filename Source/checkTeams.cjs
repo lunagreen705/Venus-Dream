@@ -82,7 +82,7 @@ function compare(cwd, refresh=false) {
               ['L019','kitchen'],['L020','wharf'],['L021','archive']]) {
             const asset = 'bg_'+site;
             const pic = files.has('Assets/Art/'+asset+'.png');
-            if(files.has('Assets/Audio/fx_'+site+'.wav'))evidence.push(task+' 有環境音檔');
+            if(['mine','canal'].includes(site)&&files.has('Assets/Audio/fx_'+site+'.wav'))evidence.push(task+' 有環境音檔');
             const index = Object.hasOwn(journey.backgrounds || {},site) && journey.art?.includes(asset);
             const listed = guide.split('\n').some(line=>line.startsWith(task+'　') && line.trimEnd().endsWith('　原圖'));
             if(pic || index || listed) evidence.push(task+' '+(pic?'有圖':'缺圖')+'／'+(index?'已索引':'待索引')+'／'+(listed?'清單原圖':'待核清單'));

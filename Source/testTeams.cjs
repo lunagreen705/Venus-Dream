@@ -22,6 +22,7 @@ try{
   write('Assets/Art/bg_mine.png','mine image');
   write('Assets/Audio/fx_mine.wav','mine audio');
   write('Assets/Audio/fx_canal.wav','canal audio only');
+  write('Assets/Audio/fx_room.wav','existing home ambience');
   write('Content/story/journey.json',JSON.stringify({backgrounds:{mine:'西郊廢礦'},art:['bg_mine']}));
   write('Guide/美術清單_430筆.txt','L015　西郊廢礦　｜　原圖');
   commit();
@@ -35,6 +36,7 @@ try{
   assert(check.work.A.evidence.includes('L015 有環境音檔'));
   assert(check.work.A.evidence.includes('L016 有環境音檔'));
   assert(!check.work.A.evidence.some(line=>line.startsWith('L016 有圖')));
+  assert(!check.work.A.evidence.includes('L018 有環境音檔'));
   assert(check.work.B.evidence.includes('已有 Guide/StoryReview.md'));
   assert.deepEqual(check.overlap.map(x=>x.file),['Source/campaign.js']);
   assert.deepEqual(check.identical.map(x=>x.file),['Guide/筆記.md']);

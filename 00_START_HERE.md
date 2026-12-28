@@ -6,12 +6,14 @@
 
 先讀[更新與驗收](Guide/v3.7.2_更新與驗收.md)，再按[雙隊工作單](Guide/TEAM.md)選擇任務。主線已整合劇情、校場、遠征、暗巷、頭目、第二與第三批場景、城外石橋、音效及分隊檢查工具。
 
-| 版本辨識 | 內容 |
+| 分隊時的版本 | 內容 |
 | --- | --- |
-| 目前版本 | 以 `main` 的 v3.7.2 為基準。A 隊西郊版包含 15 張專屬背景、8 種環境音和 6 個短音效。舊分支 `handoff/teams-370` 作為比對起點 |
-| 分隊開發 | A 隊在 `team-a/west-art` 已完成 [L015、L016](Guide/ArtReview.md)。B 隊在 `team-b/continuity` 先核對 734 密信與六證來源。兩隊用獨立目錄，開始前先比對 `origin/main` 的新版內容 |
+| 目前版本 | `main` 的 v3.7.2。包含 13 張專屬背景、6 種環境音和 6 個短音效。舊分支 `handoff/teams-370` 作為比對起點 |
+| 分隊開發 | A 隊在 `team-a/west-art` 處理 L015、L016。B 隊在 `team-b/continuity` 先核對 734 密信與六證來源。兩隊用獨立目錄，開始前先比對 `origin/main` 的新版內容 |
 | 開工前 | `node Source/checkTeams.cjs --fetch` 查看另一隊與主線的進度，查到相同檔案先核對。離線建置只比本機可見版本 |
 | 實際驗證 | [checkHandoff.cjs](Source/checkHandoff.cjs) 重現公審與密信。對方已有檔案不等於完成，需再核對遊戲與輸出 |
+
+**A1 西郊進度更新**　上表記錄分隊時的版本。A 隊已接入 [L015、L016](Guide/ArtReview.md)。本分支現有 15 張專屬背景、8 段環境音與 6 個短音效。B 隊的[密信與六證](https://github.com/lunagreen705/Venus-Dream/blob/df2c4df5105dc06867e903e56b0c09ca3ffc29cb/Guide/StoryReview.md)也已另行完成，整合前請先比對分支。
 
 ## 1. 接手先做這三件事
 
@@ -104,11 +106,13 @@ node Source/audit_story.cjs
 node Source/testTeams.cjs
 ```
 
+**西郊回歸測試**　[西郊測試](Source/test374.cjs) 在下列歷史驗收之外另計一組。A 隊分支共 20 組，與 B 隊 df2c4df 合測時共 21 組。
+
 只需開啟遊戲或編輯器時可執行 `node build.cjs`。在可寫入的 Windows 10／11 x64 資料夾中，安裝 Edge 或 Chrome 後，開啟 `維納斯之夢.exe` 或 `維納斯之夢編輯器.exe`。`App/game.html`、`App/editor.html` 和 `App/venus.json` 都會被重建，請修改來源檔。
 
 | v3.7.2 出廠專案與歷史驗收紀錄 | 已確認的範圍 |
 | --- | --- |
-| A 隊西郊版 20 組 Node 測試 | 含手記與封館、進階校場、米洛、緋鱗口信、頭目規則、暗巷物品、後三部跨部存檔、審判、兩路遠征、九位頭目、十線結算、回溯、十五張專屬背景、場景音效與玩家包 |
+| 整合版 19 組 Node 測試 | 含手記與封館、進階校場、米洛、緋鱗口信、頭目規則、暗巷物品、後三部跨部存檔、審判、兩路遠征、九位頭目、十線結算、回溯、十三張專屬背景、場景音效與玩家包 |
 | 4,374 條開場路徑一致 | 從 `fire337` 灶邊到 `guild` 公會，比對 JS 與 Python 的目的地、旗標、隱藏值和人格累計 |
 | 歷史紀錄／v3.6.0 與 v3.5.0 比對無差異 | 112 個節點、714 組場景條件、611 次選擇。屬抽樣驗證，需另備已建置的可信任舊版，指令見 [移植指南](Ports/README.md) |
 
