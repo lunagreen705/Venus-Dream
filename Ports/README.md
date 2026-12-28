@@ -1,4 +1,4 @@
-# 《維納斯之夢》v3.7.2 移植指南
+# 《維納斯之夢》v3.7.5 移植指南
 
 目前可執行版本仍使用原有 Windows 啟動器及 JavaScript 引擎。這一版先分離可移植的內容，附上獨立 Python 範例。正式創作依據為上冊 v9、中冊 v6、下冊 v6 及四層敘事架構。表層體制、中層血肉、底層密史與核心微光須分開核對。作者規劃與可玩章節也分開存放。
 
@@ -35,6 +35,72 @@
 移植後三部時，將 `arc.cargo`、`arc.fight`、旅伴關係和生命值放進同一份存檔與回溯快照。舊檔沒有行囊時，依銅幣、七曜透鏡、陶窖鐘擺和紅單實績初始化一次。不要把試玩配給 `fieldKit` 寫入正式新局。緋鱗口信與收執聯各自判定，和平救世沿用 `salvation` 並以 `peacefulReturn` 分開演出。
 
 場景選擇依 [backdrops.js](../Source/backdrops.js) 及 [campaign.js](../Source/campaign.js) 的地點和時段判定。保留作者指定底圖與封館後的閣樓分歧。另附 `Assets/Audio/` 中六種環境音及六個短音效，播放與靜音邏輯見 [ambience.js](../Source/ambience.js)。
+
+## v3.7.5 後三部改寫與手記
+
+[操作與正式依據](../Guide/B4Review.md)　[場景鍵表](../Content/story/journeyWriting.json)　[條件規格](../Source/writing375.js)　[連線結算](../Source/board375.js)
+
+`content.journeyWriting` 收錄 103 個場景鍵和 181 個可改選項鍵。完整原作仍由 `content.journey`、[campaign.js](../Source/campaign.js) 與當下狀態組合。目標引擎要先找出本幕允許的實際命令，再用 `journeyKey` 與本地選項鍵查文案。不得以顯示文字、陣列位置或去向作為命令識別。
+
+以下只示範 `project.journeyPatches` 的值，沒有改動出廠專案。
+
+```json
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "base.p2.out",
+      "scene": "p2.out",
+      "when": [],
+      "fields": { "text": "{原文}\n\n【測試句】" },
+      "choices": { "cart": { "label": "搭車", "hint": "【作者提示】" } }
+    },
+    {
+      "id": "edit.out.invited",
+      "scene": "p2.out",
+      "when": [
+        { "kind": "start", "key": "invite", "op": "yes" },
+        { "kind": "number", "key": "gold", "op": "≥", "value": 15 }
+      ],
+      "fields": { "title": "【前情標題】" },
+      "choices": {}
+    }
+  ]
+}
+```
+
+1. 舊專案缺欄位時原樣執行。每幕允許一個無條件通用版，然後依序取第一個條件全數符合的版本，逐欄繼承。內文可插入一次 `{原文}`，取本幕依狀態計算出的原始文字。補充提示加在費用後，地方故事的 `reply` 寫入旅程回應。
+2. `conditions` 列出允許的類別和鍵。布林值用 `yes/no`，地方故事用 `early/late/missed`，數值用 `≥/≤/=` 加整數。條件只讀當下狀態。禁止執行任意表達式。直接試幕 `scene375` 只在編輯器樣本生效。
+3. `Knowledge.linked_proofs` 是第一章連線。終審沿用存檔的 `arc.pair`、`arc.exhibits`、`arc.trialRecord`，讀取後重建 `Knowledge.trial_draft`（暫選證物鍵）和 `Knowledge.trial_links`（已採信的 `id / proofs / delta`）。這兩個衍生欄位不能回寫分數。舊檔缺來源或紀錄時不推測。
+4. 一輪可撤回重選，最多兩件已持有且不同的證物。提交時重查當輪與所選清單，逐輪只記一次分數。正文和手記共用選擇。回溯時跟著當時的旅程重新計算連線，圖鑑與手動存檔另管。
+
+## v3.7.4 跨部狀態與終局
+
+從 `content.journey.continuity` 讀晚到演出、清冊結算與各標籤的續行資料。程式對照 [continuity374.js](../Source/continuity374.js)、[routes.js](../Source/routes.js) 與 [B3 雙端回歸](../Source/test3743.cjs)。這些欄位供後續移植，Python 讀取器的可玩範圍仍到公會。
+
+| 來源 | 移植要點 |
+| --- | --- |
+| `arc.quests`、`arc.work`、`arc.tax` | 事件鍵 0–7，值為 first、second、late-first、late-second 或 missed。稅務方法為 ledger、cache、barter、night、coinPass 或 collector。舊檔沒有來源時保留 null |
+| `WorldState.journey` | 由 arc 重算 season_results、livelihoods、route、days、crisis、tags_removed、snow_guide、milo、tax。官道 35 日與雪線 12 日各用自己的計量條。舊檔若已脫離危機，以全程日數結算 |
+| `PartyAndCast.companions` | 保留 tier、in_party、left，另寫 journey。夜集替代引路用 night_market_guide，缺席但採用抄本用 transcript_only。勿替代原旗標或由去向推定在隊 |
+| `Knowledge.penny_reply`、`ItemLedger.levy_paid` | 只在結案後轉記回信。18 代表雙繳，0 代表已知的其他解法，null 代表未結算或不詳 |
+| `VenusState.consent_breakdown` | credits 依序為立約、邀約、分食、重逢、身分與雨巷、灶火與留白。penalty 為 0 或 2，closed 為歸零條件。每次由事實重算 |
+| `Arc2_WorldSeed` | 未結算 eligible 為 null。三個主線完結與米洛為 false。其餘七線為 true，四個 tag 下的 crises 轉為 active_crises。純愛另有五處 companion_fronts。非純愛的危機代碼為本版對應設定語意的實作鍵 |
+
+回溯以當時的 arc 快照為準，重新生成上述欄位。保留舊檔的 `lorin` 與 `Loin_PrepaidDeath` 拼法。未採信的口供、未取得的道具或未親歷的場景不得由圖鑑補發。
+
+## v3.7.3 終審與 734 密信
+
+移植時保留 `content.journey.hearing`、`trials`、`exhibits` 和 `letter734`。對照[新局測試](../Source/test372.cjs)與[分支表](../Guide/StoryReview.md)。
+
+| 旅程存檔欄位 | 意義與舊檔處理 |
+| --- | --- |
+| `arc.exhibits`、`proofSources` | 索引 0–5 表示有無與最初取得途徑。舊檔已取得但缺來源時用 `legacy`。 |
+| `arc.pair`、`trialRecord` | 保留尚未送件的選擇。每輪記錄 `round / pair / result / delta`。缺歷史時保留既有分數，勿反推配對。 |
+| `arc.secret734` | `none / held / spent / released`。舊檔須已通過感知、離開判定場景且沒有單挑或持信紀錄才推回保密。 |
+| `arc.letter`、`letterFrom`、`letterUse` | 是否取得、來源與去向三者分列。保留相容欄位 `ItemLedger.letter_734`，另見 `letter_734_source / letter_734_use`。私留不觸發公開名冊。 |
+
+`trialKit` 和 `mailKit` 是第三、第四部獨立試玩選項，勿帶入正式新局。回溯時先還原旅程，再重新投影見聞、信件與反派狀態。
 
 ## 如何處理一幕
 

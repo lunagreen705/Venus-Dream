@@ -23,6 +23,8 @@ function loadContent(){
  const author=collect('author'),j=content.journey;
  j.routes=author.canon.endings.map(({id,name,tag,companions})=>{
   if(!j.epilogues[id])throw Error('缺少終局 '+id);
+  if(Object.keys(companions).length!==5||!['ELN','PHL','VER','LUC','LOI'].every(k=>companions[k]))throw Error('旅伴去向缺漏 '+id);
+  if(tag&&!j.continuity.seeds[tag]?.crises?.length)throw Error('缺少終局繼承 '+id);
   return {id,name:name.split('. ')[1].split('(')[0],tag,companions}
  });
  j.bosses=author.canon.bosses.map(({name,hp,poise})=>({name:name.split('（')[0],hp,poise}));
@@ -41,9 +43,23 @@ function validate(data){
  check('red violet cold grey black'.split(' ').every(key=>field.seals.some(row=>row[0]===key&&row[1]&&row[2])),'封蠟代碼對應');
  check(field.goods.every(o=>o.id==='bm_shadow_coin'?o.price===null:Number.isInteger(o.price)&&o.price>0),'禁品定價');
  check(field.seals.length===5&&new Set(field.seals.map(r=>r[0])).size===5,'封蠟辨識');
- const j=data.journey;
+ const j=data.journey,spec=data.journeyWriting;
+ check(spec.schema===1&&new Set(spec.nodes.map(n=>n.id)).size===spec.nodes.length,'旅程鍵重複');
+ for(const row of spec.nodes){
+  check(['story','tale','field','trial','final'].includes(row.mode)&&[2,3,4].includes(row.part),'旅程類型 '+row.id);
+  check(row.id.startsWith('p'+row.part+'.'+row.node)&&typeof row.trigger==='string'&&row.trigger&&row.name,'旅程節點 '+row.id);
+  check(new Set(row.choices).size===row.choices.length&&row.choices.every(k=>/^[a-zA-Z][a-zA-Z0-9_]*$/.test(k)),'旅程選項 '+row.id)
+ }
+ for(const [keys,size] of [[spec.seasons,4],[spec.tales,8],[spec.rounds,3],[spec.evidence,6]])check(keys.length===size&&new Set(keys).size===size,'旅程索引');
+ check(data.systems.proofs.every(([key,name])=>spec.conditions.link[1][key]===name)&&spec.rounds.every(k=>spec.conditions.ruling[1][k]),'手記條件索引');
+ check(spec.board.length===3&&spec.board.every((r,i)=>j.trials[i][1].includes(r.term))&&spec.evidenceTerms.length===6&&spec.evidenceTerms.every((k,i)=>j.exhibits[i].includes(k)),'跨頁對照詞');
  check(j.seasons.length===4&&j.tales.length===8&&j.tales.every(r=>r.length===8),'四季地方故事');
+ check(j.continuity.late.length===j.tales.length&&j.continuity.late.every(Boolean),'四季遲到演出');
+ check(['ledger','cache','barter','night','collector','coinPass'].every(k=>j.continuity.tax[k]),'清冊結算');
  check(j.trials.length===3&&j.trials.every(r=>r[2].length===2&&r[2].every(k=>j.exhibits[k])),'公審證物');
+ check(j.exhibits.length===6&&new Set(j.exhibits).size===6&&j.trials.every((r,i)=>r[2][0]===2*i&&r[2][1]===2*i+1&&r[3]===[3,3,4][i]),'三輪採證與分數');
+ check(j.hearing.initial===-4&&j.hearing.threshold===4&&j.hearing.limit===3&&j.letter734.dc===8,'公審與護心鏡門檻');
+ check('prayerKept bellWall page name prayer lime clay order box writ neighbor night coinPass marrow legacy sample'.split(' ').every(k=>j.hearing.sources[k]),'證物來源缺漏');
  check(new Set(j.art).size===j.art.length&&Object.keys(j.backgrounds).every(k=>j.art.includes('bg_'+k)),'場景資產');
  for(const key of j.art)check(/^(?:p\d{3}[a-z]*|bg_[a-z0-9_]+)$/.test(key)&&fs.existsSync(path.resolve(root,'../Assets/Art',key+'.png')),'缺少圖片 '+key);
  const contexts=new Set(['place','places','hours','situations','short','rain','headlines','hasPrayer335','patrol','trusted','final','siegeTrial','witness','siteArt','canTrade','canDream']);

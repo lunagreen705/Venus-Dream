@@ -8,7 +8,13 @@ v3.7.2 加入 [王都](test3721.cjs)、[跨部劇情](test3722.cjs)、[頭目規
 
 [relics372.js](relics372.js) 在 [campaign.js](campaign.js) 前組裝。後三部對話與物品資料存於 [journey.json](../Content/story/journey.json) 和 [relics.json](../Content/rules/relics.json)。`arc.cargo` 保存物品、委託進度及代價，`ItemLedger` 僅投影當前狀態。新增隨回溯還原的欄位時請連同 `arcCopy` 檢查。
 
-## v3.7.2 內容讀取順序
+v3.7.3 的 [B 隊測試](test372.cjs) 同時執行遊戲與編輯器試玩。終審規則和台詞在 [journey.json](../Content/story/journey.json)，流程與回溯在 [campaign.js](campaign.js)，單挑結果在 [encounters.js](encounters.js)。[核對報告](../Guide/StoryReview.md)記錄證物來源、交信與升級驗收。
+
+v3.7.4 加入 [跨部判定](continuity374.js) 和 [雙端測試](test3743.cjs)。章節與作者推演共用 [routes.js](routes.js)，台詞、晚到分歧與續行資料在 `journey.continuity`。單跑先建置，在 Source 執行 `node test3743.cjs`。見 [B3 報告](../Guide/B3Review.md)。
+
+v3.7.5 採 [旅程鍵表](../Content/story/journeyWriting.json)、[共用驗證與條件](writing375.js)、[旅程文案套用](journey375.js)、[編輯器](author375.js) 與 [終審手記](board375.js)。表單和遊戲以同一組鍵定位。編輯器讀取的原文範例由建置時的隔離試玩產生。從 Source 執行 `node test375.cjs` 可重跑 [B4 驗收](../Guide/B4Review.md)。
+
+## v3.7.5 內容讀取順序
 
 1. [content360.cjs](content360.cjs) 依 [manifest.json](../Content/manifest.json) 讀取 JSON、檢查參照並產生編輯器目錄。從 [build.cjs](build.cjs) 組裝遊戲與編輯器，兩者均可離線執行。
 2. [runtime360.js](runtime360.js) 只讀取白名單表達式。每次取用都產生新選項，避免角色支援、攻防或編輯器補丁修改到下一輪的資料。
@@ -32,7 +38,7 @@ v3.7.2 加入 [王都](test3721.cjs)、[跨部劇情](test3722.cjs)、[頭目規
 - [compileCanon350.py](compileCanon350.py) 由四份 Word 正本抽取[作者表](../Content/author/canon.json)。正本未變時不必執行。換冊後先按篇名校正欄位定位，再由專案根目錄執行 python Source/compileCanon350.py，最後重建。建置會比對原稿雜湊並提醒資料異動。
 - [author350.js](author350.js) 提供三冊核對及試算。終局與同意規則由 [routes.js](routes.js) 共用。未結算時第二大章的資格為 null，米洛獨立結局為 false。
 - [journey.json](../Content/story/journey.json) 存四季故事、證物、三輪指控、美術索引與終局文字。[content360.cjs](content360.cjs) 從正式設定表提取九位頭目的數值、十線識別碼、繼承標籤與五十則旅伴去向。
-- [campaign.js](campaign.js) 處理章節事件、過場對話、路線條件、證物、分歧及自動存檔中的 arc。部首快照只保留本輪資料，不遞迴複製早先的快照。[encounters.js](encounters.js) 處理後三部戰鬥。續篇可由編輯器試玩，改寫仍須修改上述檔案並建置。
+- [campaign.js](campaign.js) 處理章節事件、過場對話、路線條件、證物、分歧及自動存檔中的 arc。部首快照只保留本輪資料，不遞迴複製早先的快照。[encounters.js](encounters.js) 處理後三部戰鬥。編輯器可試玩、改寫文案。改動路線與規則時仍須更新上述檔案並建置。
 - [backdrops.js](backdrops.js) 在建置時加入遊戲與編輯器，統一事件地點、交鋒底圖與劇情道具。新增底圖時同步調整旅程索引、圖鑑、campaign.css 和 [test371.cjs](test371.cjs) 的換景測試。請保留作者指定圖與封館等例外。
 - [ambience.js](ambience.js) 管理六種環境音、淡入淡出、靜音與試聽。[build.cjs](build.cjs) 將專案的 12 個短音檔內嵌至遊戲與編輯器試玩。新增來源檔使用 16 位元單聲道 PCM WAV，環境 12 kHz、操作 24 kHz。參見 [test373.cjs](test373.cjs)。
 - [test370.cjs](test370.cjs) 驗證十線可達性、兩路遠征、審判、重試、回溯、故事模式、跨部存檔與圖片匯出。調整未由正式設定指定的數值時，請同步更新根目錄說明。

@@ -89,6 +89,9 @@ async function check() {
     const after = pick(letter, 'horse');
     console.log('734', seen.arc.note, JSON.stringify({
       spot: seen.arc.spot, text: scene.text, choices: scene.choices.map(c => c.text),
+      held: letter.Knowledge.wax_734, before: letter.ItemLedger.letter_734_source,
+      press: options(letter).some(c=>c.key==='press734') ? pick(letter,'press734').ItemLedger.letter_734_source : null,
+      unforced: after.ItemLedger.letter_734_source,
       fate: after.arc.fates?.ANT_04, letter: after.ItemLedger.letter_734, roster: after.arc.roster
     }));
   }

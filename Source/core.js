@@ -25,6 +25,7 @@ function vMatch(s,r){
 }
 const cleanRaster=x=>typeof x==='string'&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(x);
 function vInspect(p){
+ inspect375(p);
  const issues=[],own=(a,k)=>Object.hasOwn(a,k),bad=(msg,id='',warn=false)=>issues.push({msg,id,warn});
  if(!p||p.format!=='venus-studio-2'||!Array.isArray(p.events)||!Array.isArray(p.actors)||!Array.isArray(p.patches))throw Error('請選擇編輯器匯出的專案 JSON。');
  issues.push(...verifyWorld(p),...mediaValidate(p));
@@ -426,7 +427,7 @@ function vStart(seed){
   if(r.type==='attr')s.attr[k]=v;
   if(r.type==='h')s.hidden[k]=v;
  }
- if(/^journey[234]$/.test(seed.mode))return preview372(arcPreview(s,Number(seed.mode.at(-1))),seed);
+ if(/^journey[234]$/.test(seed.mode))return sampleScene375(preview372(arcPreview(s,Number(seed.mode.at(-1)),seed),seed),seed);
  if(seed.mode==='original')seedOriginal335(s,seed);
  if(seed.mode==='duel'){
   earn(s,6,'測試');s.node='battle';beginTrial(s,'duel_'+seed.foe);
@@ -1684,7 +1685,7 @@ function top(){
  return '<header class="top'+(home?'':' travel339')+'"><div class="brand"><div class="mark"><span>♄</span></div><div><h1>維納斯之夢</h1><small>SOMNIUM VENERIS</small></div></div><nav class="toolbar" aria-label="遊戲選單">'+(home?start:nav339())+'</nav></header>'
 }
 function meter(value,max,cl=''){return '<div class="meter '+cl+'"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div>'}
-function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.7.2</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章與第一章｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
+function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.7.5</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章至第四部｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
 const spriteIndex={hero:0,elin:1,philo:2,vera:3,lucien:4,clerk:5,goblin:6,merchant:7,lily:0,nun010:0,boy011:0,bread011:0,drill:0,ferry:0};
 function spriteMarkup(id,portrait=false){if(bySkin343.has(id))return artSpan343(id);if(Object.hasOwn(crestNames338,id))return badge338(id);const a=byId(bookData.actors,id);if(a)id=a.base;return '<div class="pixel '+(portrait?'mini':'')+'" style="--sx:'+((spriteIndex[id]%4)/3*100)+'%;--sy:'+((spriteIndex[id]>=4)?100:0)+'%" data-sprite="'+esc(id)+'" aria-label="'+esc(a?.name||people[id]||looks[id]||id)+'"><canvas width="40" height="64"></canvas></div>'}
 function stage(scene){scene=stageArt343(scene,s);if(fires337.includes(s.node))return hearth337(scene);if(scene.alias||scene.artwork||scene.extra)return vStage(scene);return '<section class="stage '+scene.art+plateTime(s,scene.art)+'" aria-label="'+esc(scene.title)+'"><div class="art"></div>'+sceneProps(cueKey(s),scene.art,bookData.media?.cues?.[cueKey(s)],s)+'<div class="stageInfo">'+esc(scene.title)+'<small>'+sceneClock335(s)+'</small></div><div class="spriteRow">'+scene.cast.map((id,i)=>'<div class="spriteWrap '+(i===scene.cast.length-1?'focus':'')+'">'+spriteMarkup(id)+'<span class="sname">'+esc(people[id]||name343(id)||id)+'</span></div>').join('')+'</div>'+(scene.caption?'<div class="sceneCaption">'+esc(scene.caption)+'</div>':'')+'</section>'}
@@ -1835,11 +1836,12 @@ function commit(x){
 }
 function decideUX(i,verified=false){
  const sc=getScene(s),c=sc.choices[i];if(!c)return;
- const consequence=(c.spend&&qty(s,c.spend)===1&&['ink','bread','z2_tea'].includes(c.spend)||c.ink?.bag?.bread===-1&&qty(s,'bread')===1)?'這會用掉最後一份物品。':s.node==='battleWin'&&c.flags?.keptBell?'守鐘人將死亡，無法再作證。':c.flags?.soldRain?'這段童年記憶會從之後的對話中消失。':c.effect?.visit?.[1]===-1?'這會傷害私交，同行者可能立即離開。':c.flags?.firstAggression?'你將主動開戰。'+(c.hint||''):c.ending?'這會結束本章。':c.time&&s.actions===5?'這會用完最後一個時段，接下來只能出城。':'';
+ const consequence=c.warning375||((c.spend&&qty(s,c.spend)===1&&['ink','bread','z2_tea'].includes(c.spend)||c.ink?.bag?.bread===-1&&qty(s,'bread')===1)?'這會用掉最後一份物品。':s.node==='battleWin'&&c.flags?.keptBell?'守鐘人將死亡，無法再作證。':c.flags?.soldRain?'這段童年記憶會從之後的對話中消失。':c.effect?.visit?.[1]===-1?'這會傷害私交，同行者可能立即離開。':c.flags?.firstAggression?'你將主動開戰。'+(c.hint||''):c.ending?'這會結束本章。':c.time&&s.actions===5?'這會用完最後一個時段，接下來只能出城。':'');
  if(!verified&&consequence)return promptBox('確定這個選擇？',c.text+'　'+consequence,'確定選擇',()=>decideUX(i,true));
  const prev=persona(s),oldRank=rankOf(s),x=choose(s,c);
- if(!c.free&&!c.key?.startsWith('back')&&s.node!=='hub'&&sc.text)x.reading=[...(s.reading||[]),{at:s.actions,title:sc.title,who:sc.speaker,text:sc.text,answer:c.text}].slice(-60);
+ if(!c.free&&!c.silent&&!c.key?.startsWith('back')&&s.node!=='hub'&&sc.text)x.reading=[...(s.reading||[]),{at:s.actions,title:sc.title,who:sc.speaker,text:sc.text,answer:c.text}].slice(-60);
  if(!commit(x)||oldRank<rankOf(x))return;
+ if(sc.journeyKey?.startsWith('p3.trial.')&&c.key.startsWith('proof'))focusProof375(c.key);
  if(c.flags?.soup||c.flags?.worked||c.flags?.courier)notify(x.pack.book.at(-1).title);
  else if(c.time&&x.life.diary.at(-1)?.at===x.actions)notify(x.life.diary.at(-1).text);
  else if(c.effect)notify(watchwords(s));else if(persona(s)!==prev)notify('人格印象已改變 · '+persona(s));else if(c.discover)notify('秘密已發現 · '+c.discover);
@@ -1867,6 +1869,19 @@ app.addEventListener('click',e=>{
  if(d.action==='close')return closeBook();
  if(d.action==='accept'){const fn=pending.fn;pending=null;overlay=null;app.querySelector('.overlay')?.remove();fn();return}
  if(d.diff337&&s&&overlay==='settings'){s=difficulty337(s,d.diff337);if(!save())notify('難度未能保存');if(s.arc)render();openBook('settings',true);return}
+ if(d.book375!==undefined&&overlay==='journal337'&&s?.arc?.id==='trial'){
+  const i=Number(d.book375),c=getScene(s).choices[i];
+  if(!c||c.key!==d.arcKey)return;
+  if(c.key.startsWith('proof')){
+   s=choose(s,c);if(!save())notify('手記未能保存');
+   openBook('journal337',true);focusProof375(c.key);return
+  }
+  if(c.key==='pass'||c.key==='submit'){
+   if(c.key==='submit'){overlay=null;stack340.length=0;origin=null}
+   return decideUX(i)
+  }
+  return
+ }
  if(d.link337&&s&&overlay==='journal337'){
   const next=link337(s,d.link337);if(next===s)return;
   s=next;const ok=save();openBook('journal337',true);
@@ -1942,6 +1957,10 @@ document.addEventListener('keydown',e=>{if(reelOpen)return;
  }
  if(e.key==='Escape'&&overlay){e.preventDefault();play340('back');if(stack340.length&&overlay!=='check')parent340();else closeBook();return}
  if(e.key==='Tab'&&overlay)return contain340(e);
+ if(!home&&(!overlay||overlay==='journal337')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){
+  const board=app.querySelector((overlay?'.overlay':'.hearing375')+' .board375');
+  if(board){e.preventDefault();if(!e.repeat)board.querySelector('[data-proof-number="'+e.key+'"]')?.click();return}
+ }
  if(e.repeat||overlay||e.altKey||e.ctrlKey||e.metaKey)return;
  if(!home&&['PageUp','PageDown'].includes(e.key)&&page339&&!page339.full&&page339.pages.length>1){
   const up=e.key==='PageUp';

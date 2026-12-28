@@ -10,6 +10,7 @@
     "variants": "story/variants",
     "dialogue": "story/dialogue",
     "journey": "story/journey",
+    "journeyWriting": "story/journeyWriting",
     "effects": "rules/effects",
     "relics": "rules/relics"
   },

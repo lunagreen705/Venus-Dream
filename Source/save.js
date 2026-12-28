@@ -5,6 +5,7 @@ async function saveProject(){
  diskBusy=true;const rev=changeNo;
  try{
  const q=clone(p);
+ inspect375(q);
  const invalid=mediaValidate(q).find(x=>!x.warn);
  if(invalid)throw Error(invalid.msg);
  $('saved').textContent='寫入中…';

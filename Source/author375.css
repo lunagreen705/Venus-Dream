@@ -1,0 +1,9 @@
+.part375{margin:15px 8px 6px;border-bottom:1px solid #a2805155;color:#dec092;font-weight:700;letter-spacing:.1em}
+.rules375,.paper375{border:1px solid #93714966;padding:14px;background:#251f1c;border-radius:5px;overflow-wrap:anywhere}
+.paper375 h2,.paper375 b{color:#eed5a0}
+.paper375 li{padding:9px 3px;border-top:1px solid #866b484d}
+.paper375 small{display:block;color:#d3b688}
+.cond375{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px;align-items:end}
+.cond375 label,.cond375 select{min-width:0;max-width:100%}
+.prose375{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}
+@media(max-width:900px){.rules375,.paper375{padding:10px}.cond375{grid-template-columns:1fr 1fr}}

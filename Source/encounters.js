@@ -1,6 +1,8 @@
 // Resource, wounds, enemy preparations and interrupts are saved between rounds.
 const fieldFoes372={11:{name:'暗巷巡兵',hp:40,poise:[4]},12:{name:'白銀百夫長',hp:61,poise:[6]}};
 const encounterSpec=n=>fieldFoes372[n]||(n===10?{name:'夜巡催債團',hp:54,poise:[5]}:arcBook.bosses[n-1]);
+// Fire against the wax knight includes the two points for melting the seal.
+const artForce374=[0,8,5,7,5,8,6,6,8,5,4,4,5];
 const encounterLoot=n=>n===10?'債券與維斯塔暗信':arcBook.spoils[n-1];
 function scaleEncounter(b,mode){
  const row=encounterSpec(b.n),easy=mode==='story';
@@ -38,7 +40,7 @@ function forecast(b){
 // The old 'rune' command remains a full combat action. Only a spellcaster reads the oath.
 function runeCaster372(x){
  if(x.job==='法師')return 'hero';
- if(hasMate(x,'philo')&&!x.life.left?.philo&&x.web?.visits?.philo!==-1)return 'philo';
+ if(hasMate(x,'philo')&&present374(x,'philo'))return 'philo';
  return 'field'
 }
 function encounterScene(x,sc,add){
@@ -69,13 +71,13 @@ function encounterScene(x,sc,add){
  }
  if(b.status!=='push'&&b.sealed!=='cut')move('cut','試探斬擊','破勢 2 · 回復 2 資源');
  const names=['','引魂燈','石灰反制','奧術破綻','反詠','火曜餘燼','火曜餘燼','繫索箭','斷潮槳與引魂燈','回岸','撥落火把','撥開短棍','截住軍令'];
- if(b.energy>=2&&b.sealed!=='art')move('art',names[n],'消耗 2 資源 · 破勢 '+[0,8,5,7,5,6,6,6,8,5,4,4,5][n]);
+ if(b.energy>=2&&b.sealed!=='art')move('art',names[n],'消耗 2 資源 · 破勢 '+artForce374[n]);
  move('guard','重盾格擋','回復 3 資源 · 破勢 2 · 減傷八成');
  if(b.will>=100)move('burst','奧義　·　逆潮','耗盡奧義 · 破勢 12');
  if(b.mark||b.fear||b.bleed?.length)move('clean','淨化傷勢','解除禁療、流血與恐懼 · 破勢 3');
  const helpers={elin:['艾莉諾 · 反架','重盾擋下意圖 · 破勢 5'],philo:['菲洛 · 破綻','破勢 6 · 解開一座符柱'],vera:['薇拉 · 石灰','打斷並致盲 · 破勢 4'],lucien:['路西恩 · 包紮','淨化印記，回復 20 生命'],lorin:['洛茵 · 回岸','回滿資源 · 破勢 5']};
  for(const id of x.life?.team||[]){
-  if(!helpers[id]||x.life.left?.[id]||x.web?.visits?.[id]===-1||b.called?.includes(id))continue;
+  if(!helpers[id]||!present374(x,id)||b.called?.includes(id))continue;
   const [name,hint]=helpers[id];move(id,name,hint+' · 每戰一次')
  }
  if(b.meds&&!b.mark&&b.life<b.full)move('heal','包紮傷口　× '+b.meds,'恢復 32 生命 · 回復 1 資源');
@@ -98,7 +100,7 @@ function encounterTurn(x,k,rng){
  if(k==='lucien'){b.life=Math.min(b.full,b.life+20);b.mark=b.fear=0;b.bleed=[]}
  if(k==='philo'&&b.runes)b.runes--;
  if(k==='vera')b.dust=2;
- let [damage,force,en]=({...support,powder:[0,1,0],silver:[0,0,0],ember:[20,5,0],cut:[14,2,2],art:[23,[0,8,5,7,5,6,6,6,8,5,4,4,5][n],-2],guard:[4,2,3],burst:[42,12,0],heal:[0,0,1],clean:[0,3,2],free:[0,0,2],rune:[0,4,1],mercy:[0,0,0]})[k];
+ let [damage,force,en]=({...support,powder:[0,1,0],silver:[0,0,0],ember:[20,5,0],cut:[14,2,2],art:[23,artForce374[n],-2],guard:[4,2,3],burst:[42,12,0],heal:[0,0,1],clean:[0,3,2],free:[0,0,2],rune:[0,4,1],mercy:[0,0,0]})[k];
  b.status=b.sealed=null;
  if(k==='clean'){b.fear=b.mark=0;b.bleed=[]}
  if(k==='heal'){b.meds--;b.life=Math.min(b.full,b.life+32)}
@@ -120,13 +122,14 @@ function encounterTurn(x,k,rng){
  if(skill&&p.clay&&[3,8].includes(n))force+=2;
  if(skill&&bag.inkstone&&(x.job==='法師'||n===3))force++;
  if(!b.melted&&!burst&&!skill&&[3,7].includes(n))damage=Math.ceil(damage*(n===7?.6:.65));
+ // The red-clay fragment bypasses 30% of the armor loss. It adds nothing against bare targets.
  if(skill&&!b.melted&&[3,7,12].includes(n)){
+  const armor=loss=>Math.ceil(damage*(1-loss*(has(3) ? 0.7 : 1)));
   if(p.clay)bonus+='黑陶刃穿透護甲。';
-  else if(n===12)damage=Math.ceil(damage*.6);
-  else if(n===3&&x.job!=='法師'&&!b.exposed||n===7&&x.job!=='遊俠'&&!b.exposed)damage=Math.ceil(damage*.8)
+  else if(n===12)damage=armor(.4);
+  else if(n===3&&x.job!=='法師'&&!b.exposed||n===7&&x.job!=='遊俠'&&!b.exposed)damage=armor(.2)
  }
  if(n===12&&!skill&&!b.melted&&!burst)damage=Math.ceil(damage*.6);
- if(has(3)&&skill)damage+=3;
  if(b.fear){damage=Math.ceil(damage*.8);b.fear--}
  if(b.mark)b.mark--;
  if(b.exposed){force++;damage=Math.ceil(damage*1.25);b.exposed--}
@@ -155,7 +158,7 @@ function encounterTurn(x,k,rng){
    a.id=b.next;delete a.fight;record372(x,'巡兵退到橋下。你把翻倒的湯碗扶了起來。');return
   }
   if(n===2)a.privacy=mercy;
-  if(n===5){a.letter=true;(a.fates??={}).ANT_04=mercy?'subdued_734':'fallen_734'}
+  if(n===5){a.letter=true;a.letterFrom=mercy?'mercy':'defeat';a.letterUse='held';a.secret734='none';(a.fates??={}).ANT_04=mercy?'subdued_734':'fallen_734'}
   if(n===6){a.pact=true;a.kingFate='defeated'}
   if(n===8)a.args.colossus=true;
   if(n===9)a.args.throne=true;

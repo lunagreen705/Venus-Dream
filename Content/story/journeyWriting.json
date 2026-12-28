@@ -1,0 +1,1507 @@
+{
+  "schema": 1,
+  "seasons": [
+    "winter",
+    "spring",
+    "summer",
+    "autumn"
+  ],
+  "tales": [
+    "lantern",
+    "father",
+    "sleeper",
+    "dreamer",
+    "nun",
+    "memory",
+    "town",
+    "invite"
+  ],
+  "rounds": [
+    "prayer",
+    "manuscript",
+    "orders"
+  ],
+  "evidence": [
+    "forehead",
+    "lime",
+    "staff",
+    "letter79",
+    "cabinet",
+    "marrow"
+  ],
+  "conditions": {
+    "flag": [
+      "第一章旗標",
+      {
+        "Elinor_WitnessVoid": "艾莉諾作保",
+        "Philo_Neologism": "菲洛新詞",
+        "Vera_SelfSave": "薇拉割帳",
+        "Lucien_ForeheadTestimony": "路西恩私禱",
+        "Loin_PrepaidDeath": "洛茵失約",
+        "miloKept": "米洛代守",
+        "miloShared": "三人分食",
+        "pennyClosed": "銅子結案",
+        "NightMarket_Passage": "夜集通行",
+        "C3_ClaimReceipt": "赤鱗收執聯",
+        "writ": "讀過原稿"
+      }
+    ],
+    "start": [
+      "章末結果",
+      {
+        "invite": "空座之邀",
+        "awake": "醒來的人",
+        "pilgrimage": "未完成的朝聖",
+        "reversed": "反轉的注視"
+      }
+    ],
+    "mate": [
+      "可聯絡的旅伴",
+      {
+        "elin": "艾莉諾",
+        "philo": "菲洛",
+        "vera": "薇拉",
+        "lucien": "路西恩",
+        "lorin": "洛茵"
+      }
+    ],
+    "season": [
+      "季節",
+      {
+        "winter": "冬",
+        "spring": "春",
+        "summer": "夏",
+        "autumn": "秋"
+      }
+    ],
+    "job": [
+      "生計至少一季",
+      {
+        "inn": "旅店",
+        "craft": "手藝",
+        "family": "家業",
+        "cult": "創教"
+      }
+    ],
+    "visit": [
+      "地方故事",
+      {
+        "lantern": "留燈夜的兩張嘴",
+        "father": "尋父的女孩",
+        "sleeper": "不願醒來的人",
+        "dreamer": "求夢者",
+        "nun": "替人做夢的修女",
+        "memory": "最後的記憶",
+        "town": "照常營業的城鎮",
+        "invite": "父親的婚禮請柬"
+      }
+    ],
+    "proof": [
+      "已持證物",
+      {
+        "forehead": "路西恩額上的「別來」",
+        "lime": "銅鐘內壁的 732 年石灰蝕痕",
+        "staff": "菲洛環杖上的三十年新詞",
+        "letter79": "陶偶七九號的左手信",
+        "cabinet": "巴爾托斯沉水鐵櫃原稿",
+        "marrow": "莫爾的 735 年三封蠟髓墨名單"
+      }
+    ],
+    "route": [
+      "遠征立場",
+      {
+        "war": "參戰",
+        "mediate": "調停",
+        "aid": "暗助",
+        "betray": "背叛"
+      }
+    ],
+    "fact": [
+      "旅程記錄",
+      {
+        "settled": "已扎根",
+        "createdGod": "獻名成教",
+        "honestReunion": "誠實重逢",
+        "saved": "救出副官",
+        "flipped": "審判翻盤",
+        "secret": "保有破綻",
+        "letter": "持有密信",
+        "public": "公開密信",
+        "pact": "取得血契",
+        "tags": "已扯軍牌",
+        "agrees": "她親自點頭",
+        "throne": "擊破原座殘影"
+      }
+    ],
+    "number": [
+      "數值",
+      {
+        "gold": "銀幣",
+        "consent": "同意",
+        "score": "公信力",
+        "stress": "疲憊",
+        "eth": "人倫",
+        "pol": "政治",
+        "des": "慾望",
+        "fai": "信仰"
+      }
+    ],
+    "link": [
+      "第一章手記已連線",
+      {
+        "order_forgery": "軍令篡改鐵證",
+        "forged_manuscript": "洗名偽造鐵證",
+        "prayer_forgery": "改禱滅口鐵證",
+        "time_rift": "時間裂縫筆記"
+      }
+    ],
+    "ruling": [
+      "終審已採信",
+      {
+        "prayer": "禱文多出的字",
+        "manuscript": "古稿的年代",
+        "orders": "被改過的軍令"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "p2.out",
+      "part": 2,
+      "node": "out",
+      "name": "離開王都",
+      "trigger": "四種章末續行，回信已結清。車資不足時只會顯示護衛。",
+      "choices": [
+        "cart",
+        "escort"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.work.winter",
+      "part": 2,
+      "node": "work",
+      "name": "742 長夜月 · 立身",
+      "trigger": "抵村或上一季結束，每季一次。",
+      "choices": [
+        "inn",
+        "craft",
+        "family",
+        "cult"
+      ],
+      "mode": "story",
+      "season": 0
+    },
+    {
+      "id": "p2.village.winter",
+      "part": 2,
+      "node": "village",
+      "name": "742 長夜月 · 聚落",
+      "trigger": "立身後。主行動各用一格，短時不影響赴約，主行動用盡才可赴節。",
+      "choices": [
+        "tale_lantern",
+        "tale_father",
+        "day",
+        "neighbor",
+        "want",
+        "rest",
+        "feast"
+      ],
+      "mode": "story",
+      "season": 0
+    },
+    {
+      "id": "p2.tale.lantern.early",
+      "part": 2,
+      "node": "tale",
+      "name": "留燈夜的兩張嘴 · 赴約",
+      "trigger": "742 長夜月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 0,
+      "tale": 0,
+      "late": false
+    },
+    {
+      "id": "p2.tale.lantern.late",
+      "part": 2,
+      "node": "tale",
+      "name": "留燈夜的兩張嘴 · 遲到",
+      "trigger": "742 長夜月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 0,
+      "tale": 0,
+      "late": true
+    },
+    {
+      "id": "p2.tale.father.early",
+      "part": 2,
+      "node": "tale",
+      "name": "尋父的女孩 · 赴約",
+      "trigger": "742 長夜月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 0,
+      "tale": 1,
+      "late": false
+    },
+    {
+      "id": "p2.tale.father.late",
+      "part": 2,
+      "node": "tale",
+      "name": "尋父的女孩 · 遲到",
+      "trigger": "742 長夜月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 0,
+      "tale": 1,
+      "late": true
+    },
+    {
+      "id": "p2.feast.winter",
+      "part": 2,
+      "node": "feast",
+      "name": "留燈日",
+      "trigger": "主行動已用完，赴約與遲到未選的故事記為缺席。",
+      "choices": [
+        "work"
+      ],
+      "mode": "story",
+      "season": 0
+    },
+    {
+      "id": "p2.work.spring",
+      "part": 2,
+      "node": "work",
+      "name": "743 融冰月 · 立身",
+      "trigger": "抵村或上一季結束，每季一次。",
+      "choices": [
+        "inn",
+        "craft",
+        "family",
+        "cult"
+      ],
+      "mode": "story",
+      "season": 1
+    },
+    {
+      "id": "p2.village.spring",
+      "part": 2,
+      "node": "village",
+      "name": "743 融冰月 · 聚落",
+      "trigger": "立身後。主行動各用一格，短時不影響赴約，主行動用盡才可赴節。",
+      "choices": [
+        "tale_sleeper",
+        "tale_dreamer",
+        "day",
+        "neighbor",
+        "want",
+        "rest",
+        "feast"
+      ],
+      "mode": "story",
+      "season": 1
+    },
+    {
+      "id": "p2.tale.sleeper.early",
+      "part": 2,
+      "node": "tale",
+      "name": "不願醒來的人 · 赴約",
+      "trigger": "743 融冰月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 1,
+      "tale": 2,
+      "late": false
+    },
+    {
+      "id": "p2.tale.sleeper.late",
+      "part": 2,
+      "node": "tale",
+      "name": "不願醒來的人 · 遲到",
+      "trigger": "743 融冰月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 1,
+      "tale": 2,
+      "late": true
+    },
+    {
+      "id": "p2.tale.dreamer.early",
+      "part": 2,
+      "node": "tale",
+      "name": "求夢者 · 赴約",
+      "trigger": "743 融冰月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 1,
+      "tale": 3,
+      "late": false
+    },
+    {
+      "id": "p2.tale.dreamer.late",
+      "part": 2,
+      "node": "tale",
+      "name": "求夢者 · 遲到",
+      "trigger": "743 融冰月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 1,
+      "tale": 3,
+      "late": true
+    },
+    {
+      "id": "p2.feast.spring",
+      "part": 2,
+      "node": "feast",
+      "name": "謝河日",
+      "trigger": "主行動已用完，赴約與遲到未選的故事記為缺席。",
+      "choices": [
+        "work"
+      ],
+      "mode": "story",
+      "season": 1
+    },
+    {
+      "id": "p2.work.summer",
+      "part": 2,
+      "node": "work",
+      "name": "743 長晝月 · 立身",
+      "trigger": "抵村或上一季結束，每季一次。",
+      "choices": [
+        "inn",
+        "craft",
+        "family",
+        "cult"
+      ],
+      "mode": "story",
+      "season": 2
+    },
+    {
+      "id": "p2.village.summer",
+      "part": 2,
+      "node": "village",
+      "name": "743 長晝月 · 聚落",
+      "trigger": "立身後。主行動各用一格，短時不影響赴約，主行動用盡才可赴節。",
+      "choices": [
+        "tale_nun",
+        "tale_memory",
+        "day",
+        "neighbor",
+        "want",
+        "rest",
+        "feast"
+      ],
+      "mode": "story",
+      "season": 2
+    },
+    {
+      "id": "p2.tale.nun.early",
+      "part": 2,
+      "node": "tale",
+      "name": "替人做夢的修女 · 赴約",
+      "trigger": "743 長晝月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 2,
+      "tale": 4,
+      "late": false
+    },
+    {
+      "id": "p2.tale.nun.late",
+      "part": 2,
+      "node": "tale",
+      "name": "替人做夢的修女 · 遲到",
+      "trigger": "743 長晝月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 2,
+      "tale": 4,
+      "late": true
+    },
+    {
+      "id": "p2.tale.memory.early",
+      "part": 2,
+      "node": "tale",
+      "name": "最後的記憶 · 赴約",
+      "trigger": "743 長晝月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 2,
+      "tale": 5,
+      "late": false
+    },
+    {
+      "id": "p2.tale.memory.late",
+      "part": 2,
+      "node": "tale",
+      "name": "最後的記憶 · 遲到",
+      "trigger": "743 長晝月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 2,
+      "tale": 5,
+      "late": true
+    },
+    {
+      "id": "p2.feast.summer",
+      "part": 2,
+      "node": "feast",
+      "name": "洗井日",
+      "trigger": "主行動已用完，赴約與遲到未選的故事記為缺席。",
+      "choices": [
+        "work"
+      ],
+      "mode": "story",
+      "season": 2
+    },
+    {
+      "id": "p2.work.autumn",
+      "part": 2,
+      "node": "work",
+      "name": "743 金穗月 · 立身",
+      "trigger": "抵村或上一季結束，每季一次。",
+      "choices": [
+        "inn",
+        "craft",
+        "family",
+        "cult"
+      ],
+      "mode": "story",
+      "season": 3
+    },
+    {
+      "id": "p2.village.autumn",
+      "part": 2,
+      "node": "village",
+      "name": "743 金穗月 · 聚落",
+      "trigger": "立身後。主行動各用一格，短時不影響赴約，主行動用盡才可赴節。",
+      "choices": [
+        "tale_town",
+        "tale_invite",
+        "day",
+        "neighbor",
+        "want",
+        "rest",
+        "feast"
+      ],
+      "mode": "story",
+      "season": 3
+    },
+    {
+      "id": "p2.tale.town.early",
+      "part": 2,
+      "node": "tale",
+      "name": "照常營業的城鎮 · 赴約",
+      "trigger": "743 金穗月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 3,
+      "tale": 6,
+      "late": false
+    },
+    {
+      "id": "p2.tale.town.late",
+      "part": 2,
+      "node": "tale",
+      "name": "照常營業的城鎮 · 遲到",
+      "trigger": "743 金穗月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 3,
+      "tale": 6,
+      "late": true
+    },
+    {
+      "id": "p2.tale.invite.early",
+      "part": 2,
+      "node": "tale",
+      "name": "父親的婚禮請柬 · 赴約",
+      "trigger": "743 金穗月，第一次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 3,
+      "tale": 7,
+      "late": false
+    },
+    {
+      "id": "p2.tale.invite.late",
+      "part": 2,
+      "node": "tale",
+      "name": "父親的婚禮請柬 · 遲到",
+      "trigger": "743 金穗月，第二次主行動。",
+      "choices": [
+        "first",
+        "second"
+      ],
+      "mode": "tale",
+      "season": 3,
+      "tale": 7,
+      "late": true
+    },
+    {
+      "id": "p2.feast.autumn",
+      "part": 2,
+      "node": "feast",
+      "name": "封倉日",
+      "trigger": "主行動已用完，赴約與遲到未選的故事記為缺席。",
+      "choices": [
+        "ledger",
+        "cache",
+        "barter",
+        "collector",
+        "coinPass",
+        "night"
+      ],
+      "mode": "story",
+      "season": 3
+    },
+    {
+      "id": "p2.forge",
+      "part": 2,
+      "node": "forge",
+      "name": "第七枚暗鉚",
+      "trigger": "選擇手藝謀生。",
+      "choices": [
+        "village",
+        "edge"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.god",
+      "part": 2,
+      "node": "god",
+      "name": "潮間帶的第一聲啼哭",
+      "trigger": "累積第三次獻名。",
+      "choices": [
+        "village",
+        "command"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.kiln",
+      "part": 2,
+      "node": "kiln",
+      "name": "陶片裡的敲門聲",
+      "trigger": "記憶獵手戰後，依留手分流。",
+      "choices": [
+        "doll"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.doll",
+      "part": 2,
+      "node": "doll",
+      "name": "一副身體，兩種步子",
+      "trigger": "拾取鐘擺後。",
+      "choices": [
+        "strike"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.night",
+      "part": 2,
+      "node": "night",
+      "name": "沒有門牌的街",
+      "trigger": "封倉時下地窖換糧。",
+      "choices": [
+        "ledger"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.ledger",
+      "part": 2,
+      "node": "ledger",
+      "name": "從七三五年起",
+      "trigger": "處理清冊期稅款後。",
+      "choices": [
+        "sea"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.sea",
+      "part": 2,
+      "node": "sea",
+      "name": "夢境海岸重逢",
+      "trigger": "看完糧冊。依米洛、家業與獻名分流。",
+      "choices": [
+        "call",
+        "quiet"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p2.call",
+      "part": 2,
+      "node": "call",
+      "name": "回信",
+      "trigger": "海邊答覆後。扎根才可告別。",
+      "choices": [
+        "farewell",
+        "capital"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.report.room",
+      "part": 3,
+      "node": "report",
+      "name": "最後一間客房",
+      "trigger": "開過旅店，尚未安置客人。",
+      "choices": [
+        "lodger",
+        "officer"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.report",
+      "part": 3,
+      "node": "report",
+      "name": "報告多了一個字",
+      "trigger": "回王都，若開過旅店須先分房。",
+      "choices": [
+        "wedding",
+        "scarlet"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.scarlet",
+      "part": 3,
+      "node": "scarlet",
+      "name": "緋鱗口信",
+      "trigger": "查訪旅舍，未帶話。",
+      "choices": [
+        "carryMessage",
+        "report"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.wedding",
+      "part": 3,
+      "node": "wedding",
+      "name": "血婚儀",
+      "trigger": "從報告追到祭壇。",
+      "choices": [
+        "sword",
+        "saint"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.sword",
+      "part": 3,
+      "node": "sword",
+      "name": "折劍編罪",
+      "trigger": "血婚後必經，作保只影響副官。",
+      "choices": [
+        "apple",
+        "mirror"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.apple",
+      "part": 3,
+      "node": "apple",
+      "name": "雪從鐵窗吹進來",
+      "trigger": "簽名且未只報結案，救副官。",
+      "choices": [
+        "mirror"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.mirror",
+      "part": 3,
+      "node": "mirror",
+      "name": "她學來的動作",
+      "trigger": "折劍或遞蘋果後。",
+      "choices": [
+        "prepare",
+        "imitate"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.prepare",
+      "part": 3,
+      "node": "prepare",
+      "name": "開庭前的奔走",
+      "trigger": "入庭前可補證，免費證物另計。",
+      "choices": [
+        "prayer",
+        "lime",
+        "clay",
+        "box",
+        "marrow",
+        "order",
+        "trial"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.breakout",
+      "part": 3,
+      "node": "breakout",
+      "name": "審判破圍",
+      "trigger": "三輪結束。公信力達 +4 翻盤，兩線都要破圍。",
+      "choices": [
+        "squad"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.wax",
+      "part": 3,
+      "node": "wax",
+      "name": "護心鏡下",
+      "trigger": "破圍後，檢查只限一次。",
+      "choices": [
+        "check",
+        "duel",
+        "rain"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.rain",
+      "part": 3,
+      "node": "rain",
+      "name": "雨巷",
+      "trigger": "單挑、保密或未察覺。",
+      "choices": [
+        "king",
+        "force"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.king",
+      "part": 3,
+      "node": "king",
+      "name": "冰室第七日",
+      "trigger": "雨巷後，空座消息仍是風聲。",
+      "choices": [
+        "deal",
+        "free"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.deal",
+      "part": 3,
+      "node": "deal",
+      "name": "借來的軍印",
+      "trigger": "處理人工容器後。",
+      "choices": [
+        "regent",
+        "refuse"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p3.trial.prayer",
+      "part": 3,
+      "node": "trial",
+      "name": "馬拉基 · 第1輪",
+      "trigger": "本輪開庭。可寫庭上旁白，公文、證詞與分數固定。",
+      "choices": [],
+      "mode": "trial",
+      "round": 0
+    },
+    {
+      "id": "p3.trial.manuscript",
+      "part": 3,
+      "node": "trial",
+      "name": "奧古斯都 · 第2輪",
+      "trigger": "本輪開庭。可寫庭上旁白，公文、證詞與分數固定。",
+      "choices": [],
+      "mode": "trial",
+      "round": 1
+    },
+    {
+      "id": "p3.trial.orders",
+      "part": 3,
+      "node": "trial",
+      "name": "洛德維希 · 第3輪",
+      "trigger": "本輪開庭。可寫庭上旁白，公文、證詞與分數固定。",
+      "choices": [],
+      "mode": "trial",
+      "round": 2
+    },
+    {
+      "id": "p4.north",
+      "part": 4,
+      "node": "north",
+      "name": "霜橋冷約",
+      "trigger": "軍印答覆後。薇拉或銅幣與夜集通行決定雪線。",
+      "choices": [
+        "stay",
+        "war",
+        "mediate",
+        "aid",
+        "betray"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.palace",
+      "part": 4,
+      "node": "palace",
+      "name": "王座空著",
+      "trigger": "遠征抵達後，才可證實空座。",
+      "choices": [
+        "cellar",
+        "letter"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.cellar",
+      "part": 4,
+      "node": "cellar",
+      "name": "縫腹之王",
+      "trigger": "下冰窖。收執聯或緋鱗口信可和平解封。",
+      "choices": [
+        "letter",
+        "relay",
+        "kingFight"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.letter",
+      "part": 4,
+      "node": "letter",
+      "name": "七三四年的密信",
+      "trigger": "進入霜血舊戰場。依密信前情與去向分流。",
+      "choices": [
+        "press734",
+        "horse",
+        "private"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.horse",
+      "part": 4,
+      "node": "horse",
+      "name": "死亡谷的黑鐵",
+      "trigger": "公開或私留後。僅公開且調停或暗助可免戰。",
+      "choices": [
+        "takeCommand",
+        "gate",
+        "charge"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.gate",
+      "part": 4,
+      "node": "gate",
+      "name": "十二座攔魂鐵堰",
+      "trigger": "通過巨騎後。",
+      "choices": [
+        "giant"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.cassius",
+      "part": 4,
+      "node": "cassius",
+      "name": "釘眉之人",
+      "trigger": "巨像戰後。",
+      "choices": [
+        "hearth",
+        "listen"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.hearth",
+      "part": 4,
+      "node": "hearth",
+      "name": "最後一把炭",
+      "trigger": "卡修斯說出妹妹的代價後。",
+      "choices": [
+        "answer",
+        "absolve"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.answer",
+      "part": 4,
+      "node": "answer",
+      "name": "名字之前",
+      "trigger": "聽完灶火回憶。",
+      "choices": [
+        "open",
+        "bind"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.choice",
+      "part": 4,
+      "node": "choice",
+      "name": "巨石與門",
+      "trigger": "由同意、立場、主堰和神座決定選項。",
+      "choices": [
+        "replace",
+        "close",
+        "return",
+        "askReturn",
+        "release",
+        "throne",
+        "burn",
+        "control"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.askReturn",
+      "part": 4,
+      "node": "askReturn",
+      "name": "詢問她的意願",
+      "trigger": "官道且未毀堰。她願意才可接受。",
+      "choices": [
+        "acceptReturn",
+        "choice"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.control",
+      "part": 4,
+      "node": "control",
+      "name": "書信與權印",
+      "trigger": "依慾望、信仰、政治、容器與筆記分流。",
+      "choices": [
+        "intercept",
+        "crown",
+        "rule",
+        "research",
+        "choice"
+      ],
+      "mode": "story"
+    },
+    {
+      "id": "p4.crossing.road.bridge",
+      "part": 4,
+      "node": "crossing",
+      "name": "官道 · 凍土上的第一面旗",
+      "trigger": "參戰或調停，第1段。",
+      "choices": [
+        "safe",
+        "rush"
+      ],
+      "mode": "story",
+      "road": true,
+      "day": 0
+    },
+    {
+      "id": "p4.crossing.road.ward",
+      "part": 4,
+      "node": "crossing",
+      "name": "官道 · 無旗救護帳",
+      "trigger": "參戰或調停，第2段。",
+      "choices": [
+        "safe",
+        "rush"
+      ],
+      "mode": "story",
+      "road": true,
+      "day": 1
+    },
+    {
+      "id": "p4.crossing.road.gears",
+      "part": 4,
+      "node": "crossing",
+      "name": "官道 · 觀星石北側",
+      "trigger": "參戰或調停，第3段。",
+      "choices": [
+        "safe",
+        "rush"
+      ],
+      "mode": "story",
+      "road": true,
+      "day": 2
+    },
+    {
+      "id": "p4.crisis.road",
+      "part": 4,
+      "node": "crisis",
+      "name": "官道 · 危機",
+      "trigger": "新屍達 100%。",
+      "choices": [
+        "palace"
+      ],
+      "mode": "story",
+      "road": true
+    },
+    {
+      "id": "p4.crossing.snow.lamp",
+      "part": 4,
+      "node": "crossing",
+      "name": "雪線 · 無聲的燈",
+      "trigger": "暗助或背叛，第1段。",
+      "choices": [
+        "safe",
+        "rush"
+      ],
+      "mode": "story",
+      "road": false,
+      "day": 0
+    },
+    {
+      "id": "p4.crossing.snow.river",
+      "part": 4,
+      "node": "crossing",
+      "name": "雪線 · 凍河裡的人",
+      "trigger": "暗助或背叛，第2段。",
+      "choices": [
+        "safe",
+        "rush"
+      ],
+      "mode": "story",
+      "road": false,
+      "day": 1
+    },
+    {
+      "id": "p4.crossing.snow.wax",
+      "part": 4,
+      "node": "crossing",
+      "name": "雪線 · 黑蠟封口",
+      "trigger": "暗助或背叛，第3段。",
+      "choices": [
+        "safe",
+        "rush"
+      ],
+      "mode": "story",
+      "road": false,
+      "day": 2
+    },
+    {
+      "id": "p4.crisis.snow",
+      "part": 4,
+      "node": "crisis",
+      "name": "雪線 · 危機",
+      "trigger": "隱蔽歸零。",
+      "choices": [
+        "palace"
+      ],
+      "mode": "story",
+      "road": false
+    },
+    {
+      "id": "p2.field.home",
+      "part": 2,
+      "node": "field",
+      "name": "暗巷 · 巷口",
+      "trigger": "從聚落進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "home"
+    },
+    {
+      "id": "p2.field.market",
+      "part": 2,
+      "node": "field",
+      "name": "暗巷 · 禁品",
+      "trigger": "從聚落進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "market"
+    },
+    {
+      "id": "p2.field.schools",
+      "part": 2,
+      "node": "field",
+      "name": "暗巷 · 學派",
+      "trigger": "從聚落進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "schools"
+    },
+    {
+      "id": "p2.field.stranger",
+      "part": 2,
+      "node": "field",
+      "name": "暗巷 · 問路",
+      "trigger": "從聚落進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "stranger"
+    },
+    {
+      "id": "p2.field.door",
+      "part": 2,
+      "node": "field",
+      "name": "暗巷 · 認門",
+      "trigger": "從聚落進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "door"
+    },
+    {
+      "id": "p2.field.file",
+      "part": 2,
+      "node": "field",
+      "name": "暗巷 · 口糧簿",
+      "trigger": "從聚落進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "file"
+    },
+    {
+      "id": "p3.field.home",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 巷口",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "home"
+    },
+    {
+      "id": "p3.field.market",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 禁品",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "market"
+    },
+    {
+      "id": "p3.field.schools",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 學派",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "schools"
+    },
+    {
+      "id": "p3.field.stranger",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 問路",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "stranger"
+    },
+    {
+      "id": "p3.field.door",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 認門",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "door"
+    },
+    {
+      "id": "p3.field.file",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 口糧簿",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "file"
+    },
+    {
+      "id": "p3.field.patrol",
+      "part": 3,
+      "node": "field",
+      "name": "暗巷 · 巡隊",
+      "trigger": "從庭前準備進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "patrol"
+    },
+    {
+      "id": "p4.field.home",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 巷口",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "home"
+    },
+    {
+      "id": "p4.field.market",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 禁品",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "market"
+    },
+    {
+      "id": "p4.field.schools",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 學派",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "schools"
+    },
+    {
+      "id": "p4.field.stranger",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 問路",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "stranger"
+    },
+    {
+      "id": "p4.field.door",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 認門",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "door"
+    },
+    {
+      "id": "p4.field.file",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 口糧簿",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "file"
+    },
+    {
+      "id": "p4.field.patrol",
+      "part": 4,
+      "node": "field",
+      "name": "暗巷 · 巡隊",
+      "trigger": "從北上前進暗巷。僅改寫段落引言，物品與指令保持原樣。",
+      "choices": [],
+      "mode": "field",
+      "page": "patrol"
+    },
+    {
+      "id": "p4.final.mortal",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 凡人",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "mortal"
+    },
+    {
+      "id": "p4.final.sacrifice",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 自我犧牲",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "sacrifice"
+    },
+    {
+      "id": "p4.final.mutual_fall",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 相互墮落",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "mutual_fall"
+    },
+    {
+      "id": "p4.final.pure_love",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 純愛",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "pure_love"
+    },
+    {
+      "id": "p4.final.godslayer",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 弒神",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "godslayer"
+    },
+    {
+      "id": "p4.final.salvation",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 救世",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "salvation"
+    },
+    {
+      "id": "p4.final.possession",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 病態佔有",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "possession"
+    },
+    {
+      "id": "p4.final.fanaticism",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 狂信",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "fanaticism"
+    },
+    {
+      "id": "p4.final.power",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 權力",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "power"
+    },
+    {
+      "id": "p4.final.desecration",
+      "part": 4,
+      "node": "final",
+      "name": "終幕 · 褻瀆",
+      "trigger": "路線成立後可加演出文字。正式終幕、去向、繼承與回溯均固定。",
+      "choices": [],
+      "mode": "final",
+      "ending": "desecration"
+    }
+  ],
+  "board": [
+    {
+      "term": "降臨",
+      "name": "禱文多出的字",
+      "ask": "誰還記得原句？鐘壁能替哪一年作證？"
+    },
+    {
+      "term": "三百年前",
+      "name": "古稿的年代",
+      "ask": "文字的年歲和寫字的那隻手，能對得起來嗎？"
+    },
+    {
+      "term": "合乎軍法",
+      "name": "被改過的軍令",
+      "ask": "誰下令保全證人？留在名單上的封蠟屬於誰？"
+    }
+  ],
+  "evidenceTerms": [
+    "別來",
+    "732",
+    "三十年",
+    "左手",
+    "鐵櫃",
+    "三封蠟"
+  ],
+  "optional": {
+    "feast": "赴季末之約",
+    "cache": "取洗井日暗格糧票",
+    "barter": "交上夜集糧袋",
+    "coinPass": "出示無面銅幣",
+    "farewell": "寫下告別",
+    "apple": "持回條趕往地牢",
+    "prayer": "徵得路西恩允許",
+    "lime": "拓下鐘壁年款",
+    "clay": "對讀左手信與環杖",
+    "box": "打撈鐵櫃",
+    "marrow": "帶回莫爾抄本",
+    "order": "調取七九號左手信",
+    "duel": "與賽維爾單挑",
+    "rain": "撤離或保密",
+    "stay": "回灰堰村",
+    "letter": "交出赤鱗收執聯",
+    "relay": "轉告緋鱗口信",
+    "press734": "以破綻逼交密信",
+    "takeCommand": "接管聯軍指揮",
+    "gate": "與莫爾一同簽字",
+    "close": "關門",
+    "burn": "焚毀洗禮簿",
+    "intercept": "攔信",
+    "crown": "加冕",
+    "rule": "收編稱王",
+    "research": "拆解研究"
+  }
+}
