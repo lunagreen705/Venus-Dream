@@ -27,6 +27,8 @@
 - [author350.js](author350.js) 提供三冊核對及試算。終局與同意規則由 [routes.js](routes.js) 共用。未結算時第二大章的資格為 null，米洛獨立結局為 false。
 - [journey.json](../Content/story/journey.json) 存四季故事、證物、三輪指控、美術索引與終局文字。[content360.cjs](content360.cjs) 從正式設定表提取九位頭目的數值、十線識別碼、繼承標籤與五十則旅伴去向。
 - [campaign.js](campaign.js) 處理章節事件、過場對話、路線條件、證物、分歧及自動存檔中的 arc。部首快照只保留本輪資料，不遞迴複製早先的快照。[encounters.js](encounters.js) 處理後三部戰鬥。續篇可由編輯器試玩，改寫仍須修改上述檔案並建置。
+- [backdrops.js](backdrops.js) 在建置時加入遊戲與編輯器，統一事件地點、交鋒底圖與劇情道具。新增底圖時同步調整旅程索引、圖鑑、campaign.css 和 [test371.cjs](test371.cjs) 的換景測試。請保留作者指定圖與封館等例外。
+- [ambience.js](ambience.js) 管理六種環境音、淡入淡出、靜音與試聽。[build.cjs](build.cjs) 將專案的 12 個短音檔內嵌至遊戲與編輯器試玩。新增來源檔使用 16 位元單聲道 PCM WAV，環境 12 kHz、操作 24 kHz。參見 [test373.cjs](test373.cjs)。
 - [test370.cjs](test370.cjs) 驗證十線可達性、兩路遠征、審判、重試、回溯、故事模式、跨部存檔與圖片匯出。調整未由正式設定指定的數值時，請同步更新根目錄說明。
 - [test350.cjs](test350.cjs) 驗證職業與身世交叉、談判及武解、正常路徑三筆同意紀錄、額度、難度、舊檔與十線條件。使用 node build.cjs --test 執行全套。
 - 一般建置只需要 Node.js。若修改 [host.c](host.c)，可在 Source 以 Zig 0.13.0 重建 Windows x64 遊戲與編輯器啟動器。以下命令另存測試檔，驗收後再用正式檔名發布。

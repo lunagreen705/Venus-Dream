@@ -1,6 +1,6 @@
 // Choice Foley is local to each player. Never call the story or dice RNG for variations.
 // choiceBank341 (embedded at build time) stores little-endian signed mono PCM, 24 kHz.
-const choiceNames341={page:'紙頁輕觸',wood:'木扣輕響',hide:'皮革輕按',off:'選項靜音'};
+const choiceNames341={page:'紙頁輕觸',wood:'木扣輕響',hide:'皮革輕按',soft:'指腹輕叩',off:'選項靜音'};
 const rotation341=new Map();
 let choiceBus341=null;
 function voice341(){
@@ -13,11 +13,13 @@ function level341(){
 }
 function nextChoice341(){
  const k=voice341(),i=rotation341.get(k)||0;
- rotation341.set(k,(i+1)%choiceBank341[k].length);
+ rotation341.set(k,(i+1)%(k==='soft'?2:choiceBank341[k].length));
  return k+':'+i
 }
 function decodeChoice341(key){
- const [k,i]=key.split(':'),raw=atob(choiceBank341[k][i]);
+ const [k,i]=key.split(':');
+ if(k==='soft')return fxPCM('touch'+(+i+1));
+ const raw=atob(choiceBank341[k][i]);
  const pcm=new Float32Array(raw.length/2);
  for(let j=0;j<pcm.length;j++){
   const n=raw.charCodeAt(j*2)|(raw.charCodeAt(j*2+1)<<8);

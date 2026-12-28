@@ -4,16 +4,19 @@ const arcNames={2:'眾生皆有所求',3:'聖徒、異端與劊子手',4:'北境
 function localStage(x,sc){
  if(sc.artwork||Object.hasOwn(arcBook.backgrounds,sc.art))return sc;
  const id=x.node;
- let site=register342.location[id];
+ // 封館後的兩段對話已由 variants.json 移至酒館。
+ if((id==='philo'||id==='philo2')&&sc.art==='inn')return sc;
+ // The album and editor use a representative street. A rest stays in the current district.
+ if(id==='pause')return {...sc,art:register342.bg[x.place]||'town'};
+ let site=scenePlace(id,register342.location);
  if(id.startsWith('ink:')){
   const k=id.slice(4),e=bookData.events.find(e=>e.nodes.some(n=>n.id===k));
   site=register342.location[k]||e?.place
  }
- if(id.startsWith('case_'))site=streets[id.slice(5)]?.[2];
- if(id.startsWith('post_'))site=houses[id.slice(5)]?.[1];
- if(id==='battle'&&cueKey(x)==='battle:z2_bell')site='z2_port';
- if(['lucien','lucien2'].includes(id)&&x.place==='gate')site='gate';
- return ['temple','z2_port','market'].includes(site)?{...sc,art:site}:sc
+ if(id==='battle')site=fightPlace(cueKey(x).slice(7));
+ if(['lucien','lucien2'].includes(id)&&x.place==='gate')site='bridge';
+ const art=siteArt(sc.art,site);
+ return art===sc.art?sc:{...sc,art}
 }
 function arcReady(x){
  return x?.node==='end'&&['invite','pilgrimage','awake','reversed'].includes(endings337[x.ending])&&(!x.flags.pennyCase||x.flags.pennyClosed)&&!vState(x).final

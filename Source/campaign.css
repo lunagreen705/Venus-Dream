@@ -1,7 +1,21 @@
+.stage.gate .art{background:var(--look-bg_gate) center/cover no-repeat}
+.stage.home .art{background:var(--look-bg_home) center/cover no-repeat}
+.stage.town .art{background:var(--look-bg_town) center/cover no-repeat}
+.stage.bridge .art{background:var(--look-bg_bridge) center/cover no-repeat}
+.isCity .actionsFrame .district.streetView{
+ background:linear-gradient(90deg,#221819fc 5%,#201718e8 46%,#20171896 100%),var(--look-bg_town) center 55%/cover;
+ color:#f1e1c8;text-shadow:0 1px 3px #140e0d
+}
+.isCity .actionsFrame .district.streetView h2{color:#ffda9f}
+.stage.duskPlate .art{filter:brightness(.72) sepia(.16) contrast(1.08)}
+.stage.nightPlate .art{filter:brightness(.63) saturate(.72) contrast(1.05)}
 .stage.village .art{background:var(--look-bg_village) center/cover no-repeat}
 .stage.trial .art{background:var(--look-bg_trial) center/cover no-repeat}
 .stage.weir .art{background:var(--look-bg_weir) center/cover no-repeat}
 .stage.temple .art{background:var(--look-bg_temple) center/cover no-repeat}
+.stage.yard .art{background:var(--look-bg_yard) center/cover no-repeat}
+.stage.library .art{background:var(--look-bg_library) center/cover no-repeat}
+.stage.forest .art{background:var(--look-bg_forest) center/cover no-repeat}
 .stage.market .art{background:var(--look-bg_market) center/cover no-repeat}
 .stage.z2_port .art{background:var(--look-bg_z2_port) center/cover no-repeat}
 .journey .arcBand,.journey .arcDuel{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 15px;border-block:1px solid #59473a;background:#211b19;color:#ceb89b;margin-bottom:14px;font-size:14px;letter-spacing:.05em}

@@ -56,6 +56,7 @@ function patchForm(x){
   a.branches.map((l,i)=>option(l,i,'branches')).join('')+(x.labels.length?btn('branch335','＋ 新增分支'):'')+'</div>'
 }
 function testFields335(){
- return select(sim,'guard',{0:'一般',1:'留意',2:'往後移椅子',3:'戒備'},'無名女子的戒心',null,true)+
+ const loc=sim.node==='pause'?names2(p,'zones'):['lucien','lucien2'].includes(sim.node)?{temple:'大教堂',gate:'西城門 · 石橋下'}:null;
+ return (loc?select(sim,'place',loc,'本幕所在地'):'')+select(sim,'guard',{0:'一般',1:'留意',2:'往後移椅子',3:'戒備'},'無名女子的戒心',null,true)+
  (['end','pennyReply','pennyBridge','pennyBell'].includes(sim.node)?select(sim,'finale',Object.fromEntries(['空座之邀','未完成的朝聖','醒來的人','反轉的注視'].map(t=>[t,t])),'終幕結果'):'')
 }

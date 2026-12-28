@@ -346,8 +346,8 @@
       "home",
       "主角住處",
       "序章",
-      "第十九次夢醒的家。現借用酒館，須另繪清晨桌窗。",
-      "inn"
+      "第十九次夢醒的家。晨光照著窗紙、冷粥與未寫完的尋人啟事。",
+      "home"
     ],
     [
       "hearth",
@@ -361,14 +361,14 @@
       "城外石橋",
       "西郊",
       "橋洞、石墩、補鞋的門板。",
-      ""
+      "bridge"
     ],
     [
       "forest",
       "西郊森林",
       "西郊",
       "足跡、濕泥和無風的山路。",
-      "chapel"
+      "forest"
     ],
     [
       "mine",
@@ -424,7 +424,7 @@
       "王都街道",
       "王都",
       "鐘聲傳到街巷，燈火與積雪分層。",
-      ""
+      "town"
     ],
     [
       "map",
@@ -440,9 +440,9 @@
     "temple": "temple",
     "market": "market",
     "z2_port": "z2_port",
-    "gate": "chapel",
-    "library": "guild",
-    "yard": "guild"
+    "gate": "gate",
+    "library": "library",
+    "yard": "yard"
   },
   "location": {
     "fire337": "hearth",

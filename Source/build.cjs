@@ -9,8 +9,19 @@ const {loadContent,portable360}=require('./content360.cjs');
 const {content,presentation,author,edition,catalog:library}=loadContent();
 kit.catalog=library;
 const packed342=obj=>JSON.stringify(obj).replaceAll('<','\\u003c');
-const header=r('routes.js')+'\nconst content360='+packed342(content)+';\nconst lines360=content360.dialogue;\nconst rules350=content360.chapter;\nconst edition335='+packed342(edition)+';\n';
-const choices='const choiceBank341='+packed342(presentation.choices)+';\n'+r('choices341.js')+'\n';
+const header=r('routes.js')+'\nconst content360='+packed342(content)+';\nconst lines360=content360.dialogue;\nconst rules350=content360.chapter;\nconst edition335='+packed342(edition)+';\n'+r('backdrops.js')+'\n';
+// Embed the same, validated samples in desktop, editor trials and portable HTML.
+const foley={};
+for(const k of ['room','air','street','river','book','yard','tap','back','paper','walk','touch1','touch2']){
+ const wav=fs.readFileSync('../Assets/Audio/fx_'+k+'.wav');
+ const loop=['room','air','street','river','book','yard'].includes(k);
+ if(wav.toString('ascii',0,4)!=='RIFF'||wav.toString('ascii',8,16)!=='WAVEfmt '||
+    wav.readUInt16LE(20)!==1||wav.readUInt16LE(22)!==1||wav.readUInt16LE(34)!==16||
+    wav.readUInt32LE(24)!==(loop?12000:24000)||wav.toString('ascii',36,40)!=='data'||
+    wav.readUInt32LE(40)!==wav.length-44)throw Error('Invalid PCM '+k);
+ foley[k]=wav.subarray(44).toString('base64')
+}
+const choices='const localFoley='+packed342(foley)+';\n'+r('ambience.js')+'\nconst choiceBank341='+packed342(presentation.choices)+';\n'+r('choices341.js')+'\n';
 const all343=presentation.portraits;
 const project360=JSON.parse(r('../Project/project.json'));
 w('venus.json',JSON.stringify(portable360(content,project360,presentation),null,2)+'\n');

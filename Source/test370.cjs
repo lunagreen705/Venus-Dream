@@ -28,11 +28,12 @@ async function check(){
  const album=g.collect342(g.bookData,require('../Content/author/art.json'));
  const e=await loadApp('editor','kit,p,scenes3,builtins3,makeGame,winPack,inline3,evaluateArc350');
  const fs=require('node:fs'),html=e.makeGame(e.p,null,await e.inline3(e.p)),zip=Buffer.from(await(await e.winPack()).arrayBuffer());
- for(const [no,key] of Object.entries({L004:'temple',L006:'market',L008:'z2_port',L044:'village',L049:'trial',L086:'weir'})){
+ for(const [no,key] of Object.entries({L007:'gate',L011:'home',L013:'bridge',L022:'town',L002:'yard',L003:'library',L014:'forest',L004:'temple',L006:'market',L008:'z2_port',L044:'village',L049:'trial',L086:'weir'})){
   const row=album.tabs.place.find(r=>r.no===no),id='bg_'+key,path='Assets/Art/'+id+'.png';
   assert.equal(row.state,'原圖');assert.equal(row.pic,'bg:'+key);assert(!row.todo);
   assert(g.tiny342(row.pic).includes('--look-'+id));assert(e.builtins3().some(r=>r.code===key));
   const png=fs.readFileSync('../'+path);
+  assert.equal(png[25],3,id+' indexed colour');
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1440,720]);
   assert(html.includes('--look-'+id+':url(data:image/png;base64,'+png.toString('base64')));assert(zip.includes(Buffer.from(path)))
  }
@@ -44,7 +45,7 @@ async function check(){
   assert.equal(g.getScene(st).art,place);assert(g.view(st).includes('stage '+place));
   assert.equal(album.tabs.event.find(v=>v.key===id).pic,'bg:'+place)
  }
- console.log('PASS 370 chapter transfers, independent Milo, six dedicated backgrounds, gallery / editor / web / Windows');
+ console.log('PASS 370 chapter transfers, independent Milo, thirteen dedicated backgrounds, gallery / editor / web / Windows');
  const played=new Set(),battled=new Set(),endings=new Set();
  const walk=(x,str)=>str.split(' ').filter(Boolean).reduce((x,key)=>{
   const page=g.view(x);assert(!/undefined|NaN/.test(page),x.arc.id);

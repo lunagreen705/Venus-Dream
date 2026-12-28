@@ -10,9 +10,9 @@ function vEligible(key,x){
 function vShow(key,after,preview=false){
  const seq=bookData.theatre?.[key];if(reelOpen||!vReady(seq))return false;
  const who=s;
- reelOpen=true;mediaMixer.stop();
+ reelOpen=true;syncBed();mediaMixer.stop();
  const done=reason=>{
-  releaseOverlay337=null;reelOpen=false;
+  releaseOverlay337=null;reelOpen=false;syncBed();
   if(reason==='error')notify('未能載入演出，已返回原畫面。');
   if(!preview&&s===who&&cueKey(s)===key){
    if(reason!=='error'){s.theatreSeen={...(s.theatreSeen||{}),[key]:true};if(!save())notify('無法記住觀賞紀錄。')}

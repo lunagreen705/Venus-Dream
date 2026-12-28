@@ -598,17 +598,16 @@ async function release3(type){
 
 const d3={tab:'bank',filter:'all',q:'',pick:'a_dream19',scene:'orig:dream1',note:'',edit:null,dirty:false,sub:'scene'};
 function scenes3(project){
- const local=(n,site)=>!content360.journey.backgrounds[n.art]&&['temple','market','z2_port'].includes(site)?site:n.art;
- const siteOf=id=>id.startsWith('case_')?content360.world.streets?.[id.slice(5)]?.[2]:presentation360.album.location[id];
- const base=kit.catalog.map(n=>({key:'orig:'+n.id,title:n.title,art:local(n,siteOf(n.id)),cast:company343(n.id,n.cast).map(k=>[name343(k)||V.ids[k]||k,k]),n}));
+ const siteOf=id=>scenePlace(id,presentation360.album.location);
+ const base=kit.catalog.map(n=>({key:'orig:'+n.id,title:n.title,art:n.id==='visit_philo'?'inn':siteArt(n.art,siteOf(n.id)),cast:company343(n.id,n.cast).map(k=>[name343(k)||V.ids[k]||k,k]),n}));
  const custom=project.events.flatMap(e=>e.nodes.map(n=>{
   const a=byId(project.actors,n.speaker),extra=extraActor(project,n);
   const cast=n.speaker==='narrator'&&!extra?[]:[[V.ids.hero,'hero']];
   if(extra)cast.push([extra.name,extra.look]);
   if(!['hero','narrator'].includes(n.speaker))cast.push([a?.name||V.ids[n.speaker],a?.base||n.speaker,a?.faces.find(f=>f.id===n.face)?.img]);
-  return {key:'ink:'+n.id,title:e.title+' ／ '+n.title,art:local(n,presentation360.album.location[n.id]||e.place),cast,n}
+  return {key:'ink:'+n.id,title:e.title+' ／ '+n.title,art:siteArt(n.art,presentation360.album.location[n.id]||e.place),cast,n}
  }));
- return [...base,...custom,...project.foes.map(f=>({key:'battle:'+f.id,title:'交鋒 ／ '+f.name,art:f.art,cast:[[V.ids.hero,'hero'],[f.name,battleLook343(f.id,f.look)]],n:{text:f.line}}))]
+ return [...base,...custom,...project.foes.map(f=>({key:'battle:'+f.id,title:'交鋒 ／ '+f.name,art:siteArt(f.art,fightPlace(f.id)),cast:[[V.ids.hero,'hero'],[f.name,battleLook343(f.id,f.look)]],n:{text:f.line}}))]
 }
 function builtins3(){
  const art=Object.entries(V.art).filter(([k])=>!content360.journey.backgrounds[k]).map(([k,name])=>({id:'bg_'+k,kind:'background',name,code:k,base:true,source:'atlas.png',tags:'銅版畫'}));
@@ -677,7 +676,7 @@ function cueForm3(sc,c){
 }
 function cueView3(sc,c){
  const art=sc.n.bg?'background:url('+sc.n.bg+') center/cover':artStyle3(sc.art);
- return `<div class="stage"><div class="art" style="${art}"></div><div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
+ return `<div class="stage"><div class="art" style="${art}"></div>${sc.n.bg?'':sceneProps(sc.key,sc.art,c)}<div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
 }
 function cuts3(){
  const all=scenes3(p),sc=all.find(r=>r.key===d3.scene)||all[0];d3.scene=sc.key;
@@ -914,11 +913,13 @@ function doll(k){if(Object.hasOwn(crestNames338,k))return badge338(k,true);if(Ob
 const targetName=(e,k)=>({hub:'回到地圖',cancel:'稍後再來',end:'結局'})[k]||e.nodes.find(n=>n.id===k)?.title||'未連結';
 function stageView(n,e,x){
  const a=p.actors.find(a=>a.id===n.speaker),face=a?.faces.find(f=>f.id===n.face);
- const art=({inn:'0 0',guild:'100% 0',chapel:'0 100%',dream:'100% 100%'})[n.art]||'0 0';
  const extra=extraActor(p,n);
  const chars=x?company343(x.id,x.cast).map(doll).join(''):n.speaker==='narrator'&&!extra?'':doll('hero')+(extra?doll(extra.look):'')+(['hero','narrator'].includes(n.speaker)?'':face?`<img src="${face.img}" alt="">`:doll(a?.base||n.speaker));
- const backdrop=n.bg?'background:url('+n.bg+') center/cover':'background-image:var(--atlas);background-position:'+art;
- return `<div class="preview"><div class="stage"><div class="art" style="${backdrop}"></div><span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
+ const place=x?scenePlace(x.id,presentation360.album.location):presentation360.album.location[n.id]||e?.place;
+ const art=x?.id==='visit_philo'?'inn':siteArt(n.art,place);
+ const props=x?sceneProps('orig:'+x.id,art,p.media?.cues?.['orig:'+x.id]):'';
+ const backdrop=n.bg?'background:url('+n.bg+') center/cover':artStyle3(art);
+ return `<div class="preview"><div class="stage"><div class="art" style="${backdrop}"></div>${props}<span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
  n.choices.map((c,i)=>{
  const dest=x?'原作選項':targetName(e,c.to);
  const hint=x?'':[(c.foe?'對戰 '+byId(p.foes,c.foe)?.name+' · 勝 → ':c.stat?V.stats[c.stat]+' DC '+c.dc+' · 成功 → ':'→ ')+dest,c.foe?'敗退 → '+targetName(e,c.fail)+(byId(p.foes,c.foe)?.talk?' ／ 和解 → '+targetName(e,c.peace):''):c.stat?'失敗 → '+targetName(e,c.fail):'',c.time?c.time+' 時段':'',c.when.length?'條件 '+c.when.length:'',c.fx.length?'結果 '+c.fx.length:''].filter(Boolean).join('　');
@@ -952,7 +953,7 @@ function preview(){
  const sceneKey=n?'ink:'+n.id:x?'orig:'+x.id:'';
  if(sceneKey&&p.media?.cues?.[sceneKey]){
   const descriptor=scenes3(p).find(r=>r.key===sceneKey),stage=view.querySelector('.preview .stage');
-  if(descriptor&&stage){stage.outerHTML=cueView3(descriptor);mediaStyle(view.querySelector('.preview .stage'),p.media.cues[sceneKey],src3,true)}
+  if(descriptor&&stage){stage.outerHTML=cueView3(descriptor,p.media.cues[sceneKey]);mediaStyle(view.querySelector('.preview .stage'),p.media.cues[sceneKey],src3,true)}
  }
 }
 function draw(keep=false){
@@ -1008,7 +1009,7 @@ function upload(json,cb){
 function testOptions(reset=true){
  const e=current(),n=scene(),x=source();
  if(check().some(a=>!a.warn))return inspect();
- if(reset)sim={place:e?.place||(tab==='zones'?sel:tab==='shops'?more()?.place:'guild'),foe:p.foes[0].id,guard:0,finale:'空座之邀',mode:x?'original':e?'scene':category(tab)||actor()?'map':'full',event:e?.id,node:e?'ink:'+(n||e.nodes[0]).id:x?.id,at:e?.start||0,gold:18,job:'戰士',rules:[]};
+ if(reset)sim={place:['lucien','lucien2'].includes(x?.id)?'temple':e?.place||(tab==='zones'?sel:tab==='shops'?more()?.place:'guild'),foe:p.foes[0].id,guard:0,finale:'空座之邀',mode:x?'original':e?'scene':category(tab)||actor()?'map':'full',event:e?.id,node:e?'ink:'+(n||e.nodes[0]).id:x?.id,at:e?.start||0,gold:18,job:'戰士',rules:[]};
  const modes={...(x?{original:'直接從原作本幕開始'}:{}),...(e?{scene:'直接從本幕開始（略過入口條件）'}:{}),map:'從任一地點開始（檢查入口）',duel:'對戰演練 · 3 級',journey2:'第二部 · 灰堰村',journey3:'第三部 · 軍教公審',journey4:'第四部 · 北境遠征',full:'從序章開始完整試玩'};
  show('試玩條件',`<div class="note">試玩使用 v3.7.0 遊戲引擎，不會寫入正式遊戲進度。直接試幕與地圖模式使用測試數值。完整試玩從普通人開始。後三部快速試玩採獨立樣本，起始同意 3、保留證物與全部生還旅伴。</div>${select(sim,'mode',modes,'起點')}${sim.mode==='full'?'':`<div class="fields">${select(sim,'at',times,'時間',null,true)}${select(sim,'job',Object.fromEntries(p.careers.map(j=>[j.name,j.name])),'職業')}</div>${sim.mode==='map'?select(sim,'place',names2(p,'zones'),'起始地點'):sim.mode==='duel'?select(sim,'foe',names2(p,'foes'),'敵人'):''}${sim.mode==='original'?testFields335():''}${input(sim,'gold','金幣','number')}<small>初始數值 · 關係、道具等設為指定數量，非增減</small><div>${rules('sim')}</div>`}${btn('run','開始試玩','','wide gold')}`)
 }

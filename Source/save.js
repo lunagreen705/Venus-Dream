@@ -54,7 +54,11 @@ async function winPack(){
  await inlineImages(q,async path=>{if(/^Assets\/Images\/a_[a-z0-9_-]+\.(png|jpeg|webp)$/i.test(path))paths.add(path);return path});
  for(const path of paths)await include(path);
  entries.push(['開始遊戲.txt','請完整解壓至可寫入的資料夾，再開啟「維納斯之夢.exe」。需要 Windows x64 與 Microsoft Edge 或 Chrome。Project 內 saves.json 儲存目前進度與手動存檔，meta_profile.json 保存圖鑑，run_snapshot_*.json 保存各時點。移機請整組備份。']);
- entries.push(['素材來源.txt',(q.media?.assets||[]).map(a=>[a.name,a.author,a.source,a.license].join('　')).join('\r\n')]);
+ entries.push(['素材來源.txt',[
+  ...(q.media?.assets||[]).map(a=>[a.name,a.author,a.source,a.license].join('　')),
+  '維納斯之夢製作組 · 銅版畫場景由 ImageGen 依本作美術與設定製作，事件道具由程式繪製。',
+  '環境音、指腹輕叩、移動與翻頁等音效由 Sound 生成，經剪輯及混音後內嵌於遊戲。'
+ ].join('\r\n')]);
  for(const sub of ['Images','Audio','Video'])if(![...paths].some(x=>x.startsWith('Assets/'+sub+'/')))entries.push(['Assets/'+sub+'/','']);
  return zip3(entries)
 }

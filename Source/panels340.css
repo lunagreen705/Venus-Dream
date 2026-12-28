@@ -202,13 +202,15 @@ body:has(.overlay){overflow:hidden}
 
 /* Keep a stable, touch-friendly target while auditioning each sound. */
 #app .modal .voices341{border-top:1px solid #765c49;margin-top:0}
-#app .voices341 .styles341{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#app .voices341 .styles341{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#app .voices341.ambience .styles341{grid-template-columns:repeat(3,minmax(0,1fr))}
 #app .styles341 .flat{font-size:15px;min-width:0;min-height:44px;line-height:1.4;padding:7px 3px;letter-spacing:.03em}
 #app .styles341 .flat[aria-pressed="true"]{color:#ffe6b4;background:#54382d;border-color:#e8bd7a;box-shadow:inset 0 -3px 0 #e8bd7a;font-weight:700}
 #app .styles341 .flat:focus-visible{outline:2px solid #fbe6b8;outline-offset:2px}
 #app .voices341 input:disabled{opacity:.45;cursor:default}
 #app .voices341 output{white-space:nowrap}
 @media(max-width:610px){
- #app .voices341 .styles341{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .voices341 .styles341,#app .voices341.ambience .styles341{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .styles341 [data-voice341=off]{grid-column:1/-1}
  #app .voices341 #hint341{min-height:3.1em}
 }

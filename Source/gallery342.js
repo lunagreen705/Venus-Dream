@@ -55,7 +55,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
  }
  const atBase={inn:'左窗、木桶、矮桌與中央燭光。',guild:'公告牆、懸燈、階梯與深紅長旗。'};
  function place(k,n,g,d,b,ref){
-  const dedicated=['temple','market','z2_port','inn','guild','chapel','dream','hearth','map'].includes(k);
+  const dedicated=Object.hasOwn(content360.journey.backgrounds,k)||['inn','guild','chapel','dream','hearth','map'].includes(k);
   const r=put('place',n,g,dedicated?(['map','hearth'].includes(k)?'程式繪景':'原圖'):b?'借景':'待繪',d,ref,bg(b),{key:k,todo:!dedicated,back:b});
   loc.set(k,r);return r
  }
@@ -72,7 +72,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
   if(!links.has(id))links.set(id,[]);links.get(id).push(k)
  }
  function scene(key,title,group,back,roles,site,info='',extra={}){
-  if(['temple','market','z2_port'].includes(site)&&!extra.custom&&!Object.hasOwn(content360.journey.backgrounds,back))back=site;
+  if(!extra.custom)back=siteArt(back,site);
   const id=key.split(':').slice(1).join(':'),cue=cues[key]||{},city=loc.get(site);
   const cg=art(cue.cg),b=art(cue.background),actual=extra.custom||b&&'asset:'+b.id||bg(back);
   const names=[...new Set([...roles,...(links.get(id)||[])].filter(k=>cast.has(k)))];
@@ -93,7 +93,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
   const id=n.id,override=p.patches.find(x=>x.id===id),title=override?.title||n.title;
   const social=id.startsWith('case_'),isFire=fires337.includes(id);
   const group=social?'眾生往來':id.startsWith('penny')?'兩枚銅子的委託':id.startsWith('visit_')?'旅伴再訪':n.title.startsWith('序章')?'序章':'第一章';
-  const k=id.slice(5),site=social?streets[k][2]:R.location[id];
+  const k=id.slice(5),site=scenePlace(id,R.location);
   const who=[...n.cast,...(social?[id,...R.others.flatMap(([x],i)=>x===k?['local'+i]:[])]:[])];
   const art=isFire?'hearth':id==='visit_philo'?'inn':n.art;
   const nPeers=sorted.filter(z=>z.title===n.title);
@@ -111,7 +111,7 @@ function collect342(p=bookData,plan=testSeed?.plan342||{},appendix=testSeed?.app
   scene('orig:'+k,title,'其他事件',art,roles,k==='hub'?'map':R.location[k],k==='report'?'依交鋒對象與結果切換。':'')
  }
  for(const [id,[org,site,title]] of Object.entries(houses))scene('orig:post_'+id,title,'勢力委任',site==='temple'?'chapel':'guild',['hero'],site,org);
- for(const f of p.foes)scene('battle:'+f.id,f.name,'交鋒',f.art,['hero',foeKey(f.id)],({drill:'yard',ferry:'wharf',bell:'chapel',red337:'mine',siege337:'chapel',z2_bell:'z2_port'})[f.id],f.pattern);
+ for(const f of p.foes)scene('battle:'+f.id,f.name,'交鋒',f.art,['hero',foeKey(f.id)],fightPlace(f.id),f.pattern);
  scene('street:tip','替賣鹽的攤主問路','街巷短時','inn',['hero','saltVendor'],'market','畫商攤位的記號。');
  scene('street:tea','雨中的薑糖茶','同行片段','',['hero','lorin'],'','暮色時把薑糖茶留給洛茵。');
  for(const [keys,text] of Object.entries(exchanges)){
@@ -233,9 +233,10 @@ function visual342(row,large=false){
  const pic=large&&row.variants?.[view342.variant]?.[1]||row.pic;
  const group=row.t==='cast'||pic.startsWith('portrait:')?'person':row.t==='craft'&&pic.startsWith('icon:')?'icon':'wide';
  const basePic=tiny342(pic);
+ const props=pic==='bg:'+row.back?sceneProps(row.key,row.back):'';
  const figures=row.looks?.length?'<span class="players342">'+row.looks.map(tiny342).join('')+'</span>':'';
  const placeholder='<span class="blank342" aria-hidden="true">✧<small>'+esc(row.state)+'</small></span>';
- return '<span class="visual342 '+group+'342'+(large?' large342':'')+'" role="img" aria-label="'+esc(row.name+' · '+row.state)+'">'+(basePic||placeholder)+figures+'</span>'
+ return '<span class="visual342 '+group+'342'+(large?' large342':'')+'" role="img" aria-label="'+esc(row.name+' · '+row.state)+'">'+(basePic||placeholder)+props+figures+'</span>'
 }
 function hydrate342(root){
  if(!root)return;

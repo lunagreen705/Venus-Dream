@@ -7,6 +7,7 @@ function fxLevel340(){
  return Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):68
 }
 function samples340(kind,rate=24000){
+ if(rate===24000&&['tap','paper','back','walk'].includes(kind))return fxPCM(kind);
  const data=new Float32Array(Math.floor(.26*rate));
  let seed=7831;
  function pulse(t,len,level,hz,noise=0,fall=.1,attack=.001){
@@ -59,9 +60,7 @@ function updateGain340(){
  if(volume340)volume340.gain.value=muted3?0:fxLevel340()/100;
  if(muted3||!fxLevel340())for(const source of playing340){try{source.stop()}catch{}}
 }
-function play340(kind='tap'){
- const choice=kind==='choice';
- if(muted3||!fxLevel340()||(choice&&!choiceGain341()))return;
+function unlock340(){
  try{
   const Engine=window.AudioContext||window.webkitAudioContext;
   if(!Engine){fxWarn340();return}
@@ -72,6 +71,19 @@ function play340(kind='tap'){
   }
   const ctx=context340;
   if(ctx.state!=='running')ctx.resume()?.catch(fxWarn340);
+  return ctx
+ }catch{fxWarn340()}
+}
+function play340(kind='tap'){
+ const choice=kind==='choice';
+ if(muted3)return;
+ const audible=fxLevel340()&&(!choice||choiceGain341());
+ if(!audible&&!ambienceLevel())return;
+ const ctx=unlock340();
+ if(!ctx)return;
+ if(!home&&currentBed?.ctx!==ctx)syncBed();
+ if(!audible)return;
+ try{
   const key=choice?nextChoice341():kind;
   if(!taps340.has(key)){
    const wave=choice?decodeChoice341(key):samples340(kind),buf=ctx.createBuffer(1,wave.length,24000);
@@ -87,7 +99,7 @@ function play340(kind='tap'){
 }
 function volumePanel340(){
  const n=fxLevel340();
- return '<section class="volume340" aria-label="介面音效"><div><label for="fx340">操作音效　<output id="vol340" for="fx340">'+n+'%</output></label><button class="flat" data-sample340="1" '+(muted3||n===0?'disabled':'')+'>按鈕試聽</button></div><input id="fx340" type="range" min="0" max="100" step="1" value="'+n+'"><div><small>調至 0 可只保留劇情聲音。</small><button class="flat" data-master340="1" aria-pressed="'+!muted3+'">'+(muted3?'解除靜音':'全部靜音')+'</button></div></section>'
+ return '<section class="volume340" aria-label="介面音效"><div><label for="fx340">操作音效　<output id="vol340" for="fx340">'+n+'%</output></label><button class="flat" data-sample340="1" '+(muted3||n===0?'disabled':'')+'>按鈕試聽</button></div><input id="fx340" type="range" min="0" max="100" step="1" value="'+n+'"><div><small>設為 0 會關閉操作與選項聲。</small><button class="flat" data-master340="1" aria-pressed="'+!muted3+'">'+(muted3?'解除靜音':'全部靜音')+'</button></div></section>'
 }
 function labelSound340(){
  if(!gameSoundButton)return;
@@ -105,6 +117,7 @@ function switchSound340(){
   play340();
   if(!home&&s)mediaMixer.play(bookData.media?.cues?.[cueKey(s)],mediaSource)
  }
+ syncBed();updateBedPanel();
  const b=app.querySelector('[data-master340]');
  if(b){
   b.textContent=muted3?'解除靜音':'全部靜音';b.setAttribute('aria-pressed',String(!muted3));
@@ -119,10 +132,11 @@ function mountFeedback340(){
  // via touch, mouse, Enter and shortcut .click() shares this single listener.
  document.addEventListener('click',e=>{
   const t=e.target.closest?.('button,summary');
-  if(!t||t.disabled||t===el||t.closest('[inert]')||t.getAttribute('aria-disabled')==='true'||t.dataset.master340||t.dataset.voice341||!app.contains(t)||reelOpen)return;
+  if(!t||t.disabled||t===el||t.closest('[inert]')||t.getAttribute('aria-disabled')==='true'||t.dataset.master340||t.dataset.bed||t.dataset.voice341||!app.contains(t)||reelOpen)return;
   play340(soundKind340(t))
  },true);
  function slide(e){
+  if(e.target.id==='bedLevel')return slideBed(e);
   if(e.target.id==='level341')return slideChoice341(e);
   if(e.target.id!=='fx340')return;
   prefs.fx340=+e.target.value;updateGain340();refreshChoice341();
@@ -130,5 +144,10 @@ function mountFeedback340(){
   app.querySelector('[data-sample340]').disabled=muted3||!fxLevel340();
   if(e.type==='change'){storePrefs340();play340()}
  }
+ document.addEventListener('visibilitychange',()=>{syncBed();updateBedPanel()});
+ // A direct editor preview starts inside the scene. Its first gesture unlocks the room sound.
+ document.addEventListener('pointerdown',()=>{
+  if(!home&&!muted3&&ambienceLevel()&&(!context340||context340.state!=='running')&&unlock340())syncBed()
+ },{capture:true,passive:true});
  app.addEventListener('input',slide);app.addEventListener('change',slide)
 }
