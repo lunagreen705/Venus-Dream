@@ -10,7 +10,9 @@ v3.7.2 加入 [王都](test3721.cjs)、[跨部劇情](test3722.cjs)、[頭目規
 
 v3.7.3 的 [B 隊測試](test372.cjs) 同時執行遊戲與編輯器試玩。終審規則和台詞在 [journey.json](../Content/story/journey.json)，流程與回溯在 [campaign.js](campaign.js)，單挑結果在 [encounters.js](encounters.js)。[核對報告](../Guide/StoryReview.md)記錄證物來源、交信與升級驗收。
 
-## v3.7.3 內容讀取順序
+v3.7.4 加入 [跨部判定](continuity374.js) 和 [雙端測試](test3743.cjs)。章節與作者推演共用 [routes.js](routes.js)，台詞、晚到分歧與續行資料在 `journey.continuity`。單跑先建置，在 Source 執行 `node test3743.cjs`。見 [B3 報告](../Guide/B3Review.md)。
+
+## v3.7.4 內容讀取順序
 
 1. [content360.cjs](content360.cjs) 依 [manifest.json](../Content/manifest.json) 讀取 JSON、檢查參照並產生編輯器目錄。從 [build.cjs](build.cjs) 組裝遊戲與編輯器，兩者均可離線執行。
 2. [runtime360.js](runtime360.js) 只讀取白名單表達式。每次取用都產生新選項，避免角色支援、攻防或編輯器補丁修改到下一輪的資料。

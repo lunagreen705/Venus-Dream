@@ -23,6 +23,8 @@ function loadContent(){
  const author=collect('author'),j=content.journey;
  j.routes=author.canon.endings.map(({id,name,tag,companions})=>{
   if(!j.epilogues[id])throw Error('缺少終局 '+id);
+  if(Object.keys(companions).length!==5||!['ELN','PHL','VER','LUC','LOI'].every(k=>companions[k]))throw Error('旅伴去向缺漏 '+id);
+  if(tag&&!j.continuity.seeds[tag]?.crises?.length)throw Error('缺少終局繼承 '+id);
   return {id,name:name.split('. ')[1].split('(')[0],tag,companions}
  });
  j.bosses=author.canon.bosses.map(({name,hp,poise})=>({name:name.split('（')[0],hp,poise}));
@@ -43,6 +45,8 @@ function validate(data){
  check(field.seals.length===5&&new Set(field.seals.map(r=>r[0])).size===5,'封蠟辨識');
  const j=data.journey;
  check(j.seasons.length===4&&j.tales.length===8&&j.tales.every(r=>r.length===8),'四季地方故事');
+ check(j.continuity.late.length===j.tales.length&&j.continuity.late.every(Boolean),'四季遲到演出');
+ check(['ledger','cache','barter','night','collector','coinPass'].every(k=>j.continuity.tax[k]),'清冊結算');
  check(j.trials.length===3&&j.trials.every(r=>r[2].length===2&&r[2].every(k=>j.exhibits[k])),'公審證物');
  check(j.exhibits.length===6&&new Set(j.exhibits).size===6&&j.trials.every((r,i)=>r[2][0]===2*i&&r[2][1]===2*i+1&&r[3]===[3,3,4][i]),'三輪採證與分數');
  check(j.hearing.initial===-4&&j.hearing.threshold===4&&j.hearing.limit===3&&j.letter734.dc===8,'公審與護心鏡門檻');

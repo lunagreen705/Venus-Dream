@@ -1,4 +1,4 @@
-# 《維納斯之夢》v3.7.3 移植指南
+# 《維納斯之夢》v3.7.4 移植指南
 
 目前可執行版本仍使用原有 Windows 啟動器及 JavaScript 引擎。這一版先分離可移植的內容，附上獨立 Python 範例。正式創作依據為上冊 v9、中冊 v6、下冊 v6 及四層敘事架構。表層體制、中層血肉、底層密史與核心微光須分開核對。作者規劃與可玩章節也分開存放。
 
@@ -35,6 +35,21 @@
 移植後三部時，將 `arc.cargo`、`arc.fight`、旅伴關係和生命值放進同一份存檔與回溯快照。舊檔沒有行囊時，依銅幣、七曜透鏡、陶窖鐘擺和紅單實績初始化一次。不要把試玩配給 `fieldKit` 寫入正式新局。緋鱗口信與收執聯各自判定，和平救世沿用 `salvation` 並以 `peacefulReturn` 分開演出。
 
 場景選擇依 [backdrops.js](../Source/backdrops.js) 及 [campaign.js](../Source/campaign.js) 的地點和時段判定。保留作者指定底圖與封館後的閣樓分歧。另附 `Assets/Audio/` 中六種環境音及六個短音效，播放與靜音邏輯見 [ambience.js](../Source/ambience.js)。
+
+## v3.7.4 跨部狀態與終局
+
+從 `content.journey.continuity` 讀晚到演出、清冊結算與各標籤的續行資料。程式對照 [continuity374.js](../Source/continuity374.js)、[routes.js](../Source/routes.js) 與 [B3 雙端回歸](../Source/test3743.cjs)。這些欄位供後續移植，Python 讀取器的可玩範圍仍到公會。
+
+| 來源 | 移植要點 |
+| --- | --- |
+| `arc.quests`、`arc.work`、`arc.tax` | 事件鍵 0–7，值為 first、second、late-first、late-second 或 missed。稅務方法為 ledger、cache、barter、night、coinPass 或 collector。舊檔沒有來源時保留 null |
+| `WorldState.journey` | 由 arc 重算 season_results、livelihoods、route、days、crisis、tags_removed、snow_guide、milo、tax。官道 35 日與雪線 12 日各用自己的計量條。舊檔若已脫離危機，以全程日數結算 |
+| `PartyAndCast.companions` | 保留 tier、in_party、left，另寫 journey。夜集替代引路用 night_market_guide，缺席但採用抄本用 transcript_only。勿替代原旗標或由去向推定在隊 |
+| `Knowledge.penny_reply`、`ItemLedger.levy_paid` | 只在結案後轉記回信。18 代表雙繳，0 代表已知的其他解法，null 代表未結算或不詳 |
+| `VenusState.consent_breakdown` | credits 依序為立約、邀約、分食、重逢、身分與雨巷、灶火與留白。penalty 為 0 或 2，closed 為歸零條件。每次由事實重算 |
+| `Arc2_WorldSeed` | 未結算 eligible 為 null。三個主線完結與米洛為 false。其餘七線為 true，四個 tag 下的 crises 轉為 active_crises。純愛另有五處 companion_fronts。非純愛的危機代碼為本版對應設定語意的實作鍵 |
+
+回溯以當時的 arc 快照為準，重新生成上述欄位。保留舊檔的 `lorin` 與 `Loin_PrepaidDeath` 拼法。未採信的口供、未取得的道具或未親歷的場景不得由圖鑑補發。
 
 ## v3.7.3 終審與 734 密信
 

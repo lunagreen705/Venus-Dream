@@ -258,4 +258,5 @@ async function run(){
  assert(start>=0&&end>start);
  verify(new Function('return '+html.slice(start+8,end)+';return {'+api+'}})()')(),'editor');
 }
-run().catch(e=>{console.error(e.stack.slice(-1350));process.exitCode=1});
+module.exports={api,actions,routes};
+if(require.main===module)run().catch(e=>{console.error(e.stack.slice(-1350));process.exitCode=1});

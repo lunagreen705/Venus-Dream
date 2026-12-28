@@ -74,6 +74,6 @@ async function test(){
  assert(!now.cast.get('lily').alias);
  assert(editor.kit.core.includes('function collect342('));
  assert(fs.readFileSync('../App/editor.html','utf8').includes('data-do="review342"'));
- console.log('v3.7.3 gallery passed:',now.rows.length,'chapter records,',full.rows.length,'author records, all details, look changes, links, filters, CGs, movies and editor.');
+ console.log('v3.7.4 gallery passed:',now.rows.length,'chapter records,',full.rows.length,'author records, all details, look changes, links, filters, CGs, movies and editor.');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

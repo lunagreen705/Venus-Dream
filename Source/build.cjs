@@ -32,7 +32,7 @@ const base343='const chapter343='+packed342(chapter343)+';\n'+r('portraits343.js
 const desktop343=':root{'+skinFile343.filter(x=>x[0]).concat(content.journey.art.map(k=>[true,k])).map(([,id])=>'--look-'+id+':url(Assets/Art/'+id+'.png)').join(';')+'}';
 const gallery=base343+'const register342='+packed342(presentation.album)+',originals342='+packed342(kit.catalog.map(({id,title,art,speaker,cast})=>({id,title,art,speaker,cast})))+';\n'+r('gallery342.js')+'\n';
 const planner=base343+'const appendix343='+packed342(appendix343)+';\nconst plan342='+packed342(author.art)+';\n'+r('review342.js')+'\n';
-kit.core=header+r("runtime360.js")+"\n"+gallery+r('chapter350.js')+'\n'+r('common338.js')+'\n'+r('world338.js')+'\n'+r('ledger337.js')+'\n'+r('combat337.js')+'\n'+r('canon336.js')+'\n'+r('story335.js')+'\n'+r('ux339.js')+'\n'+choices+r('feedback340.js')+'\n'+r('panels340.js')+'\n'+r('relics372.js')+'\n'+r('campaign.js')+'\n'+r('encounters.js')+'\n'+engine+'\n'+r('reading337.js')+'\n'+r('hearth337.js');
+kit.core=header+r("runtime360.js")+"\n"+gallery+r('chapter350.js')+'\n'+r('common338.js')+'\n'+r('world338.js')+'\n'+r('ledger337.js')+'\n'+r('combat337.js')+'\n'+r('canon336.js')+'\n'+r('story335.js')+'\n'+r('ux339.js')+'\n'+choices+r('feedback340.js')+'\n'+r('panels340.js')+'\n'+r('relics372.js')+'\n'+r('continuity374.js')+'\n'+r('campaign.js')+'\n'+r('encounters.js')+'\n'+engine+'\n'+r('reading337.js')+'\n'+r('hearth337.js');
 const player=require('./direct.cjs')(kit,r);
 const {core,css,catalog}=kit;
 const initial=JSON.stringify(presentation.vera).replaceAll('<','\\u003c');

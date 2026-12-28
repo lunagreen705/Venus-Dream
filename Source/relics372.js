@@ -172,7 +172,7 @@ function fieldScene372(x,sc,add){
  }
  if(pageId==='file'){
   const f=x.flags;
-  const clues={red:x.job==='戰士'||f.orderSealSource,violet:f.rubbing,cold:f.coldWaxRecognized||hasMate(x,'vera'),grey:f.sealed||f.audited||x.web?.posts?.guild,black:a.part===4&&a.day>=2};
+  const clues={red:x.job==='戰士'||f.orderSealSource,violet:f.rubbing,cold:f.coldWaxRecognized||(hasMate(x,'vera')&&present374(x,'vera')),grey:f.sealed||f.audited||x.web?.posts?.guild,black:a.part===4&&a.day>=2};
   say('給她留一碗',line.file+'\n選一枚有把握的封印補上缺頁。一次機會。');
   const stamp=pass=>{
    if(pass){x.gold+=6;finish('file','她把一張新抄的糧票塞進碗底。「下個月，我還來這裡領嗎？」抄寫費 +6 G。')}
@@ -181,7 +181,7 @@ function fieldScene372(x,sc,add){
   for(const [k,mark,name] of field372.seals)act('seal_'+k,name+'　·　'+mark,rng=>stamp(roll(rng,9,!!clues[k])),(clues[k]?'有線索 · 3d6 取高二':'2d6')+' · 調查 9');
   if(bag.bm_acid_ink)act('wash','用強酸洗去原印',()=>{
    use('bm_acid_ink');p.scar=true;stamp(true);
-   log('指尖留下灰白蝕疤。'+(hasMate(x,'philo')?'菲洛聞了一下，立即拉你去沖水。「月曜庫裡才有這味道。」':''))
+   log('指尖留下灰白蝕疤。'+((hasMate(x,'philo')&&present374(x,'philo'))?'菲洛聞了一下，立即拉你去沖水。「月曜庫裡才有這味道。」':''))
   },'耗一瓶，免檢定 · 永久蝕疤')
  }
  if(pageId==='patrol'){
@@ -212,7 +212,7 @@ function combatMenu372(x,sc,move){
  if(p.bag.bm_suture_pill)t.push('縫心丸 · 遇致命傷自動耗用');
  if(p.whisper)t.push('黑陶低語 · 精神抗性 −1');
  if(t.length)sc.text+='\n'+t.join('　');
- if(p.bag.bm_quicklime&&!b.silence)move('powder','投擲生石灰封喉粉','沉默三回合 · 破勢 +1'+(hasMate(x,'lucien')?' · 路西恩信任 −2、戒心 +2':''));
+ if(p.bag.bm_quicklime&&!b.silence)move('powder','投擲生石灰封喉粉','沉默三回合 · 破勢 +1'+((hasMate(x,'lucien')&&present374(x,'lucien'))?' · 路西恩信任 −2、戒心 +2':''));
  if(p.bag.bm_silver_patch&&!b.ward)move('silver','貼上水曜防夢銀貼','兩回合免疫恐懼與精神干涉');
  if(p.bag.lantern&&!b.melted&&b.life>3)move('ember','點燃骨髓餘燼提燈','生命 −3 · 熔解重甲並攻擊')
 }
@@ -222,7 +222,7 @@ function combatUse372(x,k){
  const consume=id=>{if(!--p.bag[id])delete p.bag[id]};
  if(k==='powder'){
   consume('bm_quicklime');b.silence=3;note='石灰封喉。';
-  if(hasMate(x,'lucien')){
+  if((hasMate(x,'lucien')&&present374(x,'lucien'))){
    const l=x.web.bonds.lucien;l.trust-=2;l.guard+=2;
    note+='路西恩俯身乾嘔。「七三二年……後來，七三五年又來了一次。」信任 −2，戒心 +2。';
    a.journal.push(note)
