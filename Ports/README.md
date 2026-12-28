@@ -1,4 +1,4 @@
-# 《維納斯之夢》v3.7.2 移植指南
+# 《維納斯之夢》v3.7.3 移植指南
 
 目前可執行版本仍使用原有 Windows 啟動器及 JavaScript 引擎。這一版先分離可移植的內容，附上獨立 Python 範例。正式創作依據為上冊 v9、中冊 v6、下冊 v6 及四層敘事架構。表層體制、中層血肉、底層密史與核心微光須分開核對。作者規劃與可玩章節也分開存放。
 
@@ -35,6 +35,19 @@
 移植後三部時，將 `arc.cargo`、`arc.fight`、旅伴關係和生命值放進同一份存檔與回溯快照。舊檔沒有行囊時，依銅幣、七曜透鏡、陶窖鐘擺和紅單實績初始化一次。不要把試玩配給 `fieldKit` 寫入正式新局。緋鱗口信與收執聯各自判定，和平救世沿用 `salvation` 並以 `peacefulReturn` 分開演出。
 
 場景選擇依 [backdrops.js](../Source/backdrops.js) 及 [campaign.js](../Source/campaign.js) 的地點和時段判定。保留作者指定底圖與封館後的閣樓分歧。另附 `Assets/Audio/` 中六種環境音及六個短音效，播放與靜音邏輯見 [ambience.js](../Source/ambience.js)。
+
+## v3.7.3 終審與 734 密信
+
+移植時保留 `content.journey.hearing`、`trials`、`exhibits` 和 `letter734`。對照[新局測試](../Source/test372.cjs)與[分支表](../Guide/StoryReview.md)。
+
+| 旅程存檔欄位 | 意義與舊檔處理 |
+| --- | --- |
+| `arc.exhibits`、`proofSources` | 索引 0–5 表示有無與最初取得途徑。舊檔已取得但缺來源時用 `legacy`。 |
+| `arc.pair`、`trialRecord` | 保留尚未送件的選擇。每輪記錄 `round / pair / result / delta`。缺歷史時保留既有分數，勿反推配對。 |
+| `arc.secret734` | `none / held / spent / released`。舊檔須已通過感知、離開判定場景且沒有單挑或持信紀錄才推回保密。 |
+| `arc.letter`、`letterFrom`、`letterUse` | 是否取得、來源與去向三者分列。保留相容欄位 `ItemLedger.letter_734`，另見 `letter_734_source / letter_734_use`。私留不觸發公開名冊。 |
+
+`trialKit` 和 `mailKit` 是第三、第四部獨立試玩選項，勿帶入正式新局。回溯時先還原旅程，再重新投影見聞、信件與反派狀態。
 
 ## 如何處理一幕
 

@@ -155,7 +155,7 @@ function encounterTurn(x,k,rng){
    a.id=b.next;delete a.fight;record372(x,'巡兵退到橋下。你把翻倒的湯碗扶了起來。');return
   }
   if(n===2)a.privacy=mercy;
-  if(n===5){a.letter=true;(a.fates??={}).ANT_04=mercy?'subdued_734':'fallen_734'}
+  if(n===5){a.letter=true;a.letterFrom=mercy?'mercy':'defeat';a.letterUse='held';a.secret734='none';(a.fates??={}).ANT_04=mercy?'subdued_734':'fallen_734'}
   if(n===6){a.pact=true;a.kingFate='defeated'}
   if(n===8)a.args.colossus=true;
   if(n===9)a.args.throne=true;

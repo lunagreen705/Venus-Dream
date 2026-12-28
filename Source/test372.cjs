@@ -137,14 +137,122 @@ function verify(g,label){
  const only=walk(pick(empty,'trial'),'proof0 proof1 submit proof2 proof3 submit pass');assert.equal(only.arc.score,2);
  assert(!only.arc.flipped);assert(!allYes.arc.allies.includes('ally_saved_aide'));
  console.log(label,'H1/H2: six sources, limits, eight verdicts and antagonist flags passed');
- const blind=front(north(walk(pick(wax(allYes),'check',.01),'rain')));
- const hidden=front(north(pick(checked,'rain')));
- console.log(label,'734 prior to correction',keys(blind),keys(hidden),sc(blind).text===sc(hidden).text);
- assert(!has(blind,'press734'));assert(has(hidden,'press734'),'No way to call in the secret at the front');
+ // Sources are independent of later actions: dual-purpose choices cannot overwrite the record.
+ const src=(x,i)=>x.Knowledge.trial_sources[i];
+ assert.deepEqual(full.Knowledge.trial_sources,['prayer','bellWall','page','clay','box','neighbor']);
+ assert.equal(src(prep(kept),0),'prayerKept');assert.equal(src(prep(named),2),'name');
+ assert.equal(src(order,3),'order');assert.equal(src(pick(order,'clay'),3),'order');
+ assert.equal(src(box,4),'writ');assert.equal(src(pick(basic,'marrow'),5),'marrow');
+ assert.equal(src(prep(hub,false,'night'),5),'night');
+ assert.equal(src(walk(coin,'day day feast coinPass'),5),'coinPass');
+ assert.equal(blank.arc.trialRecord[0].result,'partial');assert.equal(bad.arc.trialRecord[0].result,'mismatch');
+ assert.equal(step(full,'pass').arc.trialRecord[0].result,'blank');
+ assert.match(g.arcJournal(bad),/錯配，未採信/);assert.match(g.arcJournal(one),/搶救古籍末頁/);
+ assert.match(allYes.arc.note,/路西恩.*莫爾/);
+ const wrongWitness=walk(full,'proof0 proof5 submit proof2 proof3 submit proof4 proof5 submit');
+ assert.equal(wrongWitness.arc.score,3);assert(!wrongWitness.arc.flipped);assert.doesNotMatch(wrongWitness.arc.note,/路西恩.*莫爾/);
+ const missingPhilo=walk(prep(go(saved,'inn','visit_philo',2)),'clay trial pass proof2 proof3 submit');
+ assert.match(missingPhilo.arc.note,/缺席的菲洛/);
+ // Every missing piece must block its own round. Cannot play an unavailable option from a full save.
+ const copies=[walk(basic,'lime clay box'),walk(basic,'prayer clay box'),pick(prep(lost),'clay'),prep(saved),empty,box];
+ for(const [i,x] of copies.entries()){
+  let y=pick(x,'trial');for(let r=0;r<Math.floor(i/2);r++)y=pick(y,'pass');
+  assert(!has(y,'proof'+i));assert.equal(g.choose(y,opts(full).find(c=>c.key==='proof'+i)),y)
+ }
+ for(let i=0;i<3;i++){
+  let x=full;for(let n=0;n<i;n++)x=pick(x,'pass');
+  for(let j=0;j<6;j++)for(let k=j+1;k<6;k++){
+   const y=walk(x,'proof'+j+' proof'+k+' submit'),ok=j===2*i&&k===2*i+1;
+   assert.equal(y.arc.score,-4+(ok?[3,3,4][i]:0));
+   assert.equal(y.arc.trialRecord[i].result,ok?'accepted':'mismatch');
+   assert.deepEqual(y.arc.pair,[])
+  }
+ }
+ // B1: thresholds, zero dice consumed for clues, no early letter, and exclusive duel loot.
+ const missing=pick(wax(allYes),'check',.01);
+ assert(!missing.arc.spot&&!has(missing,'duel'));
+ for(const [r,ok] of [[[.36,.51],false],[[.51,.51],true]]){
+  const rolls=r.slice(),z=pick(wax(allYes),'check',()=>rolls.shift());assert.equal(z.arc.spot,ok);assert.deepEqual(rolls,[])
+ }
+ const red=prep(go(hub,'yard','elin',1,1));
+ const clove=prepare(pick(report(autumn(depart(hub),false,true)),'lodger'));
+ for(const x of [red,clove]){
+  const z=pick(wax(walk(x,'trial pass pass pass')),'check',()=>assert.fail('clues must skip the roll'));
+  assert(z.arc.spot&&has(z,'duel'));assert(!z.ItemLedger.letter_734)
+ }
+ assert(!checked.ItemLedger.letter_734&&!has(checked,'press734'));
+ assert.equal(checked.Knowledge.wax_734,'none');
+ const quiet=pick(checked,'rain'),ignore=pick(missing,'rain');
+ assert.equal(quiet.Knowledge.wax_734,'held');assert(!quiet.ItemLedger.letter_734);
+ assert.equal(ignore.Knowledge.wax_734,'none');assert(!ignore.ItemLedger.letter_734);
+ const secret=north(load(quiet)),blind=north(ignore);
+ const duel=pick(checked,'duel');assert(!duel.ItemLedger.letter_734);assert(!has(duel,'press734'));
+ const wins=[fight(load(duel)),fight(load(duel),false)];
+ for(const [i,y] of wins.entries()){
+  assert(y.ItemLedger.letter_734&&y.arc.rewards.includes(5));
+  assert.equal(y.PartyAndCast.antagonists.ANT_04,i?'fallen_734':'subdued_734');
+  assert.equal(y.ItemLedger.letter_734_source,i?'defeat':'mercy');assert.equal(y.Knowledge.wax_734,'none');
+ }
+ const chapter4=[blind,secret,...wins.map(north)];
+ for(const side of ['mediate','aid','war','betray']){
+  const road=side==='war'||side==='mediate';
+  const [fallback,option,mercy,defeat]=chapter4.map(x=>front(load(x),side));
+  assert.equal(option.WorldState.journey.days,road?35:12);
+  assert.match(sc(option).text,/年輕騎士/);assert.doesNotMatch(sc(option).text,/阿茲拉爾的印/);
+  assert(has(option,'press734')&&!option.ItemLedger.letter_734);
+  const cmd=opts(option).find(c=>c.key==='press734');
+  for(const x of [fallback,mercy,defeat]){assert(!has(x,'press734'));assert.equal(g.choose(x,cmd),x)}
+  const demanded=load(pick(load(option),'press734'));
+  assert.equal(g.choose(demanded,cmd),demanded);assert(!has(demanded,'press734'));
+  assert.equal(demanded.Knowledge.wax_734,'spent');assert.equal(demanded.ItemLedger.letter_734_use,'held');
+  assert.match(sc(demanded).text,/別讓他們看我/);assert.match(g.arcJournal(demanded),/護心鏡秘密逼交/);
+  assert(!demanded.ItemLedger.northern_roster&&!demanded.arc.args.northDeal);
+  for(const [i,x] of [fallback,option,demanded,mercy,defeat].entries()){
+   const source=['snow','snow','leverage','mercy','defeat'][i];
+   assert.equal(!!x.ItemLedger.letter_734,i!==1);
+   for(const publish of [true,false]){
+    const y=load(pick(x,publish?'horse':'private'));assert.equal(y.arc.id,'horse');
+    assert.equal(y.ItemLedger.letter_734_source,source);
+    assert.equal(y.ItemLedger.letter_734_use,publish?'public':'private');
+    assert.equal(y.arc.rewards.filter(n=>n===5).length,i>=3?1:0);
+    assert.equal(y.PartyAndCast.antagonists.ANT_04,i===3?'subdued_734':'fallen_734');
+    assert.equal(y.PartyAndCast.antagonists.ANT_05,publish?'witnessed':undefined);
+    assert.equal(y.ItemLedger.northern_roster,publish);assert.equal(!!y.arc.args.northDeal,!publish);
+    assert.equal(y.hidden.pol,publish?x.hidden.pol:Math.min(100,x.hidden.pol+40));
+    assert.equal(has(y,'gate'),publish&&['mediate','aid'].includes(side));assert(!has(y,'press734'))
+   }
+  }
+ }
+ // A real final save can rewind to the decision, clear the evidence history, or replay a different outcome.
+ const deep=fight(walk(secret,'aid safe safe safe cellar kingFight'));
+ assert(deep.ItemLedger.blood_pact_442&&has(deep,'press734'));
+ const entrusted=walk(deep,'press734 horse');assert.match(sc(entrusted).text,/聯軍旗幟/);
+ const march=front(secret),after=walk(march,'press734 horse gate giant');
+ const end=walk(fight(after),'hearth answer open return');
+ const b4=pick(load(end),'back4'),b3=pick(load(end),'back3'),b2=pick(load(end),'back2');
+ assert.equal(b4.Knowledge.wax_734,'held');assert(!b4.ItemLedger.letter_734&&!b4.ItemLedger.northern_roster);
+ assert(has(front(b4),'press734'));assert.equal(pick(front(b4),'private').ItemLedger.letter_734_source,'snow');
+ assert.equal(b3.Knowledge.wax_734,'none');assert.deepEqual(b3.Knowledge.trial_record,[]);
+ assert.equal(bits(b3),'011001');assert.equal(bits(b2),'011000');assert(!b3.PartyAndCast.antagonists.ANT_04);
+ const legacy=x=>{const y=structuredClone(x);for(const k of ['trialRecord','proofSources','secret734','letterFrom','letterUse'])delete y.arc[k];return load(y)};
+ assert.equal(legacy(checked).Knowledge.wax_734,'none');
+ assert(has(front(legacy(secret)),'press734'));assert(!has(front(legacy(blind)),'press734'));
+ assert.equal(legacy(wins[0]).ItemLedger.letter_734_source,'mercy');
+ assert.equal(legacy(one).arc.proofSources[0],'legacy');assert.deepEqual(legacy(one).arc.pair,[0]);
+ const seeded=(p,params)=>g.vStart({mode:'journey'+p,job:'戰士',at:0,gold:18,...params});
+ for(let i=0;i<6;i++)assert.equal(bits(seeded(3,{trialKit:'no'+i})), '1'.repeat(i)+'0'+'1'.repeat(5-i));
+ assert.equal(bits(seeded(3,{trialKit:'empty'})),'000000');
+ for(const mailKit of ['missed','held','mercy','defeat']){
+  const y=front(seeded(4,{mailKit}));assert.equal(has(y,'press734'),mailKit==='held')
+ }
+ assert(!g.vStart({mode:'full',mailKit:'held',trialKit:'full'}).arc);
+ assert.match(g.view(march),/press734/);
+ console.log('PASS B',label,'45 pair tests, 40 northern outcomes, duel, leverage, trial ledger, restore and rewind');
 }
 async function run(){
  verify(await loadApp('game',api),'game');
  const e=await loadApp('editor','p,makeGame,mediaPath,canonPanel350');
+ assert.match(e.canonPanel350(),/六證來源與採信/);assert.match(e.canonPanel350(),/734 密信取得途徑/);
  const html=e.makeGame(e.p,{mode:'full'},Object.fromEntries(e.p.media.assets.map(a=>[a.id,e.mediaPath(a)])));
  const start=html.indexOf('<script>'),end=html.lastIndexOf('})();</script>');
  assert(start>=0&&end>start);

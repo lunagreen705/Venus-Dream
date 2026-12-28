@@ -1,6 +1,73 @@
 // All continuation state lives in the run. UI and previews never mutate a save.
 const arcBook=content360.journey;
 const arcNames={2:'眾生皆有所求',3:'聖徒、異端與劊子手',4:'北境遠征'};
+// These records live inside arc so that loading and rewinding use the same facts.
+const hearing373=arcBook.hearing,mail373=arcBook.letter734;
+function proof373(a,k,source){
+ if(!a.exhibits[k]){
+  a.exhibits[k]=true;
+  (a.proofSources??=[])[k]=source
+ }
+}
+function seal373(a){
+ // A v3.7.2 run could only leave wax after a positive check via a duel or silence.
+ // Never infer silence at the choice itself, during the duel, or after getting a letter.
+ if(a.secret734)return a.secret734;
+ const later=a.part===4||['rain','king','deal'].includes(a.id);
+ return later&&a.checked&&a.spot&&!a.letter&&!a.rewards.includes(5)&&!a.fates?.ANT_04?'held':'none'
+}
+function take734(a,source){
+ if(a.letter)return;
+ a.letter=true;a.letterFrom=source;a.letterUse='held';
+ (a.fates??={}).ANT_04='fallen_734';
+ if(a.secret734==='held')a.secret734=source==='leverage'?'spent':'released';
+ a.journal.push(mail373.sources[source]+'　·　'+(source==='leverage'?mail373.answer:mail373.snow))
+}
+function sync373(x){
+ const a=x.arc;
+ a.secret734=seal373(a);
+ // All routes into the battlefield, including a thawed v3.7.2 save, observe the same handover.
+ if(a.id==='letter'&&!a.letter&&a.secret734!=='held')take734(a,'snow');
+ if(a.letter&&!a.letterFrom){
+  a.letterFrom=a.rewards.includes(5)?(a.fates?.ANT_04==='subdued_734'?'mercy':'defeat'):a.part===4?'snow':'legacy'
+ }
+ if(a.letter&&!a.letterUse)a.letterUse=a.roster?'public':a.args.northDeal?'private':'held';
+ // Only grant a source that was observed. An old checkmark does not prove how it was earned.
+ a.proofSources??=a.exhibits.map(v=>v?'legacy':null);
+ a.trialRecord??=[];
+ a.pair=[...new Set(a.pair.filter(k=>Number.isInteger(k)&&a.exhibits[k]))].slice(0,2);
+ x.Knowledge.trial_sources=[...a.proofSources];
+ x.Knowledge.trial_record=structuredClone(a.trialRecord);
+ x.Knowledge.wax_734=a.secret734;
+ x.ItemLedger.letter_734_source=a.letterFrom||null;
+ x.ItemLedger.letter_734_use=a.letterUse||null
+}
+function journal373(x){
+ const a=x.arc,h=hearing373;
+ const sources=arcBook.exhibits.flatMap((name,k)=>a.exhibits[k]?['<p>'+esc(name)+'　·　'+esc(h.sources[a.proofSources?.[k]]||h.sources.legacy)+'</p>']:[]);
+ const trial=(a.trialRecord||[]).map(row=>{
+  const selected=row.pair.map(i=>arcBook.exhibits[i]).join('、');
+  return '<p>'+esc(arcBook.trials[row.round][0]+'　'+h.result[row.result]+'　+'+row.delta+(selected?'　'+selected:''))+'</p>'
+ });
+ const secret=seal373(a);
+ const mail=a.letter?('734 密信　'+(mail373.sources[a.letterFrom]||mail373.sources.legacy)+'　·　'+(mail373.uses[a.letterUse]||mail373.uses.legacy)):
+  secret==='held'?'護心鏡的裂口　·　已保密，尚未取得信件':'';
+ return (sources.length?'<h3>證物來源</h3>'+sources.join(''):'')+(trial.length?'<h3>終審紀錄</h3>'+trial.join(''):'')+(mail?'<h3>霜血舊戰場</h3><p>'+esc(mail)+'</p>':'')
+}
+function preparePreview373(x,part,seed){
+ const a=x.arc;
+ const option=seed?.trialKit;
+ a.exhibits.fill(option!=='empty'||part!==3);
+ if(part===3&&/^no[0-5]$/.test(option))a.exhibits[+option.at(-1)]=false;
+ a.proofSources=a.exhibits.map(v=>v?'sample':null);
+ if(part!==4)return;
+ const key=seed?.mailKit;
+ if(key==='held'){a.checked=a.spot=true;a.secret734='held'}
+ if(key==='mercy'||key==='defeat'){
+  a.checked=a.spot=a.letter=true;a.letterFrom=key;a.letterUse='held';a.rewards.push(5);
+  a.fates={ANT_04:key==='mercy'?'subdued_734':'fallen_734'}
+ }
+}
 function localStage(x,sc){
  if(sc.artwork||Object.hasOwn(arcBook.backgrounds,sc.art))return sc;
  const id=x.node;
@@ -33,20 +100,21 @@ function beginArc(state){
  x.arc={part:2,id:'out',season:0,stage:1,date:'742 長夜月',args:{autonomyIntact:true,weirDestroyed:false},
   journal:[],anchors:{},work:{inn:0,craft:0,family:0,cult:0},quests:{},chores:[],rewards:[],stress:0,
   exhibits:[!!f.Lucien_ForeheadTestimony,!!f.bellLime,!!f.Philo_Neologism,false,false,false],
-  note:'',allies:[],score:-4,round:0,pair:[]};
+  note:'',allies:[],score:hearing373.initial,round:0,pair:[],trialRecord:[],secret734:'none'};
+ x.arc.proofSources=x.arc.exhibits.map((own,i)=>!own?null:i===0?'prayerKept':i===1?'bellWall':f.copy?'page':'name');
  init372(x);arcAnchor(x,2);return journal337(x)
 }
 // Available through the editor's isolated test seed only, never a menu shortcut.
-function arcPreview(x,part){
+function arcPreview(x,part,seed){
  x.node='end';x.ending='空座之邀';x.flags.endSeat=true;
  const state=beginArc(journal337(x)),a=state.arc;
  a.sample=true;a.part=part;a.id=({2:'out',3:'report',4:'north'})[part];
  a.date=({2:'742 長夜月',3:'743 初雪月',4:'744 冬'})[part];a.stage=part-1;
- a.exhibits.fill(true);a.anchors={};a.note='編輯器試玩樣本，與正式存檔分開。';
+ preparePreview373(state,part,seed);a.anchors={};a.note='編輯器試玩樣本，與正式存檔分開。';
  arcAnchor(state,part);return journal337(state)
 }
 function syncArc(x){
- ledger372(x);
+ ledger372(x);sync373(x);
  const a=x.arc;
  if(a.sample)Object.assign(x.VenusState.consent_sources,{pact:'respect',invitation:'stop',milo:'shared'});
  const r=resolveRoutes(x,a.args,arcBook.routes);
@@ -153,7 +221,7 @@ function arcScene(x){
   chore('neighbor',['替空椅添湯','隨施濟所往渡船送藥','摸索井壁的暗格','去無籍夜集換糧'][i],()=>{
    gain('eth',5);a.note=['碗沿一圈細白的海鹽，嚐起來是甜的。',available('lucien')?'路西恩替你挪出半張板凳，繃帶在膝頭曬著。':'施濟所的藥箱上蓋著一張乾毛巾。','暗格裡的糧票還能抵一次稅。','老兵端來湯，自己先喝一口，湯從喉嚨漏回碗裡。莫爾把骨髓抄本捲好，託你帶去王都。'][i];
    if(i===1)a.note+=f.Vera_SelfSave?'信封裡只有一小撮燒剩的紙灰。':'菲洛和薇拉各寄來半張紙，拼起來是一幅陶窖的地圖。';
-   if(i===2)a.cache=true;if(i===3){a.exhibits[5]=true;a.barter=true}
+   if(i===2)a.cache=true;if(i===3){proof373(a,5,'neighbor');a.barter=true}
   },'人倫 +5');
   chore('want','抄下她在夢裡說過的每一句',()=>{gain('des',25);a.note='字越寫越小。你怕忘記，連她停下來呼吸的地方也圈了起來。'},'慾望 +25');
   chore('rest','回灶邊歇一晚',()=>{a.stress=0;a.note='醒來時衣服已經乾了。'},'清除疲憊');
@@ -192,13 +260,13 @@ function arcScene(x){
    if(a.cache)add('cache','從洗井日的暗格取出糧票',()=>{a.cache=false;a.id='ledger'});
    if(a.barter)add('barter','交上夜集換來的糧袋',()=>a.id='ledger');
    add('collector','亮刃打退夜巡催債團',()=>fight(10,'ledger'),'爭奪債券與維斯塔暗信');
-   if(has372(x,'bm_shadow_coin'))add('coinPass','向無聲出示無面銅幣，走夜集換糧',()=>{a.id='ledger';a.exhibits[5]=true;a.note='無聲替你在木牌上刻了一道痕。'},'安全通行 · 帶走莫爾的抄本');
+   if(has372(x,'bm_shadow_coin'))add('coinPass','向無聲出示無面銅幣，走夜集換糧',()=>{a.id='ledger';proof373(a,5,'coinPass');a.note='無聲替你在木牌上刻了一道痕。'},'安全通行 · 帶走莫爾的抄本');
    go('night','沿地窖的梯子下去，找人換糧',null,'留一筆人情債')
   }break
  }
  case 'night':
   show('沒有門牌的街','白骨木匠正給人刻門牌。老兵熬了一鍋湯，流浪兒用指頭替他堵住喉頭的洞。莫爾蘸著自己骨縫裡滲出的髓液，在糧單背面謄了三個蠟印。',145,'無籍夜集');
-  go('ledger','替街坊把抄本帶到王都抵糧債',()=>{a.exhibits[5]=true;a.stress++});break;
+  go('ledger','替街坊把抄本帶到王都抵糧債',()=>{proof373(a,5,'night');a.stress++});break;
  case 'ledger':
   show('從七三五年起','兩本糧冊貼在一起，一行字透過紙背顯了出來。留燈日坐在空碗前的那個人，早在七三五年便被劃掉了。\n\n同一支筆在紙尾寫下急訊。艾莉諾因西郊鐘聲一案遭到拘押。',144);
   go('sea','把糧冊闔上，睡前再聽一回潮聲');break;
@@ -250,26 +318,40 @@ function arcScene(x){
  }
  case 'prepare':{
   show('開庭前的三次奔走','錄事把兩頁證物簿攤在窗下。「左邊是他們要念的。你得從右邊找出兩件能互相作證的東西。」\n\n'+(f.writ?'你讀過法官的底稿，知道該找哪只鐵櫃。':'鐵櫃沉進水裡以前，巴爾托斯先把鑰匙塞給了船夫。'),89,'巴爾托斯');
-  const task=(key,label,fn)=>{if((a.tasks||0)<3||key==='box'&&f.writ)add(key,label,()=>{a.tasks=(a.tasks||0)+1;fn()},key==='box'&&f.writ?'已有底稿 · 不耗次數':'奔走 · 剩 '+(3-(a.tasks||0))+' 次')};
-  if(!a.exhibits[0]&&available('lucien')&&!f.prayerGiven&&!f.lucienBreak&&!f.firstAggression)task('prayer','徵得路西恩允許，聽他重背額頭的禱文',()=>{a.exhibits[0]=true;a.note='他把額頭抵上你的手背。「別來。只有這兩個字。」'});
-  if(!a.exhibits[1])task('lime','回西郊拓下銅鐘內壁的年款',()=>{a.exhibits[1]=true;a.note='七三二年的刻痕吃進石灰裡。'});
-  if(!a.exhibits[3]||!a.exhibits[2]&&available('philo'))task('clay','到譯社對讀七九號的左手信和環杖刻記',()=>{a.exhibits[3]=true;if(available('philo'))a.exhibits[2]=true;a.note='左手的筆勢往回勾。'+(a.exhibits[2]?'杖上同一個詞，才刻了三十年。':'信裡的詞還沒有人能定年。')});
-  if(!a.exhibits[4])task('box',f.writ?'循法官底稿撈起沉水鐵櫃':'找船夫打撈巴爾托斯的鐵櫃',()=>{a.exhibits[4]=true;if(f.writ)a.tasks--;a.note='保全證人。原稿在水底泡得發白，這四個字卻極清楚。'});
-  if(!a.exhibits[5])task('marrow','去門前接莫爾的三封蠟抄本',()=>{a.exhibits[5]=true;a.note='髓墨還沒乾。他伸出手，要你替他把紙按住。'});
-  if(!a.exhibits[3]&&a.rewards.includes(3))add('order','用陶窖的秘密訂單調出七九號的左手信',()=>{a.exhibits[3]=true;a.note='訂單的封條與陶偶的落款同號。'},'持有訂單 · 不耗次數');
+  const task=(key,label,fn)=>{
+   const free=key==='box'&&f.writ,left=hearing373.limit-(a.tasks||0);
+   if(free||left>0)add(key,label,()=>{if(!free)a.tasks=(a.tasks||0)+1;fn()},free?'已有底稿 · 不耗次數':'奔走 · 剩 '+left+' 次')
+  };
+  if(!a.exhibits[0]&&available('lucien')&&!f.prayerGiven&&!f.lucienBreak&&!f.firstAggression)task('prayer','徵得路西恩允許，聽他重背額頭的禱文',()=>{proof373(a,0,'prayer');a.note='他把額頭抵上你的手背。「別來。只有這兩個字。」'});
+  if(!a.exhibits[1])task('lime','回西郊拓下銅鐘內壁的年款',()=>{proof373(a,1,'lime');a.note='七三二年的刻痕吃進石灰裡。'});
+  if(!a.exhibits[3]||!a.exhibits[2]&&available('philo'))task('clay','到譯社對讀七九號的左手信和環杖刻記',()=>{proof373(a,3,'clay');if(available('philo'))proof373(a,2,'clay');a.note='左手的筆勢往回勾。'+(a.exhibits[2]?'杖上同一個詞，才刻了三十年。':'信裡的詞還沒有人能定年。')});
+  if(!a.exhibits[4])task('box',f.writ?'循法官底稿撈起沉水鐵櫃':'找船夫打撈巴爾托斯的鐵櫃',()=>{proof373(a,4,f.writ?'writ':'box');a.note='保全證人。原稿在水底泡得發白，這四個字卻極清楚。'});
+  if(!a.exhibits[5])task('marrow','去門前接莫爾的三封蠟抄本',()=>{proof373(a,5,'marrow');a.note='髓墨還沒乾。他伸出手，要你替他把紙按住。'});
+  if(!a.exhibits[3]&&a.rewards.includes(3))add('order','用陶窖的秘密訂單調出七九號的左手信',()=>{proof373(a,3,'order');a.note='訂單的封條與陶偶的落款同號。'},'持有訂單 · 不耗次數');
   go('trial','帶現有證物入庭',undefined,'公信力 −4 起算 · +4 翻盤');break
  }
  case 'trial':{
   const [who,charge,pair,weight,reveal,face]=arcBook.trials[a.round];
   show('第'+(a.round+1)+'輪　·　'+who,'左頁　「'+charge+'」\n\n右頁　'+(a.pair.map(k=>arcBook.exhibits[k]).join(' ／ ')||'選兩件證物相互印證。'),face,'軍教聯合大審判');
   const submit=()=>{
-   const win=pair.every(k=>a.pair.includes(k));
-   if(win)a.score+=weight;
-   a.note=win?'公信力 +'+weight+'。'+reveal:'錄事把筆擱下。這一頁，官方的說法留在正本裡。';
+   const chosen=a.pair.slice();
+   const win=chosen.length===2&&pair.every(k=>a.exhibits[k]&&chosen.includes(k));
+   const result=win?'accepted':chosen.length===2?'mismatch':chosen.length?'partial':'blank';
+   const delta=win?weight:0;
+   a.score+=delta;
+   a.trialRecord.push({round:a.round,pair:chosen,result,delta});
+   const line=a.round===1&&!available('philo')?hearing373.withoutPhilo:reveal;
+   a.note=win?'公信力 +'+weight+'。'+line:hearing373[result];
+   // The earlier testimony and the later door transcript corroborate each other.
+   // They never replace the two exhibits specified for an individual charge.
+   if(win&&a.round===2&&a.trialRecord.some(r=>r.round===0&&r.result==='accepted'))a.note+='\n\n'+hearing373.joint;
    a.journal.push(who+'　'+a.note);a.pair=[];a.round++;
-   if(a.round===3){a.id='breakout';a.flipped=a.score>=4;mark('ANT_01',a.flipped?'challenged':'regent');mark('ANT_02',a.flipped?'disgraced':'retained')}
+   if(a.round===arcBook.trials.length){
+    a.id='breakout';a.flipped=a.score>=hearing373.threshold;
+    mark('ANT_01',a.flipped?'challenged':'regent');mark('ANT_02',a.flipped?'disgraced':'retained')
+   }
   };
-  arcBook.exhibits.forEach((v,k)=>{if(a.exhibits[k]&&(a.pair.length<2||a.pair.includes(k)))add('proof'+k,(a.pair.includes(k)?'撤回　':'')+v,()=>{a.pair=a.pair.includes(k)?a.pair.filter(n=>n!==k):a.pair.concat(k)},'',true)});
+  arcBook.exhibits.forEach((v,k)=>{if(a.exhibits[k]&&(a.pair.length<2||a.pair.includes(k)))add('proof'+k,(a.pair.includes(k)?'撤回　':'')+v,()=>{a.pair=a.pair.includes(k)?a.pair.filter(n=>n!==k):a.pair.concat(k)},hearing373.sources[a.proofSources[k]],true)});
   if(a.pair.length===2)add('submit','拍出這兩件鐵證',submit);
   else add('pass','留白，讓錄事翻頁',submit,'此輪不再補證');break
  }
@@ -280,13 +362,16 @@ function arcScene(x){
   show('護心鏡下','西郊的鐘響了。賽維爾胸前的銀片跳了一下，一滴黑水沿著盔甲落在靴尖。', '067wax','賽維爾');
   if(!a.checked){
    const clue=f.coldWaxRecognized||a.guest||!!f.orderSealSource||!!f.order_forgery;
-   add('check',clue?'循丁香蠟屑找到裂口':'聽清護甲裡第二個心跳',rng=>{
-    const roll=2+Math.floor(6*rng())+Math.floor(6*rng());
-    a.checked=true;a.spot=clue||roll>=8;a.note=clue?'丁香冷蠟，和證物吻合。':'感知 '+roll+' ／ 8　'+(a.spot?'裡面還有一枚豬心。':'鐘聲蓋過了呼吸。')
+   add('check',clue?'循著線索查看護心鏡':'聽清護甲裡第二個心跳',rng=>{
+    const roll=clue?null:2+Math.floor(6*rng())+Math.floor(6*rng());
+    a.checked=true;a.spot=!!clue||roll>=mail373.dc;
+    a.note=clue?(a.guest||f.coldWaxRecognized?mail373.scent:mail373.clue):'感知 '+roll+' ／ '+mail373.dc+'　'+(a.spot?mail373.seen:'鐘聲蓋過了呼吸。')
    },clue?'線索免檢':'感知 2d6 · DC 8')
   }else{
    if(a.spot)add('duel','指向裂口，與他單挑',()=>fight(5,'rain'),'剩餘生命兩成以下可留手');
-   go('rain',a.spot?'壓下這個秘密，留到北境':'跟上撤退的證人')
+   go('rain',a.spot?'壓下這個秘密，留到北境':'跟上撤退的證人',()=>{
+    if(a.spot){a.secret734='held';a.note=mail373.promise}
+   },a.spot?'保留護心鏡的破綻。到北境可用它逼他交信。':'')
   }break;
  case 'rain':
   show('雨巷','「妳還記得我的名字嗎？」\n\n她伸手接屋簷的水。等掌心盛滿，她才露出一點笑。「呵呵，不一定。」雨水從她的指縫一線一線流下去。',0,'維納斯','market');
@@ -351,12 +436,27 @@ function arcScene(x){
    a.pact=true;a.kingFate='released';a.note=arcBook.scarlet.message+arcBook.scarlet.release;a.id='letter'
   },'和平解封 · 442 血契');
   add('kingFight','接下他的斷劍',()=>fight(6,'letter'));break;
- case 'letter':
-  show('七三四年的密信',(a.letter?'你從懷裡取出賽維爾交出的信。':'賽維爾在雪上跪倒。胸口硬蠟碎裂，從那顆豬心後面吐出一封信。')+arcBook.expedition.roster,68,'莫爾・無籍','village');
-  go('horse','交給莫爾，讓他衝入中軍帳',()=>{if(!a.letter)mark('ANT_04','fallen_734');a.letter=true;a.roster=true;mark('ANT_05','witnessed')},a.pact?'血契與名冊同時公開，聯軍失去開戰法理':'在兩軍面前公開密信');
-  add('private','收起信，拿它換北境的權柄',()=>{if(!a.letter)mark('ANT_04','fallen_734');a.letter=true;g.northDeal=true;gain('pol',40);a.id='horse'},'政治 +40');break;
+ case 'letter':{
+  const m=mail373,held=!a.letter&&seal373(a)==='held';
+  const scene=held?m.opening:!a.letter?m.snow:a.letterFrom==='leverage'?m.answer:m[a.letterFrom]||m.legacy;
+  show(held?'裂開的護心鏡':'七三四年的密信',scene+'\n\n'+(held?'':m.paper+'\n\n')+arcBook.expedition.roster,held?'067wax':68,held?'賽維爾':'莫爾・無籍','village');
+  // Deciding whether to press the knight and deciding who gets the letter are independent.
+  if(held)add('press734',m.ask,()=>take734(a,'leverage'),'先取得密信，再決定交給誰。無單挑戰利品。',true);
+  const send=publish=>{
+   if(!a.letter){
+    take734(a,'snow');
+    if(held)a.note=m.snow+'\n'+m.paper
+   }
+   a.letterUse=publish?'public':'private';
+   if(publish){a.roster=true;mark('ANT_05','witnessed')}
+   else{g.northDeal=true;gain('pol',40)}
+   a.id='horse'
+  };
+  add('horse',held?'不以此相逼，等他吐出信後交給莫爾':'交給莫爾，讓他衝入中軍帳',()=>send(true),a.pact?'血契與名冊同時公開，聯軍失去開戰法理':'在兩軍面前公開密信');
+  add('private',held?'等他自己交信，再私留換取北境權柄':'收起信，拿它換北境的權柄',()=>send(false),'政治 +40');break
+ }
  case 'horse':
-  show('死亡谷的黑鐵','戰團長把馬勒在名冊前。'+(a.pact&&a.roster?'四四二年血契傳到最後一列，聯軍旗幟一面一面降了下來。':'骨甲下的寒馬還在刨地。')+'他問，誰肯簽字，讓這些死人明天也能領到口糧？',112,'北境復仇派','village');
+  show('死亡谷的黑鐵',(a.roster?'戰團長把馬勒在名冊前。':'戰團長勒住寒馬。你把信往懷裡藏深了一點。')+(a.pact&&a.roster?'四四二年血契傳到最後一列，聯軍旗幟一面一面降了下來。':'骨甲下的寒馬還在刨地。')+'他問，誰肯簽字，讓這些死人明天也能領到口糧？',112,'北境復仇派','village');
   if(g.stance==='war'&&a.pact&&a.roster&&!g.seizedPower)add('takeCommand','憑血契撤下軍旗，接管聯軍指揮權',()=>{g.seizedPower=true;gain('pol',25);a.note='負責點名的人把軍印塞進了你掌心。'},'政治 +25');
   if(a.roster&&['mediate','aid'].includes(g.stance))go('gate','和莫爾一起在名冊底下簽字',()=>{ally('cavalry');a.note='巨騎轉身，為抬名冊的人開道。'});
   add('charge','舉盾接住衝鋒',()=>fight(7,'gate'));break;
@@ -425,7 +525,7 @@ function arcProgress(a){
 }
 function arcJournal(x){
  const a=x.arc,h=x.hidden,v=x.VenusState;
- return '<div class="book337"><h3>'+arcNames[a.part]+'　·　'+a.date+'</h3><p>'+esc(x.ending)+'　／　'+esc(arcProgress(a))+'</p><p>人倫 '+h.eth+'　政治 '+h.pol+'　信仰 '+h.fai+'　慾望 '+h.des+'　疲憊 '+a.stress+'</p><p>維納斯的同意 '+v.venus_consent+' ／ 6　·　'+(a.args.autonomyIntact?'自主仍在':'自主受損')+'　·　'+(a.args.settled?'已扎根':'未扎根')+'</p><h3>證物與信物</h3><p>'+esc([...x.Knowledge.trial_exhibits,...a.rewards.map(n=>encounterLoot(n)),x.flags.C3_ClaimReceipt?'赤鱗收執聯':'',a.scarletMessage?arcBook.scarlet.token:'',x.Knowledge.blank_note?'空欄筆記':'',a.letter?'734 密信':'',a.pact?'442 血契':''].filter(Boolean).join('　／　')||'尚無')+'</p>'+notes372(x)+'<h3>旅途記錄</h3>'+a.journal.slice().reverse().map(m=>'<p>'+esc(m)+'</p>').join('')+chronicle337()+'</div>'
+ return '<div class="book337"><h3>'+arcNames[a.part]+'　·　'+a.date+'</h3><p>'+esc(x.ending)+'　／　'+esc(arcProgress(a))+'</p><p>人倫 '+h.eth+'　政治 '+h.pol+'　信仰 '+h.fai+'　慾望 '+h.des+'　疲憊 '+a.stress+'</p><p>維納斯的同意 '+v.venus_consent+' ／ 6　·　'+(a.args.autonomyIntact?'自主仍在':'自主受損')+'　·　'+(a.args.settled?'已扎根':'未扎根')+'</p><h3>證物與信物</h3><p>'+esc([...a.rewards.map(n=>encounterLoot(n)),x.flags.C3_ClaimReceipt?'赤鱗收執聯':'',a.scarletMessage?arcBook.scarlet.token:'',x.Knowledge.blank_note?'空欄筆記':'',a.pact?'442 血契':''].filter(Boolean).join('　／　')||'尚無')+'</p>'+journal373(x)+notes372(x)+'<h3>旅途記錄</h3>'+a.journal.slice().reverse().map(m=>'<p>'+esc(m)+'</p>').join('')+chronicle337()+'</div>'
 }
 function arcPage(sc){
  const a=s.arc,b=a.fight;

@@ -44,6 +44,9 @@ function validate(data){
  const j=data.journey;
  check(j.seasons.length===4&&j.tales.length===8&&j.tales.every(r=>r.length===8),'四季地方故事');
  check(j.trials.length===3&&j.trials.every(r=>r[2].length===2&&r[2].every(k=>j.exhibits[k])),'公審證物');
+ check(j.exhibits.length===6&&new Set(j.exhibits).size===6&&j.trials.every((r,i)=>r[2][0]===2*i&&r[2][1]===2*i+1&&r[3]===[3,3,4][i]),'三輪採證與分數');
+ check(j.hearing.initial===-4&&j.hearing.threshold===4&&j.hearing.limit===3&&j.letter734.dc===8,'公審與護心鏡門檻');
+ check('prayerKept bellWall page name prayer lime clay order box writ neighbor night coinPass marrow legacy sample'.split(' ').every(k=>j.hearing.sources[k]),'證物來源缺漏');
  check(new Set(j.art).size===j.art.length&&Object.keys(j.backgrounds).every(k=>j.art.includes('bg_'+k)),'場景資產');
  for(const key of j.art)check(/^(?:p\d{3}[a-z]*|bg_[a-z0-9_]+)$/.test(key)&&fs.existsSync(path.resolve(root,'../Assets/Art',key+'.png')),'缺少圖片 '+key);
  const contexts=new Set(['place','places','hours','situations','short','rain','headlines','hasPrayer335','patrol','trusted','final','siegeTrial','witness','siteArt','canTrade','canDream']);

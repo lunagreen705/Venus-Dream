@@ -44,6 +44,8 @@ function canonPanel350(){
  table('八大禁品 · 實際規則',content360.relics.goods.map(o=>[o.name,o.id,o.source,o.price===null?'非賣品':o.price+' G',o.effect]),['代碼','取得','價格','效果與代價'])+
  table('七學派奇物 · 實際規則',content360.relics.relics.map(o=>[o.name,o.source,o.effect]),['取得','效果'])+
  table('四季循環',C.seasons,['行動','事件','節慶'])+table('立身路線',C.living,['收益','影響'])+
+ table('六證來源與採信',content360.journey.trials.flatMap(([who,,pair,points])=>pair.map(k=>[content360.journey.exhibits[k],who,content360.journey.exhibits[pair.find(i=>i!==k)],'兩件同輪拍出 +'+points])),['指控方','搭配','採信'])+
+ table('734 密信取得途徑',Object.entries(content360.journey.letter734.sources).filter(([k])=>k!=='legacy').map(([k,name])=>[name,['mercy','defeat'].includes(k)?'同時取得白銀冷蠟護心鏡':'不發單挑戰利品','交莫爾公開或私留。調停與暗助須公開才能說服巨騎。']),['戰利品','去向'])+
  table('軍教審判',C.trial,['指控','鐵證','結果'])+table('北境遠征',C.march,['官道','地下線'])+
  table('狀態詞條',C.status,['時長','規則'])+table('後三部頭目',bosses,['血與鐵','敘事巡禮','意圖','破局與戰利品'])+
  '<h3>同意帳本與終局　·　作者推演</h3><p>'+esc(C.consent)+'</p>'+
