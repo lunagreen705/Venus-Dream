@@ -492,6 +492,14 @@
     }
   ],
   "afterChoice": {
+    "visit_lucien": [
+      {
+        "when": true,
+        "flags": {
+          "lucienSourceHeard": { "$op": [">=", { "$get": "web.bonds.lucien.trust" }, 2] }
+        }
+      }
+    ],
     "elin": [
       {
         "when": true,
@@ -562,7 +570,29 @@
     ],
     "visit_elin": [
       {
-        "when": true,
+        "when": {
+          "$op": [
+            "||",
+            {
+              "$op": [
+                ">=",
+                {
+                  "$get": "web.bonds.elin.trust"
+                },
+                1
+              ]
+            },
+            {
+              "$op": [
+                ">",
+                {
+                  "$get": "web.locals.human"
+                },
+                0
+              ]
+            }
+          ]
+        },
         "flags": {
           "sawBlankRoll350": true
         }
@@ -888,6 +918,24 @@
         "warm": 2,
         "guard": 0,
         "line": "delivered"
+      }
+    },
+    {
+      "when": {
+        "$op": [
+          "&&",
+          { "$get": "selected.flags.delivered" },
+          { "$get": "flags.lucienMet" }
+        ]
+      },
+      "renown": {},
+      "local": {},
+      "bond": {
+        "actor": "lucien",
+        "trust": 1,
+        "warm": 0,
+        "guard": 0,
+        "line": "soupLight"
       }
     }
   ],

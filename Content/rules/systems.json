@@ -99,6 +99,25 @@
     10
   ],
   "trials": {
+    "advancedDrill": {
+      "name": "進階發條劍偶",
+      "title": "校場試煉・進階發條劍偶",
+      "art": "yard",
+      "look": "p052",
+      "line": "老兵多擰了一圈發條。木劍高高舉過頭頂，劍尖停了一瞬。",
+      "loss": "老兵扣住銅閘。「抬劍的時候別急著搶攻。等它劈下來，擋住那一下。」"
+    },
+    "veteranTrial": {
+      "name": "演練場老兵",
+      "title": "校場試煉・老兵驗收",
+      "art": "yard",
+      "look": "p024",
+      "origin338": "person",
+      "pattern": ["架", "重", "斬"],
+      "line": "老兵側身架起木劍，把劍尖壓得很低。「先看我哪隻腳在用力。」",
+      "win": "老兵退開半步，翻過手腕，將劍柄遞給你。「懂得停，才敢讓你帶走這個。」他把強化發條核心和賞金交到你手裡。",
+      "loss": "木劍在你肩頭輕輕一點。老兵收手，把你拉起來。「腳下先站穩了。」"
+    },
     "drill": {
       "name": "發條劍偶",
       "hp": 15,
@@ -434,6 +453,7 @@
     "bell": "bellkeeper",
     "ferry": "ferryman",
     "drill": "drill",
+    "veteranTrial": "drill",
     "duel_z2_bell": "patrol",
     "siege337": "siege",
     "red337": "red"

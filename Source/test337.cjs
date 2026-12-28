@@ -82,7 +82,7 @@ async function run(){
  const guard=g.battle(t,'guard');assert.equal(guard.battle.poise,2);
  const breaks=g.battle(guard,'attack');assert.equal(breaks.battle.energy,4);assert.equal(breaks.hp,guard.hp);
  const art337=g.battle(breaks,'art');assert(art337.energy337<4);
- const metal=finish(t);assert(metal.pack.bag.core337);assert.equal(metal.path.xp,gift.path.xp);
+ const metal=finish(t);assert(!metal.pack.bag.core337);assert.equal(metal.path.xp,gift.path.xp);
  const port=site(hub,'z2_port','ink:shore');
  const paid=pick(port,opt(port).findIndex(x=>x.gold===-4)+1);assert(paid.flags.boatFavor);assert.equal(paid.gold,14);
  for(const mode of ['kill','subdued']){

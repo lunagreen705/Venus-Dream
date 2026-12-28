@@ -32,6 +32,15 @@ function validate(data){
  const {scenes,systems}=data;
  const ids=new Set(),keys=new Set(),catalog=[];
  const check=(test,msg)=>{if(!test)throw Error('Content / '+msg)};
+ const field=data.relics;
+ check(field.goods.length===8&&field.relics.length===7,'八禁品及七學派奇物');
+ const items=[...field.goods,...field.relics];
+ check(new Set(items.map(o=>o.id)).size===15&&items.every(o=>/^[a-z][a-z_]+$/.test(o.id)&&o.name&&o.effect&&o.source&&[1,2,3,4].includes(o.part)),'旅程物品欄');
+ const keys372='bm_suture_pill bm_acid_ink bm_quicklime bm_memory_wine bm_clay_shard bm_shadow_coin bm_silver_patch bm_fake_wax prism inkstone lantern needles tube pendulum lens'.split(' ');
+ check(keys372.every((key,i)=>(i<8?field.goods:field.relics).some(row=>row.id===key)),'旅程物品代碼對應');
+ check('red violet cold grey black'.split(' ').every(key=>field.seals.some(row=>row[0]===key&&row[1]&&row[2])),'封蠟代碼對應');
+ check(field.goods.every(o=>o.id==='bm_shadow_coin'?o.price===null:Number.isInteger(o.price)&&o.price>0),'禁品定價');
+ check(field.seals.length===5&&new Set(field.seals.map(r=>r[0])).size===5,'封蠟辨識');
  const j=data.journey;
  check(j.seasons.length===4&&j.tales.length===8&&j.tales.every(r=>r.length===8),'四季地方故事');
  check(j.trials.length===3&&j.trials.every(r=>r[2].length===2&&r[2].every(k=>j.exhibits[k])),'公審證物');

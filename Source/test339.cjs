@@ -49,7 +49,7 @@ async function run(){
  assert(!view(linked).includes('class="tally339"'));
  assert.match(g.modal('more339'),/角色.*人脈.*旅誌.*設定/s);
  console.log('PASS evidence statuses and withheld sources, no title disclosure, toolbar pending count');
- const expected={bell:'戰後擇一',drill:'強化發條核心',ferry:'潮蝕船鉤',duel_z2_bell:'銅鈴竹節',siege337:'先鋒護甲',red337:'醒夢露'};
+ const expected={bell:'戰後擇一',drill:'普通演練',ferry:'潮蝕船鉤',duel_z2_bell:'銅鈴竹節',siege337:'先鋒護甲',red337:'醒夢露'};
  for(const [key,item] of Object.entries(expected)){
   const state=structuredClone(city);state.node='battle';g.beginTrial(state,key);
   const html=view(state);assert(html.includes(item),key);assert(!g.loot339(state.battle).includes('undefined'))

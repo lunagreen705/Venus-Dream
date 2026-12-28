@@ -41,6 +41,8 @@ function canonPanel350(){
  table('定名配角與渡口群像',C.cast,['條目'])+
  table('下冊 v6　跨部旗標',C.flags,['第一章條件','後續影響'])+
  '<h3>第二至四部　·　旅程與終局</h3>'+
+ table('八大禁品 · 實際規則',content360.relics.goods.map(o=>[o.name,o.id,o.source,o.price===null?'非賣品':o.price+' G',o.effect]),['代碼','取得','價格','效果與代價'])+
+ table('七學派奇物 · 實際規則',content360.relics.relics.map(o=>[o.name,o.source,o.effect]),['取得','效果'])+
  table('四季循環',C.seasons,['行動','事件','節慶'])+table('立身路線',C.living,['收益','影響'])+
  table('軍教審判',C.trial,['指控','鐵證','結果'])+table('北境遠征',C.march,['官道','地下線'])+
  table('狀態詞條',C.status,['時長','規則'])+table('後三部頭目',bosses,['血與鐵','敘事巡禮','意圖','破局與戰利品'])+

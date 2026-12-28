@@ -1,4 +1,4 @@
-# 《維納斯之夢》v3.7.0 移植指南
+# 《維納斯之夢》v3.7.2 移植指南
 
 目前可執行版本仍使用原有 Windows 啟動器及 JavaScript 引擎。這一版先分離可移植的內容，附上獨立 Python 範例。正式創作依據為上冊 v9、中冊 v6、下冊 v6 及四層敘事架構。表層體制、中層血肉、底層密史與核心微光須分開核對。作者規劃與可玩章節也分開存放。
 
@@ -28,8 +28,13 @@
 | `content.defaults` | 編輯器建立和補齊專案時使用的初始資料與欄位字典。 |
 | `project` | 原有專案。地方事件用 `ink:` 加節點 ID。角色、職業、商店、商品、敵人、區域與 `rules337` 以專案覆寫值為準。素材與幻象劇場仍用原格式。 |
 | `presentation` | 立繪索引、圖鑑、選項音效參數及演出預設。001–011 保持原像素風格，場景沿用銅版畫。 |
-| `content.journey` | 四季事件、三輪證物、九名頭目、十線及六張場景。餘下的對話、戰鬥、旅程存檔和選項條件需一併移植 Source/campaign.js、encounters.js、routes.js。 |
+| `content.journey` | 四季事件、三輪證物、九名頭目、十線及十三張專屬背景。餘下的對話、戰鬥、旅程存檔和選項條件需一併移植 Source/campaign.js、encounters.js、routes.js。 |
+| `content.relics` | v3.7.2 新增八禁品、七學派奇物、五色封蠟與暗巷台詞。使用穩定 ID，銅幣的價格為 `null`，不接受買賣。實際判定見 [relics372.js](../Source/relics372.js) 與 [encounters.js](../Source/encounters.js)。 |
 | 作者專用資料 | 建置會選取後三部執行需要的數值、去向與繼承標籤。完整的三冊作者索引、美術規劃和試算介面只在編輯器內提供。 |
+
+移植後三部時，將 `arc.cargo`、`arc.fight`、旅伴關係和生命值放進同一份存檔與回溯快照。舊檔沒有行囊時，依銅幣、七曜透鏡、陶窖鐘擺和紅單實績初始化一次。不要把試玩配給 `fieldKit` 寫入正式新局。緋鱗口信與收執聯各自判定，和平救世沿用 `salvation` 並以 `peacefulReturn` 分開演出。
+
+場景選擇依 [backdrops.js](../Source/backdrops.js) 及 [campaign.js](../Source/campaign.js) 的地點和時段判定。保留作者指定底圖與封館後的閣樓分歧。另附 `Assets/Audio/` 中六種環境音及六個短音效，播放與靜音邏輯見 [ambience.js](../Source/ambience.js)。
 
 ## 如何處理一幕
 

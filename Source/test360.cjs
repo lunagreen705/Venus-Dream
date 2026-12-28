@@ -4,7 +4,7 @@ const {assert,loadApp}=require('./test335.cjs');
 const {loadContent,validate,portable360}=require('./content360.cjs');
 async function run(){
  const {content,catalog,presentation}=loadContent();
- assert.equal(content.chapter.edition.version,'3.7.0');
+ assert.equal(content.chapter.edition.version,'3.7.2');
  assert.equal(content.scenes.length,100);
  assert.equal(catalog.length,90);
  assert.equal(catalog.flatMap(x=>x.choiceIds).length,249);

@@ -22,14 +22,14 @@ function visibleCard337(s,code,i){
   ELN:{4:f.writ&&f.sawOrder,5:f.sawBlankRoll350||v.elin===1,6:f.seen_snowDoor||f.seen_inkLine,7:cases.dwarf===1||!!cases.human,8:f.copy&&f.truce,9:s.life?.work?.stretcher&&f.bandage},
   PHL:{4:v.philo===1,5:s.actions>=2&&f.philoMet,7:f.philoLime350,8:f.copy||s.life?.work?.handoff,9:f.Philo_Neologism},
   VER:{3:f.Vera_SelfSave||hasMate(s,'elin')&&hasMate(s,'vera'),4:false,5:f.Vera_SelfSave,7:f.Vera_SelfSave||f.coldWaxRecognized,8:!!cases.fae,9:f.veraCordon350},
-  LUC:{2:v.lucien===1,4:v.lucien===1&&hasPrayer335(s),5:!!cases.dead,6:f.lucienLime350,7:!!f.heardWhisper,9:f.Loin_PrepaidDeath||hasMate(s,'lorin')&&hasMate(s,'lucien'),10:f.seen_thanksOnly},
+  LUC:{2:f.lucienSourceHeard??(v.lucien===1),4:v.lucien===1&&hasPrayer335(s),5:!!cases.dead,6:f.lucienLime350,7:!!f.heardWhisper,9:f.Loin_PrepaidDeath||hasMate(s,'lorin')&&hasMate(s,'lucien'),10:f.seen_thanksOnly},
   LOI:{2:f.lorinKey350||f.miloAccepted,5:false}
  };
  if(Object.hasOwn(checks[code]||{},i))return !!checks[code][i];
  if(code!=='LOI')return true;
  if(i===4)return !!f.lorinProfession;
  if(i===7)return !!(f.Loin_PrepaidDeath&&f.palmSeen);
- if(i===8)return !!(f.boatFavor||f.watchTold);
+ if(i===8)return !!f.boatFavor;
  if(i===9)return !!(f.sawShoes&&f.boatAsked);
  if(i===10)return !!(f.miloShared&&f.watchTold);
  return true
@@ -183,8 +183,11 @@ function flow337(s,sc){
  if(n==='drill'){
   sc.choices[0].time=0;sc.choices[0].hint=lines360.flow337.drill;
   sc.choices.splice(1,0,{text:lines360.flow337.drill_2,to:'hub',flags:{drill:true},kind337:'spare',hint:lines360.flow337.drill_3});
+  add(lines360.flow337.drillRule);
+  if(room)sc.choices.splice(2,0,{text:lines360.flow337.advancedDrill,to:'battle',trial:'drill',kind337:'advanced',flags:{drill:true},short:true,hint:lines360.flow337.note+' · '+lines360.flow337.drillReward});
+  else add(lines360.flow337.drillLocked);
  }
- if(n==='philo')add(lines360.flow337.philo);
+ if(n==='philo'&&s.actions<windows.library) add(lines360.flow337.philo);
  if(n==='lucien')add(lines360.flow337.lucien);
  if(n==='visit_lucien')add(rules350.choices.privatePrayer);
  if(n==='visit_philo'||n==='folio')add(lines360.flow337.visit_philo);

@@ -84,7 +84,8 @@ function choice339(c){
  return cost339(c)+(label?'<span class="tag339 '+(['亮刃','強奪'].includes(label)?'red339':'quiet339')+'">'+label+'</span>':'')+esc(m?c.text.slice(m[0].length):c.text)
 }
 function loot339(b){
- const ids={bell:['hammer337','bone337'],drill:['core337'],ferry:['hook337','token337'],duel_z2_bell:['reed337'],siege337:['copy337','shell337'],red337:['blue','ore337']}[b.kind]||[];
+ if(b.kind==='drill'||b.kind==='advancedDrill')return '<div class="prize339"><span>'+esc(b.kind==='drill'?lines360.flow337.drill:lines360.flow337.drillReward)+'</span></div>';
+ const ids={bell:['hammer337','bone337'],veteranTrial:['core337'],ferry:['hook337','token337'],duel_z2_bell:['reed337'],siege337:['copy337','shell337'],red337:['blue','ore337']}[b.kind]||[];
  const coins=trials[b.kind]?.gold||0;
  if(!ids.length&&!coins)return '';
  return '<div class="prize339"><span>'+(b.kind==='bell'?'戰後擇一':'戰勝可得')+'</span>'+ids.map(id=>'<span title="'+esc(goods[id].detail)+'">'+etch(goods[id].icon)+esc(goods[id].name)+'</span>').join('')+(coins?'<span>'+coins+' G</span>':'')+'</div>'

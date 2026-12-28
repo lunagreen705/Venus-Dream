@@ -23,7 +23,7 @@ function arcReady(x){
 }
 function arcCopy(x){
  const {anchors,...arc}=x.arc;
- return structuredClone({arc,gold:x.gold,hidden:x.hidden,reading:x.reading||[]})
+ return structuredClone({arc,gold:x.gold,hp:x.hp,hidden:x.hidden,web:x.web,reading:x.reading||[]})
 }
 function arcAnchor(x,key){x.arc.anchors[key]=arcCopy(x)}
 function beginArc(state){
@@ -34,7 +34,7 @@ function beginArc(state){
   journal:[],anchors:{},work:{inn:0,craft:0,family:0,cult:0},quests:{},chores:[],rewards:[],stress:0,
   exhibits:[!!f.Lucien_ForeheadTestimony,!!f.bellLime,!!f.Philo_Neologism,false,false,false],
   note:'',allies:[],score:-4,round:0,pair:[]};
- arcAnchor(x,2);return journal337(x)
+ init372(x);arcAnchor(x,2);return journal337(x)
 }
 // Available through the editor's isolated test seed only, never a menu shortcut.
 function arcPreview(x,part){
@@ -46,6 +46,7 @@ function arcPreview(x,part){
  arcAnchor(state,part);return journal337(state)
 }
 function syncArc(x){
+ ledger372(x);
  const a=x.arc;
  if(a.sample)Object.assign(x.VenusState.consent_sources,{pact:'respect',invitation:'stop',milo:'shared'});
  const r=resolveRoutes(x,a.args,arcBook.routes);
@@ -60,6 +61,7 @@ function syncArc(x){
  x.PartyAndCast.antagonists={...a.fates};
  if(a.kingFate)x.PartyAndCast.sewnKing=a.kingFate;
  x.ItemLedger.northern_roster=!!a.roster;
+ x.Knowledge.scarlet_message=!!a.scarletMessage;
  x.ItemLedger.blood_pact_442=!!a.pact;
  x.ItemLedger.letter_734=!!a.letter;
  x.ItemLedger.vista_bonds=!!a.bonds;
@@ -73,6 +75,7 @@ function advanceArc(state,choice,rng){
  if(!current||current.disabled)return state;
  a.note='';
  current.run(rng);
+ after372(x,state,current,rng);
  if(!x.arc.fight&&!a.final&&!current.silent&&x.arc===a)a.journal.push(current.text);
  if(x.arc===a&&a.part!==state.arc.part)arcAnchor(x,a.part);
  if(x.arc===a&&state.arc.id==='answer')arcAnchor(x,5);
@@ -96,9 +99,13 @@ function arcScene(x){
  };
  const available=k=>!x.life?.left?.[k]&&x.web?.visits?.[k]!==-1;
  if(a.fight)return encounterScene(x,sc,add);
+ if(a.cargo?.page)return fieldScene372(x,sc,add);
  if(id==='final'){
   const r=arcBook.routes.find(o=>o.id===a.final),[intro,shot]=arcBook.epilogues[r.id];
-  show('終曲　·　'+r.name,(r.id==='sacrifice'&&!g.cassius?'你自己試了試閘裡的鐵環。尺寸正好。一旁的老人解開了妹妹腕上的繩結。\n\n'+intro.split('\n\n')[1]:intro)+'\n\n'+shot,({mortal:149,desecration:153})[r.id],'餘生',r.id==='mortal'?'village':'z2_port');
+  let opening=intro;
+  if(r.id==='sacrifice'&&!g.cassius)opening='你自己試了試閘裡的鐵環。尺寸正好。一旁的老人解開了妹妹腕上的繩結。\n\n'+intro.split('\n\n')[1];
+  if(r.id==='salvation'&&g.peacefulReturn)opening=arcBook.peacefulReturn.intro;
+  show('終曲　·　'+r.name,opening+'\n\n'+shot,({mortal:149,desecration:153})[r.id],'餘生',r.id==='mortal'?'village':'z2_port');
   sc.after=r.companions;
   for(const [k,b] of Object.entries(a.anchors).reverse())add('back'+k,k==='5'?'回到主堰抉擇':'回到第'+k+'部　'+arcNames[k],()=>{
    Object.assign(x,structuredClone(b));x.arc.anchors=Object.fromEntries(Object.entries(a.anchors).filter(([n])=>+n<=+k))
@@ -185,6 +192,7 @@ function arcScene(x){
    if(a.cache)add('cache','從洗井日的暗格取出糧票',()=>{a.cache=false;a.id='ledger'});
    if(a.barter)add('barter','交上夜集換來的糧袋',()=>a.id='ledger');
    add('collector','亮刃打退夜巡催債團',()=>fight(10,'ledger'),'爭奪債券與維斯塔暗信');
+   if(has372(x,'bm_shadow_coin'))add('coinPass','向無聲出示無面銅幣，走夜集換糧',()=>{a.id='ledger';a.exhibits[5]=true;a.note='無聲替你在木牌上刻了一道痕。'},'安全通行 · 帶走莫爾的抄本');
    go('night','沿地窖的梯子下去，找人換糧',null,'留一筆人情債')
   }break
  }
@@ -196,7 +204,8 @@ function arcScene(x){
   go('sea','把糧冊闔上，睡前再聽一回潮聲');break;
  case 'sea':{
   const known=Object.values(a.quests).some(v=>v!=='missed');
-  show('海邊空出的一個位置','她往旁邊挪了挪。「你這一年過得怎樣？」'+(w.family?'她看看你手上的木刺。「門柱上還刻了誰？」':'')+(g.createdGod?'看見獻名冊，她收回了手。':'')+(!f.miloKept?'\n\n「那晚酒館門外有人敲了兩次門，你聽見了嗎？」':'\n\n她問米洛分出去的那半塊麵包，後來誰吃了。'),0,'維納斯','z2_port');
+  const memory=!f.miloKept?'missed':f.miloShared?'shared':f.miloBread350||f.breadHanded?'bread':'kept';
+  show('海邊空出的一個位置','她往旁邊挪了挪。「你這一年過得怎樣？」'+(w.family?'她看看你手上的木刺。「門柱上還刻了誰？」':'')+(g.createdGod?'看見獻名冊，她收回了手。':'')+'\n\n'+arcBook.reunion[memory],0,'維納斯','z2_port');
   go('call',g.createdGod?'坦白告訴她，你用夢收了多少名字':w.family?'說出和你一起過日子的人的名字':known?'從親手做過的那件小事說起':'說自己沒趕上，只讀到便條',()=>{g.honestReunion=true;a.note='她聽完才把空位上那一把細沙拂掉。'});
   add('quiet','今晚先不談這些',()=>{a.id='call';a.note='她點點頭，也就沒有接著問。'});break
  }
@@ -212,7 +221,15 @@ function arcScene(x){
    break
   }
   show('報告多了一個字','你留下的西郊報告旁添了一個「必」字。馬拉基已將「必降臨」印滿王都。教堂石階下，有人拿著你的畫像替陌生人訂婚。'+(f.C3_ClaimBoughtOut?'王室的買斷書壓在舊債卷上。':f.C3_ClaimReceipt?'緋鱗託人捎話，三百年的收執聯千萬別交給軍需處。':''),82,'封蠟司','temple');
-  go('wedding','沿紅線找到祭壇',()=>a.stage=3);break;
+  go('wedding','沿紅線找到祭壇',()=>a.stage=3);
+  if(!a.scarletMessage)go('scarlet',arcBook.scarlet.visit);
+  break;
+ case 'scarlet':{
+  const m=arcBook.scarlet;
+  show(m.title,m.request+'\n\n'+m.message,31,m.speaker,'market');
+  add('carryMessage',m.accept,()=>{a.scarletMessage=true;a.note=m.message;a.id='report'});
+  go('report',m.decline);break
+ }
  case 'wedding':
   show('替身','婚儀上的姑娘咬著紅繩，嘴角滲血。維納斯從人群中走出。她只看了一眼，石壇便裂成兩半。你和同行的人鬆了一口氣，笑出聲來。她卻盯著你們挨在一起的肩。',143,'夢中婚姻教團','temple');
   go('sword','解下姑娘的紅繩，送她回家',()=>{gain('eth',5);a.date='744 融冰月'});
@@ -281,20 +298,21 @@ function arcScene(x){
   add('free','割開繫帶，把裡面的人放走',()=>{a.id='deal';gain('eth',10);mark('ANT_03','disarmed')});break;
  case 'deal':
   show('借來的軍印','洛德維希遞出一張空白調令。「軍糧和人命都得有人簽收。你敢不敢把名字寫在我下面？」',77,'洛德維希');
-  add('regent','接下調令，談好分權的條件',()=>{g.regentDeal=true;gain('pol',40);march(4,'north','744 冬')},'政治 +40');
-  add('refuse','把印泥推回去',()=>march(4,'north','744 冬'));break;
+  add('regent',arcBook.expedition.regent,()=>{g.regentDeal=true;a.pledge='regent';gain('pol',40);march(4,'north','744 冬')},'政治 +40');
+  add('refuse',arcBook.expedition.refuse,()=>{a.pledge='vanguard';march(4,'north','744 冬')});break;
  case 'north':{
-  const canSnow=(!f.Vera_SelfSave&&available('vera'))||(f.coin&&f.NightMarket_Passage);
-  show('霜橋冷約','觀星石從中間裂開。艾莉諾的先鋒營押在最前，後頭是路西恩留下的無旗救護帳。\n\n'+(canSnow?'礦道口有一道倒著走的腳印。「無聲」在等你。':'雪線封了。失去薇拉的引路，須同時有無面銅幣、接回的紅線與釘好的門牌。'),canSnow?85:0,'北上之前','village');
+  const canSnow=(!f.Vera_SelfSave&&available('vera'))||has372(x,'bm_shadow_coin')&&f.NightMarket_Passage;
+  show('霜橋冷約','觀星石從中間裂開。艾莉諾的先鋒營押在最前，後頭是路西恩留下的無旗救護帳。\n\n'+(canSnow?'礦道口有一道倒著走的腳印。「無聲」在等你。':'雪線封了。失去薇拉的引路，須有無影客銅幣、接回的紅線與釘好的門牌。'),canSnow?85:0,'北上之前','village');
   if(g.settled)take('stay','放下行囊，回灰堰村',{action:'stay'});
-  for(const [k,name] of [['war','參戰'],['mediate','調停'],['aid','暗助'],['betray','背叛']]){
+  if(canSnow&&a.pledge)sc.text+='\n\n'+arcBook.expedition.promises[a.pledge];
+  for(const k of ['war','mediate','aid','betray']){
    const publicWay=['war','mediate'].includes(k);
-   if(publicWay||canSnow)add(k,name+'　·　'+(publicWay?'聯軍官道':'地下雪線'),()=>{
+   if(publicWay||canSnow)add(k,arcBook.expedition[k],()=>{
     g.stance=k;a.id='crossing';
     if(w.craft){ally('border_militia');a.note='黑鐵民兵把帶著第七枚暗鉚的藥匣遞上來。交鋒多一份傷藥。'}a.day=0;a.corpses=30;a.cover=3;
     if(publicWay&&a.allies.includes('ally_saved_aide')){a.corpses-=20;a.note=(a.note||'')+'副官駕著糧車趕到，把地形圖塞進你手裡。新屍倒數 −20%。'}
     if(!publicWay)ally('ally_snowline')
-   },publicWay?'35 日 · 阻止十萬新屍':'12 日 · 保留三格隱蔽度')
+   },publicWay?'聯軍官道 35 日 · 阻止十萬新屍':'地下雪線 12 日 · 保留三格隱蔽度')
   }break
  }
  case 'crossing':{
@@ -308,7 +326,8 @@ function arcScene(x){
    ['黑蠟封口','一匹寒馬停在礦洞前，呼出的白霧從肋骨兩側漏出。','屏息等騎兵走遠','吹響繳來的哨子誘敵']
   ];
   const [title,body,slow,fast]=rows[a.day];
-  show(title,body,0,road?'聯軍官道':'極夜雪線','village');
+  const orders=a.day===0?arcBook.expedition.orders[g.stance]+'\n\n':'';
+  show(title,orders+body,0,road?'聯軍官道':'極夜雪線','village');
   for(const fastWay of [false,true])add(fastWay?'rush':'safe',fastWay?fast:slow,()=>{
    if(!fastWay&&a.day===1){a.tags=true;ally('ally_ward')}
    if(fastWay){gain('pol',10);if(road)a.corpses=Math.min(100,a.corpses+35);else a.cover--}
@@ -328,9 +347,12 @@ function arcScene(x){
  case 'cellar':
   show('縫腹之王','老人握著斷劍。縫線裡那張契書每展開一寸，他就彎下去一寸。'+(f.C3_ClaimBoughtOut?'王室早已買斷了赤鱗旅舍的舊債。':''),61,'瓦倫・灰原');
   if(f.C3_ClaimReceipt)go('letter','遞出赤鱗旅舍三百年收執聯',()=>{a.pact=true;a.note='他點點頭，親手割線。四四二年的灰原血契仍有體溫。';a.kingFate='released'},'和平解封 · 442 血契');
+  if(a.scarletMessage)add('relay',arcBook.scarlet.deliver,()=>{
+   a.pact=true;a.kingFate='released';a.note=arcBook.scarlet.message+arcBook.scarlet.release;a.id='letter'
+  },'和平解封 · 442 血契');
   add('kingFight','接下他的斷劍',()=>fight(6,'letter'));break;
  case 'letter':
-  show('七三四年的密信',(a.letter?'你從懷裡取出賽維爾交出的信。':'賽維爾在雪上跪倒。胸口硬蠟碎裂，從那顆豬心後面吐出一封信。')+'阿茲拉爾的印比悲之凜冬早了一年。莫爾帶著倖存者扛來七四一年的空椅名冊，紙角把肩膀割得見了骨。',68,'莫爾・無籍','village');
+  show('七三四年的密信',(a.letter?'你從懷裡取出賽維爾交出的信。':'賽維爾在雪上跪倒。胸口硬蠟碎裂，從那顆豬心後面吐出一封信。')+arcBook.expedition.roster,68,'莫爾・無籍','village');
   go('horse','交給莫爾，讓他衝入中軍帳',()=>{if(!a.letter)mark('ANT_04','fallen_734');a.letter=true;a.roster=true;mark('ANT_05','witnessed')},a.pact?'血契與名冊同時公開，聯軍失去開戰法理':'在兩軍面前公開密信');
   add('private','收起信，拿它換北境的權柄',()=>{if(!a.letter)mark('ANT_04','fallen_734');a.letter=true;g.northDeal=true;gain('pol',40);a.id='horse'},'政治 +40');break;
  case 'horse':
@@ -342,7 +364,7 @@ function arcScene(x){
   show('十二座攔魂鐵堰','每一顆鉚釘都在念名字。銅皮底下，有十萬隻手在朝不同方向扳同一根槓桿。'+(a.tags?'你撕下軍牌的那個位置，鐵網少了一格。':''),113,'主堰核心');
   add('giant','走到鐵網下面',()=>fight(8,'cassius'));break;
  case 'cassius':
-  show('釘眉之人','「七三五年，三方在凍土下點火，要把死人的魂壓進一副新身體。我也在場。」\n\n卡修斯抬頭。鎖在眉間的銀釘跟著動了一下。「我們削掉七百個人對親人的愛，把我妹妹的活魂塞進閘裡，才止住那個冬天。她到今天還在裡面。」',65,'卡修斯・灰鎖');
+  show('釘眉之人',arcBook.expedition.cassius,65,'卡修斯・灰鎖');
   go('hearth','問他，活栓還能不能換人',()=>{g.cassius=true;a.stage=4;mark('ANT_06','confessed')});
   add('listen','先聽完那夜離開巨石的腳步聲',()=>{a.stage=4;mark('ANT_06','confessed');a.id='hearth'});break;
  case 'hearth':
@@ -362,10 +384,18 @@ function arcScene(x){
   take('replace','以己代石，接下活栓',{action:'replace'});
   take('close','和她關上門，不再理會窗外',{action:'close'});
   take('return','命她回到神座壓住巨石',{action:'return'});
+  if(road&&g.weirDestroyed===false)go('askReturn',arcBook.peacefulReturn.ask);
   if(g.sheAgrees)take('release','毀掉十二鐵堰，讓她自由選自己的生活',{action:'release',weirDestroyed:true});
   if(!g.throne)add('throne','逆潮迎戰原初神座殘影',()=>fight(9,'choice'),'終戰 · 可焚毀食名總簿');
   else take('burn','擊碎神座，焚盡洗禮總簿',{action:'burn'});
   go('control','查看桌上的信件與權印',null,'其他抉擇與尚缺的條件');break;
+ case 'askReturn':{
+  const p=arcBook.peacefulReturn;
+  const willing=g.sheAgrees&&g.autonomyIntact&&g.leftFateOpen;
+  show(p.title,willing?p.yes:p.no,0,'維納斯');
+  if(willing)take('acceptReturn',p.accept,{action:'return',peacefulReturn:true});
+  go('choice',p.back);break
+ }
  case 'control':
   show('有人替她作主','「停下。」她看著伸向信堆的手。「先聽我把話說完。」\n\n'+[
    h.des<80?'攔信需慾望 80。':'',h.fai<80&&!g.religionFounded?'加冕需信仰 80 或創教。':'',
@@ -379,6 +409,7 @@ function arcScene(x){
   go('choice','鬆開手，回到巨石前');break;
  default:throw Error('旅程節點不存在 '+id)
  }
+ entry372(x,add);
  return sc
 }
 function arcProgress(a){
@@ -394,7 +425,7 @@ function arcProgress(a){
 }
 function arcJournal(x){
  const a=x.arc,h=x.hidden,v=x.VenusState;
- return '<div class="book337"><h3>'+arcNames[a.part]+'　·　'+a.date+'</h3><p>'+esc(x.ending)+'　／　'+esc(arcProgress(a))+'</p><p>人倫 '+h.eth+'　政治 '+h.pol+'　信仰 '+h.fai+'　慾望 '+h.des+'　疲憊 '+a.stress+'</p><p>維納斯的同意 '+v.venus_consent+' ／ 6　·　'+(a.args.autonomyIntact?'自主仍在':'自主受損')+'　·　'+(a.args.settled?'已扎根':'未扎根')+'</p><h3>證物與信物</h3><p>'+esc([...x.Knowledge.trial_exhibits,...a.rewards.map(n=>encounterLoot(n)),x.flags.C3_ClaimReceipt?'赤鱗收執聯':'',x.Knowledge.blank_note?'空欄筆記':'',a.letter?'734 密信':'',a.pact?'442 血契':''].filter(Boolean).join('　／　')||'尚無')+'</p><h3>旅途記錄</h3>'+a.journal.slice().reverse().map(m=>'<p>'+esc(m)+'</p>').join('')+chronicle337()+'</div>'
+ return '<div class="book337"><h3>'+arcNames[a.part]+'　·　'+a.date+'</h3><p>'+esc(x.ending)+'　／　'+esc(arcProgress(a))+'</p><p>人倫 '+h.eth+'　政治 '+h.pol+'　信仰 '+h.fai+'　慾望 '+h.des+'　疲憊 '+a.stress+'</p><p>維納斯的同意 '+v.venus_consent+' ／ 6　·　'+(a.args.autonomyIntact?'自主仍在':'自主受損')+'　·　'+(a.args.settled?'已扎根':'未扎根')+'</p><h3>證物與信物</h3><p>'+esc([...x.Knowledge.trial_exhibits,...a.rewards.map(n=>encounterLoot(n)),x.flags.C3_ClaimReceipt?'赤鱗收執聯':'',a.scarletMessage?arcBook.scarlet.token:'',x.Knowledge.blank_note?'空欄筆記':'',a.letter?'734 密信':'',a.pact?'442 血契':''].filter(Boolean).join('　／　')||'尚無')+'</p>'+notes372(x)+'<h3>旅途記錄</h3>'+a.journal.slice().reverse().map(m=>'<p>'+esc(m)+'</p>').join('')+chronicle337()+'</div>'
 }
 function arcPage(sc){
  const a=s.arc,b=a.fight;

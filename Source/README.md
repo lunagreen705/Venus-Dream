@@ -2,7 +2,13 @@
 
 從根目錄執行 `node build.cjs --test`。建置會重寫 `App/`，修改請落在原始碼及專案資料。檔名中的數字是模組最初加入的版本，建置仍引用這些檔案。
 
-## v3.7.0 內容讀取順序
+[test3720.cjs](test3720.cjs) 以遊戲和編輯器的試玩程式驗證傷亡表與封館條件。另從根目錄執行 `node Source/audit_story.cjs` 可重跑四部路線。
+
+v3.7.2 加入 [王都](test3721.cjs)、[跨部劇情](test3722.cjs)、[頭目規則](test3723.cjs)、[暗巷物品與回溯](test3724.cjs)四組測試。見[更新與驗收](../Guide/v3.7.2_更新與驗收.md)。
+
+[relics372.js](relics372.js) 在 [campaign.js](campaign.js) 前組裝。後三部對話與物品資料存於 [journey.json](../Content/story/journey.json) 和 [relics.json](../Content/rules/relics.json)。`arc.cargo` 保存物品、委託進度及代價，`ItemLedger` 僅投影當前狀態。新增隨回溯還原的欄位時請連同 `arcCopy` 檢查。
+
+## v3.7.2 內容讀取順序
 
 1. [content360.cjs](content360.cjs) 依 [manifest.json](../Content/manifest.json) 讀取 JSON、檢查參照並產生編輯器目錄。從 [build.cjs](build.cjs) 組裝遊戲與編輯器，兩者均可離線執行。
 2. [runtime360.js](runtime360.js) 只讀取白名單表達式。每次取用都產生新選項，避免角色支援、攻防或編輯器補丁修改到下一輪的資料。

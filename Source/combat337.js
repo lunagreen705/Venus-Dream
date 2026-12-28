@@ -1,5 +1,15 @@
 const loot337=structuredClone(content360.systems.loot337);
+const isDrill337=kind=>['drill','advancedDrill','veteranTrial'].includes(kind);
 function install337(){
+ // Inherit the project's dummy stats. Reserve the bounty for the final round.
+ const dummy=trials.drill;
+ for(const id of ['advancedDrill','veteranTrial']){
+  const round=trials[id];
+  const art=Object.hasOwn(arcBook.backgrounds,round.art)?round.art:dummy.art;
+  trials[id]={...dummy,...round,art,talk:0}
+ }
+ dummy.gold=0;
+ trials.advancedDrill.gold=0;
  for(const [id,[name,slot,detail]] of Object.entries(loot337)){
   goods[id]={name,slot,tool:!slot,detail,site:'',qty:0,price:0,icon:slot==='weapon'?'sword':slot==='armor'?'armor':'seal'};
  }
@@ -63,10 +73,21 @@ function battle(state,act,rng=Math.random){
  b.lines??=[];b.maxEnemy??=a.hp;b.energy??=0;
  function note(t){b.log=t;b.lines.push('第 '+b.turn+lines360.battle.note+t);b.lines=b.lines.slice(-30)}
  function finish(mode){
+  if((k==='advancedDrill'||k==='veteranTrial')&&!s.hp)mode='loss';
   const win=['subdued','kill','win'].includes(mode),out=win?'win':mode==='negotiated'?'peace':mode;
   const direct=routes337[k],credit=win?a.gold:0;
   if(k!=='bell'&&direct&&['subdued','kill','negotiated'].includes(mode))recordRoute337(s,k,mode);
-  if(win&&k==='drill')prize337(s,'core337');
+  if(win&&k==='advancedDrill'){
+   s.flags.advancedDrillCleared=true;
+   beginTrial(s,'veteranTrial');
+   s.battle.lines=[...b.lines,lines360.flow337.drillNext];
+   s.battle.log=lines360.flow337.drillNext;
+   s.battle.firstRoundTurns=b.turn;
+   return journal337(derive336(s))
+  }
+  if(win&&k==='veteranTrial'&&s.flags.advancedDrillCleared){
+   s.flags.veteranTrialCleared=true;prize337(s,'core337')
+  }
   if(k==='ferry'){
    if(win){prize337(s,'hook337');prize337(s,'token337')}
    if(out==='peace'){s.flags.ferryPeace=true;s.discovered.push('小名迴圈')}
@@ -78,7 +99,7 @@ function battle(state,act,rng=Math.random){
   if(win&&k==='siege337'){s.flags.command337=true;prize337(s,'copy337');prize337(s,'shell337');s.hidden.rep=Math.min(100,s.hidden.rep+5)}
   if(win&&k==='red337'){give(s,'blue');prize337(s,'ore337')}
   if(mode==='kill')s.hidden.rep=Math.min(100,s.hidden.rep+2);
-  reportTrial(s,k,out,b.turn,b.lines);
+  reportTrial(s,k,out,b.turn+(b.firstRoundTurns||0),b.lines);
   const r=s.path.fights.at(-1);r.mode=mode;r.loot=credit;
   s.history.push({at:s.actions,place:s.place,scene:'戰鬥紀錄',text:r.summary,person:persona(s),result:s.last});
   if(credit){s.gold+=credit;ledgerEntry(s,a.name,credit)}
@@ -163,6 +184,9 @@ function battle(state,act,rng=Math.random){
  const hurt=n=>{if(n){delete b.shareHP;b.enemy=Math.max(0,b.enemy-n);line+='造成 '+n+' 傷害。'}};
  hurt(dmg);
  const endReady=()=>{
+  if(k==='veteranTrial'&&(broken||b.enemy*5<=b.maxEnemy)){
+   note(line+lines360.flow337.drillStop);return finish('subdued')
+  }
   if((broken||b.enemy*5<=b.maxEnemy)&&['bell','duel_z2_bell','siege337'].includes(k)){
    note(line+lines360.battle.note_13);if(k==='bell')return finish('win');
    b.finalChoice=true;return s

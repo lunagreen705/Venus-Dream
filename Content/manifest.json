@@ -10,7 +10,8 @@
     "variants": "story/variants",
     "dialogue": "story/dialogue",
     "journey": "story/journey",
-    "effects": "rules/effects"
+    "effects": "rules/effects",
+    "relics": "rules/relics"
   },
   "presentation": {
     "portraits": "characters/portraits",
