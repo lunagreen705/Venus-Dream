@@ -1,0 +1,124 @@
+name: Venus 3.7.5 private regression
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venus-375-qa-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the exact candidate revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Record identity and require every original test entry point
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Candidate SHA: $GITHUB_SHA"
+          node --version
+          python --version
+          git --version
+          test -s Assets/Video/a_dreamfilm.mp4
+          test -s 'Canon/維納斯之夢_上冊_世界觀與編年設定集_精煉版-v9.docx'
+          test -s 'Canon/維納斯之夢_下冊_遊戲系統與對話設計書_精煉版-v6.docx'
+          node <<'JS'
+          const fs = require('node:fs');
+          const baseline = [335,336,337,338,339,340,341,342,343,350,360,370,371,372,3720,3721,3722,3723,3724,373,3743,375];
+          for (const id of baseline) {
+            if (!fs.statSync('Source/test'+id+'.cjs').isFile()) {
+              throw Error('Missing baseline suite '+id);
+            }
+          }
+          console.log('All '+baseline.length+' original numbered suite files present');
+          JS
+
+      - name: Rebuild and run all numbered Node regression suites
+        run: |
+          set -euo pipefail
+          log=$(mktemp "$RUNNER_TEMP/venus-build.XXXXXX")
+          trap 'rm -f "$log"' EXIT
+          # The repository's normal entry point checks Canon hashes and rebuilds App/.
+          # No test output containing manuscript excerpts is copied to Actions logs.
+          expected=$(node -e "console.log(require('node:fs').readdirSync('Source').filter(f=>/^test[0-9]+[.]cjs$/.test(f)).sort().join('\n'))")
+          rc=0
+          node build.cjs --test >"$log" 2>&1 || rc=$?
+          observed=$(grep -E '^test[0-9]+[.]cjs$' "$log" | LC_ALL=C sort || true)
+          if [ "$rc" -ne 0 ]; then
+            last=$(grep -E '^test[0-9]+[.]cjs$' "$log" | tail -n 1 || true)
+            printf 'FAIL: build.cjs --test (exit %s); last entered suite: %s\n' "$rc" "${last:-none (build or pre-test failure)}" >&2
+            exit "$rc"
+          fi
+          if [ "$expected" != "$observed" ]; then
+            echo 'FAIL: not all numbered suites appeared in build output' >&2
+            exit 1
+          fi
+          printf '%s\n' "$observed"
+          printf 'PASS: build and %s numbered suites (original plus any new numbered suites)\n' "$(printf '%s\n' "$observed" | wc -l)"
+
+      - name: Python reference and handoff checks
+        run: |
+          set -euo pipefail
+          log=$(mktemp "$RUNNER_TEMP/venus-check.XXXXXX")
+          trap 'rm -f "$log"' EXIT
+          failures=0
+          run_checked() {
+            local name="$1"
+            shift
+            local rc=0
+            "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              printf 'PASS: %s (exit 0)\n' "$name"
+              if [ "$name" = 'JS/Python prologue parity' ]; then
+                grep -E '^PASS [0-9]+ prologue paths agree on node, flags, hidden values and traits$' "$log" || true
+              fi
+            else
+              printf 'FAIL: %s (exit %s)\n' "$name" "$rc" >&2
+              failures=$((failures+1))
+            fi
+          }
+          run_checked 'Python reader example' python Ports/venus_reader.py
+          run_checked 'JS/Python prologue parity' python Ports/check_prologue.py
+          run_checked 'Handoff checks' node Source/checkHandoff.cjs
+          run_checked 'Story audit observation (not exhaustive QA)' node Source/audit_story.cjs
+          run_checked 'Isolated team reference fixture' node Source/testTeams.cjs
+          test "$failures" -eq 0
+
+      - name: Require no change to checked-out tracked files
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git diff --quiet
+            git diff --cached --quiet
+          fi
