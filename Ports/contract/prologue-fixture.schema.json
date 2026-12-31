@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Venus-Dream fixed prologue parity fixture 1",
+  "title": "Venus-Dream fixed prologue parity fixture 2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
       "const": "venus-parity-prologue"
     },
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "source": {
       "type": "object",
@@ -144,7 +144,8 @@
         "required": [
           "index",
           "state",
-          "edges"
+          "edges",
+          "view"
         ],
         "properties": {
           "index": {
@@ -296,7 +297,8 @@
               "required": [
                 "choiceId",
                 "to",
-                "rngCalls"
+                "rngCalls",
+                "textSha256"
               ],
               "properties": {
                 "choiceId": {
@@ -312,6 +314,41 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "textSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          "view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "titleSha256",
+              "speakerSha256",
+              "textSha256",
+              "actorIds"
+            ],
+            "properties": {
+              "titleSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "speakerSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "textSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "actorIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:/-]+$"
                 }
               }
             }

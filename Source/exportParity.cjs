@@ -10,6 +10,12 @@ const IDENT=/^[A-Za-z0-9_.:/-]+$/;
 const RULES={start:'fire337',terminal:'guild',rng:0.65,maxDepth:12,paths:4374,version:'3.7.5'};
 const MAPS=['flags','hidden','trait','attr','relation'];
 const NUMBERS=['version','rulesVersion','gold','hp','maxhp','sp','maxsp','actions','day','slot'];
+function textHash(value){assert.equal(typeof value,'string','Visible runtime text must be a string');return sha256(Buffer.from(value,'utf8'))}
+function viewProjection(scene){
+ assert(Array.isArray(scene.cast),'Visible runtime cast must be an array');
+ return {titleSha256:textHash(scene.title),speakerSha256:textHash(scene.speaker),
+  textSha256:textHash(scene.text),actorIds:scene.cast.map(validId)}
+}
 function validId(x){assert.equal(typeof x,'string');assert.match(x,IDENT);return x}
 function stateProjection(x){
  const out={node:validId(x.node)};
@@ -69,11 +75,12 @@ async function generate(repo,{referenceLabel='local-generated'}={}){
    assert(depth<=RULES.maxDepth,'Unexpected loop or longer prologue');
    maxDepth=Math.max(depth,maxDepth);
    const index=nodes.length,state=stateProjection(s);
-   const row={index,state,edges:[]};nodes.push(row);sceneIds.add(state.node);
+   const scene=g.getScene(structuredClone(s));
+   const row={index,state,view:viewProjection(scene),edges:[]};nodes.push(row);sceneIds.add(state.node);
    if(state.node===RULES.terminal){paths++;return index}
    assert(depth<RULES.maxDepth,'Prologue exceeded path limit');
    // Isolate the state per branch; never use an editor sample or player state.
-   const available=g.getScene(structuredClone(s)).choices;
+   const available=scene.choices;
    assert(available.length,'Dead end '+state.node);
    const ids=available.map(c=>validId(c.choiceId));
    assert.equal(new Set(ids).size,ids.length,'Duplicate visible choice ID at '+state.node);
@@ -86,7 +93,7 @@ async function generate(repo,{referenceLabel='local-generated'}={}){
     const next=g.choose(input,choice,()=>{calls++;return RULES.rng});
     rngCalls+=calls;
     const to=walk(next,depth+1);
-    row.edges.push({choiceId:id,to,rngCalls:calls})
+    row.edges.push({choiceId:id,to,rngCalls:calls,textSha256:textHash(choice.text)})
    }
    return index
   }
@@ -99,7 +106,7 @@ async function generate(repo,{referenceLabel='local-generated'}={}){
   assert.equal(rngCalls,0,'Prologue unexpectedly consumes RNG');
   assert.equal(JSON.stringify(g.bookData),before,'Game mutated author project during oracle generation');
   const fixture={
-   format:'venus-parity-prologue',schemaVersion:1,
+   format:'venus-parity-prologue',schemaVersion:2,
    source:{referenceLabel,gameVersion:snapshot.version,projectId:validId(snapshot.project.id),
     snapshotSchemaVersion:snapshot.schemaVersion,gameSha256:sha256(gameBytes),
     snapshotSha256:sha256(snapshotBytes),projectSha256:sha256(projectBytes)},

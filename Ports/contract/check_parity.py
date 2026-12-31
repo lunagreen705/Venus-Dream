@@ -80,7 +80,7 @@ def canonical(value):
 def compare(fixture, root):
     exact(fixture, ("format", "schemaVersion", "source", "contract", "coverage", "rootIndex", "nodes"), "fixture")
     require(fixture["format"] == "venus-parity-prologue" and type(fixture["schemaVersion"]) is int
-            and fixture["schemaVersion"] == 1, "unsupported fixture")
+            and fixture["schemaVersion"] == 2, "unsupported fixture")
     source = fixture["source"]
     exact(source, ("referenceLabel", "gameVersion", "projectId", "snapshotSchemaVersion", "gameSha256",
                    "snapshotSha256", "projectSha256"), "source")
@@ -112,7 +112,7 @@ def compare(fixture, root):
         require(depth <= contract["maxDepthLimit"], f"depth exceeded: {route}")
         max_depth = max(max_depth, depth)
         row = nodes[i]
-        exact(row, ("index", "state", "edges"), f"node {i}")
+        exact(row, ("index", "state", "view", "edges"), f"node {i}")
         require(type(row["index"]) is int and row["index"] == i, f"incorrect node index {i}")
         expected = row["state"]
         exact(expected, STATE_KEYS, f"node {i} state")
@@ -120,6 +120,21 @@ def compare(fixture, root):
         require(canonical(project_state(state)) == canonical(expected), f"state mismatch at {route}")
         name = expected["node"]
         scenes.add(name)
+        source_scene = index[name]
+        # The current JS tell336 presentation adds these two existing source
+        # strings. The fixture carries hashes only, never their raw prose.
+        view = {k: reader.resolve(source_scene[k], state) for k in ("title", "speaker", "text", "cast")}
+        additions = book["content"]["dialogue"]["tell336"]
+        if name == "past1":
+            view["text"] = additions["past1"] + "\n\n" + view["text"]
+        elif name == "wake":
+            view["text"] += "\n" + additions["wake"]
+        def text_hash(value):
+            require(type(value) is str, "non-string display value")
+            return hashlib.sha256(value.encode("utf-8")).hexdigest()
+        expected_view = {"titleSha256": text_hash(view["title"]), "speakerSha256": text_hash(view["speaker"]),
+                         "textSha256": text_hash(view["text"]), "actorIds": view["cast"]}
+        require(canonical(row["view"]) == canonical(expected_view), f"display hash/cast mismatch at {route}")
         edges = row["edges"]
         require(type(edges) is list, f"edges wrong type at {route}")
         if name == contract["terminalNode"]:
@@ -130,7 +145,7 @@ def compare(fixture, root):
         observed = [option["choiceId"] for option in visible]
         expected_ids = []
         for edge in edges:
-            exact(edge, ("choiceId", "to", "rngCalls"), f"edge at {route}")
+            exact(edge, ("choiceId", "to", "rngCalls", "textSha256"), f"edge at {route}")
             ident = edge["choiceId"]
             require(valid_id(ident), "invalid choice id")
             expected_ids.append(ident)
@@ -141,6 +156,7 @@ def compare(fixture, root):
                 f"ordered visible choices mismatch at {route}")
         for edge, choice in zip(edges, visible):
             ident = edge["choiceId"]
+            require(edge["textSha256"] == text_hash(choice["text"]), f"choice label hash mismatch at {route}")
             choices.add(ident)
             new_state = deepcopy(state)
             reader.prologue_step(book, new_state, choice)
@@ -164,7 +180,7 @@ def main():
     args = parser.parse_args()
     result = compare(load_fixture(args.fixture), args.repo.resolve())
     print(f"PASS parity: {result['paths']} terminal paths, {result['nodes']} prefix states, "
-          f"{len(result['choiceIds'])} choice IDs; exact source fingerprints and zero RNG calls")
+          f"{len(result['choiceIds'])} choice IDs; text hashes/cast, exact source fingerprints and zero RNG calls")
 
 
 if __name__ == "__main__":

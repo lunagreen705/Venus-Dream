@@ -1,0 +1,766 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Venus G2/G3 fresh-run oracle traces v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "source",
+    "contract",
+    "coverage",
+    "traces"
+  ],
+  "properties": {
+    "format": {
+      "const": "venus-parity-journey-traces"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referenceLabel",
+        "gameVersion",
+        "projectId",
+        "snapshotSchemaVersion",
+        "gameSha256",
+        "snapshotSha256",
+        "projectSha256"
+      ],
+      "properties": {
+        "referenceLabel": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$",
+          "maxLength": 120
+        },
+        "gameVersion": {
+          "const": "3.7.5"
+        },
+        "projectId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$"
+        },
+        "snapshotSchemaVersion": {
+          "const": 1
+        },
+        "gameSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "snapshotSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "projectSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "startNode",
+        "rngConstant",
+        "projectionEncoding",
+        "onlyFreshRuns",
+        "fallbackSelectorNote",
+        "fateHashEncoding"
+      ],
+      "properties": {
+        "startNode": {
+          "const": "fire337"
+        },
+        "rngConstant": {
+          "const": 0.93
+        },
+        "projectionEncoding": {
+          "const": "replace-top-level-groups"
+        },
+        "onlyFreshRuns": {
+          "const": true
+        },
+        "fallbackSelectorNote": {
+          "const": "runtime-key-or-target-not-permanent-id"
+        },
+        "fateHashEncoding": {
+          "const": "sha256-json-utf8-code-text-pairs"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traces",
+        "steps",
+        "rngCalls",
+        "scenes",
+        "selectors",
+        "fallbackSelectors"
+      ],
+      "properties": {
+        "traces": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rngCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/-]+$"
+          },
+          "uniqueItems": true
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/-]+$"
+          },
+          "uniqueItems": true
+        },
+        "fallbackSelectors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/|-]+$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "traces": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/trace"
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/-]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        }
+      ]
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "choiceId",
+            "key",
+            "to"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "journeyKey",
+        "arcNode",
+        "encounterId"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$"
+        },
+        "journeyKey": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:/-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "arcNode": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:/-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "encounterId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "available": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "selector",
+          "commandKey",
+          "target",
+          "enabled"
+        ],
+        "properties": {
+          "selector": {
+            "$ref": "#/$defs/selector"
+          },
+          "commandKey": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "selector"
+          ],
+          "properties": {
+            "kind": {
+              "const": "choose"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "placeId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "visitPlace"
+            },
+            "placeId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:/-]+$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "beginArc"
+            }
+          }
+        }
+      ]
+    },
+    "initial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene",
+        "available",
+        "observations",
+        "state"
+      ],
+      "properties": {
+        "scene": {
+          "$ref": "#/$defs/scene"
+        },
+        "available": {
+          "$ref": "#/$defs/available"
+        },
+        "observations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lastGrainEcho"
+          ],
+          "properties": {
+            "lastGrainEcho": {
+              "type": "boolean"
+            }
+          }
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clock",
+            "hero",
+            "party",
+            "world",
+            "knowledge",
+            "inventory",
+            "consent",
+            "arc",
+            "encounter",
+            "outcome"
+          ],
+          "properties": {
+            "clock": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "hero": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "party": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "world": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "knowledge": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "inventory": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "consent": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "arc": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "encounter": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "outcome": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene",
+        "available",
+        "observations",
+        "stateChanges"
+      ],
+      "properties": {
+        "scene": {
+          "$ref": "#/$defs/scene"
+        },
+        "available": {
+          "$ref": "#/$defs/available"
+        },
+        "observations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lastGrainEcho"
+          ],
+          "properties": {
+            "lastGrainEcho": {
+              "type": "boolean"
+            }
+          }
+        },
+        "stateChanges": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clock": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "hero": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "party": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "world": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "knowledge": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "inventory": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "consent": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "arc": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "encounter": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "outcome": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/-]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "rngCalls",
+        "after"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "rngCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after": {
+          "$ref": "#/$defs/after"
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "origin",
+        "initial",
+        "steps",
+        "outcome"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$"
+        },
+        "origin": {
+          "const": "fresh-run"
+        },
+        "initial": {
+          "$ref": "#/$defs/initial"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "endingId",
+            "score",
+            "flipped",
+            "inheritanceEligible"
+          ],
+          "properties": {
+            "endingId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:/-]+$"
+            },
+            "score": {
+              "type": "integer"
+            },
+            "flipped": {
+              "type": "boolean"
+            },
+            "inheritanceEligible": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,245 @@
+# Staged G1 gate: merge only with the matching reviewed fixture v2 and native runners.
+# This gate proves only the Godot prologue contract (Linux headless), never a
+# Windows player build, a completed port, visual/audio, or later-route parity.
+name: Venus private Godot G1 (headless prologue UI and media contracts)
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venus-godot-g1-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  godot-prologue:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the precise candidate revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Require the actual G1 implementation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for f in Ports/Godot/project.godot Ports/Godot/tests/check_prologue.gd Ports/Godot/tests/check_ui.gd Ports/Godot/tests/check_media_manifest.gd Ports/Godot/runtime/media_manifest.gd Source/exportParity.cjs Ports/contract/check_parity.py Source/releaseDataPins.json Content/presentation/media-manifest.json; do
+            if [ ! -s "$f" ]; then
+              echo "G1 implementation incomplete: $f" >&2
+              exit 1
+            fi
+          done
+          dir="$(mktemp -d "$RUNNER_TEMP/venus-g1.XXXXXX")"
+          echo "G1_DIR=$dir" >> "$GITHUB_ENV"
+          echo "Candidate SHA: $GITHUB_SHA"
+
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Build original JS oracle and verify exact G0 fixture
+        run: |
+          set -euo pipefail
+          log="$G1_DIR/g0.log"
+          trap 'rm -f "$log"' EXIT
+          node --version
+          python --version
+          run_checked() {
+            local label="$1"
+            shift
+            local rc=0
+            "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "FAIL: $label (exit $rc)" >&2
+              exit "$rc"
+            fi
+            echo "PASS: $label"
+          }
+          # The ordinary JS build still verifies the original Canon hashes.
+          run_checked "build exact JS oracle" node build.cjs
+          run_checked "generate new G0 fixture" node Source/exportParity.cjs --ref "$GITHUB_SHA" --output "$G1_DIR/prologue.json"
+          run_checked "all-prefix Python/JS verification" python Ports/contract/check_parity.py --fixture "$G1_DIR/prologue.json"
+          grep -Fqx 'PASS parity: 4374 terminal paths, 6567 prefix states, 26 choice IDs; text hashes/cast, exact source fingerprints and zero RNG calls' "$log"
+          # Require specific G1 bounds/coverage before allowing the Godot runner.
+          node - "$G1_DIR/prologue.json" <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          assert.equal(f.schemaVersion,2);
+          assert.equal(f.source.snapshotSchemaVersion,1);
+          assert.equal(f.coverage.paths,4374);
+          assert.equal(f.coverage.nodes,6567);
+          assert.equal(f.coverage.sceneIds.length,12);
+          assert.equal(f.coverage.choiceIds.length,26);
+          assert.equal(f.coverage.maxDepth,9);
+          assert.equal(f.coverage.rngCalls,0);
+          const hash=/^[0-9a-f]{64}$/;
+          let textHashes=0;
+          for(const n of f.nodes){
+            for(const k of ['titleSha256','speakerSha256','textSha256']) {
+              assert.match(n.view[k],hash); textHashes++;
+            }
+            assert(Array.isArray(n.view.actorIds));
+            for(const edge of n.edges){assert.match(edge.textSha256,hash); textHashes++;}
+          }
+          assert.equal(textHashes,26267);
+          console.log('PASS G0 oracle v2: 4374 paths, 6567 prefixes, 12 scenes, 26 choice IDs, depth 9, zero RNG, 26267 visible-text hashes');
+          JS
+
+      - name: Install the official checksum-pinned Godot 4.8 Linux runtime privately
+        run: |
+          set -euo pipefail
+          # Official release asset and SHA-256:
+          # https://github.com/godotengine/godot-builds/releases/expanded_assets/4.8-stable
+          archive="$G1_DIR/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' \
+            --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$G1_DIR/godot"
+          unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' > "$binary"
+          test -s "$binary"
+          chmod 0755 "$binary"
+          rm -f "$archive"
+          mkdir -p "$G1_DIR/xdg-data" "$G1_DIR/xdg-cache" "$G1_DIR/xdg-config"
+          export XDG_DATA_HOME="$G1_DIR/xdg-data" XDG_CACHE_HOME="$G1_DIR/xdg-cache" XDG_CONFIG_HOME="$G1_DIR/xdg-config"
+          version="$("$binary" --version)"
+          test "$version" = '4.8.stable.official.6b1d9928d'
+          echo "Godot: $version"
+          echo "G1_GODOT=$binary" >> "$GITHUB_ENV"
+
+      - name: Replay the exact contract in Godot headless (G1 only)
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$G1_DIR/xdg-data" XDG_CACHE_HOME="$G1_DIR/xdg-cache" XDG_CONFIG_HOME="$G1_DIR/xdg-config"
+          log="$G1_DIR/g1.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0
+          timeout 5m "$G1_GODOT" --headless --path Ports/Godot --script res://tests/check_prologue.gd -- \
+            --snapshot "$PWD/App/venus.json" --fixture "$G1_DIR/prologue.json" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            printf 'FAIL G1 Godot prologue (exit %s)\n' "$rc" >&2
+            exit "$rc"
+          fi
+          if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL G1: Godot emitted an error despite a zero exit status' >&2
+            exit 1
+          fi
+          # Require the real runner's exact confirmed success marker.
+          # Zero exit status alone never establishes that the replay ran.
+          if ! grep -Fqx 'PASS G1 native Godot: 4374 terminal paths, 6567 prefix states, 26 choice IDs; independent source transitions, ordered choices, text hashes/cast, illegal choice and fingerprint checks' "$log"; then
+            echo 'FAIL G1: expected full replay marker missing (4374 paths / 6567 prefixes)' >&2
+            exit 1
+          fi
+          echo 'PASS G1 Godot headless prologue v2 (4374 paths / 6567 prefixes; exact text/cast)'
+
+      - name: Headless native UI and independent save disk isolation (G1 only)
+        run: |
+          set -euo pipefail
+          # A new XDG user-data root is mandatory; never test against a real save.
+          export XDG_DATA_HOME="$(mktemp -d "$G1_DIR/ui-user-data.XXXXXX")"
+          export XDG_CACHE_HOME="$G1_DIR/xdg-cache" XDG_CONFIG_HOME="$G1_DIR/xdg-config"
+          log="$G1_DIR/g1-ui.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0
+          timeout 5m "$G1_GODOT" --headless --path Ports/Godot --script res://tests/check_ui.gd -- \
+            --snapshot "$PWD/App/venus.json" --fixture "$G1_DIR/prologue.json" \
+            --isolated-save-dir "$XDG_DATA_HOME" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            printf 'FAIL G1 UI/save (exit %s)\n' "$rc" >&2
+            exit "$rc"
+          fi
+          if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL G1 UI/save: Godot emitted an unexpected error' >&2
+            exit 1
+          fi
+          grep -Fqx 'PASS G1 native UI: actual buttons, source text, boundary, native save replay/identity; disk isolation verified' "$log"
+          echo 'PASS G1 headless native UI, source text, boundary, independent isolated on-disk save replay/identity'
+
+      - name: Strict G1 native media integrity and refusal tests (not playback)
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$G1_DIR/xdg-data" XDG_CACHE_HOME="$G1_DIR/xdg-cache" XDG_CONFIG_HOME="$G1_DIR/xdg-config"
+          manifest="$PWD/Content/presentation/media-manifest.json"
+          # This is the reviewed P2 media pin, not the manifest's self-reported hash.
+          hash='5e2d2b3158bb35a57e862e199fc26a414872edf1b5edc5175087eeaa9a80a07c'
+          node - "$hash" <<'JS'
+          const assert=require('node:assert/strict');
+          assert.equal(require('./Source/releaseDataPins.json').sha256['Content/presentation/media-manifest.json'],process.argv[2]);
+          JS
+          printf '%s  %s\n' "$hash" "$manifest" | sha256sum --check --status
+          # The original film must be present and verified by the native adapter.
+          # This remote gate has no local missing-film exception.
+          test -s "$PWD/Assets/Video/a_dreamfilm.mp4"
+          test "$(stat -c%s "$PWD/Assets/Audio/fx_tap.wav")" = 12524
+          corrupt="$G1_DIR/corrupt-negative-fixture"
+          mkdir -p "$corrupt/Assets/Audio"
+          python - "$corrupt/Assets/Audio/fx_tap.wav" <<'PY'
+          import sys
+          from pathlib import Path
+          # Intentional corrupt TEST ONLY, same byte length; no real source is replaced.
+          with Path(sys.argv[1]).open('xb') as f:
+              f.write(bytes(12524))
+          PY
+          log="$G1_DIR/g1-media.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0
+          timeout 5m "$G1_GODOT" --headless --path Ports/Godot --script res://tests/check_media_manifest.gd -- \
+            "$manifest" "$hash" "$PWD" "$corrupt" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            printf 'FAIL strict G1 media (exit %s)\n' "$rc" >&2
+            exit "$rc"
+          fi
+          if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL G1 media: Godot emitted an unexpected error' >&2
+            exit 1
+          fi
+          grep -Fqx 'PASS G1 media loader: 6 existing + 4 exact A1 + actual historical film + refusal cases; no release/playback.' "$log"
+          echo 'PASS G1 strict media bytes, including historical film and candidate/author/refusal boundaries'
+          echo 'NOT TESTED: later routes/G2, visual/audio playback, Windows build/export, Windows native play, JS/Godot player-save interoperability, formal release.'
+
+      - name: Confirm tracked files remain unchanged and remove private fixtures
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git diff --quiet
+            git diff --cached --quiet
+          fi
+          if [ -n "${G1_DIR:-}" ] && [ -d "$G1_DIR" ]; then
+            case "$G1_DIR" in
+              "$RUNNER_TEMP"/venus-g1.*) rm -rf -- "$G1_DIR" ;;
+              *) echo 'Refusing to clean an unexpected path' >&2; exit 1 ;;
+            esac
+          fi
+
+# G4 Windows export is deliberately separate and NOT implemented here.
+# Official 4.8 standard (GDScript) templates:
+# https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+# SHA256 b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78
+# Approx. 1.26 GB: do not download just to run G1. Later approved gate must
+# verify checksum, matching 4.8.stable template version, x86_64 export preset,
+# package contents and actual Windows execution in a fresh test environment.
+# A cross-export, PCK or a headless PASS is not a Windows playable build.
+# Do not upload raw author files, generated oracle/snapshot or player binaries.

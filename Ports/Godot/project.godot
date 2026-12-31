@@ -1,0 +1,14 @@
+; Independent private G1 prologue proof. No embedded snapshot/player data.
+config_version=5
+[application]
+config/name="Venus-Dream G1"
+run/main_scene="res://ui/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Venus-Dream-Godot-G1"
+[display]
+window/size/viewport_width=1000
+window/size/viewport_height=700
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
