@@ -59,7 +59,15 @@ jobs:
             Ports/Godot/tests/chapter1/check_temple_reference.gd \
             Ports/Godot/tests/check_temple_host.gd \
             Ports/contract/export_drill_settlement.cjs \
-            Ports/Godot/tests/check_drill_settlement.gd; do
+            Ports/Godot/tests/check_drill_settlement.gd \
+            Ports/Godot/runtime/chapter1/save_replay.gd \
+            Ports/Godot/tests/check_g2_save.gd \
+            Ports/contract/export_drill_flow.cjs \
+            Ports/Godot/tests/check_drill_flow.gd \
+            Ports/Godot/tests/check_drill_host.gd \
+            Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs \
+            Ports/Godot/tests/chapter1/check_temple_revisit_reference.gd \
+            Ports/Godot/tests/check_temple_revisit_host.gd; do
             if [ ! -s "$f" ]; then
               echo "G2 implementation incomplete: $f" >&2
               exit 1
@@ -113,7 +121,9 @@ jobs:
           run_checked "G2b host economy source oracles" node Source/exportEconomyHostParity.cjs "$PWD" "$G2_DIR/economy-host.json"
           run_checked "G2b temple source oracles" node Ports/Godot/tests/chapter1/generate_temple_reference.cjs "$PWD" "$G2_DIR/temple.json"
           run_checked "G2b ordinary drill settlement source oracles" node Ports/contract/export_drill_settlement.cjs --repo "$PWD" --out "$G2_DIR/drill-settlement.json" --ref "$GITHUB_SHA"
-          for f in registration city events economy combat economy-host temple drill-settlement; do test -s "$G2_DIR/$f.json"; done
+          run_checked "G2c ordinary drill flow source oracles" node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out "$G2_DIR/drill-flow.json" --ref "$GITHUB_SHA"
+          run_checked "G2c prayer revisit source oracles" node Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs "$PWD" "$G2_DIR/temple-revisit.json"
+          for f in registration city events economy combat economy-host temple drill-settlement drill-flow temple-revisit; do test -s "$G2_DIR/$f.json"; done
           # Fail if the combat oracle is stale/has different bounds before native replay.
           node - "$G2_DIR/combat.json" <<'JS'
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
@@ -136,6 +146,18 @@ jobs:
           assert.deepEqual(f.coverage,{win:12,loss:6,leave:12,iron_blood:15,story:15,turns:108});
           assert.equal(f.paths.length,30);
           console.log('PASS G2b explicit ordinary drill settlement oracle source/coverage fingerprints (private temporary JSON)');
+          JS
+          node - "$G2_DIR/drill-flow.json" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.equal(f.format,'venus-g2c-drill-flow');assert.equal(f.schemaVersion,1);
+          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          for(const [k,p] of [['gameSha256','App/game.html'],['snapshotSha256','App/venus.json'],['projectSha256','Project/project.json']])
+            assert.equal(f.source[k],crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
+          assert.deepEqual(f.counts,{win:12,loss:6,leave:12,iron_blood:15,story:15,battleTurns:108,flowSteps:102,cancelRoutes:6,viewChecks:162});
+          assert.equal(f.contexts.length,6);
+          assert(f.contexts.every(c=>c.cases.length===5));
+          console.log('PASS G2c ordinary drill flow oracle source/coverage fingerprints (private hash-only temporary JSON)');
           JS
 
       - name: Install official checksum-pinned Godot 4.8 Linux runtime
@@ -262,7 +284,47 @@ jobs:
           run_native drill-settlement \
             'PASS G2b explicit ordinary drill settlement: 12 wins / 6 losses / 12 retreats, 108 full state-group hash turns, exact report views; entry/return and G2a default blocked' \
             res://tests/check_drill_settlement.gd --snapshot "$snapshot" --fixture "$G2_DIR/drill-settlement.json"
-          echo 'NOT TESTED/IMPLEMENTED: complete chapter 1, every story/party/shop action, combat entry/return and combat host UI, advanced/gear/other jobs, later routes, visuals/audio, native Windows, final release. Separate G1 remains required.'
+          echo 'G2b evidence only; G2c opt-in full ordinary drill and replay-save host evidence follows.'
+
+      - name: G2c bounded ordinary drill and prayer revisit flow; actual native host replay saves
+        run: |
+          set -euo pipefail
+          export XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
+          log="$G2_DIR/g2c-native.log"
+          trap 'rm -f "$log"' EXIT
+          snapshot="$PWD/App/venus.json"
+          run_native() {
+            local label="$1" marker="$2" script="$3"
+            shift 3
+            export XDG_DATA_HOME="$(mktemp -d "$G2_DIR/g2c-user-data.XXXXXX")"
+            local rc=0
+            timeout 5m "$G2_GODOT" --headless --path Ports/Godot --script "$script" -- "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: unexpected Godot error or missing coverage marker\n' "$label" >&2
+              exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          run_native drill-flow \
+            'PASS G2c ordinary drill flow: 3 real prologue paths, 2 controlled difficulty modes, 12 wins / 6 losses / 12 retreats, 102 entry/cancel/return and 108 combat state-group transitions, 162 view comparisons, 234 atomic refusals; zero RNG; no advanced/spare/gear/party or other jobs' \
+            res://tests/check_drill_flow.gd --snapshot "$snapshot" --fixture "$G2_DIR/drill-flow.json"
+          run_native drill-host \
+            'PASS G2c native drill UI: 15 real iron-mode routes (6 wins / 3 losses / 6 retreats), 54 entry/cancel/return and 54 turn state hashes, 87 live view comparisons, 68 atomic refusals, 3 exact replay save/reloads; zero RNG' \
+            res://tests/check_drill_host.gd "$snapshot" "$G2_DIR/drill-flow.json"
+          run_native prayer-revisit \
+            'PASS G2 prayer revisit: 69 contexts, 501 actual traces, 4701 exact full group transitions, 1987 views, zero RNG and guarded orders' \
+            res://tests/chapter1/check_temple_revisit_reference.gd "$snapshot" "$G2_DIR/temple-revisit.json"
+          run_native prayer-revisit-host \
+            'PASS G2c native prayer revisit UI: 42 actual routes, 387 full state transitions + 12 same-location no-op hashes, 167 visible scene hashes; 18 retained / 13 transferred / 9 truces, 404 atomic refusals (5 source rolls), 1 exact save/reload; zero RNG' \
+            res://tests/check_temple_revisit_host.gd "$snapshot" "$G2_DIR/temple-revisit.json"
+          run_native g2-replay-save \
+            'PASS G2 native replay save: 3 independent slots, 5 verified writes, 7 exact reloads, 14 corrupt/incompatible originals preserved, 2 RNG refusals; G1 untouched' \
+            res://tests/check_g2_save.gd "$snapshot" "$G2_DIR/economy-host.json" "$G2_DIR/temple.json"
+          echo 'NOT TESTED/IMPLEMENTED: complete chapter 1, all careers/gear/party/combat types, departure and later routes, visual/audio playback, physical Windows, final release. Separate G1 remains required.'
 
       - name: Confirm tracked files remain unchanged and remove private fixtures
         if: always()

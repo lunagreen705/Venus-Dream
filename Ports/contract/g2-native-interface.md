@@ -79,3 +79,58 @@ godot --headless --path Ports/Godot --script res://tests/check_temple_host.gd --
 ```
 
 獨立寺院測試涵蓋 69 個真正登記 context、690 寺院 traces、2,139 完整 state group 轉移及 1,381 view 比較（含 1 後期橋上 view-only 對照）。實際 G2b scene host 由序章真按鈕進行四個有代表性 context（含第七職業／不同序章動機與兩種 prior Philo），每個各十條寺院路徑（含取消及重新進入），逐步對照同一 fixture 的 state 及原生按鈕、文本 multihash；反向跨域和偽造 selector 必須原子拒絕。
+
+## 原生 G2 三欄獨立存讀（deterministic replay v1）
+
+G2 host 不讀 JS 或 G1 存檔，更不把舊執行期 state 直接轉成原生 state。三個獨立儲存欄只接受當前 source-validated 的序章、登記、免費訪地、支援的 deterministic 章首事件與 hub 商店行囊操作。介面為 `runtime/chapter1/save_replay.gd`：
+
+- 儲存檔身份：`format=venus-godot-g2-save`、`schemaVersion=1`、`replayVersion=g2-deterministic-v1`、精確 `snapshotSha256`、原始 `projectId`、完整 `gameVersion`、`phase`、合法 `prologueChoices`、已接受的 `commands`、`stateSha256`。只含命令／ID 與完整執行期狀態的 canonical SHA-256，不含直接反序列化的 state 或私密全文；digest 是損壞檢查，不是反作弊簽章。
+- 各欄固定於 `user://g2-deterministic/<snapshot sha256>/slot-{1,2,3}.json`，同一 Godot project user 資料下獨立 namespace，不共用 G1 或 JS 路徑。開發原始資料與未來經審核的玩家資料投影各自有自己的 SHA 和存檔 namespace；尚不做跨版本／跨資料投影或 JS/G1 匯入。
+- 讀取從已驗證 reader 新局重新執行合法 G1 選項、真實 guild handoff、逐個當前確實 available/supported 的 native selector。拒絕未知／過量命令、額外欄位、無效版本，並同時核對實際 RNG callable 消耗與 reducer 的 `rngCalls=0`、原 input state 不被修改、終點 phase/view 及完整 state digest。若某個已接受操作尚未支援重播或含亂數，整條當前 run 不可安全儲存，不能只漏記該步；目前未接入戰鬥 RNG durable log。
+- UI 新增三欄選擇、儲存／讀取與不覆寫任何檔的重新開始。確認未完成時不能存讀。只記真正 accepted commands，取消與不合法命令不入紀錄；存檔前同樣重新完整重播並比對當前 state。讀取失敗不安裝部分重播結果、不更新當前遊戲進度。
+- 每欄寫到同目錄的獨立暫存檔、flush、讀回解析/重播並核對位元 hash，再檢查舊檔未變後 rename；舊檔損壞或不相容則原 bytes 留原位，不覆寫，也不妨礙其他欄的有效存讀。失敗清自己建立的暫存檔，不刪舊檔。這是當前原生 Linux 驗收，未驗 Windows 磁碟/實際硬體或同時跨程序競爭；不宣稱完全宕機交易或版本遷移。最大 4,096 accepted commands、1MiB record，全部拒絕截斷；後續長程與有亂數存檔另需 durable contract。
+
+原生 UI 驗收用 P2a 實際 economy／temple oracle，各原始完整 state 群組 hash 同既有測試。必須使用新建立的測試資料目錄，測試會拒絕普通或已有欄位的目錄：
+
+```sh
+node Source/exportEconomyHostParity.cjs "$PWD" /tmp/venus-economy-host.json
+node Ports/Godot/tests/chapter1/generate_temple_reference.cjs "$PWD" /tmp/venus-temple-parity.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_g2_save.gd -- "$PWD/App/venus.json" /tmp/venus-economy-host.json /tmp/venus-temple-parity.json
+```
+
+驗收 PASS：3 個獨立欄位、5 次完整寫入（含有效原欄覆寫）、7 次精確 reload、14 個損壞／不相容原始檔保留、2 個故障配接器注入的 RNG 拒絕，G1 sentinel bytes 不變。真實按鈕從序章中途 reload 繼續登記、buy/sell／拒絕操作、先 Philo 後 temple 場景中途 reload、完成閱讀返 hub 後 reload。測試不操作或搬移任何真實玩家存檔。
+
+## G2c：原隊規律訓練及祈禱文重訪
+
+本切片只在獨立 G2 host 掛載兩個已驗域：
+
+- `combat.gd` 以 `Combat.new(book,true,true)` 顯式啟用 **普通** 鐵血訓練完整原生流程：真實 warrior `guild.01`、第一動機 `guild2.01`、未耗時／未交易／無武裝和隊伍的 yard 入口，原作實際動態正常進行／取消，六個交鋒命令，原本的勝／負／撤退結算與 report 回 hub。保留 source ID、血量、SP、能量、架勢、turn/log/XP/flags/ledger。原生 UI 顯示當前 HP/SP、對手 HP、能量、招架、回合和實際戰鬥 log／結算摘要，未宣稱原 JS 圖形演出 parity。原作 spare/進階/裝備/其他職業/隊友、更多戰鬥及難度選單不在此切片。獨立模型原生與 JS 驗證 3 條序章×2 個受控難度，12 勝／6 負／12 撤、102 flow/108 turn/162 views/234 refusals、0 RNG；實際 native UI 不種入 difficulty，只走目前預設 iron 模式。
+- `events_temple_revisit.gd` 由同一真實 hub 選項、能力檢查進入已驗 pause、Elin 初遇、祈禱文重訪及 deterministic orders。原祈禱閱讀後（或先 Philo 再閱讀）已驗時段和 custody 才可動作。保留原作 low-trust 留文與額頭證言、實際移交後喪失祈禱物證和金錢帳冊，不能冒充較高信任來源歷史。已驗的 Elin/祈禱/命令和解與自由取消照原規則，現行 `orders.05` 隨機交涉仍顯示但禁用，高信任、送件、隊伍等未驗 hook 保持閉合。獨立 native 69 contexts/501 traces/4701 full state transitions/1987 views/0 RNG。
+- 以上原生模組的 host 部署只增加原作現時提供的 selector + entry_status 的已驗部分。跨域未驗之已交易→照原祈禱/訓練與完成祈禱、Elin、交鋒後再交易組合明確封閉，並非改變遊戲正式規則；UI 顯示未驗原因。真正合法免費移動仍維持。同一地點的原 JS visit 是精確 no-op，native UI 已標為目前地點、不生成假操作。
+
+G2 deterministic replay v1 **加法相容擴充**：只增加已驗的普通訓練動態 selector（null key、實際 to hub/battle、occurrence 0/1）及六個實際 battle command ID；重播仍需當前 host 真的 offered 且 domain 通過完整 gate、actual RNG 0。JSON number 的合法整數 occurrence 正規化為 int；未知／不支援／有 RNG 路徑不持久化。舊 G2b 相同 snapshot 的 deterministic 日誌可照原規則讀取；舊 host 對未支援的新增命令正確拒絕。真實 native 普通交鋒本身不耗 RNG，但 host 已注入實際 RNG callable 並獨立計數；任何未驗實際抽取仍封鎖存檔。沒有任何戰鬥亂數 durable log 或跨版本資料遷移的聲稱。
+
+```sh
+node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out /tmp/venus-drill-flow.json --ref VERIFIED_COMMIT
+godot --headless --path Ports/Godot --script res://tests/check_drill_flow.gd -- --snapshot "$PWD/App/venus.json" --fixture /tmp/venus-drill-flow.json
+node Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs "$PWD" /tmp/venus-temple-revisit.json
+godot --headless --path Ports/Godot --script res://tests/chapter1/check_temple_revisit_reference.gd -- "$PWD/App/venus.json" /tmp/venus-temple-revisit.json
+# UI + save tests each use its own freshly provisioned XDG dirs:
+for test in drill_host temple_revisit_host; do
+  TESTDIR="$(mktemp -d)"
+  mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+  fixture=/tmp/venus-drill-flow.json
+  [ "$test" = temple_revisit_host ] && fixture=/tmp/venus-temple-revisit.json
+  XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+    godot --headless --path Ports/Godot --script "res://tests/check_${test}.gd" -- "$PWD/App/venus.json" "$fixture"
+done
+```
+
+實際 native UI PASS（同 P2a pinned JS/snapshot）：
+
+- Drill host 15 條真實鐵血路線（6 勝/3 負/6 撤），54 entry/cancel/return + 54 turn hash、87 live source views、68 atomic refusals、3 次**實際交鋒中及返 hub 後 replay reload**、0 RNG。
+- Revisit host 42 真新局代表性路線，387 次實際 native state transitions + 12 次同地點 no-op 完整 state hash、167 visible scene hashes、18 留文／13 移交／9 和解、404 atomic refusals（5 個實際 source rolls）、1 次實際 custody/truce 後 reload、0 RNG。
+- 上述是獨立確認的 deterministic 子集，不是任意組合 RPG 或第二部、原生 Windows 實機、原生完整 UI/藝術/聲音已驗收。後續若啟用實際離城、旅程、其他戰鬥和存檔遷移，須另外 exact source 對照及能力閘門。

@@ -3,9 +3,11 @@ extends RefCounted
 ## Source: combat337.js:33-65, 67-211; world338.js:39-65; ledger337.js:124-131.
 ## Nonterminal G2a turns keep their exact default behavior. An explicit G2b
 ## opt-in permits proven *fresh regular-drill* settlement only. Entrance,
-## returning to hub, other jobs, equipment, companions, advanced drills and
-## mid-fight difficulty scaling stay closed, independent of the opt-in.
+## returning to hub enabled only by a second, independent G2c flow opt-in.
+## Other jobs, equipment, companions, spare/advanced drills and mid-fight
+## difficulty scaling remain closed.
 const State = preload("res://runtime/chapter1/state.gd")
+const City = preload("res://runtime/chapter1/city_schedule.gd")
 const COMMANDS = ["attack", "skill", "guard", "observe", "art", "retreat"]
 const MAX_SAFE = 9007199254740991
 const BATTLE_KEYS = ["kind", "story350", "enemy", "maxEnemy", "turn", "log", "observe", "poise", "energy", "lines", "struck"]
@@ -17,13 +19,18 @@ var _foe: Dictionary = {}
 var _career: Dictionary = {}
 var _ready := false
 var _allow_settlement := false
+var _allow_flow := false
+var _city: RefCounted
+var _flow_source_ready := false
 var _base_trial: Dictionary = {}
 var _early_flags: Dictionary = {"drill":true}
 var _derived_flag_re := RegEx.new()
 
-func _init(book: Dictionary, allow_proven_settlement: bool = false) -> void:
+func _init(book: Dictionary, allow_proven_settlement: bool = false, allow_proven_flow: bool = false) -> void:
 	_shared = State.new(book)
 	_allow_settlement = allow_proven_settlement
+	_allow_flow = allow_proven_flow and allow_proven_settlement
+	_city = City.new(book) if _allow_flow else null
 	if book.get("format") != "venus-dream" or book.get("schemaVersion") != 1 or book.get("version") != "3.7.5": return
 	var content: Variant = book.get("content")
 	var project: Variant = book.get("project")
@@ -37,6 +44,11 @@ func _init(book: Dictionary, allow_proven_settlement: bool = false) -> void:
 		if row.get("id") in ["fire337","bowl337","spoon337","cloth337","salt337","dream1","dream2","past1","past2","past3","wake","guild","guild2"]:
 			for choice in row.get("choices",[]):
 				for flag in choice.get("flags",{}): _early_flags[flag]=true
+	# A source-defined prologue memory may already have echoed during actual
+	# G1 traversal. Do not mistake that flag for a later city event.
+	for memory in content.get("edition",{}).get("mem",[]):
+		if memory.get("node") in ["fire337","bowl337","spoon337","cloth337","salt337","dream1","dream2","past1","past2","past3","wake","guild","guild2"] and _early_flags.has(memory.get("key")):
+			_early_flags["seen_"+memory["key"]]=true
 	_derived_flag_re.compile("^(?:C3_|Elinor_|Philo_|Vera_|Lucien_|Loin_|Encounter_|street_|Ext_|NightMarket_|Giant_|Clay_)")
 	if not project.get("foes") is Array or not project.get("careers") is Array: return
 	for f in project["foes"]:
@@ -79,6 +91,26 @@ func _init(book: Dictionary, allow_proven_settlement: bool = false) -> void:
 	for threshold in _systems["thresholds"]:
 		if not _integer(threshold): return
 	_ready = true
+	if not _allow_flow: return
+	# The source installs project foes over trial definitions and forces normal
+	# drill gold to zero. Do not silently bypass authored scene patches.
+	for patch in project.get("patches",[]):
+		if patch.get("id") in ["drill","battle","report","hub"]: return
+	for id in ["drill","report"]:
+		if not content.get("variants",{}).get("scenes",{}).get(id,[]).is_empty(): return
+	# Sole source battle variant is restricted to the siege turn-one scene,
+	# never a normal drill. Fail closed if author changes its definition.
+	var siege_variant=[{"when":{"$op":["&&",{"$op":["===",{"$get":"battle.kind"},"siege337"]},{"$op":["===",{"$get":"battle.turn"},1]}]},"stage":"chapter","append":["forefront"]}]
+	if _shared.normalized(content.get("variants",{}).get("scenes",{}).get("battle",[]))!=siege_variant: return
+	if not _base_trial.get("intro") is String: return
+	if not _between(story.get("openingEnergy"),0,4): return
+	var flow: Dictionary=content["dialogue"].get("flow337",{})
+	var scene: Dictionary=content["dialogue"].get("combatScene",{})
+	for key in ["drill","drill_2","drill_3","advancedDrill","drillRule","drillReward","note"]:
+		if not flow.get(key) is String: return
+	for key in ["drill","drill_7","report_2"]:
+		if not scene.get(key) is String: return
+	_flow_source_ready=true
 
 func _integer(x: Variant) -> bool:
 	return (x is int or x is float) and is_finite(float(x)) and floor(float(x)) == float(x) and abs(float(x)) <= MAX_SAFE
@@ -245,11 +277,15 @@ func _knowledge_flags(flags: Dictionary) -> Array:
 	projected.sort()
 	return projected
 
-func _terminal_reason(s: Dictionary) -> String:
+func _fresh_reason(s: Dictionary, report: bool = false, pending_story: bool = false) -> String:
+	for group in ["flags","path","pack","life","web","quill","WorldState","Knowledge","PartyAndCast","VenusState","Arc1_Meta","ItemLedger","canon336","hidden","trait","attr"]:
+		if not s.get(group) is Dictionary: return "Incomplete registered state: "+group
+	if s.get("arc")!=null or s.get("ending")!=null or s.get("push337")!=null or s.get("job")!="戰士" or s["path"].get("track")!=null: return "Not an ordinary unspecialized warrior state."
 	if s.get("place")!="yard" or s.get("day")!=1 or s.get("slot")!=0 or s.get("actions")!=0 or not s["flags"].get("registered",false): return "Settlement supports only the first registered daytime drill."
 	for flag in s["flags"]:
-		if not _early_flags.has(flag) or not s["flags"][flag] is bool: return "Prior/unrecognized flags require full journal settlement."
-	if s["path"].get("xp")!=0 or not _empty_list(s["path"].get("record")) or not _empty_list(s["path"].get("fights")): return "Prior mastery/fight settlement is outside the proven scope."
+		if (not _early_flags.has(flag) and not (report and flag=="Encounter_drill_Kill")) or not s["flags"][flag] is bool: return "Prior/unrecognized flags require full journal settlement."
+		if str(flag).begins_with("seen_") and not s["flags"].get(str(flag).trim_prefix("seen_"),false): return "Unproven prologue memory flag."
+	if not report and (s["path"].get("xp")!=0 or not _empty_list(s["path"].get("record")) or not _empty_list(s["path"].get("fights"))): return "Prior mastery/fight settlement is outside the proven scope."
 	for key in ["bag","worn","sold","bought"]:
 		if not _empty_map(s["pack"].get(key)): return "Prior equipment/inventory/trade requires a wider projection."
 	if not _empty_list(s["pack"].get("book")): return "Prior ledger changes require full projection."
@@ -264,12 +300,17 @@ func _terminal_reason(s: Dictionary) -> String:
 	for key in ["tags","done","bonds"]:
 		if not _empty_map(s["quill"].get(key)): return "Prior custom event changes are outside the proven scope."
 	var w: Dictionary=s["WorldState"]
-	if not _empty_map(w.get("encounters")) or not _empty_list(w.get("shortUsed")) or w.get("day")!=1 or w.get("slot")!="day" or w.get("short_slot_left")!=1 or w.get("venus_detachment_stage")!=1: return "Previous encounter/time projection requires full journal."
+	if (not report and not _empty_map(w.get("encounters"))) or not _empty_list(w.get("shortUsed")) or w.get("day")!=1 or w.get("slot")!="day" or w.get("short_slot_left")!=1 or w.get("venus_detachment_stage")!=1: return "Previous encounter/time projection requires full journal."
 	if not s.get("Knowledge") is Dictionary or not s.get("PartyAndCast") is Dictionary or not s.get("VenusState") is Dictionary or not s.get("Arc1_Meta") is Dictionary or not s.get("ItemLedger") is Dictionary or not s.get("canon336") is Dictionary: return "Missing journal groups."
 	var flags: Array=_knowledge_flags(s["flags"])
 	if s["Knowledge"].get("flags")!=flags or s["PartyAndCast"].get("carry_flags")!=flags or not _empty_list(s["PartyAndCast"].get("npcs_key")) or not _empty_list(s["VenusState"].get("ext_flags")): return "Unsynchronized early derived flags."
-	if s["VenusState"].get("venus_consent")!=0 or not _empty_map(s["VenusState"].get("consent_sources")) or s["Arc1_Meta"].get("difficulty")!=w["difficulty"]: return "Unverified early consent/difficulty ledger."
+	if s["VenusState"].get("venus_consent")!=0 or not _empty_map(s["VenusState"].get("consent_sources")) or (s["Arc1_Meta"].get("difficulty")!=w["difficulty"] and not (pending_story and s["Arc1_Meta"].get("difficulty")=="iron_blood" and w["difficulty"]=="story")): return "Unverified early consent/difficulty ledger."
 	if not s.get("hidden") is Dictionary or not _between(s["hidden"].get("rep"),0,100) or not s.get("trait") is Dictionary or not s.get("history") is Array or s["history"].is_empty(): return "Invalid history/personality state."
+	return ""
+ 
+func _terminal_reason(s: Dictionary) -> String:
+	var fresh:=_fresh_reason(s)
+	if not fresh.is_empty(): return fresh
 	var last: Variant=s["history"].back()
 	if not last is Dictionary or last.get("place")!="yard" or last.get("at")!=0 or last.get("scene")!="交鋒・"+_foe["name"] or last.get("text")!=_shared.content.get("dialogue",{}).get("combatScene",{}).get("drill"): return "Cannot establish real ordinary-drill entry history."
 	if _systems.get("routes337",{}).get("drill")!="drill" or not _shared.content.get("dialogue",{}).get("reportTrial",{}).get("note") is String: return "Unsupported drill settlement definitions."
@@ -321,12 +362,177 @@ func _settle(before: Dictionary, s: Dictionary, b: Dictionary, line: String, mod
 	s["VenusState"]["ext_flags"]=flags.filter(func(x):return x.begins_with("Ext_"))
 	return {"ok":true,"state":s,"error":"","rngCalls":0}
 
-## The host must keep entry and return blocked until their separate JS proof.
-func entry_status(_state: Dictionary, _selector: Dictionary) -> Dictionary:
-	return {"ok":false,"supported":false,"error":"Hub-to-drill entry is not implemented in terminal-only G2b."}
+## The optional G2c flow uses the live city source option, not a fabricated
+## trial ID. Only ordinary training, cancel, deterministic battle and the
+## actual report return are enabled; advanced/spare remain explicit refusals.
+func _flow_stats(s: Dictionary) -> bool:
+	# Proven warrior/motive have only the source career attribute increment.
+	# Reject edited attributes, skills, max resources, or gold rather than
+	# opening the route to a synthetic or prior-progress state.
+	var initial: Dictionary=_systems.get("initial",{})
+	var attrs: Dictionary=_shared.normalized(initial.get("attr",{}))
+	var career: Dictionary={}
+	var motive: Dictionary={}
+	for choice in _shared.rows.get("guild",{}).get("choices",[]):
+		if choice.get("choiceId")=="guild.01": career=choice
+	for choice in _shared.rows.get("guild2",{}).get("choices",[]):
+		if choice.get("choiceId")=="guild2.01": motive=choice
+	if attrs.is_empty() or career.is_empty() or motive.is_empty() or not career.get("skill") is String: return false
+	for key in career.get("attr",{}):
+		if not attrs.has(key) or not _integer(career["attr"][key]): return false
+		attrs[key]=int(attrs[key])+int(career["attr"][key])
+	if career.get("gold",0)!=0 or motive.get("gold",0)!=0 or not motive.get("attr",{}).is_empty() or motive.has("skill"): return false
+	if attrs.get("con")!=initial.get("attr",{}).get("con"): return false
+	return s.get("attr")==attrs and s.get("skills")==[career["skill"]] and s.get("maxhp")==initial.get("maxhp") and s.get("maxsp")==initial.get("maxsp") and s.get("gold")==initial.get("gold") and s.get("pack",{}).get("opening")==initial.get("gold")
 
-func enter(state: Dictionary, _selector: Dictionary, _rng: Callable = Callable()) -> Dictionary:
-	return _reject(state,"Hub-to-drill entry remains unsupported.")
+func _flow_registration_history(s: Dictionary, tail: int) -> bool:
+	# The proven flow comes from G1 and the source warrior + first motive,
+	# not an arbitrary imported or synthetic combat state. Free map visits
+	# do not write history; canceled introductions may repeat harmlessly.
+	var guild: Dictionary=_shared.rows.get("guild",{})
+	var guild2: Dictionary=_shared.rows.get("guild2",{})
+	var career: Dictionary={}
+	var motive: Dictionary={}
+	for option in guild.get("choices",[]):
+		if option.get("choiceId")=="guild.01" and option.get("job")=="戰士": career=option
+	for option in guild2.get("choices",[]):
+		if option.get("choiceId")=="guild2.01": motive=option
+	if career.is_empty() or motive.is_empty() or not guild.get("title") is String or not guild2.get("title") is String: return false
+	var history: Array=s["history"]
+	var registration_end: int=-1
+	for i in range(history.size()-1-tail):
+		var first: Variant=history[i]
+		var second: Variant=history[i+1]
+		if not first is Dictionary or not second is Dictionary: return false
+		if first.get("scene")==guild["title"] and first.get("text")==career.get("text") and second.get("scene")==guild2["title"] and second.get("text")==motive.get("text"):
+			if registration_end>=0 or i<6 or i>9: return false
+			for j in range(i+2):
+				var row: Variant=history[j]
+				if not row is Dictionary or row.get("at")!=0 or row.get("time")!=0 or row.get("place")!="guild" or row.get("result")!=null: return false
+			registration_end=i+1
+	if registration_end<0: return false
+	# The district introduction is checked against the actual hub option.
+	var probe: Dictionary=s.duplicate(true)
+	probe["node"]="hub"
+	probe["battle"]=null
+	probe["flags"].erase("drill")
+	# The returned hub may retain terminal encounter flags, so use the
+	# source city choice from an initial clone, never a hash fixture.
+	probe["flags"].erase("Encounter_drill_Kill")
+	var city: Dictionary=_city.view(probe)
+	if not city.get("ok",false): return false
+	var intro_label: String=""
+	for option in city["scene"]["options"]:
+		if option["selector"]=={"kind":"choice","choiceId":"hub.yard.drill"}: intro_label=option["label"]
+	if intro_label.is_empty(): return false
+	for i in range(registration_end+1,history.size()-tail):
+		var row: Variant=history[i]
+		if not row is Dictionary or row.get("at")!=0 or row.get("place")!="yard" or row.get("time")!=0 or row.get("scene")!=city["scene"]["title"] or row.get("result")!=null or row.get("text")!=intro_label: return false
+	return true
+
+func _flow_reason(s: Dictionary, expected_node: String) -> String:
+	if not _allow_flow or not _flow_source_ready: return "Ordinary drill flow is not enabled."
+	if s.get("node")!=expected_node or s.get("battle")!=null or s.get("last")!=null: return "Invalid ordinary-drill scene boundary."
+	var why:=_fresh_reason(s,expected_node=="report",expected_node=="hub")
+	if not why.is_empty(): return why
+	if not _flow_stats(s): return "Unverified registered attributes, skills, resources or gold."
+	if not _flow_registration_history(s,2 if expected_node=="report" else 0): return "Unsupported registration or prior story history."
+	for key in _shared.rules.get("base",{}):
+		if not _integer(s["hidden"].get(key)): return "Malformed personality state."
+	if not s.get("WorldState",{}).get("difficulty") in ["iron_blood","story"]: return "Unsupported difficulty."
+	if not _between(s.get("maxhp"),1,MAX_SAFE) or s.get("hp")!=s.get("maxhp") or not _between(s.get("maxsp"),0,MAX_SAFE) or s.get("sp")!=s.get("maxsp"): return "Only unspent fresh health and spirit are supported."
+	if not _between(s["attr"].get("str"),1,20) or not _between(s["attr"].get(_career["stat"]),1,20): return "Invalid registered warrior attributes."
+	if expected_node!="report" and (s["flags"].get("drill",false) or s.get("energy337")!=0): return "Drill was already started or initial energy is not fresh."
+	if expected_node=="report" and s["flags"].get("drill")!=true: return "No ordinary-drill completion flag."
+	if not s.get("news") is Array or s["news"].is_empty(): return "Missing initial city headlines."
+	var clock: Dictionary=_city.clock_projection(s)
+	if not clock.get("ok",false) or clock.get("state")!=s: return "Unverified clock projection."
+	return ""
+
+func _record_step(s: Dictionary, title: String, text: String) -> bool:
+	_shared.last_error=""
+	var person: String=_shared.persona(s)
+	if person.is_empty() or not _shared.last_error.is_empty(): return false
+	s["history"].append({"at":s["actions"],"place":s["place"],"time":0,"scene":title,"text":text,"person":person,"result":null})
+	return true
+
+func _flow_fail(why: String) -> Dictionary:
+	return {"ok":false,"supported":false,"reason":why,"error":why}
+
+func entry_status(state: Dictionary, selector: Dictionary) -> Dictionary:
+	var why:=_flow_reason(state,"hub")
+	if not why.is_empty(): return _flow_fail(why)
+	if selector!={"kind":"choice","choiceId":"hub.yard.drill"}: return _flow_fail("Unknown drill entry selector.")
+	var city: Dictionary=_city.view(state)
+	if not city.get("ok",false): return _flow_fail("Unverified yard hub.")
+	for option in city["scene"]["options"]:
+		if option["selector"]==selector and option.get("available",false):
+			var raw: Variant=option.get("source")
+			if not raw is Dictionary or raw.get("to")!="drill" or not _keys(raw,["choiceId","text","to","hint"]): return _flow_fail("Unsupported authored drill entry fields.")
+			return {"ok":true,"supported":true,"reason":"","error":"","title":city["scene"]["title"],"label":option["label"]}
+	return _flow_fail("Ordinary drill is not offered at this yard hub.")
+
+func enter(state: Dictionary, selector: Dictionary, _rng: Callable = Callable()) -> Dictionary:
+	var capability:=entry_status(state,selector)
+	if not capability["ok"]: return _reject(state,capability["error"])
+	var next: Dictionary=_shared.normalized(state)
+	if not _record_step(next,capability["title"],capability["label"]): return _reject(state,"Unverified entry personality.")
+	next["node"]="drill"
+	next["Arc1_Meta"]["difficulty"]=next["WorldState"]["difficulty"]
+	return {"ok":true,"state":next,"error":"","rngCalls":0}
+
+func _drill_history_valid(state: Dictionary) -> bool:
+	# Verify that the last history record is the real live yard introduction.
+	var before: Dictionary=state.duplicate(true)
+	var entered: Variant=before["history"].pop_back()
+	if not entered is Dictionary or before["history"].is_empty(): return false
+	before["node"]="hub"
+	var cap:=entry_status(before,{"kind":"choice","choiceId":"hub.yard.drill"})
+	return cap["ok"] and entered.get("text")==cap["label"] and entered.get("scene")==cap["title"] and entered.get("at")==0 and entered.get("place")=="yard" and entered.get("time")==0 and entered.get("result")==null
+
+func _dynamic(to: String, occurrence: int) -> Dictionary:
+	return {"kind":"dynamic","key":null,"to":to,"occurrence":occurrence}
+
+func _drill_view(state: Dictionary) -> Dictionary:
+	var why:=_flow_reason(state,"drill")
+	if not why.is_empty() or not _drill_history_valid(state): return {"ok":false,"scene":{},"error":why if not why.is_empty() else "Unverified opening history."}
+	var c: Dictionary=_shared.content["dialogue"]["combatScene"]
+	var f: Dictionary=_shared.content["dialogue"]["flow337"]
+	return {"ok":true,"error":"","scene":{"node":"drill","title":"交鋒・"+_foe["name"],"speaker":"敘事","text":_base_trial["intro"]+"\n"+f["drillRule"],"actorIds":["hero","drill"],"options":[
+		{"selector":_dynamic("battle",0),"label":c["drill"],"hint":f["drill"],"available":true,"supported":true,"reason":""},
+		{"selector":_dynamic("hub",0),"label":f["drill_2"],"hint":f["drill_3"],"available":true,"supported":false,"reason":"Spare settlement is not implemented."},
+		{"selector":_dynamic("battle",1),"label":f["advancedDrill"],"hint":f["note"]+" · "+f["drillReward"],"available":true,"supported":false,"reason":"Advanced multi-round drill is not implemented."},
+		{"selector":_dynamic("hub",1),"label":c["drill_7"],"available":true,"supported":true,"reason":""}]}}
+
+func _drill_apply(state: Dictionary, selector: Dictionary) -> Dictionary:
+	var scene:=_drill_view(state)
+	if not scene["ok"]: return _reject(state,scene["error"])
+	var next: Dictionary=_shared.normalized(state)
+	if selector==_dynamic("hub",1):
+		next["node"]="hub"
+	elif selector==_dynamic("battle",0):
+		var label: String=scene["scene"]["options"][0]["label"]
+		next["flags"]["drill"]=true
+		if not _record_step(next,scene["scene"]["title"],label): return _reject(state,"Unverified battle entry personality.")
+		next["node"]="battle"
+		var story: bool=next["WorldState"]["difficulty"]=="story"
+		if story: next["energy337"]=maxi(int(next["energy337"]),int(_chapter["story"]["openingEnergy"]))
+		var enemy:=_max_enemy(story)
+		next["battle"]={"kind":"drill","story350":story,"enemy":enemy,"maxEnemy":enemy,"turn":1,"log":_foe["line"],"observe":false,"poise":0,"energy":next["energy337"],"lines":[]}
+		var reason:=_reason(next)
+		if not reason.is_empty(): return _reject(state,reason)
+		if not _terminal_reason(next).is_empty(): return _reject(state,"Ordinary drill entry cannot prove settlement scope.")
+	else: return _reject(state,"Unsupported or nonexistent drill option.")
+	return {"ok":true,"state":next,"error":"","rngCalls":0}
+
+func _report_return(state: Dictionary,selector: Dictionary) -> Dictionary:
+	var why:=_flow_reason(state,"report")
+	if not why.is_empty(): return _reject(state,why)
+	var report:=_report_view(state)
+	if not report["ok"] or selector!=_dynamic("hub",0): return _reject(state,"Unverified report return.")
+	var next: Dictionary=_shared.normalized(state)
+	next["node"]="hub"
+	return {"ok":true,"state":next,"error":"","rngCalls":0}
 
 func _report_view(state: Dictionary) -> Dictionary:
 	if not _allow_settlement or state.get("battle")!=null or not state.get("path") is Dictionary or not state["path"].get("fights") is Array or state["path"]["fights"].size()!=1:
@@ -354,10 +560,15 @@ func _report_view(state: Dictionary) -> Dictionary:
 	var lines: Dictionary=_shared.content.get("dialogue",{}).get("combatScene",{})
 	var text: Variant=lines.get("report") if r["outcome"]=="leave" else _base_trial.get(r["outcome"])
 	if not text is String or not lines.get("report_2") is String: return {"ok":false,"scene":{},"error":"Unknown report text."}
-	return {"ok":true,"scene":{"node":"report","title":"交鋒・"+_foe["name"],"speaker":"敘事","text":text,"actorIds":["hero","drill"],"options":[{"selector":{"kind":"dynamic","key":null,"to":"hub","occurrence":0},"label":lines["report_2"],"available":true,"supported":false,"reason":"Report-to-hub transition is not implemented."}]},"error":""}
+	return {"ok":true,"scene":{"node":"report","title":"交鋒・"+_foe["name"],"speaker":"敘事","text":text,"actorIds":["hero","drill"],"options":[{"selector":{"kind":"dynamic","key":null,"to":"hub","occurrence":0},"label":lines["report_2"],"available":true,"supported":_allow_flow and _flow_reason(state,"report").is_empty(),"reason":"" if _allow_flow and _flow_reason(state,"report").is_empty() else "Report-to-hub transition is not implemented or unverified."}]},"error":""}
 
 func apply(state: Dictionary, selector: Dictionary, _rng: Callable = Callable()) -> Dictionary:
+	if state.get("node")=="drill" and _allow_flow: return _drill_apply(state,selector)
+	if state.get("node")=="report" and _allow_flow: return _report_return(state,selector)
 	var why: String = _reason(state)
+	if why.is_empty() and _allow_flow:
+		why=_terminal_reason(state)
+		if why.is_empty() and (not _flow_stats(state) or not _flow_registration_history(state,1)): why="Unsupported battle history or statistics."
 	if not why.is_empty(): return _reject(state, why)
 	if selector.size()!=2 or selector.get("kind")!="battle" or not selector.get("commandId") is String or not COMMANDS.has(selector["commandId"]):
 		return _reject(state,"Only explicit known battle commands are supported.")
@@ -365,7 +576,12 @@ func apply(state: Dictionary, selector: Dictionary, _rng: Callable = Callable())
 
 func view(state: Dictionary) -> Dictionary:
 	if state.get("node")=="report": return _report_view(state)
+	if state.get("node")=="drill" and _allow_flow: return _drill_view(state)
+	if state.get("node")=="hub" and _allow_flow: return _city.view(state)
 	var why: String = _reason(state)
+	if why.is_empty() and _allow_flow:
+		why=_terminal_reason(state)
+		if why.is_empty() and (not _flow_stats(state) or not _flow_registration_history(state,1)): why="Unsupported battle history or statistics."
 	if not why.is_empty(): return {"ok":false,"scene":{},"error":why}
 	var options: Array = []
 	for command in COMMANDS:

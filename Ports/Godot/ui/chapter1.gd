@@ -1,10 +1,18 @@
 extends Control
-## Independent G2a private scene host; frozen G1 main.tscn untouched.
+## Independent G2 private scene host; frozen G1 main.tscn untouched.
 const ChapterEngine=preload("res://runtime/chapter1/engine.gd")
+const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
 var engine=ChapterEngine.new()
 var phase: String="prologue"
 var state: Dictionary={}
 var entry_path: Array=[]
+var accepted_commands: Array=[]
+var replay_blocked: bool=false
+var runtime_rng=RandomNumberGenerator.new()
+var saves=SaveReplay.new()
+var save_slot: OptionButton
+var save_button: Button
+var load_button: Button
 var title_label: Label
 var speaker_label: Label
 var body: RichTextLabel
@@ -20,6 +28,7 @@ var confirmation: ConfirmationDialog
 var pending_selector: Dictionary={}
 
 func _ready() -> void:
+	runtime_rng.randomize()
 	_build_ui()
 	var args=OS.get_cmdline_user_args()
 	var file=args.find("--snapshot")
@@ -28,6 +37,7 @@ func _ready() -> void:
 		configure(args[file+1],args[sha+1])
 	else:
 		status.text="需要已驗證的私人 snapshot 和 SHA-256。"
+		_set_save_controls(false)
 		restart_button.disabled=true
 
 func _build_ui() -> void:
@@ -39,7 +49,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation",8)
 	margin.add_child(col)
 	var notice=Label.new()
-	notice.text="維納斯之夢｜G2b 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
+	notice.text="維納斯之夢｜G2c 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
 	notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(notice)
 	title_label=Label.new();title_label.add_theme_font_size_override("font_size",26);col.add_child(title_label)
@@ -76,10 +86,24 @@ func _build_ui() -> void:
 	schedule_text.custom_minimum_size=Vector2(0,110)
 	schedule_text.visible=false
 	col.add_child(schedule_text)
+	var save_controls=HBoxContainer.new()
+	col.add_child(save_controls)
+	save_slot=OptionButton.new()
+	for i in range(1,4):save_slot.add_item("儲存欄 "+str(i),i)
+	save_controls.add_child(save_slot)
+	save_button=Button.new()
+	save_button.text="儲存 G2"
+	save_button.pressed.connect(save_game)
+	save_controls.add_child(save_button)
+	load_button=Button.new()
+	load_button.text="讀取 G2"
+	load_button.pressed.connect(load_game)
+	save_controls.add_child(load_button)
 	restart_button=Button.new()
-	restart_button.text="重新開始（G2 原生存檔尚未接入）"
+	restart_button.text="重新開始（不覆寫存檔）"
 	restart_button.pressed.connect(restart)
-	col.add_child(restart_button)
+	save_controls.add_child(restart_button)
+	_set_save_controls(false)
 	status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;col.add_child(status)
 
 func _clear(container: Container) -> void:
@@ -93,6 +117,11 @@ func configure(snapshot: String,hash: String) -> bool:
 		status.text=engine.last_error
 		restart_button.disabled=true
 		inventory_button.disabled=true
+		_set_save_controls(false)
+		state={}
+		entry_path=[]
+		accepted_commands=[]
+		replay_blocked=true
 		return false
 	return restart()
 
@@ -104,14 +133,55 @@ func restart() -> bool:
 	state=engine.reader.start_run()
 	if state.is_empty():
 		status.text=engine.reader.last_error
+		_set_save_controls(false)
 		return false
 	phase="prologue"
 	entry_path=[]
+	accepted_commands=[]
+	replay_blocked=false
+	_set_save_controls(true)
 	inventory_open=false
 	pending_selector.clear()
 	confirmation.hide()
 	restart_button.disabled=false
 	return _render()
+
+func _set_save_controls(enabled:bool)->void:
+	save_slot.disabled=not enabled
+	save_button.disabled=not enabled
+	load_button.disabled=not enabled
+
+func save_game()->bool:
+	if save_button.disabled or state.is_empty():return false
+	if replay_blocked:
+		status.text="目前操作含未驗證的重播／亂數或超出紀錄範圍；不能安全儲存。"
+		return false
+	if confirmation.visible:
+		status.text="請先完成或取消目前操作。"
+		return false
+	if not saves.write_file(engine,save_slot.get_selected_id(),phase,entry_path,accepted_commands,state):
+		status.text=saves.last_error
+		return false
+	status.text="已儲存 G2 獨立存檔｜儲存欄 "+str(save_slot.get_selected_id())
+	return true
+
+func load_game()->bool:
+	if load_button.disabled or confirmation.visible:return false
+	var restored:Dictionary=saves.read_file(engine,save_slot.get_selected_id())
+	if restored.is_empty():
+		status.text=saves.last_error
+		return false # current game state and the old file remain untouched
+	state=restored["state"]
+	phase=restored["phase"]
+	entry_path=restored["prologueChoices"]
+	accepted_commands=restored["commands"]
+	replay_blocked=false
+	inventory_open=false
+	pending_selector.clear()
+	confirmation.hide()
+	if not _render():return false
+	status.text+="｜已讀取 G2 儲存欄 "+str(save_slot.get_selected_id())
+	return true
 
 func _first_enabled() -> void:
 	for child in options.get_children()+locations.get_children():
@@ -135,7 +205,9 @@ func _button(out: Container,caption: String,selector: Dictionary,enabled: bool,r
 
 func _render() -> bool:
 	_clear(options);_clear(locations)
-	inventory_button.disabled=phase!="chapter1" or state.get("node")!="hub" or engine.economy==null or not engine.economy.ready()
+	var inventory_status:Dictionary=engine.inventory_status(state) if phase=="chapter1" else {"ok":false,"reason":""}
+	inventory_button.disabled=not inventory_status["ok"]
+	inventory_button.tooltip_text=inventory_status["reason"]
 	if inventory_button.disabled:inventory_open=false
 	inventory_button.text="返回場景" if inventory_open else "商店／行囊"
 	schedule_button.disabled=true
@@ -169,9 +241,16 @@ func _render() -> bool:
 		var ordinal=0
 		for option in view["options"]:
 			ordinal+=1
+			var tooltip:String=option.get("reason","")
+			if not str(option.get("hint","")).is_empty():tooltip+=("\n" if not tooltip.is_empty() else "")+str(option["hint"])
 			_button(options,str(ordinal)+". "+option["label"],option["selector"],
-				option.get("available",false) and option.get("supported",false),option.get("reason",""))
-		status.text="G2b｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
+				option.get("available",false) and option.get("supported",false),tooltip)
+		status.text="G2c｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
+		if state["node"]=="battle":
+			var b:Dictionary=state["battle"]
+			status.text+="\nHP "+str(state["hp"])+"/"+str(state["maxhp"])+"　SP "+str(state["sp"])+"/"+str(state["maxsp"])+"　對手 "+str(b["enemy"])+"/"+str(b["maxEnemy"])+"　能量 "+str(b["energy"])+"/4　招架 "+str(b["poise"])+"　回合 "+str(b["turn"])+"\n"+str(b["log"])
+		elif state["node"]=="report":
+			status.text+="\n"+str(state["path"]["fights"].back()["summary"])
 		if state["node"]=="hub" and engine.city!=null and engine.city.has_method("location_options"):
 			var place_result: Dictionary=engine.city.location_options(state)
 			if place_result.get("ok",false):
@@ -236,7 +315,7 @@ func _render_inventory()->bool:
 		if selector["op"]=="buy" and item["buyPrice"]!=null:label+="（−"+str(item["buyPrice"])+" G）"
 		elif selector["op"]=="sell" and item["offer"]!=null:label+="（+"+str(item["offer"])+" G）"
 		_button(options,str(ordinal)+". "+label,selector,option["available"] and option["supported"],option["reason"])
-	status.text="G2b｜商店／行囊｜免費操作，不推進時段。"
+	status.text="G2c｜商店／行囊｜免費操作，不推進時段。"
 	_first_enabled()
 	return true
 
@@ -253,7 +332,7 @@ func request_command(selector: Dictionary)->bool:
 
 func command(selector: Dictionary) -> bool:
 	if phase=="prologue":
-		if selector.get("kind")!="choice" or not selector.get("choiceId") is String:
+		if selector.get("kind")!="choice" or not saves.selector_supported(selector):
 			status.text="不是本幕合法選擇。"
 			return false
 		var id: String=selector["choiceId"]
@@ -273,11 +352,20 @@ func command(selector: Dictionary) -> bool:
 			state=next
 		entry_path=chosen_path
 	else:
-		var result: Dictionary=engine.apply(state,selector,func():return 0.5)
+		var actual_rng: Array=[0]
+		var guarded_rng=func()->float:
+			actual_rng[0]+=1
+			return runtime_rng.randf()
+		var result: Dictionary=engine.apply(state,selector,guarded_rng)
 		if not result.get("ok",false):
 			status.text=result.get("error","未支援的命令")
 			return false
 		state=result["state"]
+		if not replay_blocked:
+			if actual_rng[0]!=0 or result.get("rngCalls",-1)!=0 or not saves.selector_supported(selector) or accepted_commands.size()>=saves.MAX_COMMANDS:
+				replay_blocked=true
+			else:
+				accepted_commands.append(selector.duplicate(true))
 	var rendered=_render()
 	if rendered and selector.get("kind")=="transact":
 		var last: Dictionary=state["pack"]["book"].back()

@@ -1,5 +1,5 @@
 extends RefCounted
-## G2b orchestrator. Frozen G1 remains unchanged. Future city, event,
+## G2c orchestrator. Frozen G1 remains unchanged. Future city, event,
 ## economy, battle and journey modules are explicit, independent capabilities.
 
 const Prologue=preload("res://runtime/prologue.gd")
@@ -8,6 +8,8 @@ const Registration=preload("res://runtime/chapter1/registration.gd")
 const CitySchedule=preload("res://runtime/chapter1/city_schedule.gd")
 const Events=preload("res://runtime/chapter1/events.gd")
 const Temple=preload("res://runtime/chapter1/events_temple.gd")
+const Revisit=preload("res://runtime/chapter1/events_temple_revisit.gd")
+const Combat=preload("res://runtime/chapter1/combat.gd")
 const Economy=preload("res://runtime/chapter1/economy.gd")
 var reader=Prologue.new()
 var book: Dictionary={}
@@ -16,6 +18,8 @@ var registration: RefCounted
 var city: RefCounted
 var events: RefCounted
 var temple: RefCounted
+var revisit: RefCounted
+var combat: RefCounted
 var economy: RefCounted
 var last_error: String=""
 
@@ -31,6 +35,8 @@ func load_snapshot(path: String, expected_sha256: String) -> bool:
 	city=null
 	events=null
 	temple=null
+	revisit=null
+	combat=null
 	economy=null
 	if not reader.load_snapshot(path,expected_sha256):
 		last_error=reader.last_error
@@ -48,6 +54,7 @@ func load_snapshot(path: String, expected_sha256: String) -> bool:
 	registration=Registration.new(book,core)
 	connect_city(CitySchedule.new(book))
 	economy=Economy.new(book)
+	combat=Combat.new(book,true,true)
 	return true
 
 func enter_from_g1(path_ids: Array) -> Dictionary:
@@ -61,16 +68,21 @@ func connect_city(module: RefCounted) -> void:
 	city=module
 	events=Events.new(book,core,city) if city!=null else null
 	temple=Temple.new(book,core,city) if city!=null else null
+	revisit=Revisit.new(book,core,city) if city!=null else null
 
 func _entry_domain(selector: Dictionary) -> RefCounted:
 	if selector.get("kind")!="choice":return null
 	if selector.get("choiceId") in ["hub.library.philo","hub.library.folio","hub.inn.philo"]:return events
 	if selector.get("choiceId")=="hub.temple.lucien":return temple
+	if selector.get("choiceId") in ["hub.02","hub.yard.elin","hub.visit_lucien","hub.yard.orders"]:return revisit
+	if selector.get("choiceId")=="hub.yard.drill":return combat
 	return null
 
 func _scene_domain(node: Variant) -> RefCounted:
 	if node in ["philo","philo2","folio"]:return events
 	if node in ["lucien","lucien2"]:return temple
+	if node in ["pause","elin","elin2","visit_lucien","orders"]:return revisit
+	if node in ["drill","battle","report"]:return combat
 	return null
 
 func view(state: Dictionary) -> Dictionary:
@@ -92,11 +104,25 @@ func view(state: Dictionary) -> Dictionary:
 		return result
 	var domain=_scene_domain(state.get("node"))
 	if domain!=null:return domain.view(state)
-	return _reject("Unsupported G2b scene.")
+	return _reject("Unsupported G2c scene.")
+
+func inventory_status(state:Dictionary)->Dictionary:
+	if economy==null or not economy.ready() or state.get("node")!="hub":
+		return {"ok":false,"reason":"Shop/bag use is supported only in the validated hub."}
+	# The tested economy host is fresh registration and the supported
+	# Philo/Folio sequence. New custody or drill histories must not silently
+	# acquire unverified cross-domain journal effects.
+	var flags:Variant=state.get("flags")
+	var path:Variant=state.get("path")
+	if not flags is Dictionary or not path is Dictionary or not path.get("fights") is Array:
+		return {"ok":false,"reason":"Invalid inventory history."}
+	if not path["fights"].is_empty() or flags.get("drill",false) or flags.get("lucienMet",false) or flags.get("prayerRead",false) or flags.get("elinMet",false) or flags.get("truce",false):
+		return {"ok":false,"reason":"此事件／交鋒後的交易組合尚未驗收。"}
+	return {"ok":true,"reason":""}
 
 func inventory(state: Dictionary) -> Dictionary:
-	if economy==null or not economy.ready() or state.get("node")!="hub":
-		return _reject("Shop/bag use is supported only in the validated hub.")
+	var status:Dictionary=inventory_status(state)
+	if not status["ok"]:return _reject(status["reason"])
 	var result: Dictionary=economy.view(state)
 	if not result.get("ok",false):return result
 	var details: Dictionary=economy.inventory_details(state)
@@ -105,7 +131,7 @@ func inventory(state: Dictionary) -> Dictionary:
 	return result
 
 func transaction_confirmation(state: Dictionary,selector: Dictionary) -> Dictionary:
-	if economy==null or state.get("node")!="hub":return {"required":false}
+	if not inventory_status(state)["ok"]:return {"required":false}
 	return economy.transaction_confirmation(state,selector)
 
 func apply(state: Dictionary,selector: Dictionary,rng: Callable) -> Dictionary:
@@ -137,6 +163,6 @@ func apply(state: Dictionary,selector: Dictionary,rng: Callable) -> Dictionary:
 			for option in current["scene"]["options"]:
 				if option["selector"]==selector and option.get("available",false) and option.get("supported",false):
 					if state["node"]=="hub":
-						return domain.enter(state,selector)
+						return domain.enter(state,selector,rng) if domain==combat else domain.enter(state,selector)
 					return domain.apply(state,selector,rng)
 	return _reject("No validated domain for this command; state unchanged.")
