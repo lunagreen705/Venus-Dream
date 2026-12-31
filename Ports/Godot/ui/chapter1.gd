@@ -2,6 +2,7 @@ extends Control
 ## Independent G2 private scene host; frozen G1 main.tscn untouched.
 const ChapterEngine=preload("res://runtime/chapter1/engine.gd")
 const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
+const JourneyScene=preload("res://ui/journey.tscn")
 var engine=ChapterEngine.new()
 var phase: String="prologue"
 var state: Dictionary={}
@@ -13,6 +14,9 @@ var saves=SaveReplay.new()
 var save_slot: OptionButton
 var save_button: Button
 var load_button: Button
+var begin_journey_button: Button
+var journey_control: Control
+var journey_active: bool=false
 var title_label: Label
 var speaker_label: Label
 var body: RichTextLabel
@@ -49,7 +53,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation",8)
 	margin.add_child(col)
 	var notice=Label.new()
-	notice.text="維納斯之夢｜G2d 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
+	notice.text="維納斯之夢｜G3 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
 	notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(notice)
 	title_label=Label.new();title_label.add_theme_font_size_override("font_size",26);col.add_child(title_label)
@@ -86,6 +90,13 @@ func _build_ui() -> void:
 	schedule_text.custom_minimum_size=Vector2(0,110)
 	schedule_text.visible=false
 	col.add_child(schedule_text)
+	begin_journey_button=Button.new()
+	begin_journey_button.text="前往灰堰村　·　第二部"
+	begin_journey_button.tooltip_text="第二部以後的候選暫不支援存檔；可以先保存已驗證的第一部終局。"
+	begin_journey_button.visible=false
+	begin_journey_button.disabled=true
+	begin_journey_button.pressed.connect(begin_journey)
+	col.add_child(begin_journey_button)
 	var save_controls=HBoxContainer.new()
 	col.add_child(save_controls)
 	save_slot=OptionButton.new()
@@ -112,6 +123,7 @@ func _clear(container: Container) -> void:
 		child.queue_free()
 
 func configure(snapshot: String,hash: String) -> bool:
+	if journey_active:return false
 	if not engine.load_snapshot(snapshot,hash):
 		_clear(options);_clear(locations)
 		status.text=engine.last_error
@@ -130,6 +142,7 @@ func install_city(validated_module: RefCounted) -> void:
 	engine.connect_city(validated_module)
 
 func restart() -> bool:
+	if journey_active:return false
 	state=engine.reader.start_run()
 	if state.is_empty():
 		status.text=engine.reader.last_error
@@ -152,6 +165,7 @@ func _set_save_controls(enabled:bool)->void:
 	load_button.disabled=not enabled
 
 func save_game()->bool:
+	if journey_active:return false
 	if save_button.disabled or state.is_empty():return false
 	if replay_blocked:
 		status.text="目前操作含未驗證的重播／亂數或超出紀錄範圍；不能安全儲存。"
@@ -166,6 +180,7 @@ func save_game()->bool:
 	return true
 
 func load_game()->bool:
+	if journey_active:return false
 	if load_button.disabled or confirmation.visible:return false
 	var restored:Dictionary=saves.read_file(engine,save_slot.get_selected_id())
 	if restored.is_empty():
@@ -183,12 +198,49 @@ func load_game()->bool:
 	status.text+="｜已讀取 G2 儲存欄 "+str(save_slot.get_selected_id())
 	return true
 
+func begin_journey()->bool:
+	# Only the actual source-validated current terminal and its accepted
+	# native log may cross this boundary. The journey controller independently
+	# replays the log and verifies source/state fingerprints before showing.
+	if journey_active:return false
+	if phase!="chapter1" or replay_blocked or confirmation.visible or not engine.eligible_for_arc(state):
+		status.text="目前第一部終局未通過交接驗證。"
+		return false
+	var host=get_parent()
+	if host==null:
+		status.text="旅程介面不能初始化。"
+		return false
+	var candidate=JourneyScene.instantiate()
+	host.add_child(candidate)
+	if not candidate.start_from_end(engine,state,entry_path,accepted_commands):
+		status.text=candidate.last_error
+		host.remove_child(candidate)
+		candidate.queue_free()
+		return false
+	journey_control=candidate
+	journey_active=true
+	# The original G2 terminal and any G2 disk slot remain intact. All
+	# subsequent player input belongs to the mounted sibling controller.
+	begin_journey_button.disabled=true
+	_set_save_controls(false)
+	restart_button.disabled=true
+	inventory_button.disabled=true
+	schedule_button.disabled=true
+	hide()
+	set_process_input(false)
+	tree_exiting.connect(func():
+		if is_instance_valid(candidate) and not candidate.is_queued_for_deletion():
+			candidate.queue_free())
+	return true
+
 func _first_enabled() -> void:
 	for child in options.get_children()+locations.get_children():
 		if child is Button and not child.disabled:
 			child.grab_focus()
 			return
-	if not inventory_button.disabled:
+	if begin_journey_button.visible and not begin_journey_button.disabled:
+		begin_journey_button.grab_focus()
+	elif not inventory_button.disabled:
 		inventory_button.grab_focus()
 	else:
 		restart_button.grab_focus()
@@ -204,7 +256,10 @@ func _button(out: Container,caption: String,selector: Dictionary,enabled: bool,r
 	out.add_child(button)
 
 func _render() -> bool:
+	if journey_active:return false
 	_clear(options);_clear(locations)
+	begin_journey_button.visible=false
+	begin_journey_button.disabled=true
 	var inventory_status:Dictionary=engine.inventory_status(state) if phase=="chapter1" else {"ok":false,"reason":""}
 	inventory_button.disabled=not inventory_status["ok"]
 	inventory_button.tooltip_text=inventory_status["reason"]
@@ -253,7 +308,10 @@ func _render() -> bool:
 			status.text+="\n"+str(state["path"]["fights"].back()["summary"])
 		elif state["node"]=="end":
 			status.text+="\n第一部結局："+str(state["ending"])
-			if engine.eligible_for_arc(state):status.text+="｜已證明可銜接後續；此 host 暫未接入第二部。"
+			if engine.eligible_for_arc(state):
+				begin_journey_button.visible=true
+				begin_journey_button.disabled=replay_blocked
+				status.text+="｜可銜接已驗證的後續旅程；建議先保存第一部終局。"
 		if state["node"]=="hub" and engine.city!=null and engine.city.has_method("location_options"):
 			var place_result: Dictionary=engine.city.location_options(state)
 			if place_result.get("ok",false):
@@ -323,6 +381,7 @@ func _render_inventory()->bool:
 	return true
 
 func request_command(selector: Dictionary)->bool:
+	if journey_active:return false
 	if selector.get("kind")=="transact" and phase=="chapter1":
 		var gate: Dictionary=engine.transaction_confirmation(state,selector)
 		if gate.get("required",false):
@@ -334,6 +393,7 @@ func request_command(selector: Dictionary)->bool:
 	return command(selector)
 
 func command(selector: Dictionary) -> bool:
+	if journey_active:return false
 	if phase=="prologue":
 		if selector.get("kind")!="choice" or not saves.selector_supported(selector):
 			status.text="不是本幕合法選擇。"
@@ -376,6 +436,7 @@ func command(selector: Dictionary) -> bool:
 	return rendered
 
 func _input(event: InputEvent) -> void:
+	if journey_active:return
 	if not event is InputEventKey or not event.pressed or state.is_empty() or confirmation.visible:return
 	if event.echo and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled();return

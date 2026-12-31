@@ -1,6 +1,6 @@
-# Independent private resource/pure-domain slices. Does not install either host
-# into the game UI and does not run a complete G3 journey, player export,
-# physical window, CSS/visual parity, audio or movie playback.
+# Preserve independent private resource/pure-domain slices, plus only the
+# separately verified complete native Salvation route and its actual UI.
+# Not all routes, player export, physical window, CSS, audio or movie playback.
 name: Venus private Godot domain QA (G1 source resources and G3 pure slices)
 
 on:
@@ -48,7 +48,19 @@ jobs:
             Ports/Godot/tests/journey/run_ready_slices.sh \
             Ports/Godot/tests/journey/generate_hearing_reference.cjs Ports/Godot/tests/journey/check_hearing.gd \
             Ports/Godot/tests/journey/generate_routes_reference.cjs Ports/Godot/tests/journey/check_routes.gd \
-            Ports/Godot/tests/journey/generate_travel_reference.cjs Ports/Godot/tests/journey/check_travel.gd; do
+            Ports/Godot/tests/journey/generate_travel_reference.cjs Ports/Godot/tests/journey/check_travel.gd \
+            Ports/Godot/runtime/journey/state.gd Ports/Godot/runtime/journey/middle.gd \
+            Ports/Godot/runtime/journey/late.gd Ports/Godot/runtime/journey/encounters.gd \
+            Ports/Godot/ui/journey.gd Ports/Godot/ui/journey.tscn \
+            Ports/Godot/tests/journey/generate_state_reference.cjs Ports/Godot/tests/journey/check_state.gd \
+            Ports/Godot/tests/journey/generate_middle_reference.cjs Ports/Godot/tests/journey/check_middle.gd \
+            Ports/Godot/tests/journey/generate_late_reference.cjs Ports/Godot/tests/journey/check_late.gd \
+            Ports/Godot/tests/journey/check_late_probes.gd \
+            Ports/Godot/tests/journey/generate_encounters_reference.cjs Ports/Godot/tests/journey/check_encounters.gd \
+            Ports/Godot/tests/journey/generate_ui_reference.cjs Ports/Godot/tests/journey/check_journey_ui.gd \
+            Ports/Godot/tests/journey/generate_middle_ui_reference.cjs Ports/Godot/tests/journey/check_middle_journey_ui.gd \
+            Ports/Godot/tests/journey/generate_late_ui_reference.cjs Ports/Godot/tests/journey/check_late_journey_ui.gd \
+            Ports/Godot/tests/check_live_journey_chain.gd; do
             if [ ! -s "$f" ]; then
               echo "Independent private slice source incomplete: $f" >&2
               exit 1
@@ -162,6 +174,118 @@ jobs:
           done
           grep -Fqx 'PASS G3 verified local slices only (hearing, outcome evaluation, four seasons)' "$log"
           echo 'PASS G3 verified local slices only (hearing, outcome evaluation, four seasons)'
+
+      - name: Regenerate true source G3 transaction and native UI oracles
+        run: |
+          set -euo pipefail
+          log="$DOMAIN_DIR/g3-flow-generate.log"
+          trap 'rm -f "$log"' EXIT
+          cd "$GITHUB_WORKSPACE"
+          generate_stdout() {
+            local name="$1" script="$2"
+            shift 2
+            local f="$DOMAIN_DIR/$name.json" rc=0
+            test ! -e "$f"
+            node "$script" "$PWD" "$@" >"$f" 2>"$log" || rc=$?
+            if [ "$rc" -ne 0 ] || [ ! -s "$f" ]; then
+              printf 'FAIL actual source %s oracle (exit %s)\n' "$name" "$rc" >&2
+              exit 1
+            fi
+            printf 'PASS actual source %s oracle\n' "$name"
+          }
+          generate_file() {
+            local name="$1" script="$2"
+            local f="$DOMAIN_DIR/$name.json" rc=0
+            test ! -e "$f"
+            node "$script" "$PWD" "$f" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ] || [ ! -s "$f" ]; then
+              printf 'FAIL actual source %s oracle (exit %s)\n' "$name" "$rc" >&2
+              exit 1
+            fi
+            printf 'PASS actual source %s oracle\n' "$name"
+          }
+          generate_stdout g3-state Ports/Godot/tests/journey/generate_state_reference.cjs
+          generate_stdout g3-middle Ports/Godot/tests/journey/generate_middle_reference.cjs
+          generate_stdout g3-late Ports/Godot/tests/journey/generate_late_reference.cjs
+          # Independent isolated actual source-state probes, not a runtime
+          # fixture or a native reachability claim; never print or upload JSON.
+          generate_stdout g3-late-probes Ports/Godot/tests/journey/generate_late_reference.cjs --local-probes
+          generate_file g3-encounters Ports/Godot/tests/journey/generate_encounters_reference.cjs
+          generate_file g3-season-ui Ports/Godot/tests/journey/generate_ui_reference.cjs
+          generate_file g3-middle-ui Ports/Godot/tests/journey/generate_middle_ui_reference.cjs
+          generate_file g3-late-ui Ports/Godot/tests/journey/generate_late_ui_reference.cjs
+          # Each fixture binds actual newly built private JS/snapshot bytes;
+          # the native runners validate their individual format/identity.
+          node - "$DOMAIN_DIR" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const dir=process.argv[2],hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const game=hash('App/game.html'),snapshot=hash('App/venus.json');
+          for(const id of ['g3-state','g3-middle','g3-late','g3-late-probes','g3-encounters','g3-season-ui','g3-middle-ui','g3-late-ui']){
+            const fixture=JSON.parse(fs.readFileSync(path.join(dir,id+'.json'),'utf8'));
+            assert.equal(fixture.source.snapshotSha256 ?? fixture.source['App/venus.json'],snapshot,id);
+            assert.equal(fixture.source.gameSha256 ?? fixture.source['App/game.html'],game,id);
+          }
+          const late=JSON.parse(fs.readFileSync(path.join(dir,'g3-late.json'),'utf8'));
+          assert.equal(late.prologue.length,9);assert.equal(late.previous.length,29);assert.equal(late.steps.length,42);
+          assert.equal(late.later.length,31);assert.equal(late.later.filter(x=>x.selector.kind==='encounter-key').length,13);assert.equal(late.endpoint.id,'salvation');
+          console.log('PASS precise source G3 Salvation oracle identities and 9+29+42+31 source path (private ephemeral fixtures)');
+          JS
+
+      - name: G3 integrated native entry, hearing, two encounters and entire source Salvation route
+        run: |
+          set -euo pipefail
+          log="$DOMAIN_DIR/g3-flow-native.log"
+          trap 'rm -f "$log"' EXIT
+          snapshot="$PWD/App/venus.json"
+          run_native() {
+            local label="$1" marker="$2" script="$3" fixture="$4"
+            local tmp rc=0
+            tmp="$(mktemp -d "$DOMAIN_DIR/g3-run.XXXXXX")"
+            export XDG_DATA_HOME="$tmp/data" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state" XDG_RUNTIME_DIR="$tmp/runtime"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR"
+            chmod 700 "$XDG_RUNTIME_DIR"
+            timeout 5m "$DOMAIN_GODOT" --headless --path Ports/Godot --script "$script" -- "$snapshot" "$DOMAIN_DIR/$fixture.json" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: unexpected Godot error or missing exact coverage marker\n' "$label" >&2
+              exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          run_native state \
+            'PASS G3 entry/sync: 17 genuine JS terminal entries, 198 season and 14 hearing full-state transactions, 222 denied commands; all world/ledger groups and whole-state fingerprints exact; local source-prefix entry and independent hearing probes; complete native chain verified separately' \
+            res://tests/journey/check_state.gd g3-state
+          run_native middle \
+            'PASS genuine G1→G2→G3 native chain: 29 chapter-one and 42 journey commands (12 new middle), actual beginArc, all six sourced evidence, score +6 challenged/disgraced, every full-state hash; 68 rejected; stops at verified breakout entry; complete path in late test' \
+            res://tests/journey/check_middle.gd g3-middle
+          run_native encounters \
+            'PASS G3 source encounters: 2 genuine starts, 13 actual deterministic squad/colossus turns, 13 exact source views, 626 local/full-group hash matches, 4 settlement-owned sync differences, 125 atomic refusals; zero RNG; only proved command prefixes' \
+            res://tests/journey/check_encounters.gd g3-encounters
+          run_native late-probes \
+            'PASS isolated actual-JS-prefix late noncombat: 16 exact source whole-state transactions, 31 unsupported choices, exact salvation final view and seed; full native chain verified separately' \
+            res://tests/journey/check_late_probes.gd g3-late-probes
+          run_native entire-Salvation-path \
+            'PASS complete genuine G1→G2→G3 native Salvation route: 29 chapter-one + 42 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, source final and inheritance, every full-state fingerprint exact; 168 rejected; all other unproved branches disabled' \
+            res://tests/journey/check_late.gd g3-late
+          run_native season-ui \
+            'PASS G3 native UI: actual G2 replay → verified out → 33 real button/keyboard season actions; 1 canceled then confirmed source warnings; 23 rejected unsupported options; 7 390/1000px layouts, 4 PageDown checks; actual random income within source outcomes; only verified fourth-feast barter enabled; original G2 state intact' \
+            res://tests/journey/check_journey_ui.gd g3-season-ui
+          run_native hearing-ui \
+            'PASS G3 native UI real middle/hearing: 44 actual source choices (42 route + 2 withdrawal), 16 exact custody/score/draft/record panels, 26 rejected alternatives, 4 source warnings, 2 canceled preparation/pass, stale stamp denied, 6 fixed proof/submit keys, 9 390/1000px checks, +6 actual breakout scene with only verified encounter entry; no combat invoked/save' \
+            res://tests/journey/check_middle_journey_ui.gd g3-middle-ui
+          run_native late-ui \
+            'PASS G3 native UI actual Salvation: 73 original journey actions incl 13 proved combat turns; 14 source hearing panels, 95 rejected alternatives/rewinds, 4 source warnings, 2 canceled prepare/pass; 11 stale encounter turns rejected; 17 actual keyboard actions, 14 390/1000px checks; true Salvation fates/inheritance and no save/next game' \
+            res://tests/journey/check_late_journey_ui.gd g3-late-ui
+          run_native live-entire-source-route \
+            'PASS native live G1→G2→G3 Salvation: 9 actual prologue choices, 29 chapter-one + 73 journey choices (13 encounter turns), 42 pre-verdict + 18 later + 1 final source views, 13 actual combat resource panels, 176 atomic refusals, 4 warning confirmations; +6 trust, 3 consent, source Salvation fates/inheritance; G2 save untouched' \
+            res://tests/check_live_journey_chain.gd g3-late
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --quiet
+          git diff --cached --quiet
+          echo 'PASS tracked private source intact; one complete original Salvation route, not all ten routes, all combat/gear/party, G3 saves, audio/physical Windows, or formal release.'
 
       - name: Remove private temporary logs, fixtures and runtime
         if: always()

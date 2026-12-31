@@ -151,3 +151,46 @@ XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="
 ```
 
 獨立源規則 native 驗收 P2a：63 真實 contexts、408 個從原新局完全到終局的和平路徑、5,100 complete state-group transitions、4,284 intermediate view + 408 terminal view，原四類 ordinary ending 均到達 arcReady。真實 native host 代表性仿真按鈕驗收另包含 20 條完整第一部路徑／4 種結局（6 pilgrimage、6 awake、4 invite、4 reversed），280 個源 prelude 命令＋250 個完整 exit state hash、210 intermediate + 20 terminal source views、529 個拒絕操作保持原 state/log、所有 4 個結局各一次實際 native terminal save/reload，0 RNG。沒有以測試終局直接指定出場資料。此為已證明可完成第一部的有限和平路線，並不代表其餘戰鬥／不同派系／隊友／支線等完整 RPG 已等價。
+
+## G3 逐步真原生銜接：到實際公審判決（完整第一條跨部路線的已驗子集）
+
+原生 `ui/chapter1.tscn` 的實際 G2d ending 終局新增 source CTA「前往灰堰村　·　第二部」。只在當前 source 地方事件／和平終局真實可延續且完整 accepted replay 沒有失效時可按。新的 `ui/journey.tscn`／`journey.gd` controller 必須接收同一 validated chapter engine、實際 terminal state、G1 path 及 G2 accepted commands；在另建 engine 開始部二前先重新重播、比較完整 state digest 和本版 snapshot identity，再由 `runtime/journey/state.gd` 的實際 `begin_from_chapter1` 提交。失敗保留原 G2 場景與進度；成功才掛載同視窗 sibling controller 並關閉 G2 scene 的按鈕、鍵盤與存讀控制。隱藏的原 G2 終局和已獨立儲存的 G2 欄位原 bytes 不受影響，沒有 sample 或 JS 存檔匯入。當前旅程 host 明確未提供 G3 存檔／回溯，CTA 建議先存第一部終局。
+
+`runtime/journey/{state,travel,middle,hearing,routes}.gd` 的已驗證 world/journal/ledger sync、實際四季路線後的特定中段城裡通往三部公審、真正來源物證的選擇與 3 輪公審，均需同一 source option/selector、全 state hash 和 RNG 契約。native UI 允許真正已驗前置、指定已驗 source options；條件／多義或未驗交鋒等保留禁用，不能把 fixture 當場景執行。原本公審 1–6 證據、7 略過、8 提交的固定數字鍵不因實際選項變動而重新編號；畫面渲染當前持有的證物與已發生庭審紀錄，不提早顯示未取得的證物或未作選擇關係。實際警告行為需玩家確認；取消不變更 state。最後提交的實際 +6 公信與判決 state 是已驗結果；此 hearing-stage host 顯示真正判決保留，沒有假交鋒或沿用舊庭審按鈕。
+
+```sh
+node Ports/Godot/tests/journey/generate_middle_reference.cjs "$PWD" > /tmp/venus-middle-parity.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_middle.gd -- "$PWD/App/venus.json" /tmp/venus-middle-parity.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_live_journey_chain.gd -- "$PWD/App/venus.json" /tmp/venus-middle-parity.json
+# Independent native UI proofs (same exact source snapshot, hash-only temp files):
+node Ports/Godot/tests/journey/generate_ui_reference.cjs "$PWD" /tmp/venus-g3-ui.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_journey_ui.gd -- "$PWD/App/venus.json" /tmp/venus-g3-ui.json
+node Ports/Godot/tests/journey/generate_middle_ui_reference.cjs "$PWD" /tmp/venus-g3-middle-ui.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_middle_journey_ui.gd -- "$PWD/App/venus.json" /tmp/venus-g3-middle-ui.json
+```
+
+P2a exact native model PASS：29 first-chapter + 42 journey commands（含 12 新中段），全 state-group/full state fingerprints、六個來源證據、+6 flipped hearing、69 rejects，未驗交鋒阻擋。**實際整個 native host**另 PASS：9 原序章按鈕，29 first-chapter + 42 journey 真選擇，42 source view hashes，76 atomic refusals，四次原警告取消/確認，真正 terminal CTA／beginArc、+6 原公審結果、交鋒閉合、既有 G2 save 原 bytes 不改。這是可實際操作的跨部流程到公審判決，不代表完整第四部／最終結局、完整所有路線、交鋒、原生 Windows 實機或正式媒體已驗收。所有 fixture 只在私人 QA 暫存及重新產生。
+
+## G3 late host：一條真正可操作至 Salvation 終局的完整來源路徑
+
+在上面的已驗公審路徑獨立 stage 基礎上，新的 `runtime/journey/{state,late,encounters}.gd` 從同一 actual state 只擴充原作已驗的正向公審破圍、護心鏡線索與秘密保留、原北境交接／mediation 官道、兩場完整源交鋒 encounter 4/8、及原最後抉擇。這些還是用實際 source selector、當前 offered/available/supported 和完整 source transaction hooks，不是自造捷徑。握有的公審證物、trust +6、consent 3、實際戰鬥與場景變更、最後的原 Salvation 路徑與當前人物 fate/延續標記具備逐步完整 state hash 證據。未驗判定／其他交鋒 command/替代分歧、任意 rollback／重寫自動存檔、下一部均禁用，無新增 canonical 劇情或規則。
+
+實際 native journey host 交鋒顯示當前原 life/full、敵 hp/max、poise/cap、資源/奧義/包紮、盾/古誓柱、source 回合／預測／log，並依當前 verified encounterId/turn 的 source option 身份接受已驗命令；過期/偽造或未驗選項拒絕。真正最後畫面以 source view 顯示五位人物現行命運、inheritance outlook、實際 trust/consent、及下一部延續資格。沒有假啟用 rewind 或 sample。G2 已保存終局繼續保留原 bytes，G3 自己的 save/replay（含實際 RNG 耗用）另需獨立驗收。
+
+```sh
+node Ports/Godot/tests/journey/generate_late_reference.cjs "$PWD" > /tmp/venus-late-parity.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_late.gd -- "$PWD/App/venus.json" /tmp/venus-late-parity.json
+node Ports/Godot/tests/journey/generate_late_ui_reference.cjs "$PWD" /tmp/venus-late-ui.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_late_journey_ui.gd -- "$PWD/App/venus.json" /tmp/venus-late-ui.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_live_journey_chain.gd -- "$PWD/App/venus.json" /tmp/venus-late-parity.json
+# 上一個 middle fixture 亦可用同一 live test 驗全部 42 步，終點
+# 僅原 verified squad 破圍入口開放（此為有意新增能力，非舊規則改壞）。
+```
+
+P2a exact independent native model PASS：29 first chapter + 42 pre-verdict + 31 later，含實際 13 encounter turns，所有完整 state fingerprint、168 原子拒絕、實際 final & inheritance。native late UI 自身 proof 73 journey 操作、13 真交鋒、過期 turn / source label / 390/1000 版面 / 5 人 fate 與 inheritance source 對照。**實際 single native host** PASS：9 真序章選擇、29 first-chapter + 73 journey 真選擇（13 encounter turns），42 pre-verdict + 18 later + 1 final source views，13 實際 combat resource panels、176 atomic refusals、4 次 source warning 確認，+6 trust / 3 consent / 原 Salvation end & inheritance，G2 save 原 bytes 未變。從真正新局開始到真正原終局，不以 prepared trace 當可玩 state；這是 **一條** 明確已證完整來源路線，並不聲稱已等價其他原結局、所有分歧、所有戰鬥、原生 Windows/正式媒體或後續部。
