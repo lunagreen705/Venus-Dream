@@ -142,7 +142,7 @@ func _run()->void:
 		if not _compare(ui,step["view"],at):break
 		var state:Dictionary=ui.state_snapshot()
 		var arc:Dictionary=state["arc"]
-		if commands in [0,9,21,27,31,34,37,41,44,46,60,65,70]:
+		if commands in [0,9,21,27,31,34,37,41,44,46,60,65,70,75,78]:
 			if not await _layout(ui,390 if commands%2 else 1000,844 if commands%2 else 700):break
 		if arc["id"]=="prepare" and step["key"]=="lime":
 			# The uncollected proof warning must be displayed, and cancellation
@@ -151,7 +151,7 @@ func _run()->void:
 			if not _check(early!=null and not early.disabled,"Actual early-trial choice not available"):break
 			if not await _cancel_choice(ui,early,"early hearing"):break
 			canceled_hearing+=1
-		if arc["id"]=="trial" and variant in ["salvation","power"] and arc["round"]==0 and arc["pair"].size()==1 and stale_denied==0:
+		if arc["id"]=="trial" and variant in ["salvation","power","possession","fanaticism","pure_love","mutual_fall","godslayer"] and arc["round"]==0 and arc["pair"].size()==1 and stale_denied==0:
 			var before=_hash(ui.state_snapshot())
 			if not _check(not ui.request_command(source_stale) and _hash(ui.state_snapshot())==before,"Stale unselected proof stamp accepted"):break
 			stale_denied+=1
@@ -207,17 +207,17 @@ func _run()->void:
 		var endpoint:Dictionary=fixture["endpoint"]
 		_check(_hash(final)==endpoint["stateSha"] and a["part"]==endpoint["part"] and a["id"]=="final" and a["final"]==endpoint["ending"] and a["score"]==endpoint["score"] and final["VenusState"]["venus_consent"]==endpoint["consent"] and final["Arc2_WorldSeed"]["eligible"]==endpoint["eligible"] and final["Arc2_WorldSeed"]["world_state_tag"]==endpoint["tag"],"Actual source final state or inheritance differs")
 		_compare(ui,endpoint["view"],"source "+variant+" terminal")
-		_check(ui.final_panel.visible and not ui.battle_panel.visible and not ui.hearing_panel.visible and ui.boundary.visible and ui._buttons.size()>0 and ui._buttons.all(func(b):return b.disabled) and ui.save_notice.visible,"Stale action, rewind or save available at actual terminal")
+		_check(ui.final_panel.visible and not ui.battle_panel.visible and not ui.hearing_panel.visible and ui.boundary.visible and ui._buttons.size()>0 and ui._buttons.all(func(b):return b.disabled) and ui.save_notice.visible and not ui.save_button.disabled,"Stale action/rewind or validated G3 save control unavailable at actual terminal")
 		_check(await _layout(ui,390,844),"Final narrow-screen panel")
 		var before=_hash(ui.state_snapshot())
 		_check(not ui.request_command({"kind":"choice","choiceId":"p4.final."+variant+"/newgame"}) and _hash(ui.state_snapshot())==before,"Unverified next game invoked from terminal")
 		if variant!="mortal":_check(not ui.request_command(source_stale) and _hash(ui.state_snapshot())==before,"Old hearing selector executed after terminal")
 	_check(_hash(terminal)==fixture["terminalSha"],"Original G2d terminal mutated")
-	_check(commands==fixture["steps"].size() and warnings==fixture["warnings"] and blocked==fixture["blockedOptions"]+fixture["endpoint"]["view"]["options"].size() and board_views==fixture["boards"] and battle_views==fixture["battles"] and final_views==1 and canceled_hearing==(2 if variant in ["salvation","power"] else 0) and stale_denied==(0 if variant=="mortal" else 1) and stale_battle_denied==(0 if variant=="mortal" else 11) and layout_checks>=(4 if variant=="mortal" else 12) and page_keys>0 and keys>=(1 if variant=="mortal" else (18 if variant in ["salvation","power"] else 17)),"Incomplete exact full-route UI proof counts")
+	_check(commands==fixture["steps"].size() and warnings==fixture["warnings"] and blocked==fixture["blockedOptions"]+fixture["endpoint"]["view"]["options"].size() and board_views==fixture["boards"] and battle_views==fixture["battles"] and final_views==1 and canceled_hearing==(2 if variant in ["salvation","power","possession","fanaticism","pure_love","mutual_fall","godslayer"] else 0) and stale_denied==(0 if variant=="mortal" else 1) and stale_battle_denied==(0 if variant=="mortal" else (18 if variant=="godslayer" else 11)) and layout_checks>=(4 if variant=="mortal" else 12) and page_keys>0 and keys>=(1 if variant=="mortal" else (26 if variant=="godslayer" else (18 if variant in ["salvation","power","possession","fanaticism","pure_love","mutual_fall"] else 17))),"Incomplete exact full-route UI proof counts")
 
 	_finish()
 func _finish()->void:
 	if error.is_empty():
-		print("PASS G3 native UI actual ",variant,": ",commands," original journey actions incl ",battle_views," proved combat turns; ",board_views," source hearing panels, ",blocked," rejected alternatives/rewinds, ",warnings," source warnings, ",canceled_hearing," canceled prepare/pass; ",stale_battle_denied," stale encounter turns rejected; ",keys," actual keyboard actions, ",layout_checks," 390/1000px checks; true source terminal fates/eligibility and no save/next game")
+		print("PASS G3 native UI actual ",variant,": ",commands," original journey actions incl ",battle_views," proved combat turns; ",board_views," source hearing panels, ",blocked," rejected alternatives/rewinds, ",warnings," source warnings, ",canceled_hearing," canceled prepare/pass; ",stale_battle_denied," stale encounter turns rejected; ",keys," actual keyboard actions, ",layout_checks," 390/1000px checks; true source terminal fates/eligibility and independent G3 save control enabled; no next game")
 		quit(0)
 	else:printerr("FAIL G3 late UI: "+error);quit(1)

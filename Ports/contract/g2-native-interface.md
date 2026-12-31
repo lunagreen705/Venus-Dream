@@ -237,3 +237,69 @@ XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="
 | power | 74 | 13 | 42+19+1 | 177 | 4 |
 
 同 source 的實際交鋒 UI 資源 panel 覆蓋每一個已驗 active turn；原 final 5 fates/原延續資格/同意值等全 hash 精確。不宣稱全 10 原結局、任意支線或完整原 JS 媒體/美術等價。獨立 UI 390/1000 版面測試是關閉 viewport stretch 的 logical reflow 檢查，並非現行 project 在實際 390 physical px 下已驗閱讀性；Windows 實機/正式輸出與 physical 窄屏政策仍另驗。此 frozen 四路 host 仍明確沒有 G3 持久存檔，後續獨立 accepted command＋實際 draw replay 版本另驗。
+
+## G3 持久重播存檔及新局入口直接繼續旅程
+
+`runtime/journey/save_replay.gd` 增加 G3 獨立三個欄位，並在原先的 G2/JS/G1 独立身份之外存放於 `user://g3-journey-replay/<snapshot sha256>/slot-{1,2,3}.json`。新 native G2 入口可直接選「繼續已儲存的旅程」，不必人工再完成第一部；**仍** 從這個欄位原來的 accepted path 重建整個 G1/G2 真終局／資格、同源 `beginArc`，然後重建每一個 G3 accepted action。G3 active scene 也有獨立存讀控制；不修改任何第一部存檔或其他程式的存檔。
+
+- `format=venus-godot-g3-save,schemaVersion=1,replayVersion=g3-recorded-rng-v1`、精確 snapshot SHA／原 projectId/gameVersion，包含 parent `g2ReplayVersion` （目前 `g2-deterministic-v1`）、G2 的 prologue 選擇和合法 accepted commands、G2 terminal hash、實際 `beginArc` entry hash、逐步 G3 accepted commands 及最後完整 fingerprint。無原 runtime state 字典作為可讀入進度，不存原敘事全文。每 G3 step 僅持久化 `{selector,rngCalls,draws,stateSha256}`。
+- 每個實際被接受的 source selector（含 court stamp 或 encounterId/turn）先經過當前真實 view available/supported 和原 source reducer；每個真正發生的 RNG callback 收集實際 double 的精確 IEEE-754 8 bytes little-endian hex，非 PRNG seed、非四捨五入 decimal。原 JS `Math.random` 是 [0,1)；Godot randf 的上端值用精確數值運算限制為小於 1。拒絕非有限值、負值（含 sign-bit negative zero）、1/更大值、錯誤 hex、額外/缺少/未真正消耗的 draws、不同實際 RNG 計數、每一步 state SHA 差異、source 不一致、未知欄位或 selector/stale stamp/turn；不接受任何 arbitrary 路線或部分讀入。
+- 正常新局實際 RNG draw 經 accepted source effects 後才記錄在 log；拒絕命令、取消警告不寫 log。讀取只以已記錄 draws 供給重播（不從實際玩家 RNG 再 roll）；讀入後未來的實際新動作仍使用 runtime RNG，未宣稱重播預定的未知未來 draw。任何超出已驗 log/容量的 run 不可安全儲存，不截斷/漏記。最大 4,096 G3 commands、每個 64 draws、2MiB record。
+- 各欄安全寫法與 G2 獨立：讀取舊欄是否完整可重播、對當前完整 live state 重播比對、同目錄暫存與 flush／bytes SHA＋重新解析驗證，舊 hash 確認未變才 rename。不覆寫不相容/壞檔原始 bytes，其他好欄可繼續讀取；同時跨程序競爭、完全宕機交易和 Windows 實際磁碟另需驗證。開發資料/玩家投影資料的 exact SHA namespace 互相獨立，不做跨 release/資料匯入。
+- 進入或載入新旅程失敗，原 G2/G3 當前進度與可見 scene 不變；成功須在同一 validated source 終點有合法可顯示 view，才切換 native 控制。modal 警告未完成前不能存讀。現在原作 rewind / 下一部仍未驗收，不因三欄存檔變成可執行。真正完全已驗終局（含不符合延續資格者）可獨立存讀。新增 G2 入口/存讀控制的垂直 page scroll 與 slot control wrap，解決此桌面驗收流程中的跨內容按鈕可達性；未改 frozen `project.godot` 全局 viewport/preset，因此不另宣稱實際窄手機可讀性。
+
+```sh
+node Ports/Godot/tests/journey/generate_save_reference.cjs "$PWD" > /tmp/venus-income-save.json
+node Ports/Godot/tests/journey/generate_late_reference.cjs "$PWD" > /tmp/venus-late-parity.json
+godot --headless --path Ports/Godot --script res://tests/check_g3_income_replay.gd -- "$PWD/App/venus.json" /tmp/venus-income-save.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_g3_save.gd -- "$PWD/App/venus.json" /tmp/venus-income-save.json /tmp/venus-late-parity.json
+```
+
+同 P2a exact source **7 個原隨機收入可能結果／140 個 native 原 state transitions** 跑到第四季，完整源指紋與 exact binary RNG range/codec 重播 PASS。實際 native UI PASS：三個獨立欄、4 次完整寫入、3 次 active reload＋3 次從 fresh host 的 startup resume、19 個壞檔／不相容原始 bytes 保留、1 次真實 runtime RNG draw（測試固定 seed，原 7 buckets 中同一 source state SHA），之後實際四季18步逐步完整 hash、實際交鋒中與 Salvation 最終場景各重讀後仍相同、1000×700 原 native desktop 4 個存讀/重新開始/繼續旅程控制經 page scroll/focus 可達、8 次實際 source warnings。原 G2 slot SHA 不改。這些 fixture 只含源 stable selector、數字、SHA 及實際 RNG outcome hash，測試不讀寫任何原玩家檔案。
+
+## G3 nine-route actual host + durable terminal replay（九個已核對的原終局分支）
+
+此獨立候選將先前四路 native UI／來源規則與已驗 G3 replay-save 保留，加入 Story/QA 原 source 已驗的 possession、fanaticism、pure_love、mutual_fall、godslayer 五路。在同一 verified P2a snapshot 下，每次用**實際 G1 新局與真 native 第一部按鈕**完成第一部（對應 context0 或 context1），原 eligible terminal CTA 重播銜接、實際旅程選項／警告／交鋒，直到原有終局/fates/inheritance；不是 sample、fixture state 或故事跳關。Godslayer 實際涵蓋此路線新增已驗的第 9 交鋒，完整 21 回合。原有未驗其他選擇、弱/未知 context、交鋒替代按鈕、回溯、下一部仍 fail closed。某些同名選項在另一原 context 並不因此開啟。不改既有人物命運／正式故事規則、不宣稱所有組合均可。
+
+`tests/check_live_journey_chain.gd` 以明確 allowlist 的九個 source fixture format 與固定對應 pre-verdict/later/encounter coverage gate，接受每個 source hash-only 原路線（另外保留以前的 middle-only 回歸）。每一次 UI source action 不只比對完整全狀態 SHA 及 source scene / combat panel，亦確認真正 accepted G3 replay command、state digest 和來源 RNG count；終局都實際寫入獨立 G3 slot 並 readback/reload，保留 G2 原 slot bytes；不存在任意起始/終局 state 安裝。這些 fixture 不落入 repository 或玩家包。
+
+```sh
+# Each generator reads the built native JS source and produces a private
+# temporary state/view hash-only proof outside the repo.
+node Ports/Godot/tests/journey/generate_late_reference.cjs "$PWD" > /tmp/venus-salvation.json
+node Ports/Godot/tests/journey/generate_sacrifice_reference.cjs "$PWD" > /tmp/venus-sacrifice.json
+node Ports/Godot/tests/journey/generate_mortal_reference.cjs "$PWD" > /tmp/venus-mortal.json
+node Ports/Godot/tests/journey/generate_power_reference.cjs "$PWD" > /tmp/venus-power.json
+node Ports/Godot/tests/journey/generate_possession_reference.cjs "$PWD" > /tmp/venus-possession.json
+node Ports/Godot/tests/journey/generate_fanaticism_reference.cjs "$PWD" > /tmp/venus-fanaticism.json
+node Ports/Godot/tests/journey/generate_pure_love_reference.cjs "$PWD" > /tmp/venus-pure_love.json
+node Ports/Godot/tests/journey/generate_mutual_fall_reference.cjs "$PWD" > /tmp/venus-mutual_fall.json
+node Ports/Godot/tests/journey/generate_godslayer_reference.cjs "$PWD" > /tmp/venus-godslayer.json
+for route in salvation sacrifice mortal power possession fanaticism pure_love mutual_fall godslayer; do
+  TESTDIR="$(mktemp -d)"
+  mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+  XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+    godot --headless --path Ports/Godot --script res://tests/check_live_journey_chain.gd -- "$PWD/App/venus.json" "/tmp/venus-${route}.json" || exit 1
+done
+```
+
+同一 P2a pinned source exact nine **實際 single native host** 全部 PASS（每條均經 9 source prologue 選擇＋29 第一部實際命令，原 terminal CTA 及 G3 terminal save/reload 1 次）：
+
+| 原終局 id | Journey commands | 實際 encounter turns | 前段／後段／終局 source views | 原子拒絕 | 原警告確認 | 原始 trust／consent |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| salvation | 73 | 13 | 42+18+1 | 174 | 4 | +6 / 3 |
+| sacrifice | 63 | 13 | 32+18+1 | 161 | 8 | −4 / 3 |
+| mortal | 24 | 0 | 24+0+1 | 47 | 4 | 初始 −4（無公審）/ 1 |
+| power | 74 | 13 | 42+19+1 | 176 | 4 | +6 / 3 |
+| possession | 75 | 13 | 43+19+1 | 178 | 4 | +6 / 0 |
+| fanaticism | 74 | 13 | 42+19+1 | 176 | 4 | +6 / 3 |
+| pure_love | 73 | 13 | 42+18+1 | 174 | 4 | +6 / 4 |
+| mutual_fall | 73 | 13 | 42+18+1 | 173 | 4 | +6 / 4 |
+| godslayer | 82 | 21 | 42+19+1 | 209 | 4 | +6 / 4 |
+
+真正 native 交鋒 panels 在每一個 active encounter turn 驗目前 life、敵血、energy/will、poise cap、原 forecast/log/rune/shield 等；原 5 fate 與 source inheritance yes/no/tag/echo 全一致，原不具延續資格者不出現偽假 outlook。G3 讀存全路徑用 source 封閉 gates 與實際 RNG log。Player 的原公審固定證據焦點修補已合併：同輪切換 proof 回復對應的新 stamped button，不復用已失效 selector；獨立 focus 實測保留 scroll。G2 同一原生 chapter host desktop scroll 修補另有 39 真實場景、10 hub 以前 overflow 情境、245 focused accessible controls、21 真 Tab、8 expanded schedule 讀存/重新開始可達檢查（原 state/terminal hash 不變，1000×700 scale1），未改 project stretch；邏輯窄屏檢查不代表目前實際 390 px 視窗 / Windows/mobile 全驗收。
+
+此為九個原終局**各一條**完整實際 native 已驗路徑與各自 terminal 存讀，未宣稱尚未實際 UI 驗證的第十路線或所有原作分歧、全部交鋒、作者/編輯器完整移植、後續部、原 native Windows binary 或全媒體等價。

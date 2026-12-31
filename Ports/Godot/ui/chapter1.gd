@@ -15,12 +15,16 @@ var save_slot: OptionButton
 var save_button: Button
 var load_button: Button
 var begin_journey_button: Button
+var resume_journey_slot: OptionButton
+var resume_journey_button: Button
 var journey_control: Control
 var journey_active: bool=false
 var title_label: Label
 var speaker_label: Label
 var body: RichTextLabel
 var options: VBoxContainer
+var page_scroll: ScrollContainer
+var option_scroller: ScrollContainer
 var locations: HFlowContainer
 var status: Label
 var restart_button: Button
@@ -34,6 +38,7 @@ var pending_selector: Dictionary={}
 func _ready() -> void:
 	runtime_rng.randomize()
 	_build_ui()
+	get_viewport().gui_focus_changed.connect(_follow_outer_focus)
 	var args=OS.get_cmdline_user_args()
 	var file=args.find("--snapshot")
 	var sha=args.find("--sha256")
@@ -49,18 +54,30 @@ func _build_ui() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left","right","top","bottom"]: margin.add_theme_constant_override("margin_"+edge,20)
 	add_child(margin)
+	# Keep the actual desktop save/resume controls reachable when long
+	# scene/schedule content exceeds the physical viewport; source and
+	# project stretch policy remain untouched.
+	page_scroll=ScrollContainer.new()
+	page_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	page_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	page_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	page_scroll.follow_focus=false
+	margin.add_child(page_scroll)
 	var col=VBoxContainer.new()
+	col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation",8)
-	margin.add_child(col)
+	page_scroll.add_child(col)
 	var notice=Label.new()
 	notice.text="維納斯之夢｜G3 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
 	notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(notice)
-	title_label=Label.new();title_label.add_theme_font_size_override("font_size",26);col.add_child(title_label)
-	speaker_label=Label.new();col.add_child(speaker_label)
+	title_label=Label.new();title_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;title_label.add_theme_font_size_override("font_size",26);col.add_child(title_label)
+	speaker_label=Label.new();speaker_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;col.add_child(speaker_label)
 	body=RichTextLabel.new();body.bbcode_enabled=false;body.focus_mode=Control.FOCUS_ALL;body.scroll_active=true
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL;body.custom_minimum_size=Vector2(0,100);col.add_child(body)
-	var option_scroller=ScrollContainer.new()
+	option_scroller=ScrollContainer.new()
+	option_scroller.follow_focus=true
 	option_scroller.custom_minimum_size=Vector2(0,190);option_scroller.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	col.add_child(option_scroller)
 	options=VBoxContainer.new();options.size_flags_horizontal=Control.SIZE_EXPAND_FILL;option_scroller.add_child(options)
@@ -92,12 +109,13 @@ func _build_ui() -> void:
 	col.add_child(schedule_text)
 	begin_journey_button=Button.new()
 	begin_journey_button.text="前往灰堰村　·　第二部"
-	begin_journey_button.tooltip_text="第二部以後的候選暫不支援存檔；可以先保存已驗證的第一部終局。"
+	begin_journey_button.tooltip_text="旅程使用獨立三欄；可以先保存已驗證的第一部終局。"
 	begin_journey_button.visible=false
 	begin_journey_button.disabled=true
 	begin_journey_button.pressed.connect(begin_journey)
 	col.add_child(begin_journey_button)
-	var save_controls=HBoxContainer.new()
+	var save_controls=HFlowContainer.new()
+	save_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	col.add_child(save_controls)
 	save_slot=OptionButton.new()
 	for i in range(1,4):save_slot.add_item("儲存欄 "+str(i),i)
@@ -114,8 +132,32 @@ func _build_ui() -> void:
 	restart_button.text="重新開始（不覆寫存檔）"
 	restart_button.pressed.connect(restart)
 	save_controls.add_child(restart_button)
+	var resume_controls=HFlowContainer.new()
+	resume_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	col.add_child(resume_controls)
+	resume_journey_slot=OptionButton.new()
+	for i in range(1,4):resume_journey_slot.add_item("旅程欄 "+str(i),i)
+	resume_controls.add_child(resume_journey_slot)
+	resume_journey_button=Button.new()
+	resume_journey_button.text="繼續已儲存的旅程"
+	resume_journey_button.tooltip_text="從獨立 G3 欄完整重播已驗證的第一部及旅程，不修改 G2 存檔。"
+	resume_journey_button.pressed.connect(resume_journey)
+	resume_controls.add_child(resume_journey_button)
 	_set_save_controls(false)
 	status=Label.new();status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;col.add_child(status)
+
+func _follow_outer_focus(control:Control)->void:
+	if journey_active or not is_visible_in_tree() or control==null or not page_scroll.is_ancestor_of(control):return
+	# A nested option scroller owns its own child's focus. Scroll the
+	# whole inner rectangle into view rather than calling the outer
+	# follow-focus helper on an obscured descendant.
+	var target:Control=option_scroller if option_scroller.is_ancestor_of(control) else control
+	call_deferred("_ensure_outer_focus",target.get_instance_id())
+
+func _ensure_outer_focus(target_id:int)->void:
+	var target=instance_from_id(target_id)
+	if not journey_active and is_visible_in_tree() and target is Control and page_scroll.is_ancestor_of(target):
+		page_scroll.ensure_control_visible(target)
 
 func _clear(container: Container) -> void:
 	for child in container.get_children():
@@ -163,6 +205,8 @@ func _set_save_controls(enabled:bool)->void:
 	save_slot.disabled=not enabled
 	save_button.disabled=not enabled
 	load_button.disabled=not enabled
+	resume_journey_slot.disabled=not enabled
+	resume_journey_button.disabled=not enabled
 
 func save_game()->bool:
 	if journey_active:return false
@@ -217,9 +261,25 @@ func begin_journey()->bool:
 		host.remove_child(candidate)
 		candidate.queue_free()
 		return false
+	return _activate_journey(candidate)
+
+func resume_journey()->bool:
+	if journey_active or resume_journey_button.disabled or confirmation.visible:return false
+	var host=get_parent()
+	if host==null:return false
+	var candidate=JourneyScene.instantiate()
+	host.add_child(candidate)
+	if not candidate.resume_from_slot(engine,resume_journey_slot.get_selected_id()):
+		status.text=candidate.last_error
+		host.remove_child(candidate)
+		candidate.queue_free()
+		return false
+	return _activate_journey(candidate)
+
+func _activate_journey(candidate:Control)->bool:
 	journey_control=candidate
 	journey_active=true
-	# The original G2 terminal and any G2 disk slot remain intact. All
+	# The original G2 live state and any G2 disk slot remain intact. All
 	# subsequent player input belongs to the mounted sibling controller.
 	begin_journey_button.disabled=true
 	_set_save_controls(false)
@@ -311,7 +371,7 @@ func _render() -> bool:
 			if engine.eligible_for_arc(state):
 				begin_journey_button.visible=true
 				begin_journey_button.disabled=replay_blocked
-				status.text+="｜可銜接已驗證的後續旅程；建議先保存第一部終局。"
+				status.text+="｜可銜接已驗證的後續旅程（獨立儲存欄）；可先保存第一部終局。"
 		if state["node"]=="hub" and engine.city!=null and engine.city.has_method("location_options"):
 			var place_result: Dictionary=engine.city.location_options(state)
 			if place_result.get("ok",false):

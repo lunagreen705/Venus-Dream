@@ -1,13 +1,25 @@
 extends Control
-## G3 bounded continuation host through the verified native terminal route. No CLI seed, JS import, public fixture,
-## random replay or disk save. Only the native G2 replay can authorize entry.
+## G3 bounded continuation host through verified native routes. No CLI seed,
+## JS import or serialized state. Entry/resume rebuilds native G2 + G3 replay.
 const JourneyState=preload("res://runtime/journey/state.gd")
 const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
+const JourneyReplay=preload("res://runtime/journey/save_replay.gd")
 const BODY_SIZE=23
 var last_error:String=""
 var _engine:RefCounted
 var _state:Dictionary={}
 var _snapshot_sha256:String=""
+var _chapter_engine:RefCounted
+var _g2_prologue:Array=[]
+var _g2_commands:Array=[]
+var _g2_terminal_sha:String=""
+var _journey_entry_sha:String=""
+var _accepted_journey:Array=[]
+var _replay_blocked:bool=false
+var journey_saves=JourneyReplay.new()
+var save_slot:OptionButton
+var save_button:Button
+var load_button:Button
 var _rng=RandomNumberGenerator.new()
 var _pending:Dictionary={}
 var _epoch:int=0
@@ -128,8 +140,24 @@ func _build_ui()->void:
 	boundary=_label(20)
 	column.add_child(boundary)
 	save_notice=_label(18)
-	save_notice.text="旅程候選目前不支援儲存或讀取；第一章既有的獨立存檔不會變動。"
+	save_notice.text="旅程三個獨立儲存欄；已驗證的重播含實際亂數。第一部存檔不會變動。"
 	outer.add_child(save_notice)
+	var save_controls=HFlowContainer.new()
+	save_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	save_controls.add_theme_constant_override("h_separation",8)
+	outer.add_child(save_controls)
+	save_slot=OptionButton.new()
+	for i in range(1,4):save_slot.add_item("旅程 "+str(i),i)
+	save_controls.add_child(save_slot)
+	save_button=Button.new()
+	save_button.text="儲存旅程"
+	save_button.pressed.connect(save_game)
+	save_controls.add_child(save_button)
+	load_button=Button.new()
+	load_button.text="讀取旅程"
+	load_button.pressed.connect(load_game)
+	save_controls.add_child(load_button)
+	_set_save_controls(false)
 	confirmation=ConfirmationDialog.new()
 	confirmation.title="確認本季行動"
 	confirmation.ok_button_text="繼續"
@@ -174,13 +202,85 @@ func start_from_end(chapter_engine:RefCounted,terminal:Dictionary,prologue_choic
 	if not _renderable(first):return _refuse(first.get("error","第一站尚未驗收。"))
 	_engine=module
 	_snapshot_sha256=identity
+	_chapter_engine=chapter_engine
+	_g2_prologue=rebuilt["prologueChoices"].duplicate(true)
+	_g2_commands=rebuilt["commands"].duplicate(true)
+	_g2_terminal_sha=original
+	_journey_entry_sha=result["stateSha256"]
+	_accepted_journey=[]
+	_replay_blocked=false
 	_state=next.duplicate(true)
 	_pending.clear()
+	_set_save_controls(true)
 	last_error=""
 	show()
 	set_process_input(true)
 	_render(first["scene"])
 	return true
+
+func _set_save_controls(enabled:bool)->void:
+	save_slot.disabled=not enabled
+	save_button.disabled=not enabled
+	load_button.disabled=not enabled
+
+func accepted_journey_snapshot()->Array:
+	return _accepted_journey.duplicate(true)
+
+func save_game()->bool:
+	if _chapter_engine==null or _state.is_empty() or save_button.disabled:return false
+	if confirmation.visible or not _pending.is_empty():return _refuse("請先完成或取消目前選擇。")
+	if _replay_blocked:return _refuse("目前旅程紀錄超出安全重播範圍，無法儲存。")
+	if not journey_saves.write_file(_chapter_engine,save_slot.get_selected_id(),_g2_prologue,_g2_commands,_g2_terminal_sha,_journey_entry_sha,_accepted_journey,_state):
+		return _refuse(journey_saves.last_error)
+	last_error=""
+	status.text="已儲存旅程｜儲存欄 "+str(save_slot.get_selected_id())
+	return true
+
+func _install_restored(chapter_engine:RefCounted,restored:Dictionary,slot:int)->bool:
+	if restored.is_empty():return _refuse(journey_saves.last_error)
+	var module:RefCounted=restored["module"]
+	var next:Dictionary=restored["state"]
+	var identity:String=chapter_engine.reader.snapshot_sha256
+	if not _is_in_scope(next) or module.snapshot_sha256!=identity:
+		return _refuse("此旅程儲存欄超出目前介面已驗收範圍。")
+	var view:Dictionary=module.view(next)
+	if not _renderable(view):return _refuse("旅程儲存欄終點無法安全呈現。")
+	# Install only a replay that has passed every source, RNG, state and
+	# current interface boundary check; a failed load leaves live state intact.
+	_engine=module
+	_chapter_engine=chapter_engine
+	_snapshot_sha256=identity
+	_g2_prologue=restored["prologueChoices"].duplicate(true)
+	_g2_commands=restored["chapterCommands"].duplicate(true)
+	_g2_terminal_sha=restored["terminalSha256"]
+	_journey_entry_sha=restored["entrySha256"]
+	_accepted_journey=restored["journeyCommands"].duplicate(true)
+	_replay_blocked=false
+	_state=next.duplicate(true)
+	_pending.clear()
+	confirmation.hide()
+	save_slot.select(slot-1)
+	_set_save_controls(true)
+	last_error=""
+	show()
+	set_process_input(true)
+	_render(view["scene"])
+	status.text+="｜已讀取旅程 "+str(slot)
+	return true
+
+func resume_from_slot(chapter_engine:RefCounted,slot:int)->bool:
+	# Called from the startup G2 host. No prepared terminal or external
+	# state input: the G3 record itself must reconstruct G2 then G3 exactly.
+	if not is_node_ready() or not _state.is_empty():return _refuse("旅程介面已開始或尚未初始化。")
+	var restored:Dictionary=journey_saves.read_file(chapter_engine,slot)
+	return _install_restored(chapter_engine,restored,slot)
+
+func load_game()->bool:
+	if _chapter_engine==null or _state.is_empty() or load_button.disabled:return false
+	if confirmation.visible or not _pending.is_empty():return _refuse("請先完成或取消目前選擇。")
+	var slot:int=save_slot.get_selected_id()
+	var restored:Dictionary=journey_saves.read_file(_chapter_engine,slot)
+	return _install_restored(_chapter_engine,restored,slot)
 
 func state_snapshot()->Dictionary:
 	# Host/test callers receive only a detached native snapshot, never a way
@@ -192,8 +292,8 @@ func _is_in_scope(state:Dictionary)->bool:
 	if state.get("node")!="journey" or not arc is Dictionary or arc.get("sample",false):return false
 	if arc.has("fight"):
 		var fight:Variant=arc["fight"]
-		return fight is Dictionary and ((arc.get("part")==3 and arc.get("id")=="breakout" and fight.get("n")==4) or (arc.get("part")==4 and arc.get("id")=="gate" and fight.get("n")==8))
-	if arc.has("final"):return arc.get("id")=="final" and ((arc.get("part")==2 and arc.get("final")=="mortal") or (arc.get("part")==4 and arc.get("final") in ["salvation","sacrifice","power"]))
+		return fight is Dictionary and ((arc.get("part")==3 and arc.get("id")=="breakout" and fight.get("n")==4) or (arc.get("part")==4 and arc.get("id")=="gate" and fight.get("n")==8) or (arc.get("part")==4 and arc.get("id")=="choice" and fight.get("n")==9))
+	if arc.has("final"):return arc.get("id")=="final" and ((arc.get("part")==2 and arc.get("final")=="mortal") or (arc.get("part")==4 and arc.get("final") in ["salvation","sacrifice","power","possession","fanaticism","pure_love","mutual_fall","godslayer"]))
 	return (arc.get("part")==2 and arc.get("id") in ["out","work","forge","god","village","tale","feast","night","ledger","sea","call"]) or (arc.get("part")==3 and arc.get("id") in ["report","scarlet","wedding","sword","apple","mirror","prepare","trial","breakout","wax","rain","king","deal"]) or (arc.get("part")==4 and arc.get("id") in ["north","crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control"])
 
 func _renderable(result:Dictionary)->bool:
@@ -296,7 +396,8 @@ func _resources()->void:
 	if part==2 and arc["id"] in ["village","tale","feast"]:parts.append("主行動 "+str(arc["main"])+"｜短時 "+str(arc["short"]))
 	if part==4 and arc.get("day")!=null and not arc.has("fight") and not arc.has("final"):
 		var day:int=mini(3,int(arc["day"]))
-		parts.append("官道 "+str([1,12,24,35][day])+" 日　新屍 "+str(arc["corpses"])+"%")
+		if arc["args"].get("stance") in ["war","mediate"]:parts.append("官道 "+str([1,12,24,35][day])+" 日　新屍 "+str(arc["corpses"])+"%")
+		else:parts.append("雪線 "+str([1,5,9,12][day])+" 日　隱蔽 "+str(arc["cover"])+" ／ 3")
 	status.text="｜".join(parts)
 
 func _battle_view()->void:
@@ -335,7 +436,7 @@ func _clear_options()->void:
 		options.remove_child(child)
 		child.queue_free()
 
-func _render(scene:Dictionary)->void:
+func _render(scene:Dictionary,proof_focus_id:String="")->void:
 	_epoch+=1
 	_clear_options()
 	title_label.text=scene["title"]
@@ -349,6 +450,7 @@ func _render(scene:Dictionary)->void:
 	_final_view(scene)
 	var ordinal:int=0
 	var enabled_count:int=0
+	var focus_target:Button=null
 	for option in scene["options"]:
 		ordinal+=1
 		var row=VBoxContainer.new()
@@ -372,7 +474,9 @@ func _render(scene:Dictionary)->void:
 			if epoch==_epoch:request_command(selector))
 		row.add_child(b)
 		_buttons.append(b)
-		if not b.disabled:enabled_count+=1
+		if not b.disabled:
+			enabled_count+=1
+			if not proof_focus_id.is_empty() and selector.get("choiceId")==proof_focus_id:focus_target=b
 		var hints:Array[String]=[]
 		for field in ["hint","warning"]:
 			if not str(option.get(field,"")).is_empty():hints.append(str(option[field]))
@@ -386,10 +490,26 @@ func _render(scene:Dictionary)->void:
 			row.add_child(detail)
 	boundary.visible=enabled_count==0
 	boundary.text=(("此原版結局已收錄。回溯與下一部尚未驗收，暫不能開始。" if _state["Arc2_WorldSeed"]["eligible"] else "此原版結局已收錄。此結局不具備下一部延續資格；回溯尚未驗收。") if _state["arc"].get("id")=="final" else "已抵達目前驗收範圍的邊界。所有原版後續選擇仍列出，但尚不能執行。") if enabled_count==0 else ""
-	# New scene starts from the beginning, not the newly-created button at
-	# the end of a long passage. Keyboard can Tab from the story to options.
-	body.grab_focus()
-	scroll.set_deferred("scroll_vertical",0)
+	if focus_target!=null:
+		# Original web focusProof375 keeps the same semantic proof in view.
+		# The new native button owns the fresh ordered-draft stamp; never keep
+		# or replay the old selector, and never apply a second action.
+		focus_target.grab_focus()
+		_restore_proof_focus(_epoch,proof_focus_id)
+	else:
+		# A genuinely new scene starts at the beginning; Tab reaches options.
+		body.grab_focus()
+		scroll.set_deferred("scroll_vertical",0)
+
+func _restore_proof_focus(epoch:int,choice_id:String)->void:
+	# The rebuilt row needs one layout frame before ensuring its position.
+	# Ignore a delayed request if a newer actual action already rendered.
+	await get_tree().process_frame
+	if not is_inside_tree() or epoch!=_epoch or not is_visible_in_tree():return
+	for b in _buttons:
+		if not b.disabled and b.get_meta("source_option")["selector"].get("choiceId")==choice_id:
+			scroll.ensure_control_visible(b)
+			return
 
 func _current_option(selector:Dictionary)->Dictionary:
 	if _engine==null or _state.is_empty() or not _is_in_scope(_state):return {}
@@ -425,10 +545,14 @@ func _commit(selector:Dictionary)->bool:
 	var original:String=_engine.fingerprint(_state)
 	var input:Dictionary=_state.duplicate(true)
 	var calls:Array=[0]
+	var sampled:Array=[]
 	var draw=func()->float:
 		calls[0]+=1
-		# JS Math.random is [0,1); Godot randf may yield the upper endpoint.
-		return minf(_rng.randf(),0.9999999999999999)
+		# JS Math.random is [0,1). Use arithmetic to avoid GDScript's
+		# rounding of a long literal to 1. Store actual consumed double bits.
+		var actual:float=minf(_rng.randf(),1.0-0.0000000000000001)
+		sampled.append(journey_saves.encode_draw(actual))
+		return actual
 	var result:Dictionary=_engine.apply(input,selector,draw)
 	if not _exact_result(_engine,result,_snapshot_sha256) or result.get("rngCalls",-1)!=calls[0] or _engine.fingerprint(input)!=original or _engine.fingerprint(_state)!=original:
 		return _refuse(result.get("error","未驗收的旅程交易已拒絕。"))
@@ -436,9 +560,22 @@ func _commit(selector:Dictionary)->bool:
 	if not _is_in_scope(next):return _refuse("後續旅程或交鋒的實際進入路線尚未驗收。")
 	var next_view:Dictionary=_engine.view(next)
 	if not _renderable(next_view):return _refuse(next_view.get("error","下一幕尚未驗收，保留目前場景。"))
+	var record:Dictionary=journey_saves.command_record(selector,sampled,result["stateSha256"])
+	if not _replay_blocked:
+		if record.is_empty() or _accepted_journey.size()>=JourneyReplay.MAX_COMMANDS:
+			_replay_blocked=true
+		else:
+			_accepted_journey.append(record)
+	var proof_focus_id:String=""
+	var before_arc:Dictionary=_state["arc"]
+	var after_arc:Dictionary=next["arc"]
+	var id:String=str(selector.get("choiceId",""))
+	if before_arc["id"]=="trial" and after_arc["id"]=="trial" and before_arc["round"]==after_arc["round"] and id.contains("/proof_"):
+		proof_focus_id=id
 	_state=next.duplicate(true)
 	last_error=""
-	_render(next_view["scene"])
+	_render(next_view["scene"],proof_focus_id)
+	if _replay_blocked:status.text+="｜目前旅程記錄超出可安全儲存範圍。"
 	return true
 
 func _input(event:InputEvent)->void:

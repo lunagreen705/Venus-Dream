@@ -7,8 +7,9 @@ extends RefCounted
 ## genuine initially unarmed warrior route may execute; other real source
 ## options remain visible but explicitly not supported. Shared state
 ## coordinator must reproject journal337/syncArc for each accepted action.
-const PATHS={4:["art","guard","art","art"],8:["rune","rune","rune","art","guard","burst","art","art","art"]}
+const PATHS={4:["art","guard","art","art"],8:["rune","rune","rune","art","guard","burst","art","art","art"],9:["art","guard","art","art","guard","burst","art","art"]}
 const PROFILE_ATTR={"str":12,"dex":11,"con":11,"int":14,"wis":13,"cha":12}
+const REVERSED_ATTR={"str":11,"dex":11,"con":10,"int":13,"wis":13,"cha":12}
 const PROOFS=["prayerKept","lime","clay","clay","box","neighbor"]
 const BASE_ARGS={"autonomyIntact":true,"weirDestroyed":false,"settled":true,"honestReunion":true,"respectedIdentity":true}
 const LATE_ARGS={"autonomyIntact":true,"weirDestroyed":false,"settled":true,"honestReunion":true,"respectedIdentity":true,"leftRainOpen":true,"vessel":true,"regentDeal":true,"stance":"mediate"}
@@ -27,10 +28,10 @@ func _init(snapshot:Dictionary)->void:
 	if not data.get("bosses") is Array or data["bosses"].size()!=9 or not data.get("spoils") is Array or data["spoils"].size()!=9:return
 	# The source cap is consumed directly below, but only the presently
 	# validated two-phase / three-rune boss definitions are authorized.
-	var row4:Variant=data["bosses"][3];var row8:Variant=data["bosses"][7]
-	if not row4 is Dictionary or not row8 is Dictionary:return
-	if not row4.get("name") is String or not row8.get("name") is String or not data["spoils"][3] is String or not data["spoils"][7] is String:return
-	if row4.get("hp")!=96 or _normalize(row4.get("poise"))!=[5,5] or row8.get("hp")!=180 or _normalize(row8.get("poise"))!=[10]:return
+	var row4:Variant=data["bosses"][3];var row8:Variant=data["bosses"][7];var row9:Variant=data["bosses"][8]
+	if not row4 is Dictionary or not row8 is Dictionary or not row9 is Dictionary:return
+	if not row4.get("name") is String or not row8.get("name") is String or not data["spoils"][3] is String or not data["spoils"][7] is String or not row9.get("name") is String or not data["spoils"][8] is String:return
+	if row4.get("hp")!=96 or _normalize(row4.get("poise"))!=[5,5] or row8.get("hp")!=180 or _normalize(row8.get("poise"))!=[10] or row9.get("hp")!=220 or _normalize(row9.get("poise"))!=[12]:return
 	ready=true
 
 func _normalize(value:Variant)->Variant:
@@ -57,14 +58,17 @@ func _truth(v:Variant)->bool:
 	return v is Dictionary or v is Array
 
 func _profile(s:Dictionary,n:int)->String:
-	if not ready or n not in [4,8]:return "Unsupported encounter definition"
+	if not ready or n not in [4,8,9]:return "Unsupported encounter definition"
 	if s.get("node")!="journey" or not s.get("arc") is Dictionary or not s.get("WorldState") is Dictionary or not s.get("life") is Dictionary or not s.get("pack") is Dictionary:return "Incomplete verified journey authority"
 	var a:Dictionary=s["arc"]
 	if _truth(a.get("sample")) or _truth(a.get("final")) or s["WorldState"].get("difficulty")!="iron_blood" or s.get("job")!="戰士":return "Only the genuine default-iron warrior route is proved"
-	if not _eq(s.get("attr"),PROFILE_ATTR) or s.get("maxhp")!=33 or s.get("hp")!=33 or not _eq(s["life"].get("team"),[]) or not _eq(s["pack"].get("worn"),{}) or not _eq(s["pack"].get("bag"),{}):return "Other attributes, wounds, equipment and companions not proved"
+	var reversed:bool=_eq(s.get("attr"),REVERSED_ATTR) and s.get("maxhp")==31 and s.get("hp")==31
+	var original:bool=_eq(s.get("attr"),PROFILE_ATTR) and s.get("maxhp")==33 and s.get("hp")==33
+	if (not original and not reversed) or not _eq(s["life"].get("team"),[]) or not _eq(s["pack"].get("worn"),{}) or not _eq(s["pack"].get("bag"),{}):return "Other attributes, wounds, equipment and companions not proved"
 	# Two independently traversed genuine source routes. Positive +6
 	# Salvation and blank -4 Sacrifice remain separate exact profiles.
 	var negative:bool=a.get("score")==-4
+	if reversed and negative:return "Unproved reversed-context blank hearing profile"
 	var held:Array=[true,false,false,false,false,false] if negative else [true,true,true,true,true,true]
 	var sources:Array=["prayerKept",null,null,null,null,null] if negative else PROOFS
 	if (not negative and a.get("score")!=6) or a.get("round")!=3 or a.get("flipped")!=(not negative) or not _eq(a.get("pair"),[]) or not _eq(a.get("exhibits"),held) or not _eq(a.get("proofSources"),sources):return "Source hearing provenance absent"
@@ -81,9 +85,19 @@ func _profile(s:Dictionary,n:int)->String:
 	if n==4:
 		if a.get("part")!=3 or a.get("id")!="breakout" or a.get("stress")!=2 or not _eq(a.get("allies"),[] if negative else ["ally_lantern"]) or not _eq(a.get("rewards"),[]) or not _eq(a.get("args"),BASE_ARGS) or not _eq(a["cargo"],{"bag":{},"heard":{},"guard":1,"tick":24 if negative else 27}):return "Unsupported breakout route profile"
 		if a.get("secret734")!="none" or _truth(a.get("letter")) or a.has("day") or not _eq(a["fates"],{"ANT_01":"regent" if negative else "challenged","ANT_02":"retained" if negative else "disgraced"}):return "Unsupported breakout provenance"
-	else:
-		if a.get("part")!=4 or a.get("id")!="gate" or a.get("stress")!=5 or not _eq(a.get("allies"),["ally_ward","ally_lantern","cavalry"] if negative else ["ally_lantern","ally_ward","cavalry"]) or not _eq(a.get("rewards"),[4]) or not _eq(a.get("args"),LATE_ARGS) or not _eq(a["cargo"],{"bag":{},"heard":{},"guard":1,"tick":40 if negative else 43}):return "Unsupported colossus route profile"
+	elif n==8:
+		var aid:bool=reversed and a["args"].get("stance")=="aid"
+		var args:Dictionary=LATE_ARGS.duplicate(true)
+		if aid:args["stance"]="aid"
+		var allies:Array=["ally_ward","ally_lantern","cavalry"] if negative else ["ally_lantern","ally_snowline","cavalry"] if aid else ["ally_lantern","ally_ward","cavalry"]
+		if a.get("part")!=4 or a.get("id")!="gate" or a.get("stress")!=5 or not _eq(a.get("allies"),allies) or not _eq(a.get("rewards"),[4]) or not _eq(a.get("args"),args) or not _eq(a["cargo"],{"bag":{},"heard":{},"guard":1,"tick":40 if negative else 43}):return "Unsupported colossus route profile"
 		if a.get("tags")!=true or a.get("roster")!=true or a.get("day")!=3 or a.get("secret734")!="released" or a.get("letter")!=true or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _eq(a["fates"],{"ANT_01":"regent" if negative else "challenged","ANT_02":"retained" if negative else "disgraced","ANT_03":"fled","ANT_04":"fallen_734","ANT_05":"witnessed"}):return "Unsupported colossus provenance"
+	else:
+		# Exact genuine reversed-context road / consent4 throne route only.
+		var args:Dictionary=LATE_ARGS.duplicate(true)
+		args.merge({"colossus":true,"cassius":true,"acceptedCause":true,"leftFateOpen":true,"sheAgrees":true},true)
+		if not reversed or negative or a.get("part")!=4 or a.get("id")!="choice" or a.get("stress")!=5 or not _eq(a.get("allies"),["ally_lantern","ally_ward","cavalry"]) or not _eq(a.get("rewards"),[4,8]) or not _eq(a.get("args"),args) or not _eq(a["cargo"],{"bag":{},"heard":{},"guard":1,"tick":43}):return "Unsupported throne profile"
+		if not s.get("VenusState") is Dictionary or s["VenusState"].get("venus_consent")!=4 or a.get("tags")!=true or a.get("roster")!=true or a.get("day")!=3 or a.get("secret734")!="released" or a.get("letter")!=true or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _eq(a["fates"],{"ANT_01":"challenged","ANT_02":"disgraced","ANT_03":"fled","ANT_04":"fallen_734","ANT_05":"witnessed","ANT_06":"confessed"}):return "Unsupported throne provenance"
 	return ""
 
 func _new_fight(state:Dictionary,n:int,next:String)->Dictionary:
@@ -92,11 +106,11 @@ func _new_fight(state:Dictionary,n:int,next:String)->Dictionary:
 	var life:int=int(state["maxhp"])+32+4*(n-1)-mini(10,int(a["stress"]))
 	# The validated profile has empty cargo, no ward/hurt, no earlier
 	# opening energy reward, no militia or crisis, default difficulty.
-	return {"n":n,"next":next,"life":life,"full":life,"turn":1,"energy":2,"meds":2,"will":0,"shield":30 if n==8 and a.get("tags")==true else 0,"runes":3 if n==8 else 0,"warmth":false,"log":"","healthRatio":1,"poiseRatio":1,"hp":int(boss["hp"]),"poise":int(boss["poise"][0]),"max":int(boss["hp"]),"cap":int(boss["poise"][0]),"easy":false}
+	return {"n":n,"next":next,"life":life,"full":life,"turn":1,"energy":2,"meds":2,"will":0,"shield":30 if n==8 and a.get("tags")==true else 0,"runes":3 if n==8 else 0,"warmth":n==9 and state["VenusState"]["venus_consent"]>=4,"log":"","healthRatio":1,"poiseRatio":1,"hp":int(boss["hp"]),"poise":int(boss["poise"][0]),"max":int(boss["hp"]),"cap":int(boss["poise"][0]),"easy":false}
 
 func entry_status(state:Dictionary,n:int,next:String)->Dictionary:
 	var issue:=_profile(state,n)
-	if issue.is_empty() and (state["arc"].has("fight") or next!=("wax" if n==4 else "cassius")):
+	if issue.is_empty() and (state["arc"].has("fight") or next!=("wax" if n==4 else "cassius" if n==8 else "choice")):
 		issue="Invalid source encounter entry or next scene"
 	return {"ok":issue.is_empty(),"supported":issue.is_empty(),"reason":issue,"error":issue,"rngCalls":0}
 
@@ -109,6 +123,9 @@ func start(state:Dictionary,n:int,next:String)->Dictionary:
 	return _result(x)
 
 func _forecast(b:Dictionary)->Dictionary:
+	if b["n"]==9:
+		var low:bool=b["hp"]<=b["max"]/2.0
+		return {"name":"無名抹除 · 每回合須破勢 4" if low else "平等收割 · 穿透格擋","hit":32 if low else 13,"effect":"erase" if low else "true"}
 	if b["n"]==4:return {"name":"銀槍 · 禁療與剝籍" if b.get("line",0) else "唱詩 · 除籍恐懼","hit":13 if b.get("line",0) else 12,"effect":"mark" if b.get("line",0) else "fear"}
 	return {"name":"本名鐵網 · 拘束與回盾" if int(b["turn"])%3==0 else "萬魂捶擊","hit":15 if int(b["turn"])%3==0 else 13,"effect":"net" if int(b["turn"])%3==0 else null}
 
@@ -134,6 +151,8 @@ func _mechanical_turn(state:Dictionary,k:String)->Dictionary:
 	var intent:=_forecast(b)
 	var art:bool=k=="art";var guard:bool=k=="guard";var burst:bool=k=="burst"
 	var bonus:String=""
+	if n==9 and b["warmth"] and not b.get("hearthLit",false):
+		b["hearthLit"]=true;b["fear"]=0;bonus+="維納斯攏起灶火，恐懼散了。"
 	var damage:int=0;var force:int=0;var energy:int=0
 	match k:
 		"rune":
@@ -141,7 +160,7 @@ func _mechanical_turn(state:Dictionary,k:String)->Dictionary:
 			force=4;b["runes"]-=1
 			# Actual field caster (no Mage / Philo). No energy restored.
 			bonus="你撐住鐵網，法師唸完了古誓，一座符柱沿刻痕裂開。"
-		"art":damage=23;force=5 if n==4 else 8;energy=-2
+		"art":damage=23;force=8 if n==8 else 5;energy=-2
 		"guard":damage=4;force=2;energy=3
 		"burst":damage=42;force=12
 	b.erase("healthRatio");b.erase("poiseRatio")
@@ -159,6 +178,8 @@ func _mechanical_turn(state:Dictionary,k:String)->Dictionary:
 		if n==4 and not b.get("line",0):b["line"]=1
 		damage=ceili(damage*1.5);energy+=1
 	else:b["poise"]-=force
+	if b["warmth"] and damage and not guard:
+		damage*=2;b["warmth"]=false;bonus+="灶火餘溫，這一擊暴擊。"
 	if (n==4 and not b.get("line",0)) or b["runes"]>0:damage=0
 	var block:int=mini(damage,b["shield"])
 	b["shield"]-=block;damage-=block
@@ -166,18 +187,22 @@ func _mechanical_turn(state:Dictionary,k:String)->Dictionary:
 	a["note"]=""
 	if b["hp"]==0:
 		if n==8:a["args"]["colossus"]=true
+		if n==9:a["args"]["throne"]=true
 		a["rewards"].append(n);a["id"]=b["next"];a.erase("fight")
 		a["note"]="擊破，取得"+str(data["spoils"][n-1])+"。"+bonus
 		a["journal"].append(str(data["bosses"][n-1]["name"])+"　"+a["note"])
 		return _result(x)
-	var stopped:bool=broke
+	var stopped:bool=force>=4 if intent["effect"]=="erase" else broke
+	if intent["effect"]=="erase":bonus+="無名抹除 · 本回合破勢 "+str(force)+"／4。"
 	var hit:int=0 if stopped else int(intent["hit"])
-	if hit>0:
+	if hit>0 and intent["effect"]!="true":
 		hit=maxi(1,hit)
 		if guard:hit=ceili(hit*0.2)
 	# All proven effects are interrupted or guarded, or have no effect.
 	# Never execute an unproved status draw or defeat/retry.
-	if not stopped and not guard and intent["effect"]!=null:return _reject("Unproved hostile effect/status/RNG path")
+	if not stopped and not guard and intent["effect"]!=null:
+		if n==9 and intent["effect"]=="true":b["status"]="true"
+		else:return _reject("Unproved hostile effect/status/RNG path")
 	b["life"]=maxi(0,int(b["life"])-hit)
 	if b["life"]<=0:return _reject("Unproved lethal/retry path")
 	b["energy"]=clampi(int(b["energy"])+energy,0,6)
@@ -190,7 +215,7 @@ func _battle_reason(s:Dictionary)->String:
 	if not s.get("arc") is Dictionary or not s["arc"].get("fight") is Dictionary:return "Missing live encounter"
 	var b:Dictionary=s["arc"]["fight"]
 	var n:Variant=b.get("n")
-	if n not in [4,8]:return "Other encounter not implemented"
+	if n not in [4,8,9]:return "Other encounter not implemented"
 	var why:=_profile(s,int(n))
 	if why!="":return why
 	var turn:Variant=_normalize(b.get("turn"))
@@ -198,7 +223,7 @@ func _battle_reason(s:Dictionary)->String:
 	# Recompute exact battle state from the live route profile and the
 	# allowed audited command prefix. No stored expected HP/fixture state.
 	var x:Dictionary=_normalize(s)
-	x["arc"]["fight"]=_new_fight(x,int(n),"wax" if n==4 else "cassius")
+	x["arc"]["fight"]=_new_fight(x,int(n),"wax" if n==4 else "cassius" if n==8 else "choice")
 	for i in range(turn-1):
 		var step:=_mechanical_turn(x,PATHS[int(n)][i])
 		if not step.get("ok",false):return "Cannot re-establish source turn prefix"
@@ -217,14 +242,17 @@ func view(state:Dictionary)->Dictionary:
 	var opts:Array=[]
 	if _command_available(b,"rune"):opts.append(_option(b,"rune","掩護受傷的法師，請他解開古誓","拆除 1 柱 · 破勢 4 · 掩護占用本回合，招式不回復資源"))
 	if _command_available(b,"cut"):opts.append(_option(b,"cut","試探斬擊","破勢 2 · 回復 2 資源"))
-	if _command_available(b,"art"):opts.append(_option(b,"art","反詠" if n==4 else "斷潮槳與引魂燈","消耗 2 資源 · 破勢 "+("5" if n==4 else "8")))
+	if _command_available(b,"art"):opts.append(_option(b,"art","反詠" if n==4 else "斷潮槳與引魂燈" if n==8 else "回岸","消耗 2 資源 · 破勢 "+("8" if n==8 else "5")))
 	opts.append(_option(b,"guard","重盾格擋","回復 3 資源 · 破勢 2 · 減傷八成"))
 	if _command_available(b,"burst"):opts.append(_option(b,"burst","奧義　·　逆潮","耗盡奧義 · 破勢 12"))
 	if _command_available(b,"heal"):opts.append(_option(b,"heal","包紮傷口　× "+str(int(b["meds"])),"恢復 32 生命 · 回復 1 資源"))
 	var tip:String=("前排銀槍會在傷口上留下禁療的印。" if b.get("line",0) else "先破後排唱詩班的詠唱，再攻前排。") if n==4 else "先用解咒拆去三座古誓柱，再打碎護盾。"
 	var text:String=(str(b["log"])+"\n" if not str(b["log"]).is_empty() else "")+tip
+	if n==9:tip="無名抹除時，回岸或奧義能把她帶回來。"
+	text=(str(b["log"])+"\n" if not str(b["log"]).is_empty() else "")+tip
 	if b["runes"]>0:text+="\n柱後的法師舉起受傷的手。「替我擋住它。我還能念。」"
-	return {"ok":true,"error":"","scene":{"node":state["arc"]["id"],"title":data["bosses"][n-1]["name"],"speaker":"第 "+str(int(b["turn"]))+" 回合　·　"+intent["name"]+"　"+str(intent["hit"])+" 傷害","text":text,"note":state["arc"]["note"],"face":111 if n==4 else 113,"art":"trial" if n==4 else "weir","actorIds":[],"options":opts}}
+	if n==9 and b["warmth"]:text+="\n維納斯 · 灶火餘溫　驅散恐懼，下一次親自出手必定暴擊。"
+	return {"ok":true,"error":"","scene":{"node":state["arc"]["id"],"title":data["bosses"][n-1]["name"],"speaker":"第 "+str(int(b["turn"]))+" 回合　·　"+intent["name"]+"　"+str(intent["hit"])+" 傷害","text":text,"note":state["arc"]["note"],"face":111 if n==4 else 113 if n==8 else 108,"art":"trial" if n==4 else "weir","actorIds":[],"options":opts}}
 
 func apply(state:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionary:
 	var issue:=_battle_reason(state)

@@ -152,7 +152,7 @@ func _run()->void:
 		var final:Dictionary=ui.state_snapshot()
 		var a:Dictionary=final["arc"]
 		_check(_hash(final)==fixture["endpoint"]["stateSha"] and a["part"]==3 and a["id"]=="breakout" and a["score"]==6 and a["flipped"] and a["trialRecord"].size()==3 and a["proofSources"]==fixture["endpoint"]["proofSources"],"Actual third source ruling did not commit")
-		_check(ui.note.text.sha256_text()==fixture["endpoint"]["noteSha"] and not ui.boundary.visible and ui._buttons.size()==1 and not _button(ui,{"kind":"choice","choiceId":"p3.breakout/squad"}).disabled and ui.save_notice.visible,"Actual proved breakout choice not displayed or unverified save leaked")
+		_check(ui.note.text.sha256_text()==fixture["endpoint"]["noteSha"] and not ui.boundary.visible and ui._buttons.size()==1 and not _button(ui,{"kind":"choice","choiceId":"p3.breakout/squad"}).disabled and ui.save_notice.visible and not ui.save_button.disabled,"Actual proved breakout choice or validated independent save control unavailable")
 		_compare(ui,fixture["endpoint"]["view"],"actual completed hearing and source breakout scene")
 		_check(await _layout(ui,390,844),"Verdict narrow-screen panel")
 		var before=_hash(ui.state_snapshot())
@@ -163,6 +163,6 @@ func _run()->void:
 	_finish()
 func _finish()->void:
 	if error.is_empty():
-		print("PASS G3 native UI real middle/hearing: ",commands," actual source choices (42 route + 2 withdrawal), ",board_views," exact custody/score/draft/record panels, ",blocked," rejected alternatives, ",warnings," source warnings, ",canceled_hearing," canceled preparation/pass, stale stamp denied, ",keys," fixed proof/submit keys, ",layout_checks," 390/1000px checks, +6 actual breakout scene with only verified encounter entry; no combat invoked/save")
+		print("PASS G3 native UI real middle/hearing: ",commands," actual source choices (42 route + 2 withdrawal), ",board_views," exact custody/score/draft/record panels, ",blocked," rejected alternatives, ",warnings," source warnings, ",canceled_hearing," canceled preparation/pass, stale stamp denied, ",keys," fixed proof/submit keys, ",layout_checks," 390/1000px checks, +6 actual breakout scene with only verified encounter entry; no combat invoked; independent G3 save control enabled")
 		quit(0)
 	else:printerr("FAIL G3 middle UI: "+error);quit(1)

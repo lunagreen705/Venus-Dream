@@ -11,12 +11,27 @@ var encounter_turns:int=0
 var encounter_views:int=0
 var later_views:int=0
 var final_views:int=0
+const ROUTES={
+ "venus-native-chain-parity-g3-middle":["middle",42,0,0],
+ "venus-native-chain-parity-g3-late":["salvation",42,31,13],
+ "venus-native-chain-parity-g3-negative-sacrifice":["sacrifice",32,31,13],
+ "venus-native-chain-parity-g3-mortal":["mortal",24,0,0],
+ "venus-native-chain-parity-g3-power":["power",42,32,13],
+ "venus-native-chain-parity-g3-possession":["possession",43,32,13],
+ "venus-native-chain-parity-g3-fanaticism":["fanaticism",42,32,13],
+ "venus-native-chain-parity-g3-pure_love":["pure_love",42,31,13],
+ "venus-native-chain-parity-g3-mutual_fall":["mutual_fall",42,31,13],
+ "venus-native-chain-parity-g3-godslayer":["godslayer",42,40,21]
+}
+var route_id:String="middle"
 var full_late:bool=false
-var sacrifice:bool=false
 var mortal:bool=false
-var power:bool=false
 var expected_pre:int=42
-var expected_later:int=31
+var expected_later:int=0
+var expected_encounters:int=0
+var final_score:int=0
+var final_consent:int=0
+var terminal_reloads:int=0
 var views:int=0
 var refusals:int=0
 var warning_checks:int=0
@@ -100,7 +115,7 @@ func compare_journey_view(ui:Control,step:Dictionary,where:String,late_phase:boo
 		encounter_views+=1
 		var b:Dictionary=ui.state_snapshot()["arc"]["fight"]
 		if not check(ui.battle_panel.visible and ui.player_meter.max_value==b["full"] and ui.player_meter.value==b["life"] and ui.enemy_meter.max_value==b["max"] and ui.enemy_meter.value==b["hp"],"Actual encounter resource bars differ "+where):return false
-		if not check(ui.player_battle.text.contains(str(b["life"])+" / "+str(b["full"])) and ui.player_battle.text.contains("資源 "+str(b["energy"])) and ui.player_battle.text.contains("奧義 "+str(b["will"])+"%") and ui.player_battle.text.contains("包紮 "+str(b["meds"])) and ui.enemy_battle.text.contains(str(b["hp"])+" / "+str(b["max"])) and ui.enemy_battle.text.contains("破勢 "+str(b["poise"])+" / "+str(b["cap"])),"Actual encounter values differ "+where):return false
+		if not check(ui.player_battle.text.contains(str(b["life"])+" / "+str(b["full"])) and ui.player_battle.text.contains("資源 "+str(b["energy"])+" / "+("5" if b.get("fear",0) else "6")) and ui.player_battle.text.contains("奧義 "+str(b["will"])+"%") and ui.player_battle.text.contains("包紮 "+str(b["meds"])) and ui.enemy_battle.text.contains(str(b["hp"])+" / "+str(b["max"])) and ui.enemy_battle.text.contains("破勢 "+str(b["poise"])+" / "+str(b["cap"])),"Actual encounter values differ "+where):return false
 		if b["n"]==8 and not check(ui.enemy_battle.text.contains("盾 "+str(b["shield"])) and ui.enemy_battle.text.contains("柱 "+str(b["runes"])),"Actual Giant shield/runes missing"):return false
 		if not check(str(b["log"]).is_empty() or ui.body.text.contains(b["log"]),"Actual combat log absent"):return false
 	else:
@@ -115,13 +130,11 @@ func _run()->void:
 	var file=FileAccess.open(args[1],FileAccess.READ)
 	if file==null:printerr("Missing genuine chain fixture");quit(1);return
 	var fixture:Dictionary=JSON.parse_string(file.get_as_text())
-	sacrifice=fixture.get("format")=="venus-native-chain-parity-g3-negative-sacrifice"
-	mortal=fixture.get("format")=="venus-native-chain-parity-g3-mortal"
-	power=fixture.get("format")=="venus-native-chain-parity-g3-power"
-	full_late=fixture.get("format") in ["venus-native-chain-parity-g3-late","venus-native-chain-parity-g3-negative-sacrifice","venus-native-chain-parity-g3-power"]
-	expected_pre=24 if mortal else 32 if sacrifice else 42
-	expected_later=32 if power else 31
-	if not check(fixture.get("format") in ["venus-native-chain-parity-g3-middle","venus-native-chain-parity-g3-late","venus-native-chain-parity-g3-negative-sacrifice","venus-native-chain-parity-g3-mortal","venus-native-chain-parity-g3-power"] and fixture.get("schemaVersion")==1 and fixture["previous"].size()==29 and fixture["steps"].size()==expected_pre and fixture["source"].get("snapshotSha256") is String and (not full_late or fixture["later"].size()==expected_later),"Wrong chain fixture"):_finish();return
+	if not check(ROUTES.has(fixture.get("format")) and fixture.get("schemaVersion")==1,"Wrong chain fixture"):_finish();return
+	var scope:Array=ROUTES[fixture["format"]]
+	route_id=scope[0];expected_pre=scope[1];expected_later=scope[2];expected_encounters=scope[3]
+	mortal=route_id=="mortal";full_late=expected_later>0
+	if not check(fixture["previous"].size()==29 and fixture["steps"].size()==expected_pre and fixture["source"].get("snapshotSha256") is String and (not full_late or fixture["later"].size()==expected_later),"Wrong reviewed chain coverage"):_finish();return
 	var ui=ChapterScene.instantiate()
 	root.add_child(ui)
 	if not check(ui.configure(args[0],fixture["source"]["snapshotSha256"]),"Actual chapter-one host source refused"):_finish();return
@@ -173,6 +186,7 @@ func _run()->void:
 		if not compare_journey_view(journey,step,at) or not refuse_journey(journey,choice("p3.fake/command"),at):_finish();return
 		var button=journey_button(journey,sel)
 		var before=digest(journey.state_snapshot())
+		var count:int=journey.accepted_journey_snapshot().size()
 		if not check(button!=null and not button.disabled,"Actual journey button unavailable "+at):_finish();return
 		var warning:String=button.get_meta("source_option").get("warning","")
 		button.pressed.emit()
@@ -188,6 +202,8 @@ func _run()->void:
 		await process_frame
 		var state:Dictionary=journey.state_snapshot()
 		if not groups(state,step["afterGroups"],"actual journey "+at) or not check(digest(state)==step["afterSha"],"Actual journey state hash differs "+at+" error="+journey.last_error):_finish();return
+		var log:Array=journey.accepted_journey_snapshot()
+		if not check(not journey._replay_blocked and log.size()==count+1 and log.back()["stateSha256"]==step["afterSha"] and log.back()["rngCalls"]==step["n"],"Actual accepted journey log differs "+at):_finish();return
 		journey_steps+=1
 	var final:Dictionary=journey.state_snapshot()
 	if not mortal:
@@ -210,6 +226,7 @@ func _run()->void:
 			if not compare_journey_view(journey,step,where,true) or not refuse_journey(journey,choice("p4.fake/command"),where):_finish();return
 			var button=journey_button(journey,selector)
 			var before=digest(journey.state_snapshot())
+			var count:int=journey.accepted_journey_snapshot().size()
 			if not check(button!=null and not button.disabled,"Actual later source button unavailable "+where):_finish();return
 			var warning:String=button.get_meta("source_option").get("warning","")
 			button.pressed.emit()
@@ -224,6 +241,8 @@ func _run()->void:
 			await process_frame
 			var new_state:Dictionary=journey.state_snapshot()
 			if not groups(new_state,step["afterGroups"],"actual later "+where) or not check(digest(new_state)==step["afterSha"],"Actual later full-state fingerprint differs "+where+" error="+journey.last_error):_finish();return
+			var log:Array=journey.accepted_journey_snapshot()
+			if not check(not journey._replay_blocked and log.size()==count+1 and log.back()["stateSha256"]==step["afterSha"] and log.back()["rngCalls"]==step["rngCalls"],"Actual later accepted log differs "+where):_finish();return
 			later_steps+=1
 			if selector["kind"]=="encounter-key":encounter_turns+=1
 	if full_late or mortal:
@@ -231,15 +250,27 @@ func _run()->void:
 		var endpoint:Dictionary=fixture["endpoint"]
 		if not check(final["arc"]["final"]==endpoint["id"] and final["Arc1_Meta"]["ending_id"]==endpoint["ending"] and final["Arc2_WorldSeed"]["eligible"]==endpoint["eligible"] and final["Arc2_WorldSeed"]["world_state_tag"]==endpoint["tag"] and final["arc"]["score"]==endpoint["score"] and final["VenusState"]["venus_consent"]==endpoint["consent"] and (not mortal or final["arc"]["part"]==endpoint["part"]),"Actual final source inheritance or verdict differs"):_finish();return
 		if not compare_journey_view(journey,{"viewSha":fixture["finalViewSha"]},"actual final source view",true,true) or not check(journey.boundary.visible and journey._buttons.all(func(b):return b.disabled),"Unverified rewind or next route enabled"):_finish();return
+		final_score=int(endpoint["score"]);final_consent=int(endpoint["consent"])
+		# Actual durable save/readback for every reviewed source final,
+		# including contextual G2 origins and encounter-key turn stamps.
+		var final_sha:String=digest(final)
+		var log:Array=journey.accepted_journey_snapshot()
+		journey.save_slot.select(0)
+		journey.save_button.pressed.emit()
+		if not check(journey.status.text.contains("已儲存旅程"),"Actual final G3 save refused: "+journey.last_error):_finish();return
+		var g3_path:String=journey.journey_saves.file_path(ui.engine,1)
+		var g3_hash:String=FileAccess.get_sha256(g3_path)
+		journey.load_button.pressed.emit()
+		if not check(g3_hash.length()==64 and FileAccess.get_sha256(g3_path)==g3_hash and digest(journey.state_snapshot())==final_sha and journey.accepted_journey_snapshot()==log and journey.final_panel.visible and not journey._replay_blocked,"Exact final G3 save/reload failed: "+journey.last_error):_finish();return
+		terminal_reloads+=1
 	if not check(digest(ui.state)==terminal_hash and FileAccess.get_sha256(save_path)==save_hash and ui.accepted_commands==terminal_log,"G3 altered original G2 terminal save or accepted path"):_finish();return
 	_finish()
 func _finish()->void:
-	if failure.is_empty() and prologue_count==9 and prior==29 and journey_steps==expected_pre and views==expected_pre and refusals>=30 and (not full_late or (later_steps==expected_later and encounter_turns==13 and encounter_views==13 and later_views==expected_later-13 and final_views==1)) and (not mortal or (later_steps==0 and encounter_turns==0 and final_views==1)):
+	if failure.is_empty() and prologue_count==9 and prior==29 and journey_steps==expected_pre and views==expected_pre and refusals>=30 and (not full_late or (later_steps==expected_later and encounter_turns==expected_encounters and encounter_views==expected_encounters and later_views==expected_later-expected_encounters and final_views==1 and terminal_reloads==1)) and (not mortal or (later_steps==0 and encounter_turns==0 and final_views==1 and terminal_reloads==1)):
 		if full_late or mortal:
-			var ending:String="Mortal" if mortal else "Power" if power else "Sacrifice" if sacrifice else "Salvation"
-			var trust:String="−4" if sacrifice or mortal else "+6"
-			var consent:int=1 if mortal else 3
-			print("PASS native live G1→G2→G3 ",ending,": ",prologue_count," actual prologue choices, ",prior," chapter-one + ",journey_steps+later_steps," journey choices (",encounter_turns," encounter turns), ",views,(" journey" if mortal else " pre-verdict")," + ",later_views," later + ",final_views," final source views, ",encounter_views," actual combat resource panels, ",refusals," atomic refusals, ",warning_checks," warning confirmations; ",("initial " if mortal else ""),trust," trust, ",consent," consent, source ",ending," fates/inheritance; G2 save untouched")
+			var ending:String=route_id.capitalize()
+			var trust:String="+"+str(final_score) if final_score>0 else str(final_score).replace("-","−")
+			print("PASS native live G1→G2→G3 ",ending,": ",prologue_count," actual prologue choices, ",prior," chapter-one + ",journey_steps+later_steps," journey choices (",encounter_turns," encounter turns), ",views,(" journey" if mortal else " pre-verdict")," + ",later_views," later + ",final_views," final source views, ",encounter_views," actual combat resource panels, ",refusals," atomic refusals, ",warning_checks," warning confirmations; ",("initial " if mortal else ""),trust," trust, ",final_consent," consent, source ",ending," fates/inheritance; ",terminal_reloads," exact G3 terminal save/reload, G2 save untouched")
 		else:
 			print("PASS native live G1→G2→G3 host: ",prologue_count," actual prologue choices, ",prior," chapter-one and ",journey_steps," journey choices, ",views," source view hashes, ",refusals," atomic refusals, ",warning_checks," warning confirmations; actual beginArc, +6 sourced hearing verdict, verified breakout entrance only, original G2 save untouched")
 		quit(0)

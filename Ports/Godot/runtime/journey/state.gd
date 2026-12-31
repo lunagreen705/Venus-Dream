@@ -279,11 +279,11 @@ func _arc_scope(s:Dictionary)->String:
 			if encounters==null:return "Encounter reducer not installed"
 			var encounter_view:Dictionary=encounters.view(s)
 			if not encounter_view.get("ok",false):return encounter_view.get("error","Unproved encounter state")
-		if a.get("final")!=null and not a.get("final") in ["salvation","sacrifice","power"]:return "Alternate final unsupported"
+		if a.get("final")!=null and not a.get("final") in ["salvation","sacrifice","power","possession","fanaticism","pure_love","mutual_fall","godslayer"]:return "Alternate final unsupported"
 		if not a.get("secret734") in ["none","held","released"]:return "Unsupported wax custody"
 		if a.get("id")=="letter" and (a.get("secret734")!="held" or _f(a,"letter")):return "Unproved letter handover"
 		if _f(a,"letter") and (a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or a.get("secret734")!="released"):return "Unproved late letter custody"
-		if a.has("day") and (not a.get("args") is Dictionary or not _int(a["day"]) or a["day"]<0 or a["day"]>3 or a["args"].get("stance")!="mediate"):return "Unproved road tracker"
+		if a.has("day") and (not a.get("args") is Dictionary or not _int(a["day"]) or a["day"]<0 or a["day"]>3 or not a["args"].get("stance") in ["mediate","aid"]):return "Unproved road tracker"
 	for key in ["args","work","quests","cargo","anchors"]:
 		if not a.get(key) is Dictionary:return "Missing journey authority: "+key
 	for key in ["exhibits","proofSources","trialRecord","pair","allies","rewards","journal"]:
@@ -358,7 +358,7 @@ func _project_journey(x:Dictionary)->String:
 	if not evaluation.get("ok",false):return evaluation.get("error","Unsupported route state")
 	var r:Dictionary=evaluation["outcome"];var g:Dictionary=a["args"];var w:Dictionary=x["WorldState"];var c:Dictionary=x["PartyAndCast"]
 	var ending:Variant=a.get("final")
-	if r["id"]!=ending or (ending!=null and not ending in ["salvation","sacrifice","mortal","power"]):return "Actual final outcome disagrees with verified route"
+	if r["id"]!=ending or (ending!=null and not ending in ["salvation","sacrifice","mortal","power","possession","fanaticism","pure_love","mutual_fall","godslayer"]):return "Actual final outcome disagrees with verified route"
 	x["Arc1_Meta"].merge({"part":a["part"],"calendar":a["date"],"ending_id":ending},true)
 	w.merge({"venus_detachment_stage":a["stage"],"part2_settled":_f(g,"settled"),"cult_devotion":a["work"]["cult"]},true)
 	x["VenusState"].merge({"venus_detachment_stage":a["stage"],"venus_consent":r["points"],"ext_flags":r["ext_flags"],"journey_sources":{"reunion":_f(g,"honestReunion"),"identity":_f(g,"respectedIdentity") and _f(g,"leftRainOpen"),"cause":_f(g,"acceptedCause") and _f(g,"leftFateOpen")}},true)

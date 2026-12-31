@@ -1,0 +1,165 @@
+# Explicit opt-in independent nine-original-boss combat rule evidence only.
+# Default journey/UI tests remain separately required. Do not claim all
+# nine native player entry/return branches or full-route integration here.
+name: Venus private G3 expanded original boss QA
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+    paths:
+      - '.github/workflows/godot-g3-expanded-qa.yml'
+      - 'Ports/Godot/runtime/journey/encounters_expanded.gd'
+      - 'Ports/Godot/runtime/journey/encounters_expansion.gd'
+      - 'Ports/Godot/tests/journey/generate_expanded_encounters.cjs'
+      - 'Ports/Godot/tests/journey/check_expanded_encounters.gd'
+      - 'Ports/Godot/tests/journey/generate_expanded_late_reference.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: venus-g3-expanded-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  expanded-source-slice:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out exact private candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require exact default and opt-in source contracts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for f in \
+            Ports/Godot/project.godot Ports/Godot/runtime/journey/encounters.gd \
+            Ports/Godot/runtime/journey/encounters_expanded.gd Ports/Godot/runtime/journey/encounters_expansion.gd \
+            Ports/Godot/tests/journey/generate_encounters_reference.cjs Ports/Godot/tests/journey/check_encounters.gd \
+            Ports/Godot/tests/journey/generate_sacrifice_reference.cjs Ports/Godot/tests/journey/generate_negative_encounters_reference.cjs \
+            Ports/Godot/tests/journey/generate_expanded_encounters.cjs Ports/Godot/tests/journey/check_expanded_encounters.gd \
+            Ports/Godot/tests/journey/generate_expanded_late_reference.cjs; do
+            test -s "$f" || { echo "Missing reviewed expanded source $f" >&2; exit 1; }
+          done
+          dir="$(mktemp -d "$RUNNER_TEMP/venus-g3-expanded.XXXXXX")"
+          echo "EXPANDED_DIR=$dir" >> "$GITHUB_ENV"
+          echo "Candidate SHA: $GITHUB_SHA"
+      - name: Build exact JS and generate actual source combat branch oracles
+        run: |
+          set -euo pipefail
+          log="$EXPANDED_DIR/generate.log"
+          trap 'rm -f "$log"' EXIT
+          run_checked() {
+            local label="$1" rc=0
+            shift
+            "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            printf 'PASS %s\n' "$label"
+          }
+          run_checked 'actual private JS build' node build.cjs
+          run_checked 'positive default source oracle' node Ports/Godot/tests/journey/generate_encounters_reference.cjs "$PWD" "$EXPANDED_DIR/positive.json"
+          run_checked 'negative default source oracle' node Ports/Godot/tests/journey/generate_negative_encounters_reference.cjs "$PWD" "$EXPANDED_DIR/negative.json"
+          run_checked 'expanded actual nine-boss source oracle' node Ports/Godot/tests/journey/generate_expanded_encounters.cjs "$PWD" "$EXPANDED_DIR/expanded.json"
+          # This is a hash-only actual *JS* continuation to the original
+          # Godslayer ending, not evidence of native reachability.
+          test ! -e "$EXPANDED_DIR/expanded-late.json"
+          rc=0
+          node Ports/Godot/tests/journey/generate_expanded_late_reference.cjs "$PWD" >"$EXPANDED_DIR/expanded-late.json" 2>"$log" || rc=$?
+          if [ "$rc" -ne 0 ]; then echo "FAIL actual expanded JS route (exit $rc)" >&2; exit "$rc"; fi
+          node - "$EXPANDED_DIR" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const d=process.argv[2],hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const sourceGame=hash('App/game.html'),sourceSnapshot=hash('App/venus.json');
+          const read=name=>JSON.parse(fs.readFileSync(path.join(d,name+'.json'),'utf8'));
+          for(const name of ['positive','negative','expanded','expanded-late']){
+            const f=read(name);assert.equal(f.source.gameSha256,sourceGame,name);assert.equal(f.source.snapshotSha256,sourceSnapshot,name);
+          }
+          const expanded=read('expanded');
+          assert.equal(expanded.format,'venus-g3-expanded-encounters');assert.equal(expanded.schemaVersion,1);
+          assert.equal(expanded.source.projectSha256,hash('Project/project.json'));
+          assert.deepEqual(expanded.coverage,{bosses:[1,2,3,4,5,6,7,8,9,9,4,5,6,7,8,9],states:683,commands:3047,draws:632,terminal:373,retry:9,storyStates:306,ironStates:377});
+          assert.equal(expanded.entry.length,16);assert.equal(expanded.records.length,683);
+          const late=read('expanded-late');
+          assert.equal(late.format,'venus-native-chain-parity-g3-expanded-godslayer');
+          assert.equal(late.prologue.length,9);assert.equal(late.previous.length,29);assert.equal(late.steps.length,42);assert.equal(late.later.length,57);
+          assert.equal(late.later.filter(x=>x.selector.kind==='encounter-key').length,37);
+          assert.equal(late.later.reduce((n,s)=>n+s.rngCalls,0),2);
+          assert.equal(late.endpoint.id,'godslayer');assert.equal(late.endpoint.eligible,true);assert.equal(late.endpoint.tag,'godless_first_spring');
+          console.log('PASS actual source identities and expanded nine-boss coverage; genuine JS-only 9+29+42+57 Godslayer path, 37 combat turns and 2 source RNG draws');
+          JS
+      - name: Install exact official checksum-pinned Godot 4.8 Linux
+        run: |
+          set -euo pipefail
+          archive="$EXPANDED_DIR/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' \
+            --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$EXPANDED_DIR/godot"
+          unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' >"$binary"
+          chmod 0755 "$binary"; rm -f "$archive"
+          dir="$(mktemp -d "$EXPANDED_DIR/version.XXXXXX")"
+          export XDG_DATA_HOME="$dir/data" XDG_CONFIG_HOME="$dir/config" XDG_CACHE_HOME="$dir/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          version="$("$binary" --version)"; test "$version" = '4.8.stable.official.6b1d9928d'
+          echo "EXPANDED_GODOT=$binary" >> "$GITHUB_ENV"
+          echo "Godot: $version"
+      - name: Preserve default profiles and verify explicit opt-in nine-boss source branches
+        run: |
+          set -euo pipefail
+          log="$EXPANDED_DIR/native.log"
+          trap 'rm -f "$log"' EXIT
+          run_native() {
+            local label="$1" marker="$2" script="$3" fixture="$4" rc=0
+            local d="$(mktemp -d "$EXPANDED_DIR/native.XXXXXX")"
+            export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache" XDG_RUNTIME_DIR="$d/runtime"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+            chmod 700 "$XDG_RUNTIME_DIR"
+            timeout 8m "$EXPANDED_GODOT" --headless --path Ports/Godot --script "$script" -- "$PWD/App/venus.json" "$EXPANDED_DIR/$fixture.json" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ] || grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: exit %s or exact safe marker/error gate failed\n' "$label" "$rc" >&2
+              exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          marker='PASS G3 source encounters: 2 genuine starts, 13 actual deterministic squad/colossus turns, 13 exact source views, 626 local/full-group hash matches, 4 settlement-owned sync differences, 125 atomic refusals; zero RNG; only proved command prefixes'
+          run_native default-positive "$marker" res://tests/journey/check_encounters.gd positive
+          run_native default-negative "$marker" res://tests/journey/check_encounters.gd negative
+          run_native expanded 'PASS expanded original nine bosses: 16 actual source starts, 683 source views, 3047 actual allowed action/branch results, 632 injected source RNG draws, 373 terminal cases, 9 retries, 2049 atomic refusals + 80 profile / 15 default / 20 invalid RNG gates; 127129 exact group hashes, 845 explicit shared-sync differences {"Arc1_Meta":53,"ItemLedger":373,"PartyAndCast":373,"VenusState":46}; unproved gear/team/jobs/field items blocked' res://tests/journey/check_expanded_encounters.gd expanded
+          echo 'Not a complete native player route: nine original boss rule slice only, source-owned combat and unchanged groups exact; shared world groups and actual native branch host integration must pass separately.'
+      - name: Require tracked sources intact and remove private temporary data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git diff --quiet
+            git diff --cached --quiet
+          fi
+          if [ -n "${EXPANDED_DIR:-}" ] && [ -d "$EXPANDED_DIR" ]; then
+            case "$EXPANDED_DIR" in
+              "$RUNNER_TEMP"/venus-g3-expanded.*) rm -rf -- "$EXPANDED_DIR" ;;
+              *) echo 'Refusing unexpected cleanup path' >&2; exit 1 ;;
+            esac
+          fi
+
+# No raw fixture/log/asset upload or deploy. New opt-in scope is not a
+# claim of all nine native host branches or actual Windows game export.
+

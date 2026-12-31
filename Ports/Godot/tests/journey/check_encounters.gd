@@ -8,7 +8,7 @@ var starts:=0
 var views:=0
 var pure_groups:=0
 var derived_differences:=0
-const SYNC=["ItemLedger","PartyAndCast"]
+const SYNC=["ItemLedger","PartyAndCast","VenusState"]
 
 func _normalize(value:Variant)->Variant:
 	if value is Array:
@@ -40,7 +40,7 @@ func compare_groups(actual:Dictionary,expect:Dictionary,terminal:bool,label:Stri
 			continue
 		if not check(false,label+": group mismatch "+name):return false
 	changed.sort()
-	return check(changed==SYNC if terminal else changed.is_empty(),label+": unexpected shared journal ownership groups")
+	return check(changed==(["ItemLedger","PartyAndCast","VenusState"] if label.begins_with("turn 9/") else ["ItemLedger","PartyAndCast"]) if terminal else changed.is_empty(),label+": unexpected shared journal ownership groups")
 
 func reject(module:RefCounted,s:Dictionary,selector:Dictionary)->bool:
 	var imm=digest(s);var r:Dictionary=module.apply(s,selector,rng)
@@ -119,8 +119,10 @@ func _initialize()->void:
 		if not failed.is_empty():break
 		if not check(not state["arc"].has("fight") and state["arc"]["id"]==c["next"] and state["arc"]["rewards"].has(n),"Source encounter did not legitimately settle"):break
 		if not reject(model,state,{"kind":"encounter-key","key":"art","encounterId":n,"turn":1}):break
-	check(starts==2 and turns==13 and views==13 and calls==0,"Wrong encounter coverage")
+	var expected_turns:int=0
+	for c in fixture["encounters"]:expected_turns+=c["steps"].size()
+	check(starts==fixture["encounters"].size() and turns==expected_turns and views==expected_turns and calls==0,"Wrong encounter coverage")
 	if failed.is_empty():
-		print("PASS G3 source encounters: ",starts," genuine starts, ",turns," actual deterministic squad/colossus turns, ",views," exact source views, ",pure_groups," local/full-group hash matches, ",derived_differences," settlement-owned sync differences, ",refusals," atomic refusals; zero RNG; only proved command prefixes")
+		print("PASS G3 source encounters: ",starts," genuine starts, ",turns," actual deterministic squad/colossus"+("/throne" if starts==3 else "")+" turns, ",views," exact source views, ",pure_groups," local/full-group hash matches, ",derived_differences," settlement-owned sync differences, ",refusals," atomic refusals; zero RNG; only proved command prefixes")
 		quit(0)
 	else:printerr("FAIL G3 source encounters: "+failed);quit(1)
