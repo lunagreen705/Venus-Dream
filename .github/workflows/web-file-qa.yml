@@ -1,0 +1,73 @@
+name: Venus exact delivered ZIP direct-file QA
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+    paths:
+      - '.github/workflows/web-file-qa.yml'
+      - 'Tests/Web/smoke_exact_artifact_file.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: venus-private-exact-file-qa-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  delivered-file-smoke:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out exact private candidate test revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Download the exact user-delivered private ZIP only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python Tests/Web/smoke_exact_artifact_file.py download --zip "$env:RUNNER_TEMP/venus-exact-player.zip"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact artifact download/identity unavailable; no substitute artifact' }
+
+      - name: Verify exact ZIP bytes and safe allowlisted extraction
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python Tests/Web/smoke_exact_artifact_file.py extract --zip "$env:RUNNER_TEMP/venus-exact-player.zip" --package "$env:RUNNER_TEMP/venus-player-web"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact delivered ZIP failed integrity or allowlist checks' }
+
+      - name: Actual Windows Chrome direct file URL and same-profile persistence
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python Tests/Web/smoke_exact_artifact_file.py browser --zip "$env:RUNNER_TEMP/venus-exact-player.zip" --package "$env:RUNNER_TEMP/venus-player-web"
+          if ($LASTEXITCODE -ne 0) { throw 'Direct file launch or persistence not verified; HTTP loopback is separate' }
+
+      - name: Ensure tracked test sources unchanged
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw 'Candidate checkout mismatch' }
+          git diff --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked sources changed' }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Index changed' }
