@@ -1,8 +1,8 @@
 {
-  "format": "venus-next-default-private-windows-proof-diagnostic-retry",
+  "format": "venus-next-default-private-windows-proof-canonical-path-retry",
   "schemaVersion": 2,
   "phase": "g3-default-static-audio-v2",
-  "role": "verification-only-next-default-diagnostic-retry",
+  "role": "verification-only-next-default-canonical-path-retry",
   "candidateBranch": "candidate/venus-375-polish",
   "reviewedSourceCommit": "5e4277cfc1f7c6455d5a95a71752af188362840c",
   "reviewedSourceTree": "6ba317ac9d0f5f0847689097b5f028d403b3888c",
@@ -36,5 +36,15 @@
     "Ports/Godot/next-candidate/windows-proof-approval.json"
   ],
   "priorExactCandidateCheckoutRequired": true,
-  "diagnosticFixedClassesOnly": true
+  "diagnosticFixedClassesOnly": true,
+  "priorDiagnosticRetryCommit": "12949dda6b0409fbc4a221152225a7ae8211ddd8",
+  "priorDiagnosticRetryTree": "ae105aa8b4e98aeb8e0e8a47fee04ad9838a5bb6",
+  "priorDiagnosticRetryRunId": "52997309722",
+  "priorDiagnosticRetryJobId": "164094515093",
+  "priorDiagnosticRetryWorkflowSha256": "3290dd84e9607c43025dc6ed799c9d141bd19367ccab398ead5429081c86a752",
+  "priorDiagnosticRetryManifestSha256": "3f3732de3d877d26caf58536e23f152df96e8264107df600e08858f6660fc834",
+  "priorDiagnosticActualRefusal": "RAW_INPUT_CANONICAL_PATH",
+  "commonCanonicalAttestationRequired": true,
+  "originalAuthoritativeValidatorUnchanged": true,
+  "focusedPythonReadRoleProbeFixedClassesOnly": true
 }
