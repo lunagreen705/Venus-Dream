@@ -272,13 +272,14 @@ func _arc_scope(s:Dictionary)->String:
 	if not ((a.get("part")==2 and a.get("id") in SEASON_NODES) or (a.get("part")==3 and a.get("id") in ["trial","breakout"]) or middle.accepts(s) or late.accepts(s)):return "Unsupported journey transition domain"
 	if _f(a,"sample"):return "Editor sample unsupported"
 	var late_domain:bool=late.accepts(s)
-	if not late_domain and (_f(a,"fight") or _f(a,"final") or a.get("secret734")!="none" or _f(a,"letter") or a.has("day")):return "Later world hooks not installed in this scene"
+	var mortal:bool=a.get("part")==2 and a.get("id")=="final" and a.get("final")=="mortal"
+	if not late_domain and (_f(a,"fight") or (_f(a,"final") and not mortal) or a.get("secret734")!="none" or _f(a,"letter") or a.has("day")):return "Later world hooks not installed in this scene"
 	if late_domain:
 		if _f(a,"fight"):
 			if encounters==null:return "Encounter reducer not installed"
 			var encounter_view:Dictionary=encounters.view(s)
 			if not encounter_view.get("ok",false):return encounter_view.get("error","Unproved encounter state")
-		if a.get("final")!=null and a.get("final")!="salvation":return "Alternate final unsupported"
+		if a.get("final")!=null and not a.get("final") in ["salvation","sacrifice","power"]:return "Alternate final unsupported"
 		if not a.get("secret734") in ["none","held","released"]:return "Unsupported wax custody"
 		if a.get("id")=="letter" and (a.get("secret734")!="held" or _f(a,"letter")):return "Unproved letter handover"
 		if _f(a,"letter") and (a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or a.get("secret734")!="released"):return "Unproved late letter custody"
@@ -357,7 +358,7 @@ func _project_journey(x:Dictionary)->String:
 	if not evaluation.get("ok",false):return evaluation.get("error","Unsupported route state")
 	var r:Dictionary=evaluation["outcome"];var g:Dictionary=a["args"];var w:Dictionary=x["WorldState"];var c:Dictionary=x["PartyAndCast"]
 	var ending:Variant=a.get("final")
-	if r["id"]!=ending or (ending!=null and ending!="salvation"):return "Actual final outcome disagrees with verified route"
+	if r["id"]!=ending or (ending!=null and not ending in ["salvation","sacrifice","mortal","power"]):return "Actual final outcome disagrees with verified route"
 	x["Arc1_Meta"].merge({"part":a["part"],"calendar":a["date"],"ending_id":ending},true)
 	w.merge({"venus_detachment_stage":a["stage"],"part2_settled":_f(g,"settled"),"cult_devotion":a["work"]["cult"]},true)
 	x["VenusState"].merge({"venus_detachment_stage":a["stage"],"venus_consent":r["points"],"ext_flags":r["ext_flags"],"journey_sources":{"reunion":_f(g,"honestReunion"),"identity":_f(g,"respectedIdentity") and _f(g,"leftRainOpen"),"cause":_f(g,"acceptedCause") and _f(g,"leftFateOpen")}},true)
@@ -394,6 +395,10 @@ func _project_journey(x:Dictionary)->String:
 		c["companions"][code]["journey"]=reactions[code]
 		if reactions[code]!=null:carry.append(reactions[code])
 	c["carry_flags"]=_unique(carry)
+	if ending=="sacrifice":
+		c["antagonists"]["ANT_06"]="released"
+		c["companions"]["PHL"]["journey"]="ally_staff_engraved"
+		c["carry_flags"].append("ally_staff_engraved")
 	var j:Dictionary=w["journey"]
 	j.merge({"season_results":a["quests"].duplicate(true),"livelihoods":a["work"].duplicate(true),"tax":a.get("tax") if _f(a,"tax") else null,"route":route,"crisis":_f(a,"crisis"),"tags_removed":_f(a,"tags"),"snow_guide":reactions["VER"] if route=="snow" else null,"milo":_milo(f)},true)
 	w["north_throne_rumor"]=_f(f,"northRumor") or a["part"]==4 or a["id"] in ["deal","king"] or _f(a,"rumor")

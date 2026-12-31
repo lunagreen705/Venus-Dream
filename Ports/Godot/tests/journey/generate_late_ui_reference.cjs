@@ -2,20 +2,24 @@
 // One real source G2→G3 journey through Salvation; only choice IDs and
 // text/state hashes. No native player state or test sample is injected.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const variant=process.argv[4]||'salvation';assert(['salvation','sacrifice','mortal','power'].includes(variant));
 const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),read=p=>fs.readFileSync(path.join(root,p)),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
 const digest=v=>sha(canon(JSON.parse(JSON.stringify(v))));
 const selector=(s,c)=>s.arc.fight?{kind:'encounter-key',key:c.key,encounterId:s.arc.fight.n,turn:s.arc.fight.turn}:{kind:'choice',choiceId:c.choiceId,...(c.stamp375===undefined?{}:{stamp375:c.stamp375})};
 const signed=n=>n>0?'+'+n:String(n).replace('-','−');
 const prefix={4:['art','guard','art','art'],8:['rune','rune','rune','art','guard','burst','art','art','art']};
-const late={breakout:['squad'],wax:['check','rain'],rain:['king'],king:['deal'],deal:['regent'],north:['mediate'],crossing:['safe'],palace:['letter'],letter:['horse'],horse:['gate'],gate:['giant'],cassius:['hearth'],hearth:['answer'],answer:['open'],choice:['return'],final:[]};
+const late={breakout:['squad'],wax:['check','rain'],rain:['king'],king:['deal'],deal:['regent'],north:['mediate'],crossing:['safe'],palace:['letter'],letter:['horse'],horse:['gate'],gate:['giant'],cassius:['hearth'],hearth:['answer'],answer:['open'],choice:['return','replace','control'],control:['rule'],final:[]};
 const middle={ledger:['sea'],sea:['call'],call:['capital'],report:['wedding'],wedding:['sword'],sword:['mirror'],mirror:['prepare'],prepare:['lime','clay','box','trial']};
 function supported(s,c){
  const a=s.arc;
  if(a.fight)return prefix[a.fight.n][a.fight.turn-1]===c.key;
  if(a.id==='trial')return true;
+ if(a.id==='choice')return a.flipped&&a.score===6?['return','control'].includes(c.key):a.score===-4&&!a.flipped?c.key==='replace':false;
+ if(a.id==='control')return a.flipped&&a.score===6&&a.args.regentDeal&&c.key==='rule';
+ if(a.id==='call'&&c.key==='farewell')return a.work.family===4&&a.tax==='ledger'&&!!a.args.settled&&!!a.args.honestReunion;
  if(a.id in late)return late[a.id].includes(c.key);
- if(a.id==='feast'&&a.season===3)return c.key==='barter';
+ if(a.id==='feast'&&a.season===3)return ['barter','ledger'].includes(c.key);
  if(a.id in middle)return middle[a.id].includes(c.key);
  return !(c.key==='field372'||a.id==='tale'&&(a.tale===0&&c.key==='second'||a.tale===5&&c.key==='first'))
 }
@@ -58,7 +62,7 @@ function finalPanel(g,s,book,sc){
  if(!s.arc.final)return null;
  const names={ELN:'艾莉諾',PHL:'菲洛',VER:'薇拉',LUC:'路西恩',LOI:'洛茵'};
  const fates=['ELN','PHL','VER','LUC','LOI'].map(code=>sha(names[code]+'　'+sc.after[code]));
- const summary='終局已收錄　｜　公信力 '+signed(s.arc.score)+'　｜　維納斯的同意 '+s.VenusState.venus_consent+'／6';
+ const summary='終局已收錄　｜　'+(s.arc.round===0?'公審未開始（公信力初值 '+signed(s.arc.score)+'）':'公信力 '+signed(s.arc.score))+'　｜　維納斯的同意 '+s.VenusState.venus_consent+'／6';
  const outlook=(sc.outlook?'北境之後\n'+sc.outlook+'\n':'')+(s.Arc2_WorldSeed.eligible?'後續故事具備延續資格；下一部尚未驗收，暫不開放。':'');
  return {summarySha:sha(summary),fates,outlookSha:sha(outlook)};
 }
@@ -90,7 +94,9 @@ function view(g,s,book){
  for(const command of commands)terminal=command.kind==='visit'?g.visitPlace(terminal,command.placeId):pick(terminal,command.choiceId).next;
  assert(g.arcReady(terminal)&&g.getScene(terminal).choices.length===0&&terminal.flags.Lucien_ForeheadTestimony&&terminal.flags.truce);
  const start=g.beginArc(terminal);assert(start.arc.id==='out'&&!start.arc.sample);
- const seasonAndHearing='p2.out/cart family day day feast work family day day feast work family day day feast work family neighbor day day feast barter sea call capital wedding sword mirror prepare lime clay box trial proof0 proof1 submit proof2 proof3 submit proof4 proof5 submit'.split(' ');
+ const positive=['salvation','power'].includes(variant);
+ const mortal=variant==='mortal';
+ const seasonAndHearing=(positive?'p2.out/cart family day day feast work family day day feast work family day day feast work family neighbor day day feast barter sea call capital wedding sword mirror prepare lime clay box trial proof0 proof1 submit proof2 proof3 submit proof4 proof5 submit':mortal?'p2.out/cart family day day feast work family day day feast work family day day feast work family day day feast ledger sea call farewell':'p2.out/cart family day day feast work family day day feast work family day day feast work family day day feast ledger sea call capital wedding sword mirror prepare trial pass pass pass').split(' ');
  let s=start,steps=[],warnings=0,blockedOptions=0,boards=0,battles=0;
  function step(key){
   const before=view(g,s,book),r=pick(s,key);assert(supported(s,r.c),key);
@@ -99,11 +105,14 @@ function view(g,s,book){
   s=r.next;
  }
  for(const key of seasonAndHearing)step(key);
- assert.equal(steps.length,42);assert.equal(s.arc.id,'breakout');assert(s.arc.flipped&&s.arc.score===6);
- for(const key of ['squad',...prefix[4],'check','rain','king','deal','regent','mediate','safe','safe','safe','letter','horse','gate','giant',...prefix[8],'hearth','answer','open','return'])step(key);
- assert.equal(steps.length,73);assert.equal(battles,13);assert.equal(s.arc.final,'salvation');assert.equal(s.Arc1_Meta.ending_id,'salvation');assert.equal(s.Arc2_WorldSeed.eligible,true);assert.equal(s.Arc2_WorldSeed.world_state_tag,'throne_battle_within');assert.equal(s.VenusState.venus_consent,3);
+ if(!mortal){
+  assert.equal(steps.length,positive?42:32);assert.equal(s.arc.id,'breakout');assert.equal(s.arc.flipped,positive);assert.equal(s.arc.score,positive?6:-4);
+  for(const key of ['squad',...prefix[4],'check','rain','king','deal','regent','mediate','safe','safe','safe','letter','horse','gate','giant',...prefix[8],'hearth','answer','open',...(variant==='power'?['control','rule']:[variant==='salvation'?'return':'replace'])])step(key);
+ }
+ assert.equal(steps.length,{salvation:73,sacrifice:63,mortal:24,power:74}[variant]);assert.equal(battles,mortal?0:13);
+ assert.equal(s.arc.final,variant);assert.equal(s.Arc1_Meta.ending_id,variant);assert.equal(s.Arc2_WorldSeed.eligible,positive);assert.equal(s.Arc2_WorldSeed.world_state_tag,variant==='salvation'?'throne_battle_within':variant==='power'?'dominion_backlash':null);assert.equal(s.VenusState.venus_consent,mortal?1:3);
  const final=view(g,s,book);assert(final.options.every(o=>!o.supported));
- fs.writeFileSync(out,JSON.stringify({format:'venus-live-g3-late-ui-hash-proof',source:{gameSha256:sha(read('App/game.html')),snapshotSha256:sha(read('App/venus.json'))},prologue,commands,terminalSha:digest(terminal),entrySha:digest(start),steps,warnings,blockedOptions,boards,battles,endpoint:{stateSha:digest(s),view:final,score:s.arc.score,consent:s.VenusState.venus_consent,ending:s.Arc1_Meta.ending_id,eligible:s.Arc2_WorldSeed.eligible,tag:s.Arc2_WorldSeed.world_state_tag}})+'\n');
- console.log('PASS actual JS late UI reference',commands.length,'G2 commands,',steps.length,'journey actions incl',battles,'combat turns,',warnings,'warnings,',blockedOptions,'unsupported choices,',boards,'hearing panels, original Salvation end.');
+ fs.writeFileSync(out,JSON.stringify({format:'venus-live-g3-late-ui-hash-proof',variant,source:{gameSha256:sha(read('App/game.html')),snapshotSha256:sha(read('App/venus.json'))},prologue,commands,terminalSha:digest(terminal),entrySha:digest(start),steps,warnings,blockedOptions,boards,battles,endpoint:{stateSha:digest(s),view:final,part:s.arc.part,score:s.arc.score,consent:s.VenusState.venus_consent,ending:s.Arc1_Meta.ending_id,eligible:s.Arc2_WorldSeed.eligible,tag:s.Arc2_WorldSeed.world_state_tag}})+'\n');
+ console.log('PASS actual JS late UI reference',commands.length,'G2 commands,',steps.length,'journey actions incl',battles,'combat turns,',warnings,'warnings,',blockedOptions,'unsupported choices,',boards,'hearing panels, original '+variant+' end.');
  }finally{global.fetch=original;virtual.clear()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

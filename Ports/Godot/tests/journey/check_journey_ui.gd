@@ -110,7 +110,7 @@ func _run()->void:
 		if not _check(_hash(ui.state_snapshot())==step["afterSha"],"Native UI transaction hash mismatch "+at+" error="+ui.last_error):break
 		commands+=1
 	if error.is_empty() and _compare(ui,fixture["tail"],"fourth feast"):
-		_check(not ui.boundary.visible and ui._buttons.size()>0 and ui._buttons.filter(func(b):return not b.disabled).size()==1 and not _button(ui,{"kind":"choice","choiceId":"p2.feast.autumn/barter"}).disabled,"Fourth feast did not enable only the verified barter choice")
+		_check(not ui.boundary.visible and ui._buttons.size()>0 and ui._buttons.filter(func(b):return not b.disabled).size()==2 and not _button(ui,{"kind":"choice","choiceId":"p2.feast.autumn/barter"}).disabled and not _button(ui,{"kind":"choice","choiceId":"p2.feast.autumn/ledger"}).disabled,"Fourth feast did not enable only the verified barter choice")
 		_check(ui.state_snapshot()["arc"]["part"]==2 and ui.state_snapshot()["arc"]["season"]==3 and ui.state_snapshot()["arc"]["id"]=="feast","Unverified middle journey bypassed")
 		var before=_hash(ui.state_snapshot())
 		_check(not ui.request_command({"kind":"choice","choiceId":"p3.trial/pass"}) and _hash(ui.state_snapshot())==before,"Hearing shortcut exposed")
@@ -131,6 +131,6 @@ func _run()->void:
 
 func _finish()->void:
 	if error.is_empty():
-		print("PASS G3 native UI: actual G2 replay → verified out → ",commands," real button/keyboard season actions; ",warnings," canceled then confirmed source warnings; ",blocked," rejected unsupported options; ",layouts," 390/1000px layouts, ",page_keys," PageDown checks; actual random income within source outcomes; only verified fourth-feast barter enabled; original G2 state intact")
+		print("PASS G3 native UI: actual G2 replay → verified out → ",commands," real button/keyboard season actions; ",warnings," canceled then confirmed source warnings; ",blocked," rejected unsupported options; ",layouts," 390/1000px layouts, ",page_keys," PageDown checks; actual random income within source outcomes; only verified fourth-feast barter and levy enabled; original G2 state intact")
 		quit(0)
 	else:printerr("FAIL G3 UI: "+error);quit(1)

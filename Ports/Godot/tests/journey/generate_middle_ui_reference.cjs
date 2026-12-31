@@ -11,7 +11,8 @@ const middle={breakout:['squad'],ledger:['sea'],sea:['call'],call:['capital'],re
 function supported(s,c){
  const a=s.arc;
  if(a.id==='trial')return true;
- if(a.id==='feast'&&a.season===3)return c.key==='barter';
+ if(a.id==='feast'&&a.season===3)return ['barter','ledger'].includes(c.key);
+ if(a.id==="call"&&c.key==="farewell")return a.work.family===4&&a.tax==="ledger"&&!!a.args.settled&&!!a.args.honestReunion;
  if(a.id in middle)return middle[a.id].includes(c.key);
  return !(c.key==='field372'||a.id==='tale'&&(a.tale===0&&c.key==='second'||a.tale===5&&c.key==='first'))
 }

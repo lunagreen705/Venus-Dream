@@ -193,8 +193,8 @@ func _is_in_scope(state:Dictionary)->bool:
 	if arc.has("fight"):
 		var fight:Variant=arc["fight"]
 		return fight is Dictionary and ((arc.get("part")==3 and arc.get("id")=="breakout" and fight.get("n")==4) or (arc.get("part")==4 and arc.get("id")=="gate" and fight.get("n")==8))
-	if arc.has("final"):return arc.get("part")==4 and arc.get("id")=="final" and arc.get("final")=="salvation"
-	return (arc.get("part")==2 and arc.get("id") in ["out","work","forge","god","village","tale","feast","night","ledger","sea","call"]) or (arc.get("part")==3 and arc.get("id") in ["report","scarlet","wedding","sword","apple","mirror","prepare","trial","breakout","wax","rain","king","deal"]) or (arc.get("part")==4 and arc.get("id") in ["north","crossing","palace","letter","horse","gate","cassius","hearth","answer","choice"])
+	if arc.has("final"):return arc.get("id")=="final" and ((arc.get("part")==2 and arc.get("final")=="mortal") or (arc.get("part")==4 and arc.get("final") in ["salvation","sacrifice","power"]))
+	return (arc.get("part")==2 and arc.get("id") in ["out","work","forge","god","village","tale","feast","night","ledger","sea","call"]) or (arc.get("part")==3 and arc.get("id") in ["report","scarlet","wedding","sword","apple","mirror","prepare","trial","breakout","wax","rain","king","deal"]) or (arc.get("part")==4 and arc.get("id") in ["north","crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control"])
 
 func _renderable(result:Dictionary)->bool:
 	if not result.get("ok",false) or not result.get("scene") is Dictionary:return false
@@ -319,7 +319,7 @@ func _final_view(scene:Dictionary)->void:
 	final_panel.visible=arc.get("id")=="final" and arc.has("final")
 	final_summary.text="";final_outlook.text=""
 	if not final_panel.visible:return
-	final_summary.text="終局已收錄　｜　公信力 "+_sign(arc["score"])+"　｜　維納斯的同意 "+str(_state["VenusState"]["venus_consent"])+"／6"
+	final_summary.text="終局已收錄　｜　"+("公審未開始（公信力初值 "+_sign(arc["score"])+"）" if arc["round"]==0 else "公信力 "+_sign(arc["score"]))+"　｜　維納斯的同意 "+str(_state["VenusState"]["venus_consent"])+"／6"
 	## Exact peer captions in Source/campaign.js arcPage (LOI is not in the four-companion city table).
 	var names:Dictionary={"ELN":"艾莉諾","PHL":"菲洛","VER":"薇拉","LUC":"路西恩","LOI":"洛茵"}
 	for code in ["ELN","PHL","VER","LUC","LOI"]:
@@ -385,7 +385,7 @@ func _render(scene:Dictionary)->void:
 			detail.text="\n".join(hints)
 			row.add_child(detail)
 	boundary.visible=enabled_count==0
-	boundary.text=("此原版結局已收錄。回溯與下一部尚未驗收，暫不能開始。" if _state["arc"].get("id")=="final" else "已抵達目前驗收範圍的邊界。所有原版後續選擇仍列出，但尚不能執行。") if enabled_count==0 else ""
+	boundary.text=(("此原版結局已收錄。回溯與下一部尚未驗收，暫不能開始。" if _state["Arc2_WorldSeed"]["eligible"] else "此原版結局已收錄。此結局不具備下一部延續資格；回溯尚未驗收。") if _state["arc"].get("id")=="final" else "已抵達目前驗收範圍的邊界。所有原版後續選擇仍列出，但尚不能執行。") if enabled_count==0 else ""
 	# New scene starts from the beginning, not the newly-created button at
 	# the end of a long passage. Keyboard can Tab from the story to options.
 	body.grab_focus()

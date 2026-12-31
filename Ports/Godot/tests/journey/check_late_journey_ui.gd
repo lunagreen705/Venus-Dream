@@ -14,6 +14,7 @@ var board_views:int=0
 var layout_checks:int=0
 var page_keys:int=0
 var keys:int=0
+var variant:String=""
 var battle_views:int=0
 var stale_battle_denied:int=0
 var final_views:int=0
@@ -120,6 +121,7 @@ func _run()->void:
 	if file==null:printerr("Missing source proof");quit(1);return
 	var fixture:Dictionary=JSON.parse_string(file.get_as_text())
 	if not _check(fixture.get("format")=="venus-live-g3-late-ui-hash-proof","Wrong proof format"):_finish();return
+	variant=fixture["variant"]
 	var chapter=Chapter.new()
 	if not _check(chapter.load_snapshot(args[0],fixture["source"]["snapshotSha256"]),chapter.last_error):_finish();return
 	var replay=SaveReplay.new()
@@ -149,7 +151,7 @@ func _run()->void:
 			if not _check(early!=null and not early.disabled,"Actual early-trial choice not available"):break
 			if not await _cancel_choice(ui,early,"early hearing"):break
 			canceled_hearing+=1
-		if arc["id"]=="trial" and arc["round"]==0 and arc["pair"].size()==1 and stale_denied==0:
+		if arc["id"]=="trial" and variant in ["salvation","power"] and arc["round"]==0 and arc["pair"].size()==1 and stale_denied==0:
 			var before=_hash(ui.state_snapshot())
 			if not _check(not ui.request_command(source_stale) and _hash(ui.state_snapshot())==before,"Stale unselected proof stamp accepted"):break
 			stale_denied+=1
@@ -159,6 +161,10 @@ func _run()->void:
 			if not _check(passing!=null and passing.get_meta("source_option")["warning"]!="","Actual one-proof pass warning missing"):break
 			if not await _cancel_choice(ui,passing,"single-proof pass"):break
 			canceled_hearing+=1
+		if arc["id"]=="trial" and variant=="sacrifice" and arc["round"]==1 and stale_denied==0:
+			var before=_hash(ui.state_snapshot())
+			if not _check(not ui.request_command(source_stale) and _hash(ui.state_snapshot())==before,"Past-round blank selector accepted"):break
+			stale_denied+=1
 		if arc["id"]=="trial" and arc["pair"].size()==2:
 			# In the original board unavailable held slots are not renumbered.
 			var unused:int=0
@@ -182,7 +188,7 @@ func _run()->void:
 		if not _check(b!=null and not b.disabled,"Real source option unavailable "+at):break
 		if arc["id"]=="trial" and source_stale.is_empty():source_stale=step["selector"].duplicate(true)
 		var before=_hash(ui.state_snapshot())
-		if arc.has("fight") or (arc["id"]=="trial" and (step["key"]=="submit" or step["key"]=="proof0")):
+		if commands==0 or arc.has("fight") or (arc["id"]=="trial" and (step["key"]=="submit" or step["key"]=="proof0" or step["key"]=="pass")):
 			_key(ui,b.get_meta("shortcut"));keys+=1
 		else:b.pressed.emit()
 		if step["actualWarning"]:
@@ -199,19 +205,19 @@ func _run()->void:
 		var final:Dictionary=ui.state_snapshot()
 		var a:Dictionary=final["arc"]
 		var endpoint:Dictionary=fixture["endpoint"]
-		_check(_hash(final)==endpoint["stateSha"] and a["part"]==4 and a["id"]=="final" and a["final"]==endpoint["ending"] and a["score"]==endpoint["score"] and final["VenusState"]["venus_consent"]==endpoint["consent"] and final["Arc2_WorldSeed"]["eligible"]==endpoint["eligible"] and final["Arc2_WorldSeed"]["world_state_tag"]==endpoint["tag"],"Actual Salvation final state or inheritance differs")
-		_compare(ui,endpoint["view"],"source Salvation terminal")
+		_check(_hash(final)==endpoint["stateSha"] and a["part"]==endpoint["part"] and a["id"]=="final" and a["final"]==endpoint["ending"] and a["score"]==endpoint["score"] and final["VenusState"]["venus_consent"]==endpoint["consent"] and final["Arc2_WorldSeed"]["eligible"]==endpoint["eligible"] and final["Arc2_WorldSeed"]["world_state_tag"]==endpoint["tag"],"Actual source final state or inheritance differs")
+		_compare(ui,endpoint["view"],"source "+variant+" terminal")
 		_check(ui.final_panel.visible and not ui.battle_panel.visible and not ui.hearing_panel.visible and ui.boundary.visible and ui._buttons.size()>0 and ui._buttons.all(func(b):return b.disabled) and ui.save_notice.visible,"Stale action, rewind or save available at actual terminal")
 		_check(await _layout(ui,390,844),"Final narrow-screen panel")
 		var before=_hash(ui.state_snapshot())
-		_check(not ui.request_command({"kind":"choice","choiceId":"p4.final.salvation/newgame"}) and _hash(ui.state_snapshot())==before,"Unverified next game invoked from terminal")
-		_check(not ui.request_command(source_stale) and _hash(ui.state_snapshot())==before,"Old hearing selector executed after terminal")
+		_check(not ui.request_command({"kind":"choice","choiceId":"p4.final."+variant+"/newgame"}) and _hash(ui.state_snapshot())==before,"Unverified next game invoked from terminal")
+		if variant!="mortal":_check(not ui.request_command(source_stale) and _hash(ui.state_snapshot())==before,"Old hearing selector executed after terminal")
 	_check(_hash(terminal)==fixture["terminalSha"],"Original G2d terminal mutated")
-	_check(commands==fixture["steps"].size() and warnings==fixture["warnings"] and blocked==fixture["blockedOptions"]+fixture["endpoint"]["view"]["options"].size() and board_views==fixture["boards"] and battle_views==fixture["battles"] and final_views==1 and canceled_hearing==2 and stale_denied==1 and stale_battle_denied==11 and layout_checks>=12 and page_keys>0 and keys>=17,"Incomplete exact full-route UI proof counts")
+	_check(commands==fixture["steps"].size() and warnings==fixture["warnings"] and blocked==fixture["blockedOptions"]+fixture["endpoint"]["view"]["options"].size() and board_views==fixture["boards"] and battle_views==fixture["battles"] and final_views==1 and canceled_hearing==(2 if variant in ["salvation","power"] else 0) and stale_denied==(0 if variant=="mortal" else 1) and stale_battle_denied==(0 if variant=="mortal" else 11) and layout_checks>=(4 if variant=="mortal" else 12) and page_keys>0 and keys>=(1 if variant=="mortal" else (18 if variant in ["salvation","power"] else 17)),"Incomplete exact full-route UI proof counts")
 
 	_finish()
 func _finish()->void:
 	if error.is_empty():
-		print("PASS G3 native UI actual Salvation: ",commands," original journey actions incl ",battle_views," proved combat turns; ",board_views," source hearing panels, ",blocked," rejected alternatives/rewinds, ",warnings," source warnings, ",canceled_hearing," canceled prepare/pass; ",stale_battle_denied," stale encounter turns rejected; ",keys," actual keyboard actions, ",layout_checks," 390/1000px checks; true Salvation fates/inheritance and no save/next game")
+		print("PASS G3 native UI actual ",variant,": ",commands," original journey actions incl ",battle_views," proved combat turns; ",board_views," source hearing panels, ",blocked," rejected alternatives/rewinds, ",warnings," source warnings, ",canceled_hearing," canceled prepare/pass; ",stale_battle_denied," stale encounter turns rejected; ",keys," actual keyboard actions, ",layout_checks," 390/1000px checks; true source terminal fates/eligibility and no save/next game")
 		quit(0)
 	else:printerr("FAIL G3 late UI: "+error);quit(1)

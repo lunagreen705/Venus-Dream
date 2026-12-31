@@ -3,7 +3,7 @@ extends RefCounted
 ## remain visible and explicitly read-only pending independent parity.
 const Routes=preload("res://runtime/journey/routes.gd")
 const P3=["breakout","wax","rain","king","deal"]
-const P4=["north","crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","final"]
+const P4=["north","crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control","final"]
 var book:Dictionary
 var j:Dictionary
 var b3:Dictionary
@@ -32,6 +32,13 @@ func _guide(s:Dictionary)->String:
 	return "post" if _truth(s["arc"]["cargo"]["bag"].get("bm_shadow_coin")) and _f(s["flags"],"NightMarket_Passage") else "shut"
 func _positive(a:Dictionary)->bool:
 	return a.get("score")==6 and a.get("flipped")==true and a.get("round")==3 and a.get("exhibits")==[true,true,true,true,true,true] and a.get("trialRecord",[]).size()==3
+func _negative(a:Dictionary)->bool:
+	if a.get("score")!=-4 or a.get("flipped")!=false or a.get("round")!=3 or a.get("exhibits")!=[true,false,false,false,false,false] or a.get("proofSources")!=["prayerKept",null,null,null,null,null] or a.get("trialRecord",[]).size()!=3:return false
+	for i in range(3):
+		var r:Variant=a["trialRecord"][i]
+		if not r is Dictionary or r.get("round")!=i or r.get("pair")!=[] or r.get("result")!="blank" or r.get("delta")!=0:return false
+	return true
+func _proved(a:Dictionary)->bool:return _positive(a) or _negative(a)
 func accepts(s:Dictionary)->bool:
 	if s.get("node")!="journey" or not s.get("arc") is Dictionary:return false
 	var a:Dictionary=s["arc"]
@@ -50,18 +57,22 @@ func _valid(s:Dictionary)->String:
 		if not a.get(k) is Array:return "Missing route record "+k
 	if not a["cargo"].get("bag") is Dictionary or not _int(a["cargo"].get("tick")) or _f(a["cargo"],"page") or _f(a["cargo"],"wine") or (_truth(a["cargo"]["bag"].get("bm_clay_shard")) and not _f(a["cargo"],"whisper")):return "Optional field or aging hook unsupported"
 	if not a.get("note") is String or not a.get("date") is String or not _int(a.get("stress")):return "Missing late clock"
-	if id!="breakout" and not _positive(a):return "Alternate hearing outcome continuation not proved"
+	if id!="breakout" and not _proved(a):return "Alternate hearing outcome continuation not proved"
 	if id!="final" and a.has("final"):return "Invalid recorded ending"
-	if id=="final" and (a.get("final")!="salvation" or a["args"].get("action")!="return" or _f(a["args"],"peacefulReturn")):return "Only actual verified salvation final supported"
+	if id=="final":
+		var salvation:bool=a.get("final")=="salvation" and a["args"].get("action")=="return" and _positive(a) and not _f(a["args"],"peacefulReturn")
+		var sacrifice:bool=a.get("final")=="sacrifice" and a["args"].get("action")=="replace" and _negative(a) and _f(a["args"],"cassius")
+		var power:bool=a.get("final")=="power" and a["args"].get("action")=="rule" and _positive(a) and _f(a["args"],"regentDeal") and a["args"].get("autonomyIntact")==false
+		if not salvation and not sacrifice and not power:return "Only actual verified salvation/sacrifice/power final supported"
 	if id in ["wax","rain","king","deal"] and not a["rewards"].has(4):return "Missing actual breakout reward"
-	if id in ["crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","final"]:
+	if id in ["crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control","final"]:
 		if a["args"].get("stance")!="mediate" or not _int(a.get("day")) or a["day"]<0 or a["day"]>3 or not _int(a.get("corpses")) or not _int(a.get("cover")):return "Only actual mediate road tracker supported"
 		if id=="crossing" and a["day"]>=3:return "Road crossing already complete"
 		if id!="crossing" and a["day"]!=3:return "Road distance incomplete"
-	if id in ["horse","gate","cassius","hearth","answer","choice","final"] and (a.get("secret734")!="released" or not _f(a,"letter") or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _f(a,"roster")):return "Actual published letter route required"
-	if id in ["cassius","hearth","answer","choice","final"] and not a["rewards"].has(8):return "Missing actual giant reward"
-	var date:String="744 長晝月" if id in ["breakout","wax","rain"] else "744 封倉日" if id in ["king","deal"] else "745 初春" if id in ["choice","final"] else "744 冬"
-	var stage:int=4 if id in ["hearth","answer","choice","final"] else 3
+	if id in ["horse","gate","cassius","hearth","answer","choice","control","final"] and (a.get("secret734")!="released" or not _f(a,"letter") or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _f(a,"roster")):return "Actual published letter route required"
+	if id in ["cassius","hearth","answer","choice","control","final"] and not a["rewards"].has(8):return "Missing actual giant reward"
+	var date:String="744 長晝月" if id in ["breakout","wax","rain"] else "744 封倉日" if id in ["king","deal"] else "745 初春" if id in ["choice","control","final"] else "744 冬"
+	var stage:int=4 if id in ["hearth","answer","choice","control","final"] else 3
 	if a["date"]!=date or a.get("stage")!=stage:return "Actual late-route date/stage required"
 	if a["part"]==4 and a.get("pledge")!="regent":return "Alternative pledge not verified"
 	if id in ["rain","king","deal","north","crossing","palace","letter"] and a.get("secret734")!="held":return "Preserved actual wax secret required"
@@ -81,7 +92,7 @@ func _take(opts:Array,s:Dictionary,key:String,label:String,args:Dictionary,suppo
 	var r:Dictionary=routes.resolve(s,proposal)
 	if not r.get("ok",false):return r.get("error","Invalid source route gate")
 	var id:Variant=r["outcome"]["id"]
-	if id!=null:_opt(opts,s["arc"],key,label,"",supported and id=="salvation")
+	if id!=null:_opt(opts,s["arc"],key,label,"",supported and ((id=="salvation" and _positive(s["arc"])) or (id=="sacrifice" and _negative(s["arc"])) or (id=="power" and _positive(s["arc"]) and _f(s["arc"]["args"],"regentDeal"))))
 	return ""
 func _frontier(s:Dictionary)->String:
 	var lines:PackedStringArray=[]
@@ -98,7 +109,7 @@ func view(s:Dictionary)->Dictionary:
 		"breakout":
 			_show(sc,"十八席同時發問" if a["flipped"] else "封存的右頁","議事席上，第一個倒下的是洛德維希的椅子。處刑騎士奉命清場，唱詩班在盾牆後吸氣。" if a["flipped"] else "控狀照原樣蓋上紅蠟。處刑騎士堵住證人席唯一的出口。有人把長凳倒過來，替你擋住第一槍。",111)
 			if _present(s,"vera") and a["allies"].has("ally_saved_aide"):sc["text"]+="\n\n"+b3["trial"]["escape"]
-			_opt(opts,a,"squad","打斷唱詩，帶證人破圍","",encounters!=null and _positive(a) and encounters.entry_status(s,4,"wax").get("ok",false),"Encounter 4 actual positive route not installed")
+			_opt(opts,a,"squad","打斷唱詩，帶證人破圍","",encounters!=null and _proved(a) and encounters.entry_status(s,4,"wax").get("ok",false),"Encounter 4 actual route profile not installed")
 		"wax":
 			_show(sc,"護心鏡下","西郊的鐘響了。賽維爾胸前的銀片跳了一下，一滴黑水沿著盔甲落在靴尖。","067wax","賽維爾")
 			if not _f(a,"checked"):
@@ -172,7 +183,7 @@ func view(s:Dictionary)->Dictionary:
 		"choice":
 			_show(sc,"巨石與門","天快亮了。門這一邊放著她還沒拆的信，另一邊是等著開閘的人。"+("冷座已裂，殘火在總簿的紙邊走。" if _f(g,"throne") else "黑海深處，一隻手正要把她接回去。"),0,"主堰核心")
 			for row in [["replace","以己代石，接下活栓"],["close","和她關上門，不再理會窗外"],["return","命她回到神座壓住巨石"]]:
-				reason=_take(opts,s,row[0],row[1],{"action":row[0]},row[0]=="return")
+				reason=_take(opts,s,row[0],row[1],{"action":row[0]},row[0]=="return" or row[0]=="replace")
 				if reason!="":return _reject(reason)
 			if g.get("stance") in ["war","mediate"] and g.get("weirDestroyed")==false:_opt(opts,a,"askReturn",j["peacefulReturn"]["ask"])
 			if _f(g,"sheAgrees"):
@@ -182,7 +193,20 @@ func view(s:Dictionary)->Dictionary:
 			else:
 				reason=_take(opts,s,"burn","擊碎神座，焚盡洗禮總簿",{"action":"burn"})
 				if reason!="":return _reject(reason)
-			_opt(opts,a,"control","查看桌上的信件與權印","其他抉擇與尚缺的條件")
+			_opt(opts,a,"control","查看桌上的信件與權印","其他抉擇與尚缺的條件",_positive(a) and _f(g,"regentDeal"))
+		"control":
+			var h:Dictionary=s["hidden"]
+			_show(sc,"有人替她作主","「停下。」她看著伸向信堆的手。「先聽我把話說完。」\n\n"+("攔信需慾望 80。" if h["des"]<80 else "")+("加冕需信仰 80 或創教。" if h["fai"]<80 and not _f(g,"religionFounded") else "")+("稱王需政治 40 與權力交易。" if h["pol"]<40 or not (_f(g,"northDeal") or _f(g,"regentDeal") or _f(g,"seizedPower")) else "")+("研究需〈醒來的人〉空欄筆記及接管容器。" if not _f(s["Knowledge"],"blank_note") or not _f(g,"vessel") else ""),0,"維納斯")
+			if h["des"]>=80:
+				reason=_take(opts,s,"intercept","攔下書信，禁止旅伴來訪",{"intercepted":true,"autonomyIntact":false})
+				if reason!="":return _reject(reason)
+			reason=_take(opts,s,"crown","無視她的制止，加冕新聖座",{"action":"crown","ignoredStop":true,"autonomyIntact":false})
+			if reason!="":return _reject(reason)
+			reason=_take(opts,s,"rule","收編容器，奪取王權",{"action":"rule","autonomyIntact":false},_positive(a) and _f(g,"regentDeal"))
+			if reason!="":return _reject(reason)
+			reason=_take(opts,s,"research","把她交給學會，拆解研究神格",{"action":"research","specimen":true,"autonomyIntact":false})
+			if reason!="":return _reject(reason)
+			_opt(opts,a,"choice","鬆開手，回到巨石前")
 		"final":
 			var row:Dictionary={}
 			for r in j["routes"]:
@@ -253,10 +277,18 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 			g["sheAgrees"]=evaluation["outcome"]["points"]>=4 and _f(g,"autonomyIntact")
 			a["note"]="她自己點了頭。「如果能選，我願意和你一起走。」" if g["sheAgrees"] else "她把掌心收了回去。「我還沒有答應。」"
 		"choice":
-			var proposal:Dictionary=g.duplicate(true);proposal["action"]="return"
+			if key=="control":a["id"]="control"
+			else:
+				var proposal:Dictionary=g.duplicate(true);proposal["action"]=key
+				var result:Dictionary=routes.resolve(x,proposal)
+				var expected:String="salvation" if key=="return" else "sacrifice"
+				if not result.get("ok",false) or result["outcome"]["id"]!=expected or (expected=="salvation" and not _positive(a)) or (expected=="sacrifice" and not _negative(a)):return _reject("Actual verified source final gate not met")
+				g["action"]=key;a["id"]="final";a["final"]=expected
+		"control":
+			var proposal:Dictionary=g.duplicate(true);proposal.merge({"action":"rule","autonomyIntact":false},true)
 			var result:Dictionary=routes.resolve(x,proposal)
-			if not result.get("ok",false) or result["outcome"]["id"]!="salvation":return _reject("Actual source salvation condition not met")
-			g["action"]="return";a["id"]="final";a["final"]="salvation"
+			if key!="rule" or not result.get("ok",false) or result["outcome"]["id"]!="power" or not _positive(a) or not _f(g,"regentDeal"):return _reject("Verified source Power condition not met")
+			g.merge({"action":"rule","autonomyIntact":false},true);a["id"]="final";a["final"]="power"
 	var changed_part:bool=a["part"]!=s["arc"]["part"]
 	if not _f(a,"final"):
 		if changed_part or node=="crossing":a["cargo"]["tick"]+=4

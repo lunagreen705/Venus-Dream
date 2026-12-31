@@ -1,5 +1,5 @@
 # Preserve independent private resource/pure-domain slices, plus only the
-# separately verified complete native Salvation route and its actual UI.
+# separately verified four complete native source routes and their actual UI.
 # Not all routes, player export, physical window, CSS, audio or movie playback.
 name: Venus private Godot domain QA (G1 source resources and G3 pure slices)
 
@@ -60,7 +60,11 @@ jobs:
             Ports/Godot/tests/journey/generate_ui_reference.cjs Ports/Godot/tests/journey/check_journey_ui.gd \
             Ports/Godot/tests/journey/generate_middle_ui_reference.cjs Ports/Godot/tests/journey/check_middle_journey_ui.gd \
             Ports/Godot/tests/journey/generate_late_ui_reference.cjs Ports/Godot/tests/journey/check_late_journey_ui.gd \
-            Ports/Godot/tests/check_live_journey_chain.gd; do
+            Ports/Godot/tests/check_live_journey_chain.gd \
+            Ports/Godot/tests/journey/generate_sacrifice_reference.cjs Ports/Godot/tests/journey/check_sacrifice.gd \
+            Ports/Godot/tests/journey/check_sacrifice_probes.gd Ports/Godot/tests/journey/generate_negative_encounters_reference.cjs \
+            Ports/Godot/tests/journey/generate_mortal_reference.cjs Ports/Godot/tests/journey/check_mortal.gd \
+            Ports/Godot/tests/journey/generate_power_reference.cjs Ports/Godot/tests/journey/check_power.gd; do
             if [ ! -s "$f" ]; then
               echo "Independent private slice source incomplete: $f" >&2
               exit 1
@@ -195,9 +199,10 @@ jobs:
           }
           generate_file() {
             local name="$1" script="$2"
+            shift 2
             local f="$DOMAIN_DIR/$name.json" rc=0
             test ! -e "$f"
-            node "$script" "$PWD" "$f" >"$log" 2>&1 || rc=$?
+            node "$script" "$PWD" "$f" "$@" >"$log" 2>&1 || rc=$?
             if [ "$rc" -ne 0 ] || [ ! -s "$f" ]; then
               printf 'FAIL actual source %s oracle (exit %s)\n' "$name" "$rc" >&2
               exit 1
@@ -213,14 +218,22 @@ jobs:
           generate_file g3-encounters Ports/Godot/tests/journey/generate_encounters_reference.cjs
           generate_file g3-season-ui Ports/Godot/tests/journey/generate_ui_reference.cjs
           generate_file g3-middle-ui Ports/Godot/tests/journey/generate_middle_ui_reference.cjs
-          generate_file g3-late-ui Ports/Godot/tests/journey/generate_late_ui_reference.cjs
+          generate_file g3-late-ui Ports/Godot/tests/journey/generate_late_ui_reference.cjs salvation
+          generate_stdout g3-sacrifice Ports/Godot/tests/journey/generate_sacrifice_reference.cjs
+          generate_stdout g3-sacrifice-probes Ports/Godot/tests/journey/generate_sacrifice_reference.cjs --local-probes
+          generate_file g3-negative-encounters Ports/Godot/tests/journey/generate_negative_encounters_reference.cjs
+          generate_stdout g3-mortal Ports/Godot/tests/journey/generate_mortal_reference.cjs
+          generate_stdout g3-power Ports/Godot/tests/journey/generate_power_reference.cjs
+          generate_file g3-sacrifice-ui Ports/Godot/tests/journey/generate_late_ui_reference.cjs sacrifice
+          generate_file g3-mortal-ui Ports/Godot/tests/journey/generate_late_ui_reference.cjs mortal
+          generate_file g3-power-ui Ports/Godot/tests/journey/generate_late_ui_reference.cjs power
           # Each fixture binds actual newly built private JS/snapshot bytes;
           # the native runners validate their individual format/identity.
           node - "$DOMAIN_DIR" <<'JS'
           const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
           const dir=process.argv[2],hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
           const game=hash('App/game.html'),snapshot=hash('App/venus.json');
-          for(const id of ['g3-state','g3-middle','g3-late','g3-late-probes','g3-encounters','g3-season-ui','g3-middle-ui','g3-late-ui']){
+          for(const id of ['g3-state','g3-middle','g3-late','g3-late-probes','g3-encounters','g3-season-ui','g3-middle-ui','g3-late-ui','g3-sacrifice','g3-sacrifice-probes','g3-negative-encounters','g3-mortal','g3-power','g3-sacrifice-ui','g3-mortal-ui','g3-power-ui']){
             const fixture=JSON.parse(fs.readFileSync(path.join(dir,id+'.json'),'utf8'));
             assert.equal(fixture.source.snapshotSha256 ?? fixture.source['App/venus.json'],snapshot,id);
             assert.equal(fixture.source.gameSha256 ?? fixture.source['App/game.html'],game,id);
@@ -228,10 +241,15 @@ jobs:
           const late=JSON.parse(fs.readFileSync(path.join(dir,'g3-late.json'),'utf8'));
           assert.equal(late.prologue.length,9);assert.equal(late.previous.length,29);assert.equal(late.steps.length,42);
           assert.equal(late.later.length,31);assert.equal(late.later.filter(x=>x.selector.kind==='encounter-key').length,13);assert.equal(late.endpoint.id,'salvation');
-          console.log('PASS precise source G3 Salvation oracle identities and 9+29+42+31 source path (private ephemeral fixtures)');
+          for(const [id,ending,early,lateCount] of [['g3-sacrifice','sacrifice',32,31],['g3-mortal','mortal',24,0],['g3-power','power',42,32]]){
+            const f=JSON.parse(fs.readFileSync(path.join(dir,id+'.json'),'utf8'));
+            assert.equal(f.prologue.length,9);assert.equal(f.previous.length,29);assert.equal(f.steps.length,early);
+            assert.equal((f.later||[]).length,lateCount);assert.equal(f.endpoint.id,ending);
+          }
+          console.log('PASS precise source identities for four original route oracles (private ephemeral fixtures)');
           JS
 
-      - name: G3 integrated native entry, hearing, two encounters and entire source Salvation route
+      - name: G3 integrated native entry, hearing, two encounter profiles and four complete actual source routes
         run: |
           set -euo pipefail
           log="$DOMAIN_DIR/g3-flow-native.log"
@@ -259,33 +277,66 @@ jobs:
             'PASS G3 entry/sync: 17 genuine JS terminal entries, 198 season and 14 hearing full-state transactions, 222 denied commands; all world/ledger groups and whole-state fingerprints exact; local source-prefix entry and independent hearing probes; complete native chain verified separately' \
             res://tests/journey/check_state.gd g3-state
           run_native middle \
-            'PASS genuine G1→G2→G3 native chain: 29 chapter-one and 42 journey commands (12 new middle), actual beginArc, all six sourced evidence, score +6 challenged/disgraced, every full-state hash; 68 rejected; stops at verified breakout entry; complete path in late test' \
+            'PASS genuine G1→G2→G3 native chain: 29 chapter-one and 42 journey commands (12 new middle), actual beginArc, all six sourced evidence, score +6 challenged/disgraced, every full-state hash; 67 rejected; stops at verified breakout entry; complete path in late test' \
             res://tests/journey/check_middle.gd g3-middle
           run_native encounters \
             'PASS G3 source encounters: 2 genuine starts, 13 actual deterministic squad/colossus turns, 13 exact source views, 626 local/full-group hash matches, 4 settlement-owned sync differences, 125 atomic refusals; zero RNG; only proved command prefixes' \
             res://tests/journey/check_encounters.gd g3-encounters
           run_native late-probes \
-            'PASS isolated actual-JS-prefix late noncombat: 16 exact source whole-state transactions, 31 unsupported choices, exact salvation final view and seed; full native chain verified separately' \
+            'PASS isolated actual-JS-prefix late noncombat: 16 exact source whole-state transactions, 30 unsupported choices, exact salvation final view and seed; full native chain verified separately' \
             res://tests/journey/check_late_probes.gd g3-late-probes
           run_native entire-Salvation-path \
-            'PASS complete genuine G1→G2→G3 native Salvation route: 29 chapter-one + 42 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, source final and inheritance, every full-state fingerprint exact; 168 rejected; all other unproved branches disabled' \
+            'PASS complete genuine G1→G2→G3 native Salvation route: 29 chapter-one + 42 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, source final and inheritance, every full-state fingerprint exact; 166 rejected; all other unproved branches disabled' \
             res://tests/journey/check_late.gd g3-late
           run_native season-ui \
-            'PASS G3 native UI: actual G2 replay → verified out → 33 real button/keyboard season actions; 1 canceled then confirmed source warnings; 23 rejected unsupported options; 7 390/1000px layouts, 4 PageDown checks; actual random income within source outcomes; only verified fourth-feast barter enabled; original G2 state intact' \
+            'PASS G3 native UI: actual G2 replay → verified out → 33 real button/keyboard season actions; 1 canceled then confirmed source warnings; 22 rejected unsupported options; 7 390/1000px layouts, 4 PageDown checks; actual random income within source outcomes; only verified fourth-feast barter and levy enabled; original G2 state intact' \
             res://tests/journey/check_journey_ui.gd g3-season-ui
           run_native hearing-ui \
-            'PASS G3 native UI real middle/hearing: 44 actual source choices (42 route + 2 withdrawal), 16 exact custody/score/draft/record panels, 26 rejected alternatives, 4 source warnings, 2 canceled preparation/pass, stale stamp denied, 6 fixed proof/submit keys, 9 390/1000px checks, +6 actual breakout scene with only verified encounter entry; no combat invoked/save' \
+            'PASS G3 native UI real middle/hearing: 44 actual source choices (42 route + 2 withdrawal), 16 exact custody/score/draft/record panels, 25 rejected alternatives, 4 source warnings, 2 canceled preparation/pass, stale stamp denied, 6 fixed proof/submit keys, 9 390/1000px checks, +6 actual breakout scene with only verified encounter entry; no combat invoked/save' \
             res://tests/journey/check_middle_journey_ui.gd g3-middle-ui
           run_native late-ui \
-            'PASS G3 native UI actual Salvation: 73 original journey actions incl 13 proved combat turns; 14 source hearing panels, 95 rejected alternatives/rewinds, 4 source warnings, 2 canceled prepare/pass; 11 stale encounter turns rejected; 17 actual keyboard actions, 14 390/1000px checks; true Salvation fates/inheritance and no save/next game' \
+            'PASS G3 native UI actual salvation: 73 original journey actions incl 13 proved combat turns; 14 source hearing panels, 93 rejected alternatives/rewinds, 4 source warnings, 2 canceled prepare/pass; 11 stale encounter turns rejected; 18 actual keyboard actions, 14 390/1000px checks; true source terminal fates/eligibility and no save/next game' \
             res://tests/journey/check_late_journey_ui.gd g3-late-ui
           run_native live-entire-source-route \
-            'PASS native live G1→G2→G3 Salvation: 9 actual prologue choices, 29 chapter-one + 73 journey choices (13 encounter turns), 42 pre-verdict + 18 later + 1 final source views, 13 actual combat resource panels, 176 atomic refusals, 4 warning confirmations; +6 trust, 3 consent, source Salvation fates/inheritance; G2 save untouched' \
+            'PASS native live G1→G2→G3 Salvation: 9 actual prologue choices, 29 chapter-one + 73 journey choices (13 encounter turns), 42 pre-verdict + 18 later + 1 final source views, 13 actual combat resource panels, 174 atomic refusals, 4 warning confirmations; +6 trust, 3 consent, source Salvation fates/inheritance; G2 save untouched' \
             res://tests/check_live_journey_chain.gd g3-late
+          run_native negative-encounters \
+            'PASS G3 source encounters: 2 genuine starts, 13 actual deterministic squad/colossus turns, 13 exact source views, 626 local/full-group hash matches, 4 settlement-owned sync differences, 125 atomic refusals; zero RNG; only proved command prefixes' \
+            res://tests/journey/check_encounters.gd g3-negative-encounters
+          run_native sacrifice-probes \
+            'PASS isolated actual-JS-prefix late noncombat: 16 exact source whole-state transactions, 31 unsupported choices, exact sacrifice final view and seed; full native negative chain verified separately' \
+            res://tests/journey/check_sacrifice_probes.gd g3-sacrifice-probes
+          run_native sacrifice \
+            'PASS complete genuine G1→G2→G3 native Sacrifice route: 29 chapter-one + 32 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, one actual held prayer, blank ×3, trust -4, consent 3, original sacrifice final and inheritance=false, every full-state fingerprint exact; 153 rejected; all other unproved branches disabled' \
+            res://tests/journey/check_sacrifice.gd g3-sacrifice
+          run_native mortal \
+            'PASS complete genuine G1→G2→G3 native Mortal route: 29 chapter-one + 24 original journey commands, actual beginArc, family settlement and original farewell, consent 1, source mortal home/ending and inheritance=false, every full-state fingerprint exact; 40 rejected' \
+            res://tests/journey/check_mortal.gd g3-mortal
+          run_native power \
+            'PASS complete genuine G1→G2→G3 native Power route: 29 chapter-one + 42 pre-verdict + 32 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, original Power final, dominance inheritance, every full-state fingerprint exact; 169 rejected; all other unproved branches disabled' \
+            res://tests/journey/check_power.gd g3-power
+          run_native sacrifice-ui \
+            'PASS G3 native UI actual sacrifice: 63 original journey actions incl 13 proved combat turns; 5 source hearing panels, 90 rejected alternatives/rewinds, 8 source warnings, 0 canceled prepare/pass; 11 stale encounter turns rejected; 17 actual keyboard actions, 12 390/1000px checks; true source terminal fates/eligibility and no save/next game' \
+            res://tests/journey/check_late_journey_ui.gd g3-sacrifice-ui
+          run_native mortal-ui \
+            'PASS G3 native UI actual mortal: 24 original journey actions incl 0 proved combat turns; 0 source hearing panels, 16 rejected alternatives/rewinds, 4 source warnings, 0 canceled prepare/pass; 0 stale encounter turns rejected; 1 actual keyboard actions, 4 390/1000px checks; true source terminal fates/eligibility and no save/next game' \
+            res://tests/journey/check_late_journey_ui.gd g3-mortal-ui
+          run_native power-ui \
+            'PASS G3 native UI actual power: 74 original journey actions incl 13 proved combat turns; 14 source hearing panels, 95 rejected alternatives/rewinds, 4 source warnings, 2 canceled prepare/pass; 11 stale encounter turns rejected; 18 actual keyboard actions, 14 390/1000px checks; true source terminal fates/eligibility and no save/next game' \
+            res://tests/journey/check_late_journey_ui.gd g3-power-ui
+          run_native actual-live-sacrifice \
+            'PASS native live G1→G2→G3 Sacrifice: 9 actual prologue choices, 29 chapter-one + 63 journey choices (13 encounter turns), 32 pre-verdict + 18 later + 1 final source views, 13 actual combat resource panels, 161 atomic refusals, 8 warning confirmations; −4 trust, 3 consent, source Sacrifice fates/inheritance; G2 save untouched' \
+            res://tests/check_live_journey_chain.gd g3-sacrifice
+          run_native actual-live-mortal \
+            'PASS native live G1→G2→G3 Mortal: 9 actual prologue choices, 29 chapter-one + 24 journey choices (0 encounter turns), 24 journey + 0 later + 1 final source views, 0 actual combat resource panels, 47 atomic refusals, 4 warning confirmations; initial −4 trust, 1 consent, source Mortal fates/inheritance; G2 save untouched' \
+            res://tests/check_live_journey_chain.gd g3-mortal
+          run_native actual-live-power \
+            'PASS native live G1→G2→G3 Power: 9 actual prologue choices, 29 chapter-one + 74 journey choices (13 encounter turns), 42 pre-verdict + 19 later + 1 final source views, 13 actual combat resource panels, 177 atomic refusals, 4 warning confirmations; +6 trust, 3 consent, source Power fates/inheritance; G2 save untouched' \
+            res://tests/check_live_journey_chain.gd g3-power
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --quiet
           git diff --cached --quiet
-          echo 'PASS tracked private source intact; one complete original Salvation route, not all ten routes, all combat/gear/party, G3 saves, audio/physical Windows, or formal release.'
+          echo 'PASS tracked private source intact; four complete original routes, not all ten routes, all combat/gear/party, G3 saves, audio/physical Windows, or formal release.'
 
       - name: Remove private temporary logs, fixtures and runtime
         if: always()

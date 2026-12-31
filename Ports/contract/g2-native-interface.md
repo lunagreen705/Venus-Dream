@@ -194,3 +194,46 @@ XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="
 ```
 
 P2a exact independent native model PASS：29 first chapter + 42 pre-verdict + 31 later，含實際 13 encounter turns，所有完整 state fingerprint、168 原子拒絕、實際 final & inheritance。native late UI 自身 proof 73 journey 操作、13 真交鋒、過期 turn / source label / 390/1000 版面 / 5 人 fate 與 inheritance source 對照。**實際 single native host** PASS：9 真序章選擇、29 first-chapter + 73 journey 真選擇（13 encounter turns），42 pre-verdict + 18 later + 1 final source views，13 實際 combat resource panels、176 atomic refusals、4 次 source warning 確認，+6 trust / 3 consent / 原 Salvation end & inheritance，G2 save 原 bytes 未變。從真正新局開始到真正原終局，不以 prepared trace 當可玩 state；這是 **一條** 明確已證完整來源路線，並不聲稱已等價其他原結局、所有分歧、所有戰鬥、原生 Windows/正式媒體或後續部。
+
+### G3 第二個完整已驗終局：Sacrifice（不冒充延續資格）
+
+同一實際 host 和來源資料另開已驗的 source path：只持有真正祈禱文，原四季 ledger 路線，庭審三輪實際空白提交、−4 trust 判決後的同源護送／交鋒／北境保留線索，原最後 replace 選擇。僅新增已驗的實際原 option gate 與 source 世界/人物/證物投影；並不允許任意正負公審路線混搭、其他戰鬥選項或其他結局。終局畫面根據 source 顯示真正 5 位 fate、−4 score／3 consent 與 **不符合延續資格**（無 tag、沒有杜撰 outlook/續作）。正向原 Salvation 全部 source hash 同先前通過。
+
+```sh
+node Ports/Godot/tests/journey/generate_sacrifice_reference.cjs "$PWD" > /tmp/venus-sacrifice.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_sacrifice.gd -- "$PWD/App/venus.json" /tmp/venus-sacrifice.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_live_journey_chain.gd -- "$PWD/App/venus.json" /tmp/venus-sacrifice.json
+```
+
+同 P2a native source proof 29+32+31 轉移/13 原交鋒/154 rejects、每個完整 state hash 及原 final view 比對。真正統一 native UI host PASS：9 原 prologue、29 first-chapter + 63 journey 實際玩家按鈕（13 交鋒回合）、32 pre-verdict + 18 later + 1 final source views、13 實際戰鬥資源畫面、162 原子拒絕、8 原警告取消/確認，−4 trust、3 consent、真 Sacrifice fates/不可延續，原 G2 slot bytes 未變。同版正向 actual host 9+29+73，175 atomic refusals，其他 source/戰鬥/final view/hash 驗收同前。這是兩條完整可操作已核對來源的路線，不是全部原結局或所有分歧均已完成。
+
+### G3 四條明確完整來源終局（實際 native host）
+
+在已驗 Salvation / Sacrifice 兩條 source path 基礎上，獨立增加原作現有選項上的兩個終局：灰堰村實際 farewell 至 `mortal`（在第二部終局、公審未開始、初始 trust −4、consent 1、無延續資格／無虛構 outlook），及原正向公審與已驗北境／交鋒後的 control / rule 至 `power`（trust +6、consent 3、原 `dominion_backlash` 延續標記）。兩者皆由同一實際 G1/G2 path 接入 native journey；source final rows、fates、截至終局的全部 accepted state effects 和 source view hash 均對照。不開放未驗最終分歧／rewind/下一部，不混搭四路以外的未驗效果。
+
+```sh
+node Ports/Godot/tests/journey/generate_mortal_reference.cjs "$PWD" > /tmp/venus-mortal.json
+node Ports/Godot/tests/journey/generate_power_reference.cjs "$PWD" > /tmp/venus-power.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_mortal.gd -- "$PWD/App/venus.json" /tmp/venus-mortal.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_power.gd -- "$PWD/App/venus.json" /tmp/venus-power.json
+# Each final source fixture (mortal/power/late/sacrifice) runs the live host
+# acceptance in its own freshly generated XDG data/config/cache directory:
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_live_journey_chain.gd -- "$PWD/App/venus.json" /tmp/venus-mortal.json
+```
+
+同 P2a pinned source 真正整個 native host 四條 source routes 全部 PASS（各自 9 原序章＋29 第一部 real commands／實際 CTA 重播銜接、G2 獨立存檔保持原 bytes）：
+
+| 原 ending ID | Journey commands | 真 encounter turns | 前段／後段／終局 source views | 原子拒絕 | source 警告確認 |
+| --- | ---: | ---: | --- | ---: | ---: |
+| salvation | 73 | 13 | 42+18+1 | 174 | 4 |
+| sacrifice | 63 | 13 | 32+18+1 | 161 | 8 |
+| mortal | 24 | 0 | 24+0+1 | 47 | 4 |
+| power | 74 | 13 | 42+19+1 | 177 | 4 |
+
+同 source 的實際交鋒 UI 資源 panel 覆蓋每一個已驗 active turn；原 final 5 fates/原延續資格/同意值等全 hash 精確。不宣稱全 10 原結局、任意支線或完整原 JS 媒體/美術等價。獨立 UI 390/1000 版面測試是關閉 viewport stretch 的 logical reflow 檢查，並非現行 project 在實際 390 physical px 下已驗閱讀性；Windows 實機/正式輸出與 physical 窄屏政策仍另驗。此 frozen 四路 host 仍明確沒有 G3 持久存檔，後續獨立 accepted command＋實際 draw replay 版本另驗。

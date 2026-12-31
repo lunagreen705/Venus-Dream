@@ -6,7 +6,7 @@ const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),read=
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
 const digest=v=>sha(canon(JSON.parse(JSON.stringify(v))));
 const selector=c=>({kind:'choice',choiceId:c.choiceId});
-const blocked=(s,c)=>c.key==='field372'||s.arc.id==='tale'&&(s.arc.tale===0&&c.key==='second'||s.arc.tale===5&&c.key==='first')||s.arc.id==='feast'&&s.arc.season===3&&c.key!=='barter';
+const blocked=(s,c)=>c.key==='field372'||s.arc.id==='tale'&&(s.arc.tale===0&&c.key==='second'||s.arc.tale===5&&c.key==='first')||s.arc.id==='feast'&&s.arc.season===3&&!['barter','ledger'].includes(c.key);
 function view(g,s){
  const sc=g.getScene(s);
  return {
@@ -51,7 +51,7 @@ function view(g,s){
   steps.push({selector:selector(r.c),actualWarning:!!r.c.warning375,view:v,afterSha:digest(r.next)});
   current=r.next
  }
- assert.equal(current.arc.id,'feast');assert.equal(current.arc.season,3);const tail=view(g,current);assert(tail.options.length&&tail.options.filter(o=>o.supported).map(o=>o.selector.choiceId).join()==='p2.feast.autumn/barter');assert(warnings>0&&blockedOptions>0);
+ assert.equal(current.arc.id,'feast');assert.equal(current.arc.season,3);const tail=view(g,current);assert(tail.options.length&&tail.options.filter(o=>o.supported).map(o=>o.selector.choiceId).sort().join()==='p2.feast.autumn/barter,p2.feast.autumn/ledger');assert(warnings>0&&blockedOptions>0);
  // No injected test RNG in native UI. Enumerate all actual source outcomes
  // of the first inn income and compare the player's true random result.
  const escort=pick(start,'p2.out/escort');assert.equal(escort.calls,0);

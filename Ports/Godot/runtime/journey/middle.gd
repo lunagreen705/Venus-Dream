@@ -36,12 +36,12 @@ func _memory(f:Dictionary)->String:return "missed" if not _f(f,"miloKept") else 
 func accepts(s:Dictionary)->bool:
 	if s.get("node")!="journey" or not s.get("arc") is Dictionary:return false
 	var a:Dictionary=s["arc"]
-	return (a.get("part")==2 and (a.get("id") in P2 or (a.get("id")=="feast" and a.get("season")==3))) or (a.get("part")==3 and a.get("id") in P3)
+	return (a.get("part")==2 and (a.get("id") in P2 or (a.get("id")=="feast" and a.get("season")==3) or (a.get("id")=="final" and a.get("final")=="mortal"))) or (a.get("part")==3 and a.get("id") in P3)
 func _valid(s:Dictionary)->String:
 	if book.get("format")!="venus-dream" or book.get("schemaVersion")!=1 or book.get("version")!="3.7.5" or book["project"].has("journeyPatches"):return "Unsupported middle-journey source"
 	if not accepts(s):return "Outside middle journey"
 	var a:Dictionary=s["arc"]
-	if _f(a,"sample") or _f(a,"fight") or _f(a,"final") or a.get("secret734")!="none":return "Sample, combat or later hooks unsupported"
+	if _f(a,"sample") or _f(a,"fight") or (_f(a,"final") and not (a.get("id")=="final" and a.get("final")=="mortal")) or a.get("secret734")!="none":return "Sample, combat or later hooks unsupported"
 	if a.get("id")=="feast":
 		var r:Dictionary=season.view(s)
 		return "" if r.get("ok",false) else r.get("error","Invalid fourth feast")
@@ -76,9 +76,14 @@ func _valid(s:Dictionary)->String:
 	var stage:int=2 if a["part"]==2 or node in ["report","scarlet"] else 3
 	if a.get("date")!=date or a.get("stage")!=stage:return "Invalid source date or stage"
 	if not _int(s.get("gold")) or not _int(a.get("stress")) or not a.get("note") is String:return "Missing journey resources"
+	if node=="final" and not _mortal_profile(a):return "Only the genuine family farewell final profile is proved"
 	return ""
+func _mortal_profile(a:Dictionary)->bool:
+	var g:Dictionary=a["args"]
+	return a["part"]==2 and a["work"]["family"]==4 and a.get("tax")=="ledger" and _f(g,"settled") and _f(g,"honestReunion")
 func _key(a:Dictionary)->String:
 	var node:String=a["id"]
+	if node=="final":return "p4.final."+a["final"]
 	if node=="report" and a["work"]["inn"]>0 and not _f(a,"lodger"):node+=".room"
 	return "p"+str(int(a["part"]))+"."+node
 func _show(sc:Dictionary,title:String,body:String,face:Variant="",speaker:String="旅途",art:String="")->void:
@@ -98,7 +103,7 @@ func view(s:Dictionary)->Dictionary:
 	if node=="feast":
 		var result:Dictionary=season.view(s)
 		for o in result["scene"]["options"]:
-			if o["selector"]["choiceId"].ends_with("/barter"):o["supported"]=true;o["reason"]=""
+			if o["selector"]["choiceId"].ends_with("/barter") or o["selector"]["choiceId"].ends_with("/ledger"):o["supported"]=true;o["reason"]=""
 		return result
 	var f:Dictionary=s["flags"];var g:Dictionary=a["args"];var w:Dictionary=a["work"];var opts:Array=[]
 	var sc:Dictionary={"node":node,"journeyKey":_key(a),"actorIds":[],"note":a["note"],"options":opts}
@@ -121,7 +126,7 @@ func view(s:Dictionary)->Dictionary:
 				var args:Dictionary=g.duplicate(true);args["action"]="farewell"
 				var r:Dictionary=routes.resolve(s,args)
 				if not r.get("ok",false):return _reject(r.get("error","Invalid route gate"))
-				if r["outcome"]["id"]!=null:_opt(opts,a,"farewell","寫下告別，留下來守這間屋","",false,"Ending command requires reviewed final transaction")
+				if r["outcome"]["id"]!=null:_opt(opts,a,"farewell","寫下告別，留下來守這間屋","",r["outcome"]["id"]=="mortal" and _mortal_profile(a),"Alternate source final profile awaits parity")
 			_opt(opts,a,"capital","揣好傳票，急騎十八日回王都")
 		"report":
 			if w["inn"] and not _f(a,"lodger"):
@@ -178,9 +183,23 @@ func view(s:Dictionary)->Dictionary:
 			if can_collect:warning="還有能取得的證物。入庭後不能回來補證。"+("" if flip else "以目前證物尚無法翻盤，但仍可留下證詞、續行。")
 			elif not flip:warning="以手中證物已無法翻盤；入庭後無法回頭補證，但仍可留下證詞、續行。"
 			_opt(opts,a,"trial","帶現有證物入庭",hint,true,"",warning);_field(opts,a)
+	if node=="final":
+		var row:Dictionary={}
+		for r in journey["routes"]:
+			if r["id"]=="mortal":row=r;break
+		var epi:Array=journey["epilogues"]["mortal"]
+		# Source settled374 prioritizes inn, craft, family. Only the
+		# actual four-family-season farewell profile is executable.
+		var home:String=b3["home"]["family"]
+		var opening:String=home+"\n\n"+str(epi[0]).split("\n\n")[1]
+		_show(sc,"終曲　·　"+row["name"],opening+"\n\n"+epi[1],149,"餘生","village")
+		sc["after"]=row["companions"].duplicate(true);sc["outlook"]=""
+		var keys:Array=a["anchors"].keys();keys.sort();keys.reverse()
+		var parts:Dictionary={"2":"眾生皆有所求","3":"聖徒、異端與劊子手","4":"北境遠征"}
+		for k in keys:_opt(opts,a,"back"+str(k),"回到主堰抉擇" if str(k)=="5" else "回到第"+str(k)+"部　"+parts.get(str(k),""),"回溯將替換自動存檔，保留圖鑑和手動存檔。",false,"Native rewind transaction not installed","回溯會替換自動存檔。圖鑑和手動存檔仍保留。")
 	for o in opts:
 		var key:String=o["selector"]["choiceId"].split("/")[-1]
-		if o["supported"] and (not key in VERIFIED.get(node,[]) or (node=="prepare" and key=="box" and _f(f,"writ")) or (node=="prepare" and key=="clay" and not _present(s,"philo"))):
+		if o["supported"] and (not (key in VERIFIED.get(node,[]) or (node=="call" and key=="farewell" and _mortal_profile(a))) or (node=="prepare" and key=="box" and _f(f,"writ")) or (node=="prepare" and key=="clay" and not _present(s,"philo"))):
 			o["supported"]=false;o["reason"]="Alternate source branch awaits its own native parity"
 	return {"ok":true,"scene":sc,"error":""}
 func _gain(s:Dictionary,k:String,n:int)->void:s["hidden"][k]=mini(100,int(s["hidden"][k])+n)
@@ -218,7 +237,13 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 				for v in a["quests"].values():if v!="missed":known=true
 				a["note"]="她聽完才把空位上那一把細沙拂掉。" if known or w["family"] or _f(g,"createdGod") else b3["follow"]["blank"]
 			else:a["note"]="她點點頭，也就沒有接著問。"
-		"call":a["part"]=3;a["id"]="report";a["date"]="743 初雪月"
+		"call":
+			if key=="farewell":
+				var proposed:Dictionary=g.duplicate(true);proposed["action"]="farewell"
+				var outcome:Dictionary=routes.resolve(x,proposed)
+				if not outcome.get("ok",false) or outcome["outcome"]["id"]!="mortal" or not _mortal_profile(a):return _reject("Actual mortal final gate not met")
+				g["action"]="farewell";a["id"]="final";a["final"]="mortal"
+			else:a["part"]=3;a["id"]="report";a["date"]="743 初雪月"
 		"report":
 			match key:
 				"lodger":a["lodger"]="guest";a["guest"]=true;_ally(a,"guest_safe");a["note"]="臨別時，他拿一盒丁香冷蠟替你補了靴底。"
@@ -261,7 +286,7 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 	var part_changed:bool=a["part"]!=s["arc"]["part"]
 	if part_changed:a["cargo"]["tick"]+=4
 	elif node=="prepare" and a.get("tasks",0)>s["arc"].get("tasks",0):a["cargo"]["tick"]+=1
-	a["journal"].append(opt["label"])
+	if not _f(a,"final"):a["journal"].append(opt["label"])
 	if part_changed:
 		var anchor:Dictionary=a.duplicate(true);anchor.erase("anchors")
 		a["anchors"][str(int(a["part"]))]={"arc":anchor,"gold":x["gold"],"hp":x["hp"],"hidden":x["hidden"].duplicate(true),"web":x["web"].duplicate(true),"reading":x.get("reading",[]).duplicate(true)}

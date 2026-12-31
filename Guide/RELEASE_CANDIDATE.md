@@ -46,12 +46,19 @@
 
 | 閘門 | 最少證據 | 狀態 |
 | --- | --- | --- |
-| 原始基準、候選 ref、A/B refs | commit/tree SHA、變更範圍及 main/A/B 無變更 | P0 基準已固定 |
-| A1 整合（E121/E029/E053） | 遊戲、圖鑑、作者試玩、離線玩家候選；線索揭露、格擋與環境音核對 | 尚待本候選證據 |
-| JS 既有功能及 B4 | 自動測試、旅程、公審、手記、回溯、舊檔；玩家角色選擇不受作者試玩污染 | 尚待本候選證據 |
-| 私人網頁 | 離線/手機實際瀏覽、各自存檔、觸控/畫面、資產白名單/封裝檢查 | 尚待本候選證據 |
-| Godot Windows 原生 | 真實版本、匯入/建置/原生可執行檔、實際操作與關閉重開；欠缺原生環境則明列未測 | 尚待本候選證據 |
+| 原始基準、候選 ref、A/B refs | commit/tree SHA、變更範圍及 main/A/B 無變更 | P0 已固定；main／A／B 保留 |
+| A1 整合（E121/E029/E053） | 遊戲、圖鑑、作者試玩、離線玩家候選；線索揭露、格擋與環境音核對 | P1 [整合與原回歸 CI 通過](https://github.com/lunagreen705/Venus-Dream/actions/runs/52965515510)；正式 A1 採納另審 |
+| JS 既有功能及 B4 | 自動測試、旅程、公審、手記、回溯、舊檔；玩家角色選擇不受作者試玩污染 | P2 [30 組回歸與 4,374 序章路徑 CI 通過](https://github.com/lunagreen705/Venus-Dream/actions/runs/52966784823) |
+| 私人網頁 | 離線/手機實際瀏覽、各自存檔、觸控/畫面、資產白名單/封裝檢查 | 私人 ZIP [42,659,027 bytes](https://github.com/lunagreen705/Venus-Dream/actions/runs/52967187231/artifacts/18330347836)；[實際 Chrome 桌面／390px 模擬](https://github.com/lunagreen705/Venus-Dream/actions/runs/52969513193)及[Windows Chrome 直接檔案開啟、同檔案及設定檔重開持久存檔](https://github.com/lunagreen705/Venus-Dream/actions/runs/52974497180)通過。手機真機未驗 |
+| Godot Windows 原生 | 真實版本、匯入/建置/原生可執行檔、實際操作與關閉重開；欠缺原生環境則明列未測 | P3 部分：獨立 G1/G2、[G3a 真原生救世全流程及回歸](https://github.com/lunagreen705/Venus-Dream/actions/runs/52975030544)已通過；[舊 G2b 文字子集 Windows 匯出探針](https://github.com/lunagreen705/Venus-Dream/actions/runs/52972391605)通過，但不是目前完整原生候選／可下載成品。其餘結局、G3 存檔、來源媒體掛載與目前版本 Windows 驗收須另證 |
 | 正式素材、重大劇情/數值、私人發行 | 作者逐項核准與驗收決定，沒有核可不宣稱正式發行 | 不在自動通過範圍 |
+
+### 已交付網頁候選的精確身分
+
+- 私人 ZIP artifact ID `18330347836`，建置 run `52967187231`，SHA-256 `8054710671af29718448d0972d4510fa528930f7eeb0c5c8600a119c21eaeb12`。
+- 107 個允許檔案；解壓安全與內容完整性已實測。Windows Chrome/ChromeDriver 159.0.8154.59 同檔案 URL／同設定檔持久存檔通過，非全平台承諾。下載期限 2027-01-07 12:47:58 UTC。
+- G3a 候選 commit `5da42014e707ee91fe155ce5acc323895113de5e`；五項遠端 CI 通過，4,374 序章路徑及真正救世跨部原生路線有對照證據。後續候選工作仍進行；本頁不宣告 P3 或 P4 完成。
+- 原生邏輯測試的窄尺寸 390/1000 是關閉 stretch 的邏輯 reflow，不等於當前實際物理窄屏可讀性或 Windows 無障礙驗收。詳細可重現界線見 `Ports/contract/g2-native-interface.md`。
 
 ## 5. 交件格式
 
@@ -66,15 +73,3 @@
 ```
 
 回退以保留原分支及原始資料、改回已驗證候選 SHA 或產生修正提交為原則；不重設或強制推送歷史主線。讀取與建置有錯誤時先記錄阻斷，不假裝取得最新 refs 或驗收完成。
-
-## 6. 私人網頁候選封裝（與正式發行分開）
-
-完整候選回歸通過後，可從已驗證 checkout 執行：
-
-```sh
-node Source/packageWeb.cjs --out "$RUNNER_TEMP/venus-player-web" --mode internal-candidate
-```
-
-輸出目錄必須是倉庫外尚不存在的資料夾。CI 僅在完整測試及封裝資料／素材雜湊檢查通過後才保存該目錄的短期私人候選 artifact；不保存開發倉庫、App/、原稿、作者編輯器、私密存檔或原始測試輸出。Artifact 仍只供已授權內部品管，私人 GitHub 倉庫讀取者可下載，不等同正式玩家發行或外部測試者分享。內容與素材權利、正式採納仍待總監裁定，A1 四件僅限內部候選。不得公開部署或使用 formal／external-tester 模式。
-
-網頁播放器與原有 JavaScript 桌面版、Godot Windows 原生候選分開建置及驗收。JavaScript 作者編輯器仍是原有專案創作／審查入口；舊 `winPack()` 匯出尚未通過此玩家專用隔離流程，不能稱為經認證安全的正式玩家封裝。網頁使用自己的瀏覽器儲存命名空間，不讀取桌面 Project 存檔或 Godot `user://`。

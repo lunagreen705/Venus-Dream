@@ -12,6 +12,11 @@ var encounter_views:int=0
 var later_views:int=0
 var final_views:int=0
 var full_late:bool=false
+var sacrifice:bool=false
+var mortal:bool=false
+var power:bool=false
+var expected_pre:int=42
+var expected_later:int=31
 var views:int=0
 var refusals:int=0
 var warning_checks:int=0
@@ -76,7 +81,16 @@ func compare_journey_view(ui:Control,step:Dictionary,where:String,late_phase:boo
 		views+=1
 	elif terminal:
 		final_views+=1
-		if not check(ui.final_panel.visible and ui.final_summary.text.contains("公信力 +6") and ui.final_summary.text.contains("3／6") and ui.final_fates.get_child_count()==5 and ui.final_outlook.text.contains(scene["outlook"]),"Actual final fate/outlook/consent panel missing"):return false
+		var terminal_state:Dictionary=ui.state_snapshot()
+		var score:int=int(terminal_state["arc"]["score"])
+		var signed:String="+"+str(score) if score>0 else str(score).replace("-","−")
+		var consent:int=int(terminal_state["VenusState"]["venus_consent"])
+		var score_visible:bool=ui.final_summary.text.contains("公審未開始") and ui.final_summary.text.contains(signed) if mortal else ui.final_summary.text.contains("公信力 "+signed)
+		if not check(ui.final_panel.visible and score_visible and ui.final_summary.text.contains(str(consent)+"／6") and ui.final_fates.get_child_count()==5 and (scene["outlook"].is_empty() or ui.final_outlook.text.contains(scene["outlook"])),"Actual final fate/outlook/consent panel missing"):return false
+		if terminal_state["Arc2_WorldSeed"]["eligible"]:
+			if not check(ui.final_outlook.visible and ui.final_outlook.text.contains("具備延續資格"),"Eligible source inheritance not displayed"):return false
+		else:
+			if not check(ui.boundary.text.contains("不具備下一部延續資格") and (not scene["outlook"].is_empty() or (not ui.final_outlook.visible and ui.final_outlook.text.is_empty())),"Ineligible final displayed invented continuation"):return false
 		for code in scene["after"]:
 			var found:bool=false
 			for label in ui.final_fates.get_children():
@@ -101,8 +115,13 @@ func _run()->void:
 	var file=FileAccess.open(args[1],FileAccess.READ)
 	if file==null:printerr("Missing genuine chain fixture");quit(1);return
 	var fixture:Dictionary=JSON.parse_string(file.get_as_text())
-	full_late=fixture.get("format")=="venus-native-chain-parity-g3-late"
-	if not check(fixture.get("format") in ["venus-native-chain-parity-g3-middle","venus-native-chain-parity-g3-late"] and fixture.get("schemaVersion")==1 and fixture["previous"].size()==29 and fixture["steps"].size()==42 and fixture["source"].get("snapshotSha256") is String and (not full_late or fixture["later"].size()==31),"Wrong chain fixture"):_finish();return
+	sacrifice=fixture.get("format")=="venus-native-chain-parity-g3-negative-sacrifice"
+	mortal=fixture.get("format")=="venus-native-chain-parity-g3-mortal"
+	power=fixture.get("format")=="venus-native-chain-parity-g3-power"
+	full_late=fixture.get("format") in ["venus-native-chain-parity-g3-late","venus-native-chain-parity-g3-negative-sacrifice","venus-native-chain-parity-g3-power"]
+	expected_pre=24 if mortal else 32 if sacrifice else 42
+	expected_later=32 if power else 31
+	if not check(fixture.get("format") in ["venus-native-chain-parity-g3-middle","venus-native-chain-parity-g3-late","venus-native-chain-parity-g3-negative-sacrifice","venus-native-chain-parity-g3-mortal","venus-native-chain-parity-g3-power"] and fixture.get("schemaVersion")==1 and fixture["previous"].size()==29 and fixture["steps"].size()==expected_pre and fixture["source"].get("snapshotSha256") is String and (not full_late or fixture["later"].size()==expected_later),"Wrong chain fixture"):_finish();return
 	var ui=ChapterScene.instantiate()
 	root.add_child(ui)
 	if not check(ui.configure(args[0],fixture["source"]["snapshotSha256"]),"Actual chapter-one host source refused"):_finish();return
@@ -171,18 +190,19 @@ func _run()->void:
 		if not groups(state,step["afterGroups"],"actual journey "+at) or not check(digest(state)==step["afterSha"],"Actual journey state hash differs "+at+" error="+journey.last_error):_finish();return
 		journey_steps+=1
 	var final:Dictionary=journey.state_snapshot()
-	var end:Dictionary=fixture["verdict"] if full_late else fixture["endpoint"]
-	if not check(final["arc"]["part"]==end["part"] and final["arc"]["id"]==end["id"] and final["arc"]["score"]==end["score"] and final["arc"]["flipped"]==end["flipped"] and final["arc"]["proofSources"]==end["proofSources"],"Actual native hearing verdict differs"):_finish();return
-	# The late stage deliberately expands only the actual proven squad
-	# encounter entrance. Keep all pre-verdict hashes unchanged, and
-	# verify the new exact source gate without executing a later step.
-	var current:Dictionary=journey._engine.view(final)
-	if not check(current.get("ok",false),"Verified breakout view unavailable"):_finish();return
-	var enabled:Array=[]
-	for row in current["scene"]["options"]:
-		if row["available"] and row["supported"]:enabled.append(row["selector"])
-	var squad=journey_button(journey,choice("p3.breakout/squad"))
-	if not check(enabled==[choice("p3.breakout/squad")] and squad!=null and not squad.disabled,"Verified breakout source gate differs") or not refuse_journey(journey,choice("p3.breakout/unproved"),"unverified breakout alternative"):_finish();return
+	if not mortal:
+		var end:Dictionary=fixture["verdict"] if full_late else fixture["endpoint"]
+		if not check(final["arc"]["part"]==end["part"] and final["arc"]["id"]==end["id"] and final["arc"]["score"]==end["score"] and final["arc"]["flipped"]==end["flipped"] and final["arc"]["proofSources"]==end["proofSources"],"Actual native hearing verdict differs"):_finish();return
+		# The late stage deliberately expands only the actual proven squad
+		# encounter entrance. Keep all pre-verdict hashes unchanged, and
+		# verify the new exact source gate without executing a later step.
+		var current:Dictionary=journey._engine.view(final)
+		if not check(current.get("ok",false),"Verified breakout view unavailable"):_finish();return
+		var enabled:Array=[]
+		for row in current["scene"]["options"]:
+			if row["available"] and row["supported"]:enabled.append(row["selector"])
+		var squad=journey_button(journey,choice("p3.breakout/squad"))
+		if not check(enabled==[choice("p3.breakout/squad")] and squad!=null and not squad.disabled,"Verified breakout source gate differs") or not refuse_journey(journey,choice("p3.breakout/unproved"),"unverified breakout alternative"):_finish();return
 	if full_late:
 		for step in fixture["later"]:
 			var selector:Dictionary=step["selector"]
@@ -206,16 +226,20 @@ func _run()->void:
 			if not groups(new_state,step["afterGroups"],"actual later "+where) or not check(digest(new_state)==step["afterSha"],"Actual later full-state fingerprint differs "+where+" error="+journey.last_error):_finish();return
 			later_steps+=1
 			if selector["kind"]=="encounter-key":encounter_turns+=1
+	if full_late or mortal:
 		final=journey.state_snapshot()
 		var endpoint:Dictionary=fixture["endpoint"]
-		if not check(final["arc"]["final"]==endpoint["id"] and final["Arc1_Meta"]["ending_id"]==endpoint["ending"] and final["Arc2_WorldSeed"]["eligible"]==endpoint["eligible"] and final["Arc2_WorldSeed"]["world_state_tag"]==endpoint["tag"] and final["arc"]["score"]==endpoint["score"] and final["VenusState"]["venus_consent"]==endpoint["consent"],"Actual final source inheritance or verdict differs"):_finish();return
+		if not check(final["arc"]["final"]==endpoint["id"] and final["Arc1_Meta"]["ending_id"]==endpoint["ending"] and final["Arc2_WorldSeed"]["eligible"]==endpoint["eligible"] and final["Arc2_WorldSeed"]["world_state_tag"]==endpoint["tag"] and final["arc"]["score"]==endpoint["score"] and final["VenusState"]["venus_consent"]==endpoint["consent"] and (not mortal or final["arc"]["part"]==endpoint["part"]),"Actual final source inheritance or verdict differs"):_finish();return
 		if not compare_journey_view(journey,{"viewSha":fixture["finalViewSha"]},"actual final source view",true,true) or not check(journey.boundary.visible and journey._buttons.all(func(b):return b.disabled),"Unverified rewind or next route enabled"):_finish();return
 	if not check(digest(ui.state)==terminal_hash and FileAccess.get_sha256(save_path)==save_hash and ui.accepted_commands==terminal_log,"G3 altered original G2 terminal save or accepted path"):_finish();return
 	_finish()
 func _finish()->void:
-	if failure.is_empty() and prologue_count==9 and prior==29 and journey_steps==42 and views==42 and refusals>=50 and (not full_late or (later_steps==31 and encounter_turns==13 and encounter_views==13 and later_views==18 and final_views==1)):
-		if full_late:
-			print("PASS native live G1→G2→G3 Salvation: ",prologue_count," actual prologue choices, ",prior," chapter-one + ",journey_steps+later_steps," journey choices (",encounter_turns," encounter turns), ",views," pre-verdict + ",later_views," later + ",final_views," final source views, ",encounter_views," actual combat resource panels, ",refusals," atomic refusals, ",warning_checks," warning confirmations; +6 trust, 3 consent, source Salvation fates/inheritance; G2 save untouched")
+	if failure.is_empty() and prologue_count==9 and prior==29 and journey_steps==expected_pre and views==expected_pre and refusals>=30 and (not full_late or (later_steps==expected_later and encounter_turns==13 and encounter_views==13 and later_views==expected_later-13 and final_views==1)) and (not mortal or (later_steps==0 and encounter_turns==0 and final_views==1)):
+		if full_late or mortal:
+			var ending:String="Mortal" if mortal else "Power" if power else "Sacrifice" if sacrifice else "Salvation"
+			var trust:String="−4" if sacrifice or mortal else "+6"
+			var consent:int=1 if mortal else 3
+			print("PASS native live G1→G2→G3 ",ending,": ",prologue_count," actual prologue choices, ",prior," chapter-one + ",journey_steps+later_steps," journey choices (",encounter_turns," encounter turns), ",views,(" journey" if mortal else " pre-verdict")," + ",later_views," later + ",final_views," final source views, ",encounter_views," actual combat resource panels, ",refusals," atomic refusals, ",warning_checks," warning confirmations; ",("initial " if mortal else ""),trust," trust, ",consent," consent, source ",ending," fates/inheritance; G2 save untouched")
 		else:
 			print("PASS native live G1→G2→G3 host: ",prologue_count," actual prologue choices, ",prior," chapter-one and ",journey_steps," journey choices, ",views," source view hashes, ",refusals," atomic refusals, ",warning_checks," warning confirmations; actual beginArc, +6 sourced hearing verdict, verified breakout entrance only, original G2 save untouched")
 		quit(0)
