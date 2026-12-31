@@ -1,0 +1,226 @@
+# Separate G2 module/host evidence; does not change or replace godot-qa.yml G1.
+# Runtime/action pins match the proven G1 at 60fcb39 (workflow blob 4efe72e75195a83cf0157d31e4d886e73edbf6b3).
+# Only submit with ALL matching G2 sources after their independent local proofs.
+name: Venus private Godot G2 (bounded chapter-one module and host evidence)
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venus-godot-g2-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  g2-slices:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the precise candidate revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Require every independently tested G2 implementation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for f in \
+            Ports/Godot/project.godot \
+            Ports/Godot/runtime/chapter1/state.gd \
+            Ports/Godot/tests/check_registration.gd \
+            Ports/Godot/tests/check_chapter1_ui.gd \
+            Source/exportRegistrationParity.cjs \
+            Ports/Godot/tests/chapter1/generate_city_reference.cjs \
+            Ports/Godot/tests/chapter1/check_city_reference.gd \
+            Ports/Godot/tests/chapter1/generate_events_reference.cjs \
+            Ports/Godot/tests/chapter1/check_events.gd \
+            Ports/Godot/tests/generate_economy_fixture.cjs \
+            Ports/Godot/tests/check_economy.gd \
+            Ports/Godot/runtime/chapter1/economy.gd \
+            Ports/Godot/runtime/chapter1/combat.gd \
+            Ports/contract/export_combat_slice.cjs \
+            Ports/Godot/tests/check_combat_slice.gd; do
+            if [ ! -s "$f" ]; then
+              echo "G2 implementation incomplete: $f" >&2
+              exit 1
+            fi
+          done
+          dir="$(mktemp -d "$RUNNER_TEMP/venus-g2.XXXXXX")"
+          echo "G2_DIR=$dir" >> "$GITHUB_ENV"
+          echo "Candidate SHA: $GITHUB_SHA"
+
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Build exact JS and generate new private source oracles
+        run: |
+          set -euo pipefail
+          log="$G2_DIR/generate.log"
+          trap 'rm -f "$log"' EXIT
+          node --version
+          git --version
+          # All fixture outputs are new files in the isolated runner directory;
+          # test source writes no generated player data to the tracked checkout.
+          run_checked() {
+            local label="$1"
+            shift
+            local rc=0
+            "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL: %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            printf 'PASS: %s\n' "$label"
+          }
+          run_checked "build exact JS oracle" node build.cjs
+          run_checked "registration source oracles" node Source/exportRegistrationParity.cjs "$PWD" "$G2_DIR/registration.json"
+          run_checked "city source oracles" node Ports/Godot/tests/chapter1/generate_city_reference.cjs "$PWD" "$G2_DIR/city.json"
+          # Events generator emits private JSON directly on stdout; never print it.
+          test ! -e "$G2_DIR/events.json"
+          rc=0
+          node Ports/Godot/tests/chapter1/generate_events_reference.cjs "$PWD" >"$G2_DIR/events.json" 2>"$log" || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            printf 'FAIL: event source oracles (exit %s)\n' "$rc" >&2
+            exit "$rc"
+          fi
+          echo 'PASS: event source oracles'
+          run_checked "economy source oracles" node Ports/Godot/tests/generate_economy_fixture.cjs --repo "$PWD" --out "$G2_DIR/economy.json"
+          grep -Fqx 'PASS actual JS economy oracle 57 cases (30 allowed / 27 rejected), no fixture in runtime' "$log"
+          run_checked "combat source oracles" node Ports/contract/export_combat_slice.cjs --repo "$PWD" --output "$G2_DIR/combat.json" --ref "$GITHUB_SHA"
+          for f in registration city events economy combat; do test -s "$G2_DIR/$f.json"; done
+          # Fail if the combat oracle is stale/has different bounds before native replay.
+          node - "$G2_DIR/combat.json" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.equal(f.format,'venus-g2-combat-slice'); assert.equal(f.schemaVersion,1);
+          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          for(const [k,p] of [['gameSha256','App/game.html'],['snapshotSha256','App/venus.json'],['projectSha256','Project/project.json']])
+            assert.equal(f.source[k],crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
+          assert.equal(f.coverage.supported,267);assert.equal(f.coverage.blocked,244);assert.equal(f.coverage.terminal,134);
+          assert.equal(f.states.length,73);assert.equal(f.checks.length,6);
+          console.log('PASS G2 combat oracle source/coverage fingerprints (private temporary JSON)');
+          JS
+
+      - name: Install official checksum-pinned Godot 4.8 Linux runtime
+        run: |
+          set -euo pipefail
+          # Same official asset, checksum and exact runtime as proven G1.
+          # https://github.com/godotengine/godot-builds/releases/expanded_assets/4.8-stable
+          archive="$G2_DIR/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' \
+            --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$G2_DIR/godot"
+          unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' >"$binary"
+          test -s "$binary"
+          chmod 0755 "$binary"
+          rm -f "$archive"
+          mkdir -p "$G2_DIR/xdg-data" "$G2_DIR/xdg-cache" "$G2_DIR/xdg-config"
+          export XDG_DATA_HOME="$G2_DIR/xdg-data" XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
+          version="$("$binary" --version)"
+          test "$version" = '4.8.stable.official.6b1d9928d'
+          echo "Godot: $version"
+          echo "G2_GODOT=$binary" >> "$GITHUB_ENV"
+
+      - name: Native G2a registration and independent city, event, economy, combat slices
+        run: |
+          set -euo pipefail
+          export XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
+          log="$G2_DIR/native.log"
+          trap 'rm -f "$log"' EXIT
+          snapshot="$PWD/App/venus.json"
+          run_native() {
+            local label="$1" marker="$2" script="$3"
+            shift 3
+            export XDG_DATA_HOME="$(mktemp -d "$G2_DIR/user-data.XXXXXX")"
+            local rc=0
+            timeout 5m "$G2_GODOT" --headless --path Ports/Godot --script "$script" -- "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+              printf 'FAIL %s: Godot emitted an unexpected error\n' "$label" >&2
+              exit 1
+            fi
+            # No silent skip/zero exit without the real native runner marker.
+            if ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: expected native coverage marker absent\n' "$label" >&2
+              exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          run_native registration \
+            'PASS G2a native registration: 3 prologue paths, 21 career selections, 63 motive selections, full state-group hashes and guild view hashes; reaches first hub, further unimplemented commands rejected' \
+            res://tests/check_registration.gd "$snapshot" "$G2_DIR/registration.json"
+          run_native city \
+            'PASS G2 city: 817 actual hub views, 4212 ordered option comparisons, 1053 free/closed/invalid visits, 485 eventChanges transitions (all from true JS source)' \
+            res://tests/chapter1/check_city_reference.gd "$snapshot" "$G2_DIR/city.json"
+          run_native events \
+            'PASS G2 Philo/folio events: 62 source-derived fresh-run transitions; full state group/view hashes; unavailable and late commands fail closed' \
+            res://tests/chapter1/check_events.gd "$snapshot" "$G2_DIR/events.json"
+          run_native economy \
+            'PASS Godot chapter-one economy against actual JS 30 accepted / 27 rejected transactions, zero RNG, atomic input, inventory and forged selector checks' \
+            res://tests/check_economy.gd --snapshot "$snapshot" --fixture "$G2_DIR/economy.json"
+          run_native combat \
+            'PASS G2 combat slice: 267 nonterminal full-state turns, 244 atomic refusals (134 JS settlements intentionally unsupported), 6 fixed-RNG gearless checks, 73 views; not full combat' \
+            res://tests/check_combat_slice.gd --snapshot "$snapshot" --fixture "$G2_DIR/combat.json"
+
+      - name: G2a actual native host UI boundary
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d "$G2_DIR/host-user-data.XXXXXX")"
+          export XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
+          log="$G2_DIR/host.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0
+          timeout 5m "$G2_GODOT" --headless --path Ports/Godot --script res://tests/check_chapter1_ui.gd -- \
+            "$PWD/App/venus.json" "$G2_DIR/registration.json" "$G2_DIR/events.json" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            printf 'FAIL G2a host UI (exit %s)\n' "$rc" >&2
+            exit "$rc"
+          fi
+          if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL G2a host UI: unexpected Godot error' >&2
+            exit 1
+          fi
+          marker='PASS G2a native UI: fire to guild, seventh career and motive, complete first hub state/view hashes, 7 actual free map visits and read-only schedule, 5 Philo/Folio transitions with full state hashes; unsupported actions blocked'
+          grep -Fqx "$marker" "$log"
+          printf '%s\n' "$marker"
+          echo 'NOT TESTED/IMPLEMENTED: complete chapter 1, all story/party/shop/combat actions in host, combat settlement/advanced/gear/other jobs, later routes, visuals/audio, native Windows, final release. Separate G1 remains required.'
+
+      - name: Confirm tracked files remain unchanged and remove private fixtures
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git diff --quiet
+            git diff --cached --quiet
+          fi
+          if [ -n "${G2_DIR:-}" ] && [ -d "$G2_DIR" ]; then
+            case "$G2_DIR" in
+              "$RUNNER_TEMP"/venus-g2.*) rm -rf -- "$G2_DIR" ;;
+              *) echo 'Refusing to clean an unexpected path' >&2; exit 1 ;;
+            esac
+          fi
+
+# No upload-artifact: reference fixtures may contain simulated state or text.
+# No raw fixture or output logs, no deploy, no export templates, no Windows claim.
+# This limited headless gate must not imply the full G2 game is playable.

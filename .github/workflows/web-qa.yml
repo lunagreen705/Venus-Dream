@@ -1,0 +1,72 @@
+name: Venus private actual web browser QA
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venus-private-browser-qa-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  web-smoke:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out exact private candidate revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Build exact verified internal static candidate (no artifact)
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          out="$RUNNER_TEMP/venus-player-web"
+          test ! -e "$out"
+          # CLI rebuilds source and verifies the pinned data and all actual asset bytes.
+          # This generates a disposable internal player in the runner, not the separate
+          # regression/artifact workflow's deliverable and never a public player release.
+          node Source/packageWeb.cjs --out "$out" --mode internal-candidate
+          git diff --quiet
+          git diff --cached --quiet
+
+      - name: Actual Chrome desktop and 390px mobile emulation
+        if: success()
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python Tests/Web/smoke_private_player.py --package "$RUNNER_TEMP/venus-player-web"
+
+      - name: Require tracked sources unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git diff --quiet
+            git diff --cached --quiet
+          fi
