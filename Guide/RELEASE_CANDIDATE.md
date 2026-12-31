@@ -50,15 +50,32 @@
 | A1 整合（E121/E029/E053） | 遊戲、圖鑑、作者試玩、離線玩家候選；線索揭露、格擋與環境音核對 | P1 [整合與原回歸 CI 通過](https://github.com/lunagreen705/Venus-Dream/actions/runs/52965515510)；正式 A1 採納另審 |
 | JS 既有功能及 B4 | 自動測試、旅程、公審、手記、回溯、舊檔；玩家角色選擇不受作者試玩污染 | P2 [30 組回歸與 4,374 序章路徑 CI 通過](https://github.com/lunagreen705/Venus-Dream/actions/runs/52966784823) |
 | 私人網頁 | 離線/手機實際瀏覽、各自存檔、觸控/畫面、資產白名單/封裝檢查 | 私人 ZIP [42,659,027 bytes](https://github.com/lunagreen705/Venus-Dream/actions/runs/52967187231/artifacts/18330347836)；[實際 Chrome 桌面／390px 模擬](https://github.com/lunagreen705/Venus-Dream/actions/runs/52969513193)及[Windows Chrome 直接檔案開啟、同檔案及設定檔重開持久存檔](https://github.com/lunagreen705/Venus-Dream/actions/runs/52974497180)通過。手機真機未驗 |
-| Godot Windows 原生 | 真實版本、匯入/建置/原生可執行檔、實際操作與關閉重開；欠缺原生環境則明列未測 | P3 部分：獨立 G1/G2、[G3a 真原生救世全流程及回歸](https://github.com/lunagreen705/Venus-Dream/actions/runs/52975030544)已通過；[舊 G2b 文字子集 Windows 匯出探針](https://github.com/lunagreen705/Venus-Dream/actions/runs/52972391605)通過，但不是目前完整原生候選／可下載成品。其餘結局、G3 存檔、來源媒體掛載與目前版本 Windows 驗收須另證 |
+| Godot Windows 原生 | 真實版本、匯入/建置/原生可執行檔、實際操作與關閉重開；欠缺原生環境則明列未測 | P3/P4 初版： [十條真實原生終局、G2/G3 各自存檔及精確 RNG 回歸](https://github.com/lunagreen705/Venus-Dream/actions/runs/52979985053)、[獨立實際靜態素材與閱讀／返回操作重驗](https://github.com/lunagreen705/Venus-Dream/actions/runs/52984079663)、[Windows x64 實際 EXE/PCK 啟動及拒絕測試](https://github.com/lunagreen705/Venus-Dream/actions/runs/52982357540)通過；[私人試玩 ZIP 已交付](https://github.com/lunagreen705/Venus-Dream/actions/runs/52982810028/artifacts/18337620902)。仍非實體 Windows 全程、音影片、所有原作選項／組合或正式發行驗收 |
 | 正式素材、重大劇情/數值、私人發行 | 作者逐項核准與驗收決定，沒有核可不宣稱正式發行 | 不在自動通過範圍 |
 
 ### 已交付網頁候選的精確身分
 
 - 私人 ZIP artifact ID `18330347836`，建置 run `52967187231`，SHA-256 `8054710671af29718448d0972d4510fa528930f7eeb0c5c8600a119c21eaeb12`。
 - 107 個允許檔案；解壓安全與內容完整性已實測。Windows Chrome/ChromeDriver 159.0.8154.59 同檔案 URL／同設定檔持久存檔通過，非全平台承諾。下載期限 2027-01-07 12:47:58 UTC。
-- G3a 候選 commit `5da42014e707ee91fe155ce5acc323895113de5e`；五項遠端 CI 通過，4,374 序章路徑及真正救世跨部原生路線有對照證據。後續候選工作仍進行；本頁不宣告 P3 或 P4 完成。
+- 網頁原版 ZIP 不會因原生程式碼的後續整合而變更。作者私人保存的副本已另行交付；本倉庫不含私人的下載權杖或原稿。
 - 原生邏輯測試的窄尺寸 390/1000 是關閉 stretch 的邏輯 reflow，不等於當前實際物理窄屏可讀性或 Windows 無障礙驗收。詳細可重現界線見 `Ports/contract/g2-native-interface.md`。
+
+### 已交付 Windows 私人原生試玩候選初版
+
+| 欄位 | 固定身分 |
+| --- | --- |
+| 原生玩家素材／包裝基準 | `abfe269547cc966abfd21423c8f71234feb9e3e8` |
+| Windows proof-only 驗收 | `f3013f3b933f9e979f71f7057491d39d329585e6`，run [52982357540](https://github.com/lunagreen705/Venus-Dream/actions/runs/52982357540)，實際 Windows proof SHA-256 `b5b16e37393ecacd19271338aa19fa144af0e794afaa7af70aa3783ffb7d8978` |
+| 私人交付固定 commit | `2f8a0832c8d1e36fbb231cda6e58a4d9cdaecb5f`，run [52982810028](https://github.com/lunagreen705/Venus-Dream/actions/runs/52982810028)，全六個該提交 CI 成功 |
+| 實際重新下載驗證的 ZIP | artifact [18337620902](https://github.com/lunagreen705/Venus-Dream/actions/runs/52982810028/artifacts/18337620902)，110,703,087 bytes，SHA-256 `58c5179fd7099c77d890e89bbd4141e2a402f2c9a8d68853aab6ad814a6783b8` |
+| 實際包裝內容 | 4 檔：主 GUI EXE、console EXE、繁中 README、package-manifest；全部 ZIP CRC、SHA-256／大小再核對 |
+| 主 EXE 與內嵌 PCK | `VenusDream-G3-Candidate.exe` 110,506,192 bytes，SHA-256 `c6add61ba4d02ddac6e2bd4c140efdc0a692fab91c0a7f493cee328f7804cc92`；實際嵌入 PCK 64 個允許/引擎清單檔，SHA-256 `f8c58f6bf6419c74da559f7a10fbd23f8620a0687984c99e94857d5eb5f5ab4b` |
+| 獨立整體媒體重驗 | QA-only `4af4bbf74d5ded3953de9f119e7d9e9b0a692154`，[run 52984079663](https://github.com/lunagreen705/Venus-Dream/actions/runs/52984079663)，所有6項 CI 綠燈；未改實際程式或已交付 ZIP |
+
+- 真正來源／玩家投影端十條原作終局皆至少一條完整原生實際路徑；精確 source flags、完整狀態、四次實際終局亂數路徑與失敗不可重擲、G2/G3 各自存／讀／啟動恢復驗證。原生玩家資料經驗證僅63允許檔案與引擎元資料，26 個原作靜態 PNG；G3 實際掛載685 frames/502來源狀態、69 portrait-only hearing/125 battle、實際 terminal/failed/startup remount、獨立 save120/return50 和桌面鍵盤/閱讀區控制。
+- Windows runner 已實際建置並啟動 official Godot 4.8 stable x64 EXE/console、內嵌 PCK 逐檔稽核及原始 PNG 解碼、外部來源／竄改素材拒絕，但不是十條終局在該 EXE 裡逐條跑完，也不是作者實體 Windows/DPI/GPU/字型實機驗收，並未測試 Windows EXE 版全部 G3 存檔流程。原生程式未簽章；音效、影片及完整 G1/G2 視覺不在此封裝已驗收範圍。
+- GitHub 私人 artifact 保存至 2027-01-07 14:36:04 UTC。作者私人保存的同一原檔已另行交付；不含他人存檔、原始測試資料、作者原稿或日誌。作者可在新資料夾解壓，先用空欄位進行實機驗收，勿覆蓋既有進度或外傳。正式簽章、正式素材採納、其他尚未完整驗證的職業／裝備／支線／事件組合與對外發行仍另行審核。
+- 此頁只記錄已交付的**第一個私人原生試玩候選里程碑**，不宣告完整的原作全功能移植完成。持續增補原版既有功能時，必須保留此前各固定證據與下載版本，重新建立對應的 source/projection/runtime/media/save/Windows 證明。詳見 `Guide/QA-375.md`。
 
 ## 5. 交件格式
 
