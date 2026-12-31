@@ -408,3 +408,54 @@ func inventory(state: Dictionary) -> Dictionary:
 
 func view(state: Dictionary) -> Dictionary:
 	return inventory(state)
+
+# Native host projection. Separate from transaction validation: prices and
+# quantities always originate from live state/registry, never UI selectors.
+func inventory_details(state: Dictionary) -> Dictionary:
+	var issue=_state_error(state)
+	if not issue.is_empty():return {"ok":false,"error":issue}
+	var items: Array=[]
+	for id in _goods:
+		var g: Dictionary=_goods[id]
+		var at_store=market_open(state) and g["site"]==state["place"]
+		var owned=qty(state,id)
+		if not at_store and owned<=0:continue
+		var row={"itemId":id,"name":g["name"],"owned":owned,"equipped":_worn(state,id),
+			"slot":g.get("slot"),"buySite":g.get("site"),"buyPrice":null,"stock":null,"offer":null,"buyer":null}
+		if at_store:
+			row["buyPrice"]=price(state,id)
+			row["stock"]=supply(state,id)
+		if owned>0 and not _loot.has(id):
+			row["offer"]=offer(state,id)
+			if g.has("buyer"):row["buyer"]={"placeId":g["buyer"],"name":_vendors[g["buyer"]]["site"],
+				"ordersLeft":_orders_left(state,id)}
+		items.append(row)
+	var gear: Array=[]
+	for slot in state["pack"]["worn"]:
+		var id: String=state["pack"]["worn"][slot]
+		gear.append({"slot":slot,"itemId":id,"name":_goods[id]["name"]})
+	var bonuses: Dictionary={}
+	for prop in STAT_KEYS:
+		var value=gear_bonus(state,prop)
+		if value!=0:bonuses[prop]=value
+	var store: Variant=_vendors.get(state["place"])
+	return {"ok":true,"error":"","items":items,"worn":gear,"bonuses":bonuses,"gold":int(state["gold"]),
+		"units":units(state),"locationId":state["place"],"store":store.get("name") if store is Dictionary else null,
+		"remainingProfit":remaining_profit(state),"tradeProfit":_profit(state),"ledger":state["pack"]["book"].duplicate(true)}
+
+func transaction_confirmation(state: Dictionary,selector: Dictionary) -> Dictionary:
+	# Mirrors the confirmed JS UI boundary. The pure reducer itself still
+	# validates source availability on acceptance.
+	if selector.get("kind")!="transact" or not selector.get("itemId") is String or not selector.get("op") is String:
+		return {"required":false}
+	var id: String=selector["itemId"]
+	var op: String=selector["op"]
+	if not _goods.has(id) or not allowed(state,op,id).is_empty():
+		return {"required":false}
+	var g: Dictionary=_goods[id]
+	if qty(state,id)==1 and op in ["use","sell"] and id in ["bread","ink","z2_tea"]:
+		return {"required":true,"title":"最後一份"+str(g["name"])+"，確定"+("出售" if op=="sell" else "使用")+"？",
+			"body":("售出 "+str(offer(state,id))+" G。" if op=="sell" else "本次會用掉最後一份。")}
+	if op=="sell" and _truth(g.get("slot")):
+		return {"required":true,"title":"出售裝備？","body":str(g["name"])+" 將換得 "+str(offer(state,id))+" G。重新購買須按店價付款。"}
+	return {"required":false}

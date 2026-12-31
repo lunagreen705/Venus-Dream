@@ -1,9 +1,10 @@
 extends RefCounted
 ## G2 combat slice: ordinary drill, unarmed unspecialized warrior, no party.
 ## Source: combat337.js:33-65, 67-211; world338.js:39-65; ledger337.js:124-131.
-## Nonterminal turns only. Settlement/registration/entrance, other jobs,
-## equipment, companions, advanced drills, and mid-fight difficulty changes
-## require the shared chapter state hooks before they can safely be enabled.
+## Nonterminal G2a turns keep their exact default behavior. An explicit G2b
+## opt-in permits proven *fresh regular-drill* settlement only. Entrance,
+## returning to hub, other jobs, equipment, companions, advanced drills and
+## mid-fight difficulty scaling stay closed, independent of the opt-in.
 const State = preload("res://runtime/chapter1/state.gd")
 const COMMANDS = ["attack", "skill", "guard", "observe", "art", "retreat"]
 const MAX_SAFE = 9007199254740991
@@ -15,9 +16,14 @@ var _lines: Dictionary = {}
 var _foe: Dictionary = {}
 var _career: Dictionary = {}
 var _ready := false
+var _allow_settlement := false
+var _base_trial: Dictionary = {}
+var _early_flags: Dictionary = {"drill":true}
+var _derived_flag_re := RegEx.new()
 
-func _init(book: Dictionary) -> void:
+func _init(book: Dictionary, allow_proven_settlement: bool = false) -> void:
 	_shared = State.new(book)
+	_allow_settlement = allow_proven_settlement
 	if book.get("format") != "venus-dream" or book.get("schemaVersion") != 1 or book.get("version") != "3.7.5": return
 	var content: Variant = book.get("content")
 	var project: Variant = book.get("project")
@@ -26,6 +32,12 @@ func _init(book: Dictionary) -> void:
 	_systems = content["systems"]
 	_chapter = content["chapter"]
 	_lines = content["dialogue"].get("battle", {})
+	_base_trial = _systems.get("trials",{}).get("drill",{}).duplicate(true)
+	for row in content.get("scenes",[]):
+		if row.get("id") in ["fire337","bowl337","spoon337","cloth337","salt337","dream1","dream2","past1","past2","past3","wake","guild","guild2"]:
+			for choice in row.get("choices",[]):
+				for flag in choice.get("flags",{}): _early_flags[flag]=true
+	_derived_flag_re.compile("^(?:C3_|Elinor_|Philo_|Vera_|Lucien_|Loin_|Encounter_|street_|Ext_|NightMarket_|Giant_|Clay_)")
 	if not project.get("foes") is Array or not project.get("careers") is Array: return
 	for f in project["foes"]:
 		if f is Dictionary and f.get("id") == "drill":
@@ -62,7 +74,7 @@ func _init(book: Dictionary) -> void:
 	for k in ["hp", "damage", "bossBreak"]:
 		if not _integer(story.get(k)): return
 	if story["hp"] <= 0 or story["damage"] < 0 or not story.get("bosses") is Array: return
-	for k in ["note", "note_9", "note_12", "note_16"]:
+	for k in ["note", "note_6", "note_9", "note_12", "note_16"]:
 		if not _lines.get(k) is String: return
 	for threshold in _systems["thresholds"]:
 		if not _integer(threshold): return
@@ -140,9 +152,12 @@ func _sp(s: Dictionary, delta: int) -> void:
 
 func _turn(state: Dictionary, command: String) -> Dictionary:
 	if not _available(state, command): return _reject(state, "Command unavailable.")
-	if command == "retreat": return _reject(state, "Retreat settlement is outside this slice.")
 	var s: Dictionary = _shared.normalized(state)
 	var b: Dictionary = s["battle"]
+	if command == "retreat":
+		if not _allow_settlement: return _reject(state, "Retreat settlement is outside this slice.")
+		s["last"] = null
+		return _settle(state,s,b,_lines["note_6"],"leave")
 	var move: String = _foe["pattern"][(int(b["turn"])-1) % _foe["pattern"].length()]
 	var cap: int = _cap(b)
 	var rule: Dictionary = _systems["damage"]
@@ -193,9 +208,11 @@ func _turn(state: Dictionary, command: String) -> Dictionary:
 		if broken: dmg = ceili(dmg * 1.5)
 		b["enemy"] = maxi(0,int(b["enemy"]) - dmg)
 		line += "造成 " + str(dmg) + " 傷害。"
-	# Source battle.finish changes reports, experience, journal and encounter
-	# flags. Never approximate this cross-domain transactional settlement.
-	if b["enemy"] == 0: return _reject(state, "Victory settlement is outside this slice.")
+	# battle.finish occurs before the enemy counterattack. Gate the exact fresh
+	# drill settlement explicitly rather than approximating later journal hooks.
+	if b["enemy"] == 0:
+		if not _allow_settlement: return _reject(state, "Victory settlement is outside this slice.")
+		return _settle(state,s,b,line,"kill")
 	var loss := 0 if move == "架" else (8 if move == "重" else 4) + int(_foe["extra"])
 	if b["story350"]: loss = ceili(float(loss) * float(_chapter["story"]["damage"]) / 100.0)
 	if safe: loss = 0
@@ -203,12 +220,141 @@ func _turn(state: Dictionary, command: String) -> Dictionary:
 	loss = maxi(0, loss)
 	s["hp"] = maxi(0, int(s["hp"]) - loss)
 	line += "失去 " + str(loss) + " HP。" if loss > 0 else _lines["note_16"]
-	if s["hp"] == 0: return _reject(state, "Defeat settlement is outside this slice.")
-	b["log"] = line
-	b["lines"].append("第 " + str(b["turn"]) + _lines["note"] + line)
-	if b["lines"].size() > 30: b["lines"] = b["lines"].slice(-30)
+	if s["hp"] == 0:
+		if not _allow_settlement: return _reject(state, "Defeat settlement is outside this slice.")
+		return _settle(state,s,b,line,"loss")
+	_note(b,line)
 	b["turn"] += 1
 	return {"ok":true,"state":s,"error":"","rngCalls":0}
+
+func _note(b: Dictionary, line: String) -> void:
+	b["log"]=line
+	b["lines"].append("第 "+str(b["turn"])+_lines["note"]+line)
+	if b["lines"].size()>30: b["lines"]=b["lines"].slice(-30)
+
+func _empty_map(value: Variant) -> bool:
+	return value is Dictionary and value.is_empty()
+
+func _empty_list(value: Variant) -> bool:
+	return value is Array and value.is_empty()
+
+func _knowledge_flags(flags: Dictionary) -> Array:
+	var projected: Array=[]
+	for key in flags:
+		if key is String and flags[key]==true and _derived_flag_re.search(key)!=null: projected.append(key)
+	projected.sort()
+	return projected
+
+func _terminal_reason(s: Dictionary) -> String:
+	if s.get("place")!="yard" or s.get("day")!=1 or s.get("slot")!=0 or s.get("actions")!=0 or not s["flags"].get("registered",false): return "Settlement supports only the first registered daytime drill."
+	for flag in s["flags"]:
+		if not _early_flags.has(flag) or not s["flags"][flag] is bool: return "Prior/unrecognized flags require full journal settlement."
+	if s["path"].get("xp")!=0 or not _empty_list(s["path"].get("record")) or not _empty_list(s["path"].get("fights")): return "Prior mastery/fight settlement is outside the proven scope."
+	for key in ["bag","worn","sold","bought"]:
+		if not _empty_map(s["pack"].get(key)): return "Prior equipment/inventory/trade requires a wider projection."
+	if not _empty_list(s["pack"].get("book")): return "Prior ledger changes require full projection."
+	for key in ["left","work","used"]:
+		if not _empty_map(s["life"].get(key)): return "Prior companion/work state requires full projection."
+	for key in ["team","diary","outbound"]:
+		if not _empty_list(s["life"].get(key)): return "Prior companion state requires full projection."
+	if not s.get("web") is Dictionary or not s.get("quill") is Dictionary: return "Missing early city state."
+	for key in ["visits","cases","posts","locals"]:
+		if not _empty_map(s["web"].get(key)): return "Prior visits/quests require full journal projection."
+	if not s["web"].get("renown") is Dictionary or not _keys(s["web"]["renown"],["guild"]): return "Prior faction changes are outside the proven scope."
+	for key in ["tags","done","bonds"]:
+		if not _empty_map(s["quill"].get(key)): return "Prior custom event changes are outside the proven scope."
+	var w: Dictionary=s["WorldState"]
+	if not _empty_map(w.get("encounters")) or not _empty_list(w.get("shortUsed")) or w.get("day")!=1 or w.get("slot")!="day" or w.get("short_slot_left")!=1 or w.get("venus_detachment_stage")!=1: return "Previous encounter/time projection requires full journal."
+	if not s.get("Knowledge") is Dictionary or not s.get("PartyAndCast") is Dictionary or not s.get("VenusState") is Dictionary or not s.get("Arc1_Meta") is Dictionary or not s.get("ItemLedger") is Dictionary or not s.get("canon336") is Dictionary: return "Missing journal groups."
+	var flags: Array=_knowledge_flags(s["flags"])
+	if s["Knowledge"].get("flags")!=flags or s["PartyAndCast"].get("carry_flags")!=flags or not _empty_list(s["PartyAndCast"].get("npcs_key")) or not _empty_list(s["VenusState"].get("ext_flags")): return "Unsynchronized early derived flags."
+	if s["VenusState"].get("venus_consent")!=0 or not _empty_map(s["VenusState"].get("consent_sources")) or s["Arc1_Meta"].get("difficulty")!=w["difficulty"]: return "Unverified early consent/difficulty ledger."
+	if not s.get("hidden") is Dictionary or not _between(s["hidden"].get("rep"),0,100) or not s.get("trait") is Dictionary or not s.get("history") is Array or s["history"].is_empty(): return "Invalid history/personality state."
+	var last: Variant=s["history"].back()
+	if not last is Dictionary or last.get("place")!="yard" or last.get("at")!=0 or last.get("scene")!="交鋒・"+_foe["name"] or last.get("text")!=_shared.content.get("dialogue",{}).get("combatScene",{}).get("drill"): return "Cannot establish real ordinary-drill entry history."
+	if _systems.get("routes337",{}).get("drill")!="drill" or not _shared.content.get("dialogue",{}).get("reportTrial",{}).get("note") is String: return "Unsupported drill settlement definitions."
+	return ""
+
+func _settle(before: Dictionary, s: Dictionary, b: Dictionary, line: String, mode: String) -> Dictionary:
+	var why:=_terminal_reason(before)
+	if not why.is_empty(): return _reject(before,why)
+	if not mode in ["kill","loss","leave"]: return _reject(before,"Unsupported terminal mode.")
+	_note(b,line)
+	# Source: combat337.finish; recordRoute337; reportTrial; earn; persona.
+	# install337 specifically clears ordinary drill gold, and this actor has
+	# no previous route/record. derive336 is unchanged by the first drill on
+	# this restricted state; journal337/350 change the verified Encounter flag
+	# projection only. Never rebuild later state with the early projector.
+	var out: String="win" if mode=="kill" else mode
+	if mode=="kill":
+		s["WorldState"]["encounters"]["drill"]="kill"
+		s["flags"]["Encounter_drill_Kill"]=true
+		s["hidden"]["rep"]=mini(100,int(s["hidden"]["rep"])+2)
+	var amount: int=4 if out=="win" else (2 if out=="loss" else 0)
+	var xp: int=mini(10-int(s["path"]["xp"]),amount)
+	var was: int=_rank(s)
+	if xp>0:
+		s["path"]["xp"]+=xp
+		s["path"]["record"].append({"note":_foe["name"],"delta":xp})
+		if was<3 and _rank(s)>=3:
+			s["maxhp"]+=3
+			if s["hp"]>0: s["hp"]+=3
+		if was<4 and _rank(s)>=4:
+			s["maxsp"]+=1
+			s["sp"]+=1
+	var name: String={"win":"擊敗","loss":"落敗","leave":"撤離"}[out]
+	var summary: String=_foe["name"]+" · "+name+" · "+str(b["turn"])+" 回合"
+	if xp>0: summary+=_shared.content["dialogue"]["reportTrial"]["note"]+str(xp)
+	s["path"]["fights"].append({"kind":"drill","outcome":out,"summary":summary,"lines":b["lines"].duplicate(true),"mode":mode,"loot":0})
+	s["hp"]=s["maxhp"]
+	s["sp"]=s["maxsp"]
+	_shared.last_error=""
+	var person: String=_shared.persona(s)
+	if person.is_empty() or not _shared.last_error.is_empty(): return _reject(before,"Unsupported personality at settlement.")
+	s["history"].append({"at":s["actions"],"place":s["place"],"scene":"戰鬥紀錄","text":summary,"person":person,"result":s["last"]})
+	s["battle"]=null
+	s["node"]="report"
+	var flags: Array=_knowledge_flags(s["flags"])
+	s["Knowledge"]["flags"]=flags
+	s["PartyAndCast"]["carry_flags"]=flags.filter(func(x):return not x.begins_with("Ext_"))
+	s["PartyAndCast"]["npcs_key"]=flags.filter(func(x):return x.begins_with("NPC_"))
+	s["VenusState"]["ext_flags"]=flags.filter(func(x):return x.begins_with("Ext_"))
+	return {"ok":true,"state":s,"error":"","rngCalls":0}
+
+## The host must keep entry and return blocked until their separate JS proof.
+func entry_status(_state: Dictionary, _selector: Dictionary) -> Dictionary:
+	return {"ok":false,"supported":false,"error":"Hub-to-drill entry is not implemented in terminal-only G2b."}
+
+func enter(state: Dictionary, _selector: Dictionary, _rng: Callable = Callable()) -> Dictionary:
+	return _reject(state,"Hub-to-drill entry remains unsupported.")
+
+func _report_view(state: Dictionary) -> Dictionary:
+	if not _allow_settlement or state.get("battle")!=null or not state.get("path") is Dictionary or not state["path"].get("fights") is Array or state["path"]["fights"].size()!=1:
+		return {"ok":false,"scene":{},"error":"Unverified report state."}
+	var r: Variant=state["path"]["fights"][0]
+	if not r is Dictionary or r.get("kind")!="drill" or not r.get("outcome") in ["win","loss","leave"]: return {"ok":false,"scene":{},"error":"Unverified drill report."}
+	var out: String=r["outcome"]
+	var mode: String="kill" if out=="win" else out
+	var xp: int=4 if out=="win" else (2 if out=="loss" else 0)
+	var records: Array=[{"note":_foe["name"],"delta":xp}] if xp>0 else []
+	if state.get("place")!="yard" or state.get("day")!=1 or state.get("actions")!=0 or state.get("slot")!=0 or state.get("job")!="戰士" or state.get("hp")!=state.get("maxhp") or state.get("sp")!=state.get("maxsp") or state["path"].get("xp")!=xp or state["path"].get("record")!=records or r.get("mode")!=mode or r.get("loot")!=0 or not r.get("lines") is Array or r["lines"].is_empty():
+		return {"ok":false,"scene":{},"error":"Inconsistent source settlement state."}
+	if not state.get("flags") is Dictionary or not state.get("WorldState") is Dictionary or not state.get("Knowledge") is Dictionary or not state.get("PartyAndCast") is Dictionary or not state.get("history") is Array or state["history"].is_empty(): return {"ok":false,"scene":{},"error":"Missing report ledger."}
+	if state["WorldState"].get("encounters")!=({"drill":"kill"} if out=="win" else {}) or state["flags"].get("Encounter_drill_Kill",false)!=(out=="win"): return {"ok":false,"scene":{},"error":"Report outcome and encounter disagree."}
+	var flags: Array=_knowledge_flags(state["flags"])
+	if state["Knowledge"].get("flags")!=flags or state["PartyAndCast"].get("carry_flags")!=flags: return {"ok":false,"scene":{},"error":"Report and journal flags disagree."}
+	var log: Variant=r["lines"].back()
+	if not log is String or not log.begins_with("第 "): return {"ok":false,"scene":{},"error":"Malformed terminal turn record."}
+	var turn_text: String=log.substr(2).get_slice(_lines["note"],0)
+	if not turn_text.is_valid_int() or int(turn_text)<1: return {"ok":false,"scene":{},"error":"Malformed terminal turn number."}
+	var summary: String=_foe["name"]+" · "+{"win":"擊敗","loss":"落敗","leave":"撤離"}[out]+" · "+turn_text+" 回合"
+	if xp>0: summary+=_shared.content["dialogue"]["reportTrial"]["note"]+str(xp)
+	var history: Variant=state["history"].back()
+	if r.get("summary")!=summary or not history is Dictionary or history.get("scene")!="戰鬥紀錄" or history.get("text")!=summary or history.get("at")!=0 or history.get("place")!="yard": return {"ok":false,"scene":{},"error":"Terminal report and history disagree."}
+	var lines: Dictionary=_shared.content.get("dialogue",{}).get("combatScene",{})
+	var text: Variant=lines.get("report") if r["outcome"]=="leave" else _base_trial.get(r["outcome"])
+	if not text is String or not lines.get("report_2") is String: return {"ok":false,"scene":{},"error":"Unknown report text."}
+	return {"ok":true,"scene":{"node":"report","title":"交鋒・"+_foe["name"],"speaker":"敘事","text":text,"actorIds":["hero","drill"],"options":[{"selector":{"kind":"dynamic","key":null,"to":"hub","occurrence":0},"label":lines["report_2"],"available":true,"supported":false,"reason":"Report-to-hub transition is not implemented."}]},"error":""}
 
 func apply(state: Dictionary, selector: Dictionary, _rng: Callable = Callable()) -> Dictionary:
 	var why: String = _reason(state)
@@ -218,6 +364,7 @@ func apply(state: Dictionary, selector: Dictionary, _rng: Callable = Callable())
 	return _turn(state,selector["commandId"])
 
 func view(state: Dictionary) -> Dictionary:
+	if state.get("node")=="report": return _report_view(state)
 	var why: String = _reason(state)
 	if not why.is_empty(): return {"ok":false,"scene":{},"error":why}
 	var options: Array = []

@@ -14,6 +14,10 @@ var status: Label
 var restart_button: Button
 var schedule_button: Button
 var schedule_text: RichTextLabel
+var inventory_button: Button
+var inventory_open: bool=false
+var confirmation: ConfirmationDialog
+var pending_selector: Dictionary={}
 
 func _ready() -> void:
 	_build_ui()
@@ -35,7 +39,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation",8)
 	margin.add_child(col)
 	var notice=Label.new()
-	notice.text="維納斯之夢｜G2a 私人登記薄切片；未驗收的操作不執行（非完整遊戲或玩家包）"
+	notice.text="維納斯之夢｜G2b 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
 	notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(notice)
 	title_label=Label.new();title_label.add_theme_font_size_override("font_size",26);col.add_child(title_label)
@@ -47,6 +51,21 @@ func _build_ui() -> void:
 	col.add_child(option_scroller)
 	options=VBoxContainer.new();options.size_flags_horizontal=Control.SIZE_EXPAND_FILL;option_scroller.add_child(options)
 	locations=HFlowContainer.new();col.add_child(locations)
+	inventory_button=Button.new()
+	inventory_button.text="商店／行囊"
+	inventory_button.disabled=true
+	inventory_button.pressed.connect(func():
+		inventory_open=not inventory_open
+		_render())
+	col.add_child(inventory_button)
+	confirmation=ConfirmationDialog.new()
+	confirmation.dialog_hide_on_ok=true
+	confirmation.confirmed.connect(func():
+		var selected=pending_selector.duplicate(true)
+		pending_selector.clear()
+		if not selected.is_empty():command(selected))
+	confirmation.canceled.connect(func():pending_selector.clear())
+	add_child(confirmation)
 	schedule_button=Button.new()
 	schedule_button.text="查看已驗證的目前行程"
 	schedule_button.toggle_mode=true
@@ -73,6 +92,7 @@ func configure(snapshot: String,hash: String) -> bool:
 		_clear(options);_clear(locations)
 		status.text=engine.last_error
 		restart_button.disabled=true
+		inventory_button.disabled=true
 		return false
 	return restart()
 
@@ -87,6 +107,9 @@ func restart() -> bool:
 		return false
 	phase="prologue"
 	entry_path=[]
+	inventory_open=false
+	pending_selector.clear()
+	confirmation.hide()
 	restart_button.disabled=false
 	return _render()
 
@@ -95,7 +118,10 @@ func _first_enabled() -> void:
 		if child is Button and not child.disabled:
 			child.grab_focus()
 			return
-	restart_button.grab_focus()
+	if not inventory_button.disabled:
+		inventory_button.grab_focus()
+	else:
+		restart_button.grab_focus()
 
 func _button(out: Container,caption: String,selector: Dictionary,enabled: bool,reason: String="") -> void:
 	var button=Button.new()
@@ -104,14 +130,19 @@ func _button(out: Container,caption: String,selector: Dictionary,enabled: bool,r
 	button.tooltip_text=reason if not reason.is_empty() else caption
 	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button.set_meta("selector",selector.duplicate(true))
-	button.pressed.connect(func(): command(selector))
+	button.pressed.connect(func(): request_command(selector))
 	out.add_child(button)
 
 func _render() -> bool:
 	_clear(options);_clear(locations)
+	inventory_button.disabled=phase!="chapter1" or state.get("node")!="hub" or engine.economy==null or not engine.economy.ready()
+	if inventory_button.disabled:inventory_open=false
+	inventory_button.text="返回場景" if inventory_open else "商店／行囊"
 	schedule_button.disabled=true
 	schedule_text.text=""
 	schedule_text.visible=false
+	if inventory_open:
+		return _render_inventory()
 	if phase=="prologue":
 		var view: Dictionary=engine.reader.view(state)
 		if view.is_empty():
@@ -140,7 +171,7 @@ func _render() -> bool:
 			ordinal+=1
 			_button(options,str(ordinal)+". "+option["label"],option["selector"],
 				option.get("available",false) and option.get("supported",false),option.get("reason",""))
-		status.text="G2a｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
+		status.text="G2b｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
 		if state["node"]=="hub" and engine.city!=null and engine.city.has_method("location_options"):
 			var place_result: Dictionary=engine.city.location_options(state)
 			if place_result.get("ok",false):
@@ -163,6 +194,62 @@ func _render() -> bool:
 	body.scroll_to_line(0)
 	_first_enabled()
 	return true
+
+func _render_inventory()->bool:
+	var result: Dictionary=engine.inventory(state)
+	if not result.get("ok",false):
+		status.text=result.get("error","商店或行囊未支援。")
+		_first_enabled()
+		return false
+	var details: Dictionary=result["details"]
+	title_label.text="商店／行囊"
+	speaker_label.text=str(details["store"]) if details["store"]!=null else "目前不在店鋪"
+	var lines: Array[String]=[]
+	lines.append("持有 "+str(details["gold"])+" G｜行囊 "+str(details["units"])+" 件｜今日跑商尚餘 "+str(details["remainingProfit"])+" G")
+	var worn_labels: Array[String]=[]
+	for gear in details["worn"]:worn_labels.append(str(gear["name"])+"（"+str(gear["slot"])+"）")
+	lines.append("裝備："+("、".join(worn_labels) if not worn_labels.is_empty() else "無"))
+	if not details["bonuses"].is_empty():
+		var bonuses: Array[String]=[]
+		for key in details["bonuses"]:bonuses.append(str(key)+" +"+str(details["bonuses"][key]))
+		lines.append("裝備加值："+ "、".join(bonuses))
+	var item_index: Dictionary={}
+	for item in details["items"]:
+		item_index[item["itemId"]]=item
+		var info: String=str(item["name"])+"｜持有 "+str(item["owned"])
+		if item["equipped"]:info+="｜已裝備"
+		if item["buyPrice"]!=null:info+="｜售 "+str(item["buyPrice"])+" G｜庫存 "+str(item["stock"])
+		if item["buyer"]!=null:info+="｜送往 "+str(item["buyer"]["name"])+"／收 "+str(item["offer"])+" G｜還收 "+str(item["buyer"]["ordersLeft"])
+		elif item["offer"]!=null:info+="｜回收 "+str(item["offer"])+" G"
+		lines.append(info)
+	if not details["ledger"].is_empty():
+		var last: Dictionary=details["ledger"].back()
+		lines.append("最近帳冊："+str(last["title"])+"｜餘額 "+str(last["balance"])+" G")
+	body.text="\n".join(lines)
+	body.scroll_to_line(0)
+	var ordinal=0
+	for option in result["scene"]["options"]:
+		ordinal+=1
+		var selector: Dictionary=option["selector"]
+		var item: Dictionary=item_index[selector["itemId"]]
+		var label: String=option["label"]
+		if selector["op"]=="buy" and item["buyPrice"]!=null:label+="（−"+str(item["buyPrice"])+" G）"
+		elif selector["op"]=="sell" and item["offer"]!=null:label+="（+"+str(item["offer"])+" G）"
+		_button(options,str(ordinal)+". "+label,selector,option["available"] and option["supported"],option["reason"])
+	status.text="G2b｜商店／行囊｜免費操作，不推進時段。"
+	_first_enabled()
+	return true
+
+func request_command(selector: Dictionary)->bool:
+	if selector.get("kind")=="transact" and phase=="chapter1":
+		var gate: Dictionary=engine.transaction_confirmation(state,selector)
+		if gate.get("required",false):
+			pending_selector=selector.duplicate(true)
+			confirmation.title=gate["title"]
+			confirmation.dialog_text=gate["body"]
+			confirmation.popup_centered()
+			return true
+	return command(selector)
 
 func command(selector: Dictionary) -> bool:
 	if phase=="prologue":
@@ -191,10 +278,14 @@ func command(selector: Dictionary) -> bool:
 			status.text=result.get("error","未支援的命令")
 			return false
 		state=result["state"]
-	return _render()
+	var rendered=_render()
+	if rendered and selector.get("kind")=="transact":
+		var last: Dictionary=state["pack"]["book"].back()
+		status.text=str(last["title"])+"｜"+str(last["balance"])+" G"
+	return rendered
 
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or state.is_empty():return
+	if not event is InputEventKey or not event.pressed or state.is_empty() or confirmation.visible:return
 	if event.echo and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled();return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
@@ -205,4 +296,4 @@ func _input(event: InputEvent) -> void:
 		var n=event.keycode-KEY_1
 		if n<options.get_child_count() and not options.get_child(n).disabled:
 			get_viewport().set_input_as_handled()
-			command(options.get_child(n).get_meta("selector"))
+			request_command(options.get_child(n).get_meta("selector"))

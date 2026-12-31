@@ -1,5 +1,5 @@
 extends RefCounted
-## G2a orchestrator. Frozen G1 remains unchanged. Future city, event,
+## G2b orchestrator. Frozen G1 remains unchanged. Future city, event,
 ## economy, battle and journey modules are explicit, independent capabilities.
 
 const Prologue=preload("res://runtime/prologue.gd")
@@ -7,12 +7,16 @@ const StateCore=preload("res://runtime/chapter1/state.gd")
 const Registration=preload("res://runtime/chapter1/registration.gd")
 const CitySchedule=preload("res://runtime/chapter1/city_schedule.gd")
 const Events=preload("res://runtime/chapter1/events.gd")
+const Temple=preload("res://runtime/chapter1/events_temple.gd")
+const Economy=preload("res://runtime/chapter1/economy.gd")
 var reader=Prologue.new()
 var book: Dictionary={}
 var core: RefCounted
 var registration: RefCounted
 var city: RefCounted
 var events: RefCounted
+var temple: RefCounted
+var economy: RefCounted
 var last_error: String=""
 
 func _reject(message: String) -> Dictionary:
@@ -26,6 +30,8 @@ func load_snapshot(path: String, expected_sha256: String) -> bool:
 	registration=null
 	city=null
 	events=null
+	temple=null
+	economy=null
 	if not reader.load_snapshot(path,expected_sha256):
 		last_error=reader.last_error
 		return false
@@ -41,6 +47,7 @@ func load_snapshot(path: String, expected_sha256: String) -> bool:
 	core=StateCore.new(book)
 	registration=Registration.new(book,core)
 	connect_city(CitySchedule.new(book))
+	economy=Economy.new(book)
 	return true
 
 func enter_from_g1(path_ids: Array) -> Dictionary:
@@ -53,6 +60,18 @@ func connect_city(module: RefCounted) -> void:
 	# Integration must explicitly install a reviewed city capability.
 	city=module
 	events=Events.new(book,core,city) if city!=null else null
+	temple=Temple.new(book,core,city) if city!=null else null
+
+func _entry_domain(selector: Dictionary) -> RefCounted:
+	if selector.get("kind")!="choice":return null
+	if selector.get("choiceId") in ["hub.library.philo","hub.library.folio","hub.inn.philo"]:return events
+	if selector.get("choiceId")=="hub.temple.lucien":return temple
+	return null
+
+func _scene_domain(node: Variant) -> RefCounted:
+	if node in ["philo","philo2","folio"]:return events
+	if node in ["lucien","lucien2"]:return temple
+	return null
 
 func view(state: Dictionary) -> Dictionary:
 	if registration==null: return _reject("No validated data.")
@@ -63,27 +82,54 @@ func view(state: Dictionary) -> Dictionary:
 			return _reject("Initial hub reached; city view adapter is not installed.")
 		var result: Dictionary=city.view(state)
 		if not result.get("ok",false):return result
-		if events!=null:
-			for row in result["scene"]["options"]:
-				var sel: Dictionary=row["selector"]
-				if sel.get("kind")=="choice" and sel.get("choiceId") in ["hub.library.philo","hub.library.folio","hub.inn.philo"]:
-					var capability: Dictionary=events.entry_status(state,sel)
-					row["supported"]=capability.get("ok",false)
-					row["reason"]="" if row["supported"] else capability.get("reason","Unverified event entry")
+		for row in result["scene"]["options"]:
+			var sel: Dictionary=row["selector"]
+			var domain=_entry_domain(sel)
+			if domain!=null:
+				var capability: Dictionary=domain.entry_status(state,sel)
+				row["supported"]=capability.get("ok",false)
+				row["reason"]="" if row["supported"] else capability.get("reason","Unverified event entry")
 		return result
-	if events!=null and state.get("node") in ["philo","philo2","folio"]:
-		return events.view(state)
-	return _reject("Unsupported G2a scene.")
+	var domain=_scene_domain(state.get("node"))
+	if domain!=null:return domain.view(state)
+	return _reject("Unsupported G2b scene.")
+
+func inventory(state: Dictionary) -> Dictionary:
+	if economy==null or not economy.ready() or state.get("node")!="hub":
+		return _reject("Shop/bag use is supported only in the validated hub.")
+	var result: Dictionary=economy.view(state)
+	if not result.get("ok",false):return result
+	var details: Dictionary=economy.inventory_details(state)
+	if not details.get("ok",false):return details
+	result["details"]=details
+	return result
+
+func transaction_confirmation(state: Dictionary,selector: Dictionary) -> Dictionary:
+	if economy==null or state.get("node")!="hub":return {"required":false}
+	return economy.transaction_confirmation(state,selector)
 
 func apply(state: Dictionary,selector: Dictionary,rng: Callable) -> Dictionary:
 	if registration==null: return _reject("No validated data.")
 	if state.get("node") in ["guild","guild2"]:
 		return registration.apply(state,selector,rng)
+	if state.get("node")=="hub" and selector.get("kind")=="transact":
+		var market: Dictionary=inventory(state)
+		if not market.get("ok",false):return market
+		for option in market["scene"]["options"]:
+			if option["selector"]==selector:
+				if not option.get("available",false) or not option.get("supported",false):
+					return _reject(option.get("reason","Unavailable economy command."))
+				# Source transact() is a free hub operation and returns journal337
+				# projection. Economy owns its affected ItemLedger fields; keep
+				# all other verified current groups unchanged.
+				return economy.apply(state,selector,rng)
+		return _reject("Economy command not offered in the live inventory.")
 	if state.get("node")=="hub" and selector.get("kind")=="visit" and selector.get("placeId") is String and city!=null and city.has_method("visit_place"):
 		var result: Dictionary=city.visit_place(state,selector["placeId"])
 		result["rngCalls"]=0
 		return result
-	if events!=null and state.get("node") in ["hub","philo","philo2","folio"]:
+	var domain=_entry_domain(selector) if state.get("node")=="hub" else _scene_domain(state.get("node"))
+	if domain!=null:
 		# Only exact options currently exposed as both available and supported
 		# may cross the host boundary; domain rechecks all state constraints.
 		var current: Dictionary=view(state)
@@ -91,6 +137,6 @@ func apply(state: Dictionary,selector: Dictionary,rng: Callable) -> Dictionary:
 			for option in current["scene"]["options"]:
 				if option["selector"]==selector and option.get("available",false) and option.get("supported",false):
 					if state["node"]=="hub":
-						return events.enter(state,selector)
-					return events.apply(state,selector,rng)
+						return domain.enter(state,selector)
+					return domain.apply(state,selector,rng)
 	return _reject("No validated domain for this command; state unchanged.")

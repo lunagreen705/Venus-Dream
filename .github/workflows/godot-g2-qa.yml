@@ -51,7 +51,15 @@ jobs:
             Ports/Godot/runtime/chapter1/economy.gd \
             Ports/Godot/runtime/chapter1/combat.gd \
             Ports/contract/export_combat_slice.cjs \
-            Ports/Godot/tests/check_combat_slice.gd; do
+            Ports/Godot/tests/check_combat_slice.gd \
+            Source/exportEconomyHostParity.cjs \
+            Ports/Godot/tests/check_economy_host.gd \
+            Ports/Godot/runtime/chapter1/events_temple.gd \
+            Ports/Godot/tests/chapter1/generate_temple_reference.cjs \
+            Ports/Godot/tests/chapter1/check_temple_reference.gd \
+            Ports/Godot/tests/check_temple_host.gd \
+            Ports/contract/export_drill_settlement.cjs \
+            Ports/Godot/tests/check_drill_settlement.gd; do
             if [ ! -s "$f" ]; then
               echo "G2 implementation incomplete: $f" >&2
               exit 1
@@ -102,7 +110,10 @@ jobs:
           run_checked "economy source oracles" node Ports/Godot/tests/generate_economy_fixture.cjs --repo "$PWD" --out "$G2_DIR/economy.json"
           grep -Fqx 'PASS actual JS economy oracle 57 cases (30 allowed / 27 rejected), no fixture in runtime' "$log"
           run_checked "combat source oracles" node Ports/contract/export_combat_slice.cjs --repo "$PWD" --output "$G2_DIR/combat.json" --ref "$GITHUB_SHA"
-          for f in registration city events economy combat; do test -s "$G2_DIR/$f.json"; done
+          run_checked "G2b host economy source oracles" node Source/exportEconomyHostParity.cjs "$PWD" "$G2_DIR/economy-host.json"
+          run_checked "G2b temple source oracles" node Ports/Godot/tests/chapter1/generate_temple_reference.cjs "$PWD" "$G2_DIR/temple.json"
+          run_checked "G2b ordinary drill settlement source oracles" node Ports/contract/export_drill_settlement.cjs --repo "$PWD" --out "$G2_DIR/drill-settlement.json" --ref "$GITHUB_SHA"
+          for f in registration city events economy combat economy-host temple drill-settlement; do test -s "$G2_DIR/$f.json"; done
           # Fail if the combat oracle is stale/has different bounds before native replay.
           node - "$G2_DIR/combat.json" <<'JS'
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
@@ -114,6 +125,17 @@ jobs:
           assert.equal(f.coverage.supported,267);assert.equal(f.coverage.blocked,244);assert.equal(f.coverage.terminal,134);
           assert.equal(f.states.length,73);assert.equal(f.checks.length,6);
           console.log('PASS G2 combat oracle source/coverage fingerprints (private temporary JSON)');
+          JS
+          node - "$G2_DIR/drill-settlement.json" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.equal(f.format,'venus-g2b-drill-settlement');assert.equal(f.schemaVersion,1);
+          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          for(const [k,p] of [['gameSha256','App/game.html'],['snapshotSha256','App/venus.json'],['projectSha256','Project/project.json']])
+            assert.equal(f.source[k],crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
+          assert.deepEqual(f.coverage,{win:12,loss:6,leave:12,iron_blood:15,story:15,turns:108});
+          assert.equal(f.paths.length,30);
+          console.log('PASS G2b explicit ordinary drill settlement oracle source/coverage fingerprints (private temporary JSON)');
           JS
 
       - name: Install official checksum-pinned Godot 4.8 Linux runtime
@@ -203,7 +225,44 @@ jobs:
           marker='PASS G2a native UI: fire to guild, seventh career and motive, complete first hub state/view hashes, 7 actual free map visits and read-only schedule, 5 Philo/Folio transitions with full state hashes; unsupported actions blocked'
           grep -Fqx "$marker" "$log"
           printf '%s\n' "$marker"
-          echo 'NOT TESTED/IMPLEMENTED: complete chapter 1, all story/party/shop/combat actions in host, combat settlement/advanced/gear/other jobs, later routes, visuals/audio, native Windows, final release. Separate G1 remains required.'
+          echo 'G2a evidence only: additional G2b host and opt-in combat checks follow separately.'
+
+      - name: G2b actual native economy and temple host UI; standalone temple and opt-in drill settlement
+        run: |
+          set -euo pipefail
+          export XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
+          log="$G2_DIR/g2b-native.log"
+          trap 'rm -f "$log"' EXIT
+          snapshot="$PWD/App/venus.json"
+          run_native() {
+            local label="$1" marker="$2" script="$3"
+            shift 3
+            export XDG_DATA_HOME="$(mktemp -d "$G2_DIR/g2b-user-data.XXXXXX")"
+            local rc=0
+            timeout 5m "$G2_GODOT" --headless --path Ports/Godot --script "$script" -- "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: unexpected Godot error or missing coverage marker\n' "$label" >&2
+              exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          run_native economy-host \
+            'PASS G2b native economy UI: 33 actual source steps, 18 accepted transactions, 6 denied commands, 3 confirmation/cancel checks; complete state-group hashes including trade journals' \
+            res://tests/check_economy_host.gd "$snapshot" "$G2_DIR/economy-host.json"
+          run_native temple \
+            'PASS G2 temple: 690 native registered contexts, 2139 exact JS state-group transitions, 1381 view comparisons, source prayer custody not later testimony, fail-closed scope and zero RNG' \
+            res://tests/chapter1/check_temple_reference.gd "$snapshot" "$G2_DIR/temple.json"
+          run_native temple-host \
+            'PASS G2b native temple UI: 40 actual routes (fresh and prior Philo), 124 full state-group transitions, 80 visible scene/choice hashes; 164 atomic command refusals; prayer custody and return verified' \
+            res://tests/check_temple_host.gd "$snapshot" "$G2_DIR/temple.json"
+          run_native drill-settlement \
+            'PASS G2b explicit ordinary drill settlement: 12 wins / 6 losses / 12 retreats, 108 full state-group hash turns, exact report views; entry/return and G2a default blocked' \
+            res://tests/check_drill_settlement.gd --snapshot "$snapshot" --fixture "$G2_DIR/drill-settlement.json"
+          echo 'NOT TESTED/IMPLEMENTED: complete chapter 1, every story/party/shop action, combat entry/return and combat host UI, advanced/gear/other jobs, later routes, visuals/audio, native Windows, final release. Separate G1 remains required.'
 
       - name: Confirm tracked files remain unchanged and remove private fixtures
         if: always()
