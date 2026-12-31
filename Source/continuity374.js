@@ -1,5 +1,9 @@
 // Read first-chapter facts without changing recruitment, departure or the original proof.
 const b3=content360.journey.continuity;
+// Middle volume v6, 001: cross-part recollection. Selection is not a seen flag.
+function hearthMemory374(f){
+ return f.lastGrain?'\n\n'+b3.hearthRecollections.lastGrain:''
+}
 function present374(x,k){
  return !x.life?.left?.[k]&&x.web?.visits?.[k]!==-1&&
   !(k==='lucien'&&(x.flags.lucienBreak||x.flags.prayerGiven))&&

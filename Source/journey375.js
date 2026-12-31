@@ -100,8 +100,12 @@ function guide375(x,sc){
   sc.text+='\n\n手記已收錄　'+(owned.join('、')||'尚無證物')+'。';
   c.hint+='　·　三輪都採信才可翻盤，未翻盤仍能續行';
   c.hint+='　·　持有 '+a.exhibits.filter(Boolean).length+'／6　·　尚可奔走 '+left+' 次';
-  if(sc.choices.some(o=>['prayer','lime','clay','box','marrow','order'].includes(o.key)))
-   c.warning375='還有能取得的證物。入庭後不能回來補證。'
+  const canFlip=hearingOutlook375(a).canFlip;
+  const canCollect=sc.choices.some(o=>['prayer','lime','clay','box','marrow','order'].includes(o.key));
+  c.hint+='　·　'+(canFlip?'以手中證物仍有翻盤機會':'以目前證物尚無法翻盤');
+  if(canCollect)
+   c.warning375='還有能取得的證物。入庭後不能回來補證。'+(canFlip?'':'以目前證物尚無法翻盤，但仍可留下證詞、續行。');
+  else if(!canFlip)c.warning375='以手中證物已無法翻盤；入庭後無法回頭補證，但仍可留下證詞、續行。'
  }
  if(a.id==='trial'){
   const pass=sc.choices.find(c=>c.key==='pass');

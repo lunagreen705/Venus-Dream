@@ -18,7 +18,8 @@
     "portraits": "characters/portraits",
     "choices": "presentation/choices",
     "album": "presentation/album",
-    "vera": "presentation/vera"
+    "vera": "presentation/vera",
+    "mediaManifest": "presentation/media-manifest"
   },
   "author": {
     "art": "author/art",

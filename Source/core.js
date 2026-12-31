@@ -1816,7 +1816,7 @@ function applyPrefs(){
 function settings(){
  return '<p class="sample">雪下了一夜。清晨，門外那個人還在等你叫出他的名字。</p><h3>閱讀字級</h3><div class="sizes">'+[16,17,19,21,23].map(n=>'<button class="flat" data-size="'+n+'" aria-pressed="'+(prefs.size===n)+'">'+n+'</button>').join('')+'</div>'+
  [['full339','對話預設顯示全文'],['contrast','提高文字對比'],['quiet','減少動畫']].map(([k,t])=>'<button class="flat optionRow" data-pref="'+k+'" aria-pressed="'+!!prefs[k]+'">'+t+'<span>'+(prefs[k]?'開啟':'關閉')+'</span></button>').join('')+
- '<h3>快捷鍵</h3><p>數字 1–9 選擇行動，K 看職業，B 開背包，M 逛商店，J 讀旅誌，N 開手記，Page Up／Down 翻頁，P 看同行，S 存讀檔，Esc 返回。每次決策仍由你選。</p><button class="flat" data-modal="help">遊戲規則</button>';
+ '<h3>快捷鍵</h3><p>'+(!home&&s?.arc?'數字 1–9 選擇行動，N／J 開旅途手記，S 存讀檔，Page Up／Down 翻頁，Esc 返回。'+(['prepare','trial'].includes(s.arc.id)?'公審中，1–6 固定對應證物，再按已選證物撤回；7 留白，8 拍出。':'')+'':'數字 1–9 選擇行動，K 看職業，B 開背包，M 逛商店，J 讀旅誌，N 開手記，Page Up／Down 翻頁，P 看同行，S 存讀檔，Esc 返回。')+'每次決策仍由你選。</p><button class="flat" data-modal="help">遊戲規則</button>';
 }
 function slotData(i){return readProtected337(slotKey(i),v=>{if(!objectSave337(v))throw Error('欄位格式有誤');restoreState337(v.state)})}
 function shelves(){

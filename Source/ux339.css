@@ -135,4 +135,4 @@
  #app .isCity .actionsFrame{max-height:calc(100dvh - 60px)}
 }
 @media(prefers-reduced-motion:reduce){#app *{scroll-behavior:auto!important;animation-duration:0s!important;transition:none!important}}
-.inkPlus #app :is(.text339,.sheets337 mark,.marker339 .name339,.choice .tag339){color:#fff4dc}
+.inkPlus #app :is(.text339,.sheets337 mark,.marker339 .name339,.choice .tag339,.board375,.board375 .outlook375,.board375 small,.board375 .key375,.board375 .draft375 span,.board375 .proof375 strong,.board375 .sealed375,.board375 .idle375,.board375 .spread375 blockquote,.board375 .how375,.board375 footer>span,.board375 .score375 span){color:#fff4dc}

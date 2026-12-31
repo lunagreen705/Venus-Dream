@@ -490,7 +490,7 @@ function baseScene375(x){
   go('hearth','問他，活栓還能不能換人',()=>{g.cassius=true;a.stage=4;mark('ANT_06','confessed')});
   add('listen','先聽完那夜離開巨石的腳步聲',()=>{a.stage=4;mark('ANT_06','confessed');a.id='hearth'});break;
  case 'hearth':
-  show('最後一把炭','「那晚你在夢裡叫了一聲，維納斯。」她伸出手，像多年前那樣試著靠近火。\n\n「我離開了壓住生死的石頭。我一直聽得見外頭敲門。我還是回屋替你煮了飯。」你終於記起，最幸福的冬天，窗外的雪為什麼下了那麼久。',0,'維納斯','village');
+  show('最後一把炭','「那晚你在夢裡叫了一聲，維納斯。」她伸出手，像多年前那樣試著靠近火。\n\n「我離開了壓住生死的石頭。我一直聽得見外頭敲門。我還是回屋替你煮了飯。」你終於記起，最幸福的冬天，窗外的雪為什麼下了那麼久。'+hearthMemory374(f),0,'維納斯','village');
   go('answer','承認那個冬天也有自己的份',()=>g.acceptedCause=true);
   add('absolve','「讓我只記得屋裡的事。」',()=>{gain('des',25);a.id='answer'},'慾望 +25');break;
  case 'answer':

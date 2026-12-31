@@ -15,6 +15,20 @@ function hearingState375(a){
  return {who,charge,weight,pair,result,delta:result==='accepted'?weight:0,
   round:writing375.rounds[a.round],stamp:a.round+'-'+pair.join('-')}
 }
+// Read-only projection of the remaining hearing, including evidence already held.
+function hearingOutlook375(a){
+ const rounds=arcBook.trials.slice(a.round);
+ const theory=a.score+rounds.reduce((score,row)=>score+row[3],0);
+ const held=a.score+rounds.reduce((score,row)=>score+(row[2].every(k=>a.exhibits[k])?row[3]:0),0);
+ return {theory,held,canFlip:held>=hearing373.threshold}
+}
+function outlookText375(a){
+ const {theory,canFlip}=hearingOutlook375(a);
+ const signed=n=>n>0?'+'+n:String(n).replace('-','−');
+ // Keep the held-evidence calculation private: don't expose missing IDs, pairs, or a per-round score.
+ const possible=canFlip?'以手中證物仍有翻盤機會。':'以手中證物已無法翻盤；仍可留下證詞，繼續旅程。';
+ return '餘下全數採信的理論最高 '+signed(theory)+'。'+possible
+}
 function evidence375(x){
  const a=x.arc;
  x.Knowledge.trial_links=a.trialRecord.flatMap(t=>{
@@ -53,8 +67,7 @@ function board375(x,sc,inBook=false){
  const chosen=h.pair.map(k=>esc(arcBook.exhibits[k]));
  const draft='<div class="draft375" aria-live="polite"><small>待拍證　'+h.pair.length+'／2</small><span>'+(chosen[0]||'選第一件')+'</span><i aria-hidden="true">↔</i><span>'+(chosen[1]||'選第二件')+'</span></div>';
  const submit=list.find(c=>c.key==='submit'||c.key==='pass');
- const ceiling=a.score+arcBook.trials.slice(a.round).reduce((n,t)=>n+t[3],0);
- const outlook=ceiling<hearing373.threshold?'餘下全數採信最高 '+(ceiling>0?'+':'')+ceiling+'，仍可留下證詞，繼續旅程。':'三輪都採信才可翻盤。';
+ const outlook=outlookText375(a);
  const portrait=sc.face?artSpan343('p'+String(sc.face).padStart(3,'0')):'';
  const action=command(submit,'<span>'+esc(submit.text)+'</span>','send375 '+(submit.key==='pass'?'pass375':''));
  return '<section class="board375'+(hot?' ink375':'')+'" aria-label="跨頁手記拍證">'+
@@ -62,7 +75,7 @@ function board375(x,sc,inBook=false){
   (a.note?'<p class="arcNote">'+esc(a.note)+'</p>':'')+(sc.intro?'<p class="intro375">'+esc(sc.intro)+'</p>':'')+
   '<div class="spread375"><article>'+portrait+'<small>左頁　／　公文與宣稱</small><h3>'+esc(entry.name)+'</h3>'+
   '<blockquote>「'+ink375(h.charge,entry.term)+'」</blockquote><p>'+esc(entry.ask)+'</p>'+
-  '<small>採信 +'+h.weight+'　·　錯配或留白不加分。'+outlook+'</small>'+draft+
+  '<small>採信 +'+h.weight+'　·　錯配或留白不加分。三輪都採信才可翻盤。</small><p class="outlook375" role="status">'+esc(outlook)+'</p>'+draft+
   '<p class="how375">點右頁兩件證物連線。再點已選項可撤回，拍出才會結算。'+(hot?'洗名硯讓異文顯色。':'')+'</p></article>'+
   '<article><small>右頁　／　物證與證詞　'+a.exhibits.filter(Boolean).length+'／6</small><div class="proofs375">'+evidence+'</div></article></div>'+
   '<footer><span aria-live="polite">'+h.pair.length+'／2　'+(submit.key==='pass'?'留白將跳過本輪':'已連線，請核對')+'</span>'+action+'</footer></section>'
