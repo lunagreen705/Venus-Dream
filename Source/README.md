@@ -2,6 +2,8 @@
 
 從根目錄執行 `node build.cjs --test`。建置會重寫 `App/`，修改請落在原始碼及專案資料。檔名中的數字是模組最初加入的版本，建置仍引用這些檔案。
 
+本輪在 [私人候選](../Guide/RELEASE_CANDIDATE.md) 上使用現有 JavaScript 遊戲為行為基準，後續手機網頁播放器與獨立 Godot 候選以同一批准資料／規則／素材 ID 驗證；作者 `App/editor.html`、完整 `App/venus.json`、未核准素材與個人存檔不得進入私人網頁。不可將目前 desktop 主機的本機讀寫端點暴露成網站。
+
 [test3720.cjs](test3720.cjs) 以遊戲和編輯器的試玩程式驗證傷亡表與封館條件。另從根目錄執行 `node Source/audit_story.cjs` 可重跑四部路線。
 
 v3.7.2 加入 [王都](test3721.cjs)、[跨部劇情](test3722.cjs)、[頭目規則](test3723.cjs)、[暗巷物品與回溯](test3724.cjs)四組測試。見[更新與驗收](../Guide/v3.7.2_更新與驗收.md)。

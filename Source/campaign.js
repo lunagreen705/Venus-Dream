@@ -82,6 +82,8 @@ function localStage(x,sc){
   site=register342.location[k]||e?.place
  }
  if(id==='battle')site=fightPlace(cueKey(x).slice(7));
+ // The red notice resolves on site. Never change the generic report or chapel fights.
+ if(id==='report'&&x.path?.fights?.at(-1)?.kind==='red337')site='mine';
  if(['lucien','lucien2'].includes(id)&&x.place==='gate')site='bridge';
  const art=siteArt(sc.art,site);
  return art===sc.art?sc:{...sc,art}

@@ -21,6 +21,21 @@ function plateTime(x,art){
 function sceneProps(key,art,cue,state){
  if(!key?.startsWith('orig:')||cue?.background||cue?.cg)return '';
  const id=key.slice(5);
+ // Match center/cover in plate coordinates. Only the discovery shows the box.
+ if(art==='canal'&&id==='side'){
+  return '<svg data-prop="leadBox" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice">'+
+   '<g transform="translate(787 416)" stroke-linejoin="round">'+
+   '<ellipse cx="3" cy="2" rx="71" ry="7" fill="#160e0bc2"/>'+
+   '<g stroke="#211b1a" stroke-width="3"><path fill="#575257" d="M-58-41H34L53-49V-6L34 0H-58Z"/>'+
+   '<path fill="#393337" d="M34-40L53-49V-6L34 0Z"/>'+
+   '<path fill="#706963" d="M-61-43L-43-52H55V-40L35-32H-61Z"/>'+
+   '<path fill="#a59a87" d="M-61-43L-43-53H55L35-43Z"/>'+
+   '<path fill="#504845" d="M35-43L55-53V-40L35-32Z"/>'+
+   '<path fill="#937e60" d="M-20-36H-4V-20L-12-15L-20-20Z"/></g>'+
+   '<path stroke="#cbb69a" stroke-width="2" d="M-58-42H32M-56-30V-5M-17-34H-6M32-28V-7M-40-50H27"/>'+
+   '<path stroke="#332927" stroke-width="2" d="M-53-8H27M-12-28v6M-46-27l-7 8m9-4-8 12m16-10-6 9m68-7-7 9m10-6-4 6M37-10l13-10m-14 3 14-11M-52-38h21m32 0h19"/>'+
+   '<path stroke="#b59e7e" stroke-width="2" d="M-50-25h3m68 0h3M-33-13l9-2M7-23l6-2m-50-22h14"/></g></svg>'
+ }
  let drawing='',kind=id;
  if(art==='forest'&&(id==='road'||id==='roadFail')){
   const pressed=id==='roadFail';

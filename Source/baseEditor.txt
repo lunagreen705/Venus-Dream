@@ -369,7 +369,7 @@ function runAudit(){
   show('自動測試 · '+(r.list.length?'有 '+r.list.length+' 項異常':'通過'),hint('地圖與行程比對 '+r.schedules+' 次 · 預設條件下事件入口 '+r.offers+' 次')+hint('場景選項試走 '+r.actions+' 次 · 職業與敵人對戰 '+r.battles+' 組')+hint('已檢查 '+p.wares.length+' 件物品的購買、出售與帳本。')+r.list.map(hint).join('')+'<small>以預設狀態分別試走各幕、檢定高低值與短回合對戰。這不保證所有條件組合皆可達，仍需從序章及關鍵分支試玩。</small>')
  }catch(e){err(e.message)}},25)
 }
-function mergeData(seed,docs){
+function mergeData(seed,docs,decideOrder){
  const out=clone(seed),counts={added:0,same:0};
  for(const doc of docs){
   if(!['venus-studio-2','venus-studio-1','venus-pack-2'].includes(doc?.format))throw Error('僅支援專案或 venus-pack-2 資料包');
@@ -387,7 +387,7 @@ function mergeData(seed,docs){
     else if(JSON.stringify(m.cues[key])!==JSON.stringify(c))throw Error('演出設定衝突 · '+key)
    }
   }
-  mergeWriting375(out,part,counts);
+  mergeWriting375(out,part,counts,decideOrder);
   for(const k of ['actors','events','patches',...Object.keys(sections)]){
    if(!part[k])continue;
    if(!Array.isArray(part[k]))throw Error('欄位 '+k+' 應為清單');
@@ -410,7 +410,14 @@ function batch(){
   const files=Array.from(el.files);if(!files.length)return;
   if(files.reduce((a,f)=>a+f.size,0)>45000000)throw Error('檔案總量超過 45 MB');
   const docs=await Promise.all(files.map(async f=>JSON.parse((await f.text()).replace(/^\uFEFF/,''))));
-  const {out,counts}=mergeData(p,docs);
+  const chooseOrder=({scene,receive,deliver})=>{
+   const info='本幕可能同時符合多個條件，較前的改稿優先。\n場景：'+scene+
+    '\n接收方優先：'+receive.join(' → ')+'\n交稿方優先：'+deliver.join(' → ');
+   if(confirm(info+'\n確定：採接收方優先；取消：查看交稿方選擇'))return 'receive';
+   if(confirm(info+'\n確定：採交稿方優先；取消：不合併，保留原專案'))return 'deliver';
+   return null
+  };
+  const {out,counts}=mergeData(p,docs,chooseOrder);
   if(!confirm('檢查通過。將合併 '+files.length+' 份資料，新增 '+counts.added+' 筆，略過相同內容 '+counts.same+' 筆。'))return;
   if(pop.open)pop.close();mutate(()=>p=out);restore3(p);say('合併完成，可以復原')
  }catch(e){err(e.message)}finally{el.multiple=false}};
@@ -677,7 +684,7 @@ function cueForm3(sc,c){
 }
 function cueView3(sc,c){
  const art=sc.n.bg?'background:url('+sc.n.bg+') center/cover':artStyle3(sc.art);
- return `<div class="stage"><div class="art" style="${art}"></div>${sc.n.bg?'':sceneProps(sc.key,sc.art,c)}<div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
+ return `<div class="stage"${sc.art==='canal'&&!sc.n.bg&&!c?.background&&!c?.cg?' data-plate="canal"':''}><div class="art" style="${art}"></div>${sc.n.bg?'':sceneProps(sc.key,sc.art,c)}<div class="spriteRow">${sc.cast.map(([name,k,img])=>'<div class="spriteWrap">'+(img?'<img alt="" src="'+img+'">':doll(k))+'</div>').join('')}</div></div>`
 }
 function cuts3(){
  const all=scenes3(p),sc=all.find(r=>r.key===d3.scene)||all[0];d3.scene=sc.key;
@@ -919,9 +926,9 @@ function stageView(n,e,x){
  const chars=x?company343(x.id,x.cast).map(doll).join(''):n.speaker==='narrator'&&!extra?'':doll('hero')+(extra?doll(extra.look):'')+(['hero','narrator'].includes(n.speaker)?'':face?`<img src="${face.img}" alt="">`:doll(a?.base||n.speaker));
  const place=x?scenePlace(x.id,presentation360.album.location):presentation360.album.location[n.id]||e?.place;
  const art=x?.id==='visit_philo'?'inn':siteArt(n.art,place);
- const props=x?sceneProps('orig:'+x.id,art,p.media?.cues?.['orig:'+x.id]):'';
+ const props=x&&!n.bg?sceneProps('orig:'+x.id,art,p.media?.cues?.['orig:'+x.id]):'';
  const backdrop=n.bg?'background:url('+n.bg+') center/cover':artStyle3(art);
- return `<div class="preview"><div class="stage"><div class="art" style="${backdrop}"></div>${props}<span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
+ return `<div class="preview"><div class="stage"${art==='canal'&&!n.bg?' data-plate="canal"':''}><div class="art" style="${backdrop}"></div>${props}<span>${esc(n.title)}</span>${chars}</div><div class="prose"><b>◆　${esc(x?n.speaker:who(n))}</b>${esc(n.text||'尚未填寫內文') }${n.voice?'<em>'+esc(n.voice)+'</em>':''}</div></div>`+
  n.choices.map((c,i)=>{
  const dest=x?'原作選項':targetName(e,c.to);
  const hint=x?'':[(c.foe?'對戰 '+byId(p.foes,c.foe)?.name+' · 勝 → ':c.stat?V.stats[c.stat]+' DC '+c.dc+' · 成功 → ':'→ ')+dest,c.foe?'敗退 → '+targetName(e,c.fail)+(byId(p.foes,c.foe)?.talk?' ／ 和解 → '+targetName(e,c.peace):''):c.stat?'失敗 → '+targetName(e,c.fail):'',c.time?c.time+' 時段':'',c.when.length?'條件 '+c.when.length:'',c.fx.length?'結果 '+c.fx.length:''].filter(Boolean).join('　');

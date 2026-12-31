@@ -1670,8 +1670,46 @@ function schedule(s,encode){
 
 installWorld();install337();
 const STORAGE='venus-event-'+bookData.id+'-'+release,app=document.querySelector('#app'),toast=document.querySelector('#toast');
-let shopMode='buy',s=null,home=true,overlay=null,timer;try{let save=JSON.parse(localStorage.getItem(STORAGE));if(save?.version===1&&save.attr&&save.hidden&&save.flags&&save.relation&&save.trait&&Array.isArray(save.history)&&Array.isArray(save.skills)&&Array.isArray(save.discovered)){migrate335(save);syncClock(save);weave(save);initCompany(save);initPack(save);apprenticeship(save);getScene(save);s=save}}catch{}
+let shopMode='buy',s=null,home=true,overlay=null,timer;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveProblems337=new Map();
+const objectSave337=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function protectSave337(key,why){
+ saveProblems337.set(key,why);
+ if(typeof localStorage.protect337==='function')localStorage.protect337(key,why)
+}
+const saveProblem337=key=>saveProblems337.get(key)||(typeof localStorage.problem337==='function'?localStorage.problem337(key):null);
+function saveLabel337(key){
+ if(key===STORAGE)return '自動進度';
+ if(key.startsWith(STORAGE+'-manual-'))return '手動欄位 '+key.slice((STORAGE+'-manual-').length);
+ if(key===STORAGE+'-v3-meta_profile.json')return '永久圖鑑';
+ if(key.startsWith(STORAGE+'-v3-'))return '時點快照 '+key.slice((STORAGE+'-v3-').length);
+ return key
+}
+function recoveryPanel337(){
+ const items=new Map([...(typeof localStorage.recovery337==='function'?localStorage.recovery337():[]),...saveProblems337]);
+ return items.size?'<div class="history" role="status"><strong>部分儲存資料已隔離，本次不覆寫</strong><p>仍可讀取其他可用存檔。請備份原檔後再處理。</p>'+[...items].map(([k,v])=>'<p>'+esc(saveLabel337(k))+' · '+esc(v)+'</p>').join('')+'</div>':''
+}
+function restoreState337(value){
+ if(!objectSave337(value)||value.version!==1||typeof value.node!=='string'||
+    !['attr','hidden','flags','relation','trait'].every(k=>objectSave337(value[k]))||
+    !['history','skills','discovered'].every(k=>Array.isArray(value[k]))||
+    !Number.isFinite(value.gold)||!Number.isInteger(value.actions))throw Error('進度格式有誤');
+ const x=migrate335(structuredClone(value));
+ syncClock(x);weave(x);initCompany(x);initPack(x);apprenticeship(x);getScene(x);
+ return x
+}
+function readProtected337(key,validate){
+ if(saveProblem337(key))return null;
+ let raw;
+ try{raw=localStorage.getItem(key)}
+ catch{protectSave337(key,'讀取失敗；本次停用寫入');return null}
+ if(raw===null)return null;
+ try{const v=JSON.parse(raw);validate(v);return v}
+ catch{protectSave337(key,'格式或進度有誤；保留原資料');return null}
+}
+readProtected337(STORAGE,value=>{s=restoreState337(value)});
+scanStorage337();
 const ptext=t=>esc(t).split('\n').map(p=>'<p>'+p+'</p>').join('');
 const save=()=>{try{return write337(s)}catch{return false}};
 function notify(m){
@@ -1685,7 +1723,7 @@ function top(){
  return '<header class="top'+(home?'':' travel339')+'"><div class="brand"><div class="mark"><span>♄</span></div><div><h1>維納斯之夢</h1><small>SOMNIUM VENERIS</small></div></div><nav class="toolbar" aria-label="遊戲選單">'+(home?start:nav339())+'</nav></header>'
 }
 function meter(value,max,cl=''){return '<div class="meter '+cl+'"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div>'}
-function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.7.5</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div><p class="footnote">'+esc(bookData.title)+'｜序章至第四部｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
+function cover(){if(testSeed?.mode==='gallery342')return reviewHome342();return top()+'<main class="cover"><section class="coverArt dream" aria-label="哥德式夢境海岸"><div class="art"></div><div class="coverStamp">「我並不害怕她不存在。<br>我害怕有一天，不再想知道她是否存在。」</div></section><section class="coverText"><div class="subtitle">SOMNIUM VENERIS</div><h1>維納斯之夢</h1><h2>凡人的嚮往　<small>v3.7.5</small></h2><p class="intro">他不曾被選為勇者。<br>只是在夢中見過一個女人，<br>往後的人生便有了一個無法忽視的問題。<br><br>去尋找她。或者，看看自己會變成什麼。</p><div class="choices">'+(s?'<button class="choice primary" data-action="continue"><span class="num">Ⅰ</span><span class="ct">繼續旅程<small class="check">'+esc(getScene(s).title)+'</small></span></button>':'')+'<button class="choice '+(!s?'primary':'')+'" data-action="new"><span class="num">'+(s?'Ⅱ':'Ⅰ')+'</span><span class="ct">新的朝聖</span></button>' + menu342() + '</div>'+recoveryPanel337()+'<p class="footnote">'+esc(bookData.title)+'｜序章至第四部｜自動本機存檔<br>包含宗教異端、心理獵奇及病態關係等虛構題材。</p></section></main>'}
 const spriteIndex={hero:0,elin:1,philo:2,vera:3,lucien:4,clerk:5,goblin:6,merchant:7,lily:0,nun010:0,boy011:0,bread011:0,drill:0,ferry:0};
 function spriteMarkup(id,portrait=false){if(bySkin343.has(id))return artSpan343(id);if(Object.hasOwn(crestNames338,id))return badge338(id);const a=byId(bookData.actors,id);if(a)id=a.base;return '<div class="pixel '+(portrait?'mini':'')+'" style="--sx:'+((spriteIndex[id]%4)/3*100)+'%;--sy:'+((spriteIndex[id]>=4)?100:0)+'%" data-sprite="'+esc(id)+'" aria-label="'+esc(a?.name||people[id]||looks[id]||id)+'"><canvas width="40" height="64"></canvas></div>'}
 function stage(scene){scene=stageArt343(scene,s);if(fires337.includes(s.node))return hearth337(scene);if(scene.alias||scene.artwork||scene.extra)return vStage(scene);return '<section class="stage '+scene.art+plateTime(s,scene.art)+'" aria-label="'+esc(scene.title)+'"><div class="art"></div>'+sceneProps(cueKey(s),scene.art,bookData.media?.cues?.[cueKey(s)],s)+'<div class="stageInfo">'+esc(scene.title)+'<small>'+sceneClock335(s)+'</small></div><div class="spriteRow">'+scene.cast.map((id,i)=>'<div class="spriteWrap '+(i===scene.cast.length-1?'focus':'')+'">'+spriteMarkup(id)+'<span class="sname">'+esc(people[id]||name343(id)||id)+'</span></div>').join('')+'</div>'+(scene.caption?'<div class="sceneCaption">'+esc(scene.caption)+'</div>':'')+'</section>'}
@@ -1763,8 +1801,12 @@ function modal(which){let title='',content='';if(['atlas342','films342'].include
  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="modal" data-pane340="'+esc(which)+'">'+paneTitle340(which,title)+content+'</div></div>'}
 const prefKey=STORAGE+'-ui',slotKey=i=>STORAGE+'-manual-'+i;
 function readLocal(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
-function writeLocal(key,x){try{localStorage.setItem(key,JSON.stringify(x));return true}catch{return false}}
+function writeLocal(key,x){if(saveProblem337(key))return false;try{localStorage.setItem(key,JSON.stringify(x));return true}catch{
+ if(!saveProblem337(key))protectSave337(key,'寫入未確認；本次停用重試');
+ return false
+}}
 let prefs={size:17,quiet:false,contrast:false,...readLocal(prefKey)},pending=null,origin=null,former=null;
+for(let i=1;i<=3;i++)slotData(i);
 function applyPrefs(){
  const root=document.documentElement;
  root.style.setProperty('--reading',prefs.size+'px');
@@ -1776,17 +1818,23 @@ function settings(){
  [['full339','對話預設顯示全文'],['contrast','提高文字對比'],['quiet','減少動畫']].map(([k,t])=>'<button class="flat optionRow" data-pref="'+k+'" aria-pressed="'+!!prefs[k]+'">'+t+'<span>'+(prefs[k]?'開啟':'關閉')+'</span></button>').join('')+
  '<h3>快捷鍵</h3><p>數字 1–9 選擇行動，K 看職業，B 開背包，M 逛商店，J 讀旅誌，N 開手記，Page Up／Down 翻頁，P 看同行，S 存讀檔，Esc 返回。每次決策仍由你選。</p><button class="flat" data-modal="help">遊戲規則</button>';
 }
-function slotData(i){return readLocal(slotKey(i))}
+function slotData(i){return readProtected337(slotKey(i),v=>{if(!objectSave337(v))throw Error('欄位格式有誤');restoreState337(v.state)})}
 function shelves(){
  let html='<p>行動後自動保存。手動存檔獨立保留，讀取會取代目前的自動進度。'+(testSeed?'編輯器試玩不寫入正式進度。':release==='desktop32'?'桌面版儲存在 Project/saves.json。':'單檔版使用此瀏覽器的本機儲存，與桌面版分開。')+'</p>';
  for(let i=0;i<=3;i++){
-  const record=i?slotData(i):s?{state:s}:null,x=record?.state;
+  const record=i?slotData(i):s?{state:s}:null,x=record?.state,key=i?slotKey(i):STORAGE;
   const label=i?'手動存檔 '+i:'自動進度';
-  html+='<article class="shelf"><small>'+label+'　'+(record?.date?esc(record.date):'')+'</small><strong>'+(x?esc((x.arc?.date||hours[x.actions])+' · '+getScene(x).title):'空白欄位')+'</strong>'+(x?'<p>'+esc(x.job)+'　'+x.gold+' G　'+esc((x.life?.team||[]).map(k=>companions[k].name).join('、')||'獨行')+'</p>':'')+'<div>'+
+  const problem=saveProblem337(key);
+  if(problem){
+   html+='<article class="shelf"><small>'+label+'</small><strong>已隔離 · 禁止覆寫</strong><p>'+esc(problem)+'</p>'+
+    (!i&&s?'<button class="flat" data-load="0">繼續本次未儲存旅程</button>':'')+'</article>';
+   continue
+  }
+  html+='<article class="shelf"><small>'+label+'　'+(record?.date?esc(record.date):'')+'</small><strong>'+(x?esc((x.arc?.date||hours[x.actions])+' · '+getScene(restoreState337(x)).title):'空白欄位')+'</strong>'+(x?'<p>'+esc(x.job)+'　'+x.gold+' G　'+esc((x.life?.team||[]).map(k=>companions[k]?.name||k).join('、')||'獨行')+'</p>':'')+'<div>'+
    (i&&s&&!home?'<button class="flat" data-write="'+i+'">'+(x?'覆寫':'儲存')+'</button>':'')+
    (x&&(i||home)?'<button class="flat" data-load="'+i+'">'+(i?'讀取':'繼續旅程')+'</button>':'')+'</div></article>';
  }
- return html;
+ return html+recoveryPanel337();
 }
 function revisit(){return '<p>保留最近 60 段已選擇的對話。回顧不改變進度。</p>'+((s.reading||[]).slice().reverse().map(x=>'<article class="history"><small>'+esc(hours[x.at]+' · '+x.title+' / '+x.who)+'</small><div class="readback">'+ptext(x.text)+'</div><b>› '+esc(x.answer)+'</b></article>').join('')||'<p>尚無對話紀錄。</p>')}
 function promptBox(title,desc,btn,fn,trigger=null){
@@ -1831,7 +1879,7 @@ function commit(x){
  else if(s.node==='battle'&&prev?.node==='battle')aim('.battleStatus');
  else if(s.node==='battle')aim('.battleStatus',true);
  else if(window.scrollY>0)aim('.dialog',true);
- if(!stored)notify('無法寫入存檔，請檢查瀏覽器設定。');
+ if(!stored)notify('進度或附屬資料未能完整儲存，請查看旅程存檔中的隔離紀錄。');
  return stored;
 }
 function decideUX(i,verified=false){
@@ -1896,12 +1944,14 @@ app.addEventListener('click',e=>{
  }
  if(d.write){
   const storeNow=()=>{const ok=writeLocal(slotKey(d.write),{state:s,date:new Date().toLocaleString('zh-TW')});openBook('saves',true);notify(ok?'已儲存至欄位 '+d.write:'儲存失敗，請檢查瀏覽器空間。')};
-  if(slotData(d.write))promptBox('覆寫存檔 '+d.write+'？','將替換此欄原有進度。','覆寫',storeNow);else storeNow();return;
+  const previous=slotData(d.write);
+  if(saveProblem337(slotKey(d.write)))return notify('此欄位已隔離，保留原資料，不可覆寫。');
+  if(previous)promptBox('覆寫存檔 '+d.write+'？','將替換此欄原有進度。','覆寫',storeNow);else storeNow();return;
  }
  if(d.load){
   const x=d.load==='0'?s:slotData(d.load)?.state;
   if(!x)return notify('找不到這份存檔。');
-  const resume=()=>{CleanupTheater();s=migrate335(x);syncClock(s);weave(s);initCompany(s);initPack(s);apprenticeship(s);home=false;overlay=null;restoringIntro=true;try{render()}finally{restoringIntro=false}window.scrollTo(0,0);if(!save())notify('無法更新自動進度。')};
+  const resume=()=>{let restored;try{restored=restoreState337(x)}catch{return notify('進度無法還原，原存檔保持不變。')}CleanupTheater();s=restored;home=false;overlay=null;restoringIntro=true;try{render()}finally{restoringIntro=false}window.scrollTo(0,0);if(!save())notify('無法更新自動進度。')};
   if(d.load!=='0'&&s)promptBox('讀取存檔 '+d.load+'？','目前自動進度會被取代，手動欄位保持不變。','讀取',resume);else resume();return;
  }
  if(d.shelf&&overlay==='shop'){shopMode=d.shelf;openBook('shop');shelfFocus340();return}

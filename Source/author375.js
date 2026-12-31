@@ -95,14 +95,34 @@ function edit375(cmd,key){
  });
  return true
 }
-function mergeWriting375(out,part,counts){
+function mergeWriting375(out,part,counts,decideOrder){
  if(!Object.hasOwn(part,'journeyPatches'))return;
  inspect375(part);
- const rows=(out.journeyPatches??={schema:1,rows:[]}).rows;
- for(const r of part.journeyPatches.rows){
+ const former=out.journeyPatches?.rows||[],incoming=part.journeyPatches.rows;
+ const rows=former.map(r=>clone(r)),diff={added:0,same:0};
+ for(const r of incoming){
   const prev=rows.find(z=>z.id===r.id);
-  if(!prev){rows.push(clone(r));counts.added++}
-  else if(JSON.stringify(prev)===JSON.stringify(r))counts.same++;
+  if(!prev){rows.push(clone(r));diff.added++}
+  else if(JSON.stringify(prev)===JSON.stringify(r))diff.same++;
   else throw Error('旅程改寫衝突，保留原專案。'+r.scene)
  }
+ // Conditional rows are priority-ordered: first matching row wins. Compare
+ // proposed within-scene order, not unrelated scenes or unconditional rows.
+ for(const scene of new Set(incoming.filter(r=>r.when.length).map(r=>r.scene))){
+  const ids=group=>group.filter(r=>r.scene===scene&&r.when.length).map(r=>r.id);
+  const old=ids(former),added=ids(incoming);
+  const receive=[...old,...added.filter(id=>!old.includes(id))];
+  const deliver=[...added,...old.filter(id=>!added.includes(id))];
+  if(JSON.stringify(receive)===JSON.stringify(deliver))continue;
+  const choice=typeof decideOrder==='function'?decideOrder({scene,receive,deliver}):null;
+  if(!['receive','deliver'].includes(choice))throw Error('旅程條件優先順序衝突，未合併。'+scene);
+  const order=choice==='receive'?receive:deliver,byId=new Map(rows.map(r=>[r.id,r]));
+  let index=0;
+  for(let i=0;i<rows.length;i++)
+   if(rows[i].scene===scene&&rows[i].when.length)rows[i]=byId.get(order[index++])
+ }
+ const candidate={...out,journeyPatches:{schema:1,rows}};
+ inspect375(candidate);
+ out.journeyPatches=candidate.journeyPatches;
+ counts.added+=diff.added;counts.same+=diff.same
 }

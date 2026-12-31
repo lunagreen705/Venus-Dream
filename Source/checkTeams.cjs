@@ -7,7 +7,7 @@ const teams = {A:'team-a/west-art', B:'team-b/continuity', main:'main'};
 const baseline = 'handoff/teams-370';
 const interesting = /^(?:Source\/|Content\/|Assets\/|Canon\/|Guide\/|Project\/project\.json$|Ports\/|build\.cjs$)/;
 const areas = [
-  ['A1 廢礦與排水渠', /bg_(mine|canal)\.|test374\.cjs/],
+  ['A1 廢礦與排水渠', /(?:bg|fx)_(mine|canal)\.|test374\.cjs/],
   ['A3 酒館、施粥棚、碼頭與公會', /bg_(loft|room|kitchen|wharf|archive)\./],
   ['A4 聲音', /^Assets\/Audio\/|\/(?:ambience|sound|feedback340|choices341)\.js$/],
   ['B1/B2 密信與六證', /\/(?:StoryReview\.md|test372\.cjs)$/],
@@ -82,6 +82,7 @@ function compare(cwd, refresh=false) {
               ['L019','kitchen'],['L020','wharf'],['L021','archive']]) {
             const asset = 'bg_'+site;
             const pic = files.has('Assets/Art/'+asset+'.png');
+            if(['mine','canal'].includes(site)&&files.has('Assets/Audio/fx_'+site+'.wav'))evidence.push(task+' 有環境音檔');
             const index = Object.hasOwn(journey.backgrounds || {},site) && journey.art?.includes(asset);
             const listed = guide.split('\n').some(line=>line.startsWith(task+'　') && line.trimEnd().endsWith('　原圖'));
             if(pic || index || listed) evidence.push(task+' '+(pic?'有圖':'缺圖')+'／'+(index?'已索引':'待索引')+'／'+(listed?'清單原圖':'待核清單'));
