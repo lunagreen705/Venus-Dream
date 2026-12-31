@@ -122,3 +122,57 @@ jobs:
             git diff --quiet
             git diff --cached --quiet
           fi
+
+      - name: Build only the verified private static player
+        if: success()
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/venus-player-web"
+          test ! -e "$out"
+          node Source/packageWeb.cjs --out "$out" --mode internal-candidate
+          # Package output is outside the development repository. Verify the exact
+          # final path/hash inventory just before uploading, and refuse author data.
+          node - "$out" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const assert=require('node:assert/strict');
+          const root=process.argv[2];
+          const manifest=JSON.parse(fs.readFileSync(path.join(root,'release-manifest.json'),'utf8'));
+          assert.equal(manifest.classification,'internal-candidate-only');
+          assert.equal(manifest.externalShareAllowed,false);
+          assert.equal(manifest.formalReleaseApproved,false);
+          assert.equal(manifest.assets.length,117);
+          assert(manifest.assets.every(a=>a.usage==='runtime-existing'||a.usage==='runtime-candidate'));
+          const actual=[];
+          function walk(dir,prefix=''){
+            for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+              assert(!e.isSymbolicLink());
+              const rel=prefix+e.name;
+              if(e.isDirectory())walk(path.join(dir,e.name),rel+'/');
+              else {assert(e.isFile());actual.push(rel)}
+            }
+          }
+          walk(root);
+          const expected=manifest.files.map(e=>e.path).concat('release-manifest.json');
+          assert.deepEqual(actual.sort(),expected.sort());
+          for(const e of manifest.files){
+            assert(/^(?:index\.html|README\.txt|CREDITS\.txt|Assets\/(?:Art|Audio|Images|Video)\/[A-Za-z0-9_-]+\.[a-z0-9]+)$/.test(e.path));
+            const bytes=fs.readFileSync(path.join(root,e.path));
+            assert.equal(bytes.length,e.bytes);
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),e.sha256);
+          }
+          console.log('PASS exact private player file inventory, asset scope and hashes');
+          JS
+          git diff --quiet
+          git diff --cached --quiet
+
+      - name: Save internal-candidate player package (private repository only)
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: venus-375-web-internal-candidate-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/venus-player-web
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          include-hidden-files: false
+          overwrite: false

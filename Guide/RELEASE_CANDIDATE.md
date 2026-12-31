@@ -66,3 +66,15 @@
 ```
 
 回退以保留原分支及原始資料、改回已驗證候選 SHA 或產生修正提交為原則；不重設或強制推送歷史主線。讀取與建置有錯誤時先記錄阻斷，不假裝取得最新 refs 或驗收完成。
+
+## 6. 私人網頁候選封裝（與正式發行分開）
+
+完整候選回歸通過後，可從已驗證 checkout 執行：
+
+```sh
+node Source/packageWeb.cjs --out "$RUNNER_TEMP/venus-player-web" --mode internal-candidate
+```
+
+輸出目錄必須是倉庫外尚不存在的資料夾。CI 僅在完整測試及封裝資料／素材雜湊檢查通過後才保存該目錄的短期私人候選 artifact；不保存開發倉庫、App/、原稿、作者編輯器、私密存檔或原始測試輸出。Artifact 仍只供已授權內部品管，私人 GitHub 倉庫讀取者可下載，不等同正式玩家發行或外部測試者分享。內容與素材權利、正式採納仍待總監裁定，A1 四件僅限內部候選。不得公開部署或使用 formal／external-tester 模式。
+
+網頁播放器與原有 JavaScript 桌面版、Godot Windows 原生候選分開建置及驗收。JavaScript 作者編輯器仍是原有專案創作／審查入口；舊 `winPack()` 匯出尚未通過此玩家專用隔離流程，不能稱為經認證安全的正式玩家封裝。網頁使用自己的瀏覽器儲存命名空間，不讀取桌面 Project 存檔或 Godot `user://`。
