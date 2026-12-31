@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "basis": "v3.7.5 main 0c301b8 + P1 A1 candidate + approved P2 internal QA data (hearth callback); no formal adoption",
+  "sha256": {
+    "Content/author/art.json": "03b551ec4104ec3bb93d47f8703cafab3faa67f458e93a0d8ec8b63d22a6607f",
+    "Content/author/canon.json": "2a3222b63d17d2dd954b1f1464b6d3aaba2dcf26c265ccefcb8c6e7ecc3b1bbf",
+    "Content/characters/cast.json": "4727fcb8267270df196f48e29b365e6b8fa7f224154f84ab915378b4536de4da",
+    "Content/characters/portraits.json": "0698f7521595c4b1b8bf8b08939657261f7c767c220ee0f8e098571a2a39889c",
+    "Content/presentation/album.json": "43fbf327bbe83991932d7067429fcf0f564183bcfdeabafec1605e19b50070e5",
+    "Content/presentation/choices.json": "a279cf10c43a309b85b38bab928cd6d80d067c8aa9edfd457776c3ac7eea568a",
+    "Content/presentation/media-manifest.json": "5e2d2b3158bb35a57e862e199fc26a414872edf1b5edc5175087eeaa9a80a07c",
+    "Content/presentation/vera.json": "f67de61f8ee69abfef44e1f87d1dc99fea502561f431f1c846481683d5ae087c",
+    "Content/rules/chapter.json": "273ee930b6f8c777624f9c77929feb5916299950698ae6d50acdfa1a45979c2f",
+    "Content/rules/defaults.json": "6b537c6d486ee225e2cb58ee3679d9d73f0e1d0e8970fbe6d86a8301d0491882",
+    "Content/rules/effects.json": "723dfb1e54620f4812017306ca7ec019a2e173cb4c82d854d529148b34a21346",
+    "Content/rules/relics.json": "4cbdcf0f6855dea3dfd720d0cf773f8d6eabb293dff1bf56179d7dfde1504807",
+    "Content/rules/systems.json": "90986bc610defb765b07f5191cca12c18b2f500c3292aebf9901b9fedeee356e",
+    "Content/story/dialogue.json": "7e6f93d64f36c3c24b2ca6bcf9150ab939785f178fb318550da513ba71a25f20",
+    "Content/story/edition.json": "61a28c7aef1ae244e8f973d91b02a874cb86bc4a8434a27dcfa82d656354d3f1",
+    "Content/story/journey.json": "2efaeb1ad3c79a68ee7b84bc2b597cd54e33ad6e6b62c4deead9ae7512376284",
+    "Content/story/journeyWriting.json": "91ffffa436219ed762de58461b646e8c062d4511725325e3e0e1e21102356064",
+    "Content/story/scenes.json": "9c7680878ac93393c95fde12e651168c5011f6cc1c22a5a28d5a48062a7c5e8d",
+    "Content/story/variants.json": "548bbe4397102240d841436f999beb004a94577d90e88ddac0c5c44044087af5",
+    "Content/world/city.json": "8b7232f7e641f975f8ad9edd0e0f91215f1e45aa2b7969db60f1b47f511e8e49",
+    "Project/project.json": "68490e09e72f087aac5585453d2c357fc7ea243be3c47cdcd7652b9d0fbea01f"
+  }
+}
