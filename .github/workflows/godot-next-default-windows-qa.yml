@@ -1,6 +1,6 @@
 # INACTIVE DRAFT. New default-only scope, never reuse old Windows scope.
 # Only the separately reviewed next approval manifest path triggers this.
-name: Venus private next default Windows proof-only
+name: Venus private next default Windows proof-only diagnostic retry
 on:
   push:
     branches:
@@ -18,7 +18,11 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     env:
-      REQUESTED_CANDIDATE: ${{ github.sha }}
+      REQUESTED_CANDIDATE: '26ff7d153800b0088c793417fcda5ec2d67deb7d'
+      RETRY_EVENT_COMMIT: ${{ github.sha }}
+      REVIEWED_RETRY_MANIFEST_SHA: '3f3732de3d877d26caf58536e23f152df96e8264107df600e08858f6660fc834'
+      PRIOR_FAILED_PROOF_TREE: 'f98b149ef684161ecc430052d4cdcf1a7944521a'
+      PRIOR_FAILED_WORKFLOW_SHA: '9926686415f86e086f2c144f134cff622a136b3651470ca8b99b6a93a12b5d6b'
       REVIEWED_SCOPE_SHA: 'a32072e5b4841e54821b6e0afe8abe0e4f99481c6ca5d82df44d21ca95ea7033'
       REVIEWED_PROOF_INDEX_SHA: '0af6caa08fdbd84193aa973c27bcbe90adffff65246d4e00be1df3106ec6496a'
       REVIEWED_APPROVAL_SHA: 'd634ee369bb2f65cdac9144b75e2e97d3033ad8ff85a5537e4bb36478d288b41'
@@ -33,7 +37,7 @@ jobs:
       - name: Check out exact private candidate
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.REQUESTED_CANDIDATE }}
           fetch-depth: 0
           persist-credentials: false
       - name: Node 24
@@ -45,11 +49,42 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
+      - name: Require exact private diagnostic retry lineage and manifest
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RETRY_EVENT_COMMIT -cnotmatch '^[a-f0-9]{40}$' -or $env:REQUESTED_CANDIDATE -cnotmatch '^[a-f0-9]{40}$' -or $env:REVIEWED_RETRY_MANIFEST_SHA -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid reviewed retry identities' }
+          if ((& git rev-parse HEAD).Trim() -cne $env:REQUESTED_CANDIDATE -or $env:GITHUB_SHA -cne $env:RETRY_EVENT_COMMIT) { throw 'Retry must run exact immutable previous proof checkout' }
+          $retryParents = ((& git rev-list --parents -n 1 $env:RETRY_EVENT_COMMIT).Trim() -split '\s+')
+          if ($LASTEXITCODE -ne 0 -or $retryParents.Count -ne 2 -or $retryParents[0] -cne $env:RETRY_EVENT_COMMIT -or $retryParents[1] -cne $env:REQUESTED_CANDIDATE) { throw 'Retry event must be direct child of prior failed proof commit' }
+          $priorParents = ((& git rev-list --parents -n 1 $env:REQUESTED_CANDIDATE).Trim() -split '\s+')
+          if ($LASTEXITCODE -ne 0 -or $priorParents.Count -ne 2 -or $priorParents[0] -cne $env:REQUESTED_CANDIDATE -or $priorParents[1] -cne $env:REVIEWED_SOURCE_COMMIT) { throw 'Prior proof commit must remain direct child of reviewed source commit' }
+          if ((& git rev-parse ($env:REQUESTED_CANDIDATE + '^{tree}')).Trim() -cne $env:PRIOR_FAILED_PROOF_TREE -or (& git rev-parse ($env:REVIEWED_SOURCE_COMMIT + '^{tree}')).Trim() -cne $env:REVIEWED_SOURCE_TREE) { throw 'Exact independently reviewed prior/source tree differs' }
+          $five = @('.github/workflows/godot-next-default-windows-qa.yml','Ports/Godot/next-candidate/evidence/local-stage-proof.json','Ports/Godot/next-candidate/evidence/proof-index.json','Ports/Godot/next-candidate/reviewed-scope.json','Ports/Godot/next-candidate/windows-proof-approval.json') | Sort-Object -CaseSensitive
+          $two = @('.github/workflows/godot-next-default-windows-qa.yml','Ports/Godot/next-candidate/windows-proof-approval.json') | Sort-Object -CaseSensitive
+          $original = @(& git diff --name-only --no-renames $env:REVIEWED_SOURCE_COMMIT $env:REQUESTED_CANDIDATE) | Sort-Object -CaseSensitive
+          if ($LASTEXITCODE -ne 0 -or (Compare-Object $five $original -CaseSensitive)) { throw 'Prior proof exact five-path delta differs' }
+          $retry = @(& git diff --name-only --no-renames $env:REQUESTED_CANDIDATE $env:RETRY_EVENT_COMMIT) | Sort-Object -CaseSensitive
+          if ($LASTEXITCODE -ne 0 -or (Compare-Object $two $retry -CaseSensitive)) { throw 'Retry must change exact two workflow/manifest paths only' }
+          $cumulative = @(& git diff --name-only --no-renames $env:REVIEWED_SOURCE_COMMIT $env:RETRY_EVENT_COMMIT) | Sort-Object -CaseSensitive
+          if ($LASTEXITCODE -ne 0 -or (Compare-Object $five $cumulative -CaseSensitive)) { throw 'Retry cumulative delta must remain exact five original approval paths' }
+          if ((Get-FileHash -LiteralPath '.github/workflows/godot-next-default-windows-qa.yml' -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:PRIOR_FAILED_WORKFLOW_SHA -or (Get-FileHash -LiteralPath 'Ports/Godot/next-candidate/windows-proof-approval.json' -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:REVIEWED_APPROVAL_SHA) { throw 'Prior exact immutable workflow or original manifest identity differs' }
+          $dir = Join-Path $env:RUNNER_TEMP ('venus-next-proof-retry-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          "VENUS_RETRY_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $file = Join-Path $dir 'retry-approval.json'
+          # Read exact retry-event manifest blob into runner temp without
+          # writing into prior checked-out verified source or text transcoding.
+          & node -e 'const fs=require("node:fs"),{execFileSync}=require("node:child_process");const [commit,file]=process.argv.slice(1);fs.writeFileSync(file,execFileSync("git",["cat-file","blob",commit+":Ports/Godot/next-candidate/windows-proof-approval.json"]),{flag:"wx"})' $env:RETRY_EVENT_COMMIT $file
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:REVIEWED_RETRY_MANIFEST_SHA) { throw 'Exact reviewed retry manifest bytes differ' }
+          $a = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+          if ($a.format -cne 'venus-next-default-private-windows-proof-diagnostic-retry' -or $a.schemaVersion -ne 2 -or $a.role -cne 'verification-only-next-default-diagnostic-retry' -or $a.phase -cne 'g3-default-static-audio-v2' -or $a.candidateBranch -cne 'candidate/venus-375-polish' -or $a.priorFailedProofCommit -cne $env:REQUESTED_CANDIDATE -or $a.priorFailedProofTree -cne $env:PRIOR_FAILED_PROOF_TREE -or $a.priorFailedProofRunId -cne '52996331612' -or $a.priorFailedProofJobId -cne '164091227801' -or $a.priorFailedStage -cne 'reviewed-scope-preflight-before-downloads' -or $a.priorProofWorkflowSha256 -cne $env:PRIOR_FAILED_WORKFLOW_SHA -or $a.priorProofApprovalSha256 -cne $env:REVIEWED_APPROVAL_SHA -or $a.reviewedSourceCommit -cne $env:REVIEWED_SOURCE_COMMIT -or $a.reviewedSourceTree -cne $env:REVIEWED_SOURCE_TREE -or $a.reviewedScopeSha256 -cne $env:REVIEWED_SCOPE_SHA -or $a.reviewedProofIndexSha256 -cne $env:REVIEWED_PROOF_INDEX_SHA -or $a.localStageProofSha256 -cne $env:REVIEWED_LOCAL_STAGE_PROOF_SHA -or $a.localSourceIdentitySha256 -cne $env:REVIEWED_LOCAL_IDENTITY -or $a.priorExactCandidateCheckoutRequired -ne $true -or $a.diagnosticFixedClassesOnly -ne $true -or $a.ownerPrivateOnly -ne $true -or $a.officialWindowsTemplateDownloadApproved -ne $true -or $a.privateArtifactUploadApproved -ne $false -or $a.formalReleaseApproved -ne $false -or $a.externalShareAllowed -ne $false -or $a.publicReleaseApproved -ne $false) { throw 'Retry manifest unexpected identity or scope' }
+          if ((Compare-Object $five @($a.allowedApprovalDeltaPaths | Sort-Object -CaseSensitive) -CaseSensitive) -or (Compare-Object $two @($a.allowedRetryDeltaPaths | Sort-Object -CaseSensitive) -CaseSensitive)) { throw 'Retry manifest path allowlist differs' }
+          Write-Output 'PASS private diagnostic retry direct-child/cumulative tree gates; immutable earlier proof checkout and source parent preserved'
       - name: Require exact reviewed next scope and local development proof
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:REQUESTED_CANDIDATE -cnotmatch '^[a-f0-9]{40}$' -or $env:REVIEWED_SOURCE_COMMIT -cnotmatch '^[a-f0-9]{40}$' -or $env:REVIEWED_SOURCE_TREE -cnotmatch '^[a-f0-9]{40}$' -or $env:REVIEWED_SCOPE_SHA -cnotmatch '^[a-f0-9]{64}$' -or $env:REVIEWED_PROOF_INDEX_SHA -cnotmatch '^[a-f0-9]{64}$' -or $env:REVIEWED_APPROVAL_SHA -cnotmatch '^[a-f0-9]{64}$' -or $env:REVIEWED_LOCAL_IDENTITY -cnotmatch '^[a-f0-9]{64}$' -or $env:REVIEWED_LOCAL_STAGE_PROOF_SHA -cnotmatch '^[a-f0-9]{64}$') { throw 'Independent next scope/verifier pins required' }
-          if ((& git rev-parse HEAD).Trim() -cne $env:REQUESTED_CANDIDATE -or $env:GITHUB_SHA -cne $env:REQUESTED_CANDIDATE) { throw 'Exact next candidate checkout differs' }
+          if ((& git rev-parse HEAD).Trim() -cne $env:REQUESTED_CANDIDATE -or $env:GITHUB_SHA -cne $env:RETRY_EVENT_COMMIT) { throw 'Exact next candidate checkout differs' }
           if (-not [Environment]::Is64BitOperatingSystem) { throw 'Actual Windows x64 required' }
           $repo = $env:GITHUB_WORKSPACE
           $base = Join-Path $repo 'Ports/Godot/next-candidate'
@@ -115,7 +150,119 @@ jobs:
           $out = Join-Path $env:VENUS_WIN_DIR 'logs/preflight.out'
           $err = Join-Path $env:VENUS_WIN_DIR 'logs/preflight.err'
           & node Source/stageNextDefaultCandidate.cjs preflight --repo $env:GITHUB_WORKSPACE --runtime-root (Join-Path $env:GITHUB_WORKSPACE 'Ports/Godot') --projection $env:VENUS_PROJECTION --vector-root $env:VENUS_PORTABLE --python $env:VENUS_PYTHON --scope $env:VENUS_SCOPE --scope-sha $env:REVIEWED_SCOPE_SHA --proof-index $env:VENUS_INDEX --proof-index-sha $env:REVIEWED_PROOF_INDEX_SHA 1> $out 2> $err
-          if ($LASTEXITCODE -ne 0 -or -not ((Get-Content -LiteralPath $out) -ccontains 'PASS new reviewed scope actual current default source/product preflight; no stage')) { throw 'FAIL exact current reviewed next scope preflight' }
+          if ($LASTEXITCODE -ne 0 -or -not ((Get-Content -LiteralPath $out) -ccontains 'PASS new reviewed scope actual current default source/product preflight; no stage')) {
+            $primary = 'UNCLASSIFIED'
+            $first = @(Get-Content -LiteralPath $err -TotalCount 1 -ErrorAction SilentlyContinue)
+            if ($first.Count -eq 1) {
+              if ($first[0] -cmatch '^Next default development stage blocked: nonregular/symlinked proof') { $primary = 'PROOF_CANONICAL_PATH' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: nonregular/symlinked exact input') { $primary = 'EXACT_INPUT_CANONICAL_PATH' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: independent proof digest differs') { $primary = 'PROOF_DIGEST' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: current exact proof input drift') { $primary = 'SOURCE_OR_TEST_INPUT_DIGEST' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: fresh clean projection bytes differ') { $primary = 'PROJECTION_DIGEST' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: fresh minimal original projection failed') { $primary = 'PROJECTOR_PROCESS' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: strict raw original development resource gate failed') { $primary = 'RAW_VALIDATOR_PROCESS' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: actual complete next declared scope differs') { $primary = 'RECOMPUTED_SCOPE' }
+              elseif ($first[0] -cmatch '^Next default development stage blocked: .*source/projected proof chain') { $primary = 'SOURCE_PROJECTION_CHAIN' }
+            }
+            Write-Output ('VENUS_PREFLIGHT_DIAG PRIMARY '+$primary)
+            # Exact existing verifier remains authoritative. Read-only
+            # categorical reinspection cannot make an original failure pass.
+            $diagnostic = @'
+          'use strict';
+          // Read-only diagnostic on the exact failed preflight. Output fixed labels only;
+          // do not emit raw exception text, actual path strings, source, assets, saves or
+          // proof bodies. Original gate result remains authoritative and blocks downloads.
+          const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process'),assert=require('node:assert/strict');
+          const [repoArg,projectionArg,vectorArg,python,scopeArg,scopeSha,indexArg,indexSha]=process.argv.slice(1);
+          const emit=(step,result)=>console.log('VENUS_PREFLIGHT_DIAG '+step+' '+result);
+          function classify(e){
+           const m=String(e?.message||'').split(/\r?\n/,1)[0];
+           if(m.includes('nonregular/symlinked proof'))return 'PROOF_CANONICAL_PATH';
+           if(m.includes('nonregular/symlinked exact input'))return 'EXACT_INPUT_CANONICAL_PATH';
+           if(m.includes('independent proof digest differs'))return 'PROOF_DIGEST';
+           if(m.includes('current exact proof input drift'))return 'SOURCE_OR_TEST_INPUT_DIGEST';
+           if(m.includes('fresh clean projection bytes differ'))return 'PROJECTION_DIGEST';
+           if(m.includes('fresh minimal original projection failed'))return 'PROJECTOR_PROCESS';
+           if(m.includes('strict raw original development resource gate failed'))return 'RAW_VALIDATOR_PROCESS';
+           if(m.includes('actual complete next declared scope differs'))return 'RECOMPUTED_SCOPE';
+           if(m.includes('source/projected proof chain')||m.includes('fresh descriptor/source identity'))return 'SOURCE_PROJECTION_CHAIN';
+           if(m.includes('nonregular or symlinked')||m.includes('symlinked'))return 'PATH_CANONICAL_REFUSAL';
+           if(e?.code==='ENOENT')return 'IO_NOT_FOUND';
+           if(e?.code==='EPERM'||e?.code==='EACCES')return 'IO_ACCESS_REFUSED';
+           if(e instanceof SyntaxError)return 'JSON_PARSE';
+           if(e?.code==='ERR_ASSERTION')return 'ASSERTION_REFUSED';
+           return 'OTHER_REFUSAL';
+          }
+          function checkCanon(label,p){
+           try{const input=path.resolve(p),real=fs.realpathSync(input);if(real===input)emit(label,'CANONICAL');else if(real.toLowerCase()===input.toLowerCase())emit(label,'CASE_ONLY_DIFFERENCE');else emit(label,'CANONICAL_ALIAS_DIFFERENCE')}
+           catch(e){emit(label,classify(e))}
+          }
+          function equal(a,b){assert.deepStrictEqual(a,b)}
+          function probe(label,fn){try{const r=fn();emit(label,'PASS');return r}catch(e){emit(label,classify(e));throw Error('SAFE_DIAGNOSTIC_STOP')}}
+          function probeRaw(g,o,roles,scope){
+           let tmp;
+           try{
+            tmp=fs.mkdtempSync(path.join(os.tmpdir(),'venus-next-safe-raw-diag-'));checkCanon('RAW_TEMP_PATH',tmp);
+            const request=path.join(tmp,'request.json'),out=path.join(tmp,'out.json');
+            const rolesNames=['journeyDescriptor','chapterDescriptor','audioDescriptor'];
+            fs.writeFileSync(request,JSON.stringify({format:'venus-next-default-raw-inventory-request-v2',mode:'development-raw-audit-only',repo:g.root(o.repo),projection:g.root(o.projection),vectorRoot:g.root(o['vector-root']),descriptorPaths:Object.fromEntries(rolesNames.map(r=>[r,roles.paths[r]])),descriptorPins:Object.fromEntries(rolesNames.map(r=>[r,roles.pins[r]])),chain:scope.chain,provenanceReview:scope.provenanceReview}));
+            const p=spawnSync(o.python,[path.join(o.repo,'Source','validateNextDefaultResources.py'),'--request',request,'--out',out],{encoding:'utf8',timeout:120000,maxBuffer:1024*1024});
+            if(p.error){emit('RAW_GATE_DIAGNOSTIC',p.error.code==='ENOENT'?'PROCESS_NOT_FOUND':p.error.code==='EACCES'?'PROCESS_ACCESS':'PROCESS_ERROR');return}
+            if(p.status!==0){
+             const msg=((p.stdout||'')+'\n'+(p.stderr||'')).split(/\r?\n/).find(x=>x.startsWith('FAIL next-default raw gate: '))||'';
+             const pairs=[
+              ['nonregular or symlinked input','RAW_INPUT_CANONICAL_PATH'],
+              ['input directory missing','RAW_DIRECTORY_MISSING'],
+              ['independent proof/descriptor pin mismatch','RAW_DESCRIPTOR_DIGEST'],
+              ['source chain differs','RAW_SOURCE_CHAIN'],
+              ['current descriptor source/player chain differs','RAW_DESCRIPTOR_CHAIN'],
+              ['portable SVG raw SHA differs','RAW_VECTOR_DIGEST'],
+              ['independent WAV','RAW_WAV_IDENTITY'],
+              ['unreviewed original','RAW_ORIGINAL_IDENTITY'],
+              ['invalid JSON','RAW_JSON']
+             ];
+             const hit=pairs.find(([needle])=>msg.includes(needle));emit('RAW_GATE_DIAGNOSTIC',hit?hit[1]:'RAW_REFUSAL_OTHER');return
+            }
+            const b=fs.readFileSync(out);emit('RAW_GATE_DIAGNOSTIC',g.sha(b)===scope.rawInventorySha256?'PASS_EXACT_DIGEST':'RAW_INVENTORY_DIGEST_MISMATCH');
+           }catch(e){emit('RAW_GATE_DIAGNOSTIC',classify(e))}
+           finally{if(tmp&&fs.existsSync(tmp))fs.rmSync(tmp,{recursive:true,force:true})}
+          }
+          try{
+           const repo=path.resolve(repoArg),runtime=path.join(repo,'Ports','Godot'),o={repo,'runtime-root':runtime,projection:projectionArg,'vector-root':vectorArg,python,scope:scopeArg,'scope-sha':scopeSha,'proof-index':indexArg,'proof-index-sha':indexSha};
+           for(const [label,p] of [['CHECKOUT_PATH',repo],['RUNTIME_PATH',runtime],['PROJECTION_PATH',projectionArg],['PORTABLE_PATH',vectorArg],['PYTHON_PATH',python],['SCOPE_PATH',scopeArg],['INDEX_PATH',indexArg],['TEMP_PATH',os.tmpdir()]])checkCanon(label,p);
+           const g=require(path.join(repo,'Source','nextDefaultScope.cjs'));
+           const s=probe('SCOPE',()=>g.pinned(scopeArg,scopeSha).x);
+           const roles=probe('EVIDENCE_INDEX',()=>g.evidenceFromIndex(indexArg,indexSha,scopeSha,s));
+           const sourceFiles={sourceGameSha256:'App/game.html',sourceSnapshotSha256:'App/venus.json',sourceMediaManifestSha256:'Content/presentation/media-manifest.json',sourceInputPinsSha256:'Source/releaseDataPins.json'};
+           const projectionFiles={projectedSnapshotSha256:'venus-player.json',projectedMediaManifestSha256:'player-media-manifest.json',projectionManifestSha256:'projection-manifest.json'};
+           for(const [label,root,files] of [['SOURCE_CHAIN',g.root(repo),sourceFiles],['PROJECTION_CHAIN',g.root(projectionArg),projectionFiles]])probe(label,()=>{for(const [k,f] of Object.entries(files))equal(g.sha(g.readSafe(root,f)),s.chain[k])});
+           probe('CURRENT_PROOFS',()=>g.validateProofs(roles.proofs,s.chain));probe('PROOF_BINDINGS',()=>g.verifyBindings(roles.proofs,roles.pins));
+           probe('PRODUCTIVE_CLOSURE',()=>equal(g.closure(g.root(runtime)),s.runtimeClosureSha256));
+           probe('PINNED_INPUTS',()=>{const native=g.root(runtime),r=g.root(repo);for(const [key,h] of Object.entries(s.actualProofInputFilesSha256)){const at=key.indexOf(':');assert(at>0);const kind=key.slice(0,at);assert(kind==='repo'||kind==='native');equal(g.sha(g.readSafe(kind==='native'?native:r,key.slice(at+1))),h)}});
+           let ctx;
+           try{ctx=g.context(o,roles);emit('EXACT_CONTEXT','PASS')}catch(e){emit('EXACT_CONTEXT',classify(e));probeRaw(g,o,roles,s);throw Error('SAFE_DIAGNOSTIC_STOP')}
+           const plan=probe('OUTPUT_PLAN',()=>g.outputPlan(ctx,s.remoteAncestorRef));
+           const keys=['chain','localSourceIdentitySha256','capabilityDigest','saveNamespace','modeContractSha256','rawInventorySha256','runtimeClosureSha256','templateSha256','developmentPackageToolSha256','actualProofInputFilesSha256','proofSha256','allowedStagePaths','expectedStageFiles'];
+           const safeLabels=['CHAIN','SOURCE_IDENTITY','CAPABILITY','SAVE_NAMESPACE','MODE_CONTRACT','RAW_INVENTORY','RUNTIME_CLOSURE','TEMPLATE_PINS','TOOL_PINS','INPUT_PINS','ROLE_PINS','PATH_CLOSURE','FILE_BYTES'];
+           let differs=false;
+           for(let i=0;i<keys.length;i++){try{equal(plan.scope[keys[i]],s[keys[i]])}catch{emit('PLAN_FIELD',safeLabels[i]);differs=true}}
+           try{equal(plan.scope,s);emit('RECOMPUTED_SCOPE','PASS')}catch{emit('RECOMPUTED_SCOPE',differs?'KNOWN_FIELD_MISMATCH':'OTHER_SCOPE_FIELD_MISMATCH')}
+          }catch(e){if(e?.message!=='SAFE_DIAGNOSTIC_STOP')emit('DIAGNOSTIC',classify(e))}
+          '@
+            $diagOut = Join-Path $env:VENUS_WIN_DIR 'logs/safe-diagnostic.out'
+            $diagErr = Join-Path $env:VENUS_WIN_DIR 'logs/safe-diagnostic.err'
+            & node -e $diagnostic $env:GITHUB_WORKSPACE $env:VENUS_PROJECTION $env:VENUS_PORTABLE $env:VENUS_PYTHON $env:VENUS_SCOPE $env:REVIEWED_SCOPE_SHA $env:VENUS_INDEX $env:REVIEWED_PROOF_INDEX_SHA 1> $diagOut 2> $diagErr
+            # Emit only fixed whitelisted classes; do not print any raw log,
+            # exception text, paths, proof/JSON dumps or source data.
+            $labels = @('CHECKOUT_PATH','RUNTIME_PATH','PROJECTION_PATH','PORTABLE_PATH','PYTHON_PATH','SCOPE_PATH','INDEX_PATH','TEMP_PATH','SCOPE','EVIDENCE_INDEX','SOURCE_CHAIN','PROJECTION_CHAIN','CURRENT_PROOFS','PROOF_BINDINGS','PRODUCTIVE_CLOSURE','PINNED_INPUTS','EXACT_CONTEXT','RAW_TEMP_PATH','RAW_GATE_DIAGNOSTIC','OUTPUT_PLAN','PLAN_FIELD','RECOMPUTED_SCOPE','DIAGNOSTIC')
+            $classes = @('CANONICAL','CASE_ONLY_DIFFERENCE','CANONICAL_ALIAS_DIFFERENCE','PASS','PROOF_CANONICAL_PATH','EXACT_INPUT_CANONICAL_PATH','PROOF_DIGEST','SOURCE_OR_TEST_INPUT_DIGEST','PROJECTION_DIGEST','PROJECTOR_PROCESS','RAW_VALIDATOR_PROCESS','RECOMPUTED_SCOPE','SOURCE_PROJECTION_CHAIN','PATH_CANONICAL_REFUSAL','IO_NOT_FOUND','IO_ACCESS_REFUSED','JSON_PARSE','ASSERTION_REFUSED','OTHER_REFUSAL','PROCESS_NOT_FOUND','PROCESS_ACCESS','PROCESS_ERROR','RAW_INPUT_CANONICAL_PATH','RAW_DIRECTORY_MISSING','RAW_DESCRIPTOR_DIGEST','RAW_SOURCE_CHAIN','RAW_DESCRIPTOR_CHAIN','RAW_VECTOR_DIGEST','RAW_WAV_IDENTITY','RAW_ORIGINAL_IDENTITY','RAW_JSON','RAW_REFUSAL_OTHER','PASS_EXACT_DIGEST','RAW_INVENTORY_DIGEST_MISMATCH','CHAIN','SOURCE_IDENTITY','CAPABILITY','SAVE_NAMESPACE','MODE_CONTRACT','RAW_INVENTORY','RUNTIME_CLOSURE','TEMPLATE_PINS','TOOL_PINS','INPUT_PINS','ROLE_PINS','PATH_CLOSURE','FILE_BYTES','KNOWN_FIELD_MISMATCH','OTHER_SCOPE_FIELD_MISMATCH')
+            if (Test-Path -LiteralPath $diagOut) {
+              foreach ($line in @(Get-Content -LiteralPath $diagOut)) {
+                if ($line -cmatch '^VENUS_PREFLIGHT_DIAG ([A-Z_]+) ([A-Z_]+)$' -and $labels -ccontains $Matches[1] -and $classes -ccontains $Matches[2]) { Write-Output ('VENUS_PREFLIGHT_DIAG '+$Matches[1]+' '+$Matches[2]) }
+              }
+            }
+            throw 'FAIL exact current reviewed next scope preflight; safe diagnostic classes only, no downloads'
+          }
           Write-Output 'PASS all current independently reviewed default31/source/projected/save/media/asset pins, no optional or new training or film'
       - name: Fetch and check official Windows x64 Godot editor
         run: |
@@ -252,6 +399,12 @@ jobs:
               $temp = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd([char]92,[char]47) + [IO.Path]::DirectorySeparatorChar
               $dir = [IO.Path]::GetFullPath($env:VENUS_WIN_DIR)
               if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) { throw 'Refuse to delete non-runner path' }
+              Remove-Item -LiteralPath $dir -Recurse -Force
+            }
+            if ($env:VENUS_RETRY_DIR -and (Test-Path -LiteralPath $env:VENUS_RETRY_DIR)) {
+              $temp = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd([char]92,[char]47) + [IO.Path]::DirectorySeparatorChar
+              $dir = [IO.Path]::GetFullPath($env:VENUS_RETRY_DIR)
+              if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) { throw 'Refuse to delete non-runner retry path' }
               Remove-Item -LiteralPath $dir -Recurse -Force
             }
           }
