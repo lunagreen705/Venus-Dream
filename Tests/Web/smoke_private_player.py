@@ -267,6 +267,11 @@ class Chrome:
             }}})
             self.sid = session["sessionId"]
             self.cmd("POST", "/timeouts", {"pageLoad": 30000, "script": 10000, "implicit": 0})
+            # Safari/real devices are not in scope. Distinguish ChromeDriver's initial
+            # browser-generated events from navigation to the verified player; neither
+            # phase may issue real HTTP(S) requests outside the exact local origin.
+            self.startup_performance = self.logs("performance")
+            self.startup_browser = self.logs("browser")
             self.cdp("Page.addScriptToEvaluateOnNewDocument", {
                 "source": """
 Object.defineProperty(window,'__venusSmoke', {value:{csp:0,errors:0},configurable:false});
@@ -374,19 +379,95 @@ return {w:document.documentElement.clientWidth,scroll:document.documentElement.s
     require(dimensions["scroll"] <= dimensions["w"] + 2, "document-level horizontal overflow")
 
 
-def verify_logs(driver, server_origin, allowed_paths):
-    counters = driver.script("return window.__venusSmoke || null")
-    require(counters and counters["csp"] == 0 and counters["errors"] == 0,
-            "page emitted a CSP violation/resource/JavaScript error")
-    browser = driver.logs("browser")
-    require(isinstance(browser, list), "no browser diagnostic log")
-    bad = [entry for entry in browser if entry.get("level") == "SEVERE"
-           or "content security policy" in str(entry.get("message", "")).lower()]
-    require(not bad, "browser diagnostic errors or CSP warnings")
-    performance = driver.logs("performance")
-    require(isinstance(performance, list), "no network performance log")
-    count = 0
-    for entry in performance:
+CHROME_INTERNAL_SCHEMES = {"chrome", "chrome-untrusted", "devtools"}
+LOCAL_NONNETWORK_SCHEMES = {"about", "data", "blob"}
+SAFE_SCHEMES = CHROME_INTERNAL_SCHEMES | LOCAL_NONNETWORK_SCHEMES | {"http", "https", "file", "chrome-extension", "ws", "wss"}
+SAFE_RESOURCE_TYPES = {"Document","Stylesheet","Image","Media","Font","Script","TextTrack","XHR","Fetch",
+                       "Prefetch","EventSource","WebSocket","Manifest","SignedExchange","Ping","CSPViolationReport","Preflight","Other"}
+SAFE_INITIATOR_TYPES = {"parser", "script", "preload", "SignedExchange", "preflight", "other"}
+
+
+def _url(value):
+    # Browser diagnostic data is untrusted. Do not expose malformed strings.
+    try:
+        return urlsplit(value or "")
+    except (TypeError, ValueError):
+        raise SmokeFailure("malformed URL in Chrome network evidence") from None
+
+
+def _safe(value, choices):
+    return value if value in choices else ("unknown" if value else "empty")
+
+
+def _initiator_urls(initiator):
+    # Chrome can attach a script stack; any HTTP/unknown context prevents
+    # considering a pseudo-resource browser-generated rather than page-initiated.
+    urls = []
+    if isinstance(initiator.get("url"), str):
+        urls.append(initiator["url"])
+    stack = initiator.get("stack")
+    depth = 0
+    while isinstance(stack, dict) and depth < 16:
+        for frame in stack.get("callFrames", []):
+            if isinstance(frame.get("url"), str):
+                urls.append(frame["url"])
+        stack = stack.get("parent")
+        depth += 1
+    return urls
+
+
+def network_scope(params, server_origin, phase):
+    """Classify actual request evidence without disclosing URLs or page content.
+
+    A Chrome pseudo-URL is a non-network resource only if its document and
+    initiator are demonstrably browser-internal (or initial browser startup).
+    Any HTTP(S) other than exactly the package origin remains a failure, even
+    pre-navigation. WebSocket/file/unknown schemes are never added exceptions.
+    """
+    req = params.get("request", {})
+    target = _url(req.get("url"))
+    document = _url(params.get("documentURL"))
+    initiator = params.get("initiator", {})
+    if not isinstance(initiator, dict):
+        initiator = {}
+    init_type = initiator.get("type")
+    detail = ("phase="+phase+" scheme="+_safe(target.scheme, SAFE_SCHEMES)+
+              " resource="+_safe(params.get("type"), SAFE_RESOURCE_TYPES)+
+              " document="+_safe(document.scheme, SAFE_SCHEMES)+
+              " initiator="+_safe(init_type, SAFE_INITIATOR_TYPES))
+    if target.scheme == "data":
+        # Data URLs carry bytes in the URL; no host or socket is contacted.
+        return "local-nonnetwork", target, detail
+    if target.scheme == "about":
+        return ("local-nonnetwork" if target.path in ("blank","srcdoc") else "unsupported-about-resource"), target, detail
+    if target.scheme == "blob":
+        # A blob is local, but require the actual creator origin to be this package
+        # rather than accepting an opaque/foreign blob as part of the player.
+        creator = _url(target.path)
+        if creator.scheme == "http" and f"{creator.scheme}://{creator.netloc}" == server_origin:
+            return "local-nonnetwork", target, detail
+        return "foreign-or-opaque-blob-origin", target, detail
+    if target.scheme == "http" and f"{target.scheme}://{target.netloc}" == server_origin:
+        return "verified-origin", target, detail
+    if target.scheme in ("http", "https"):
+        hostname = target.hostname or ""
+        kind = "wrong-loopback-origin" if hostname in ("127.0.0.1", "localhost", "::1") else "external-http"
+        return kind, target, detail
+    if target.scheme in CHROME_INTERNAL_SCHEMES:
+        contexts = [_url(x).scheme for x in _initiator_urls(initiator)]
+        internal_document = document.scheme in CHROME_INTERNAL_SCHEMES
+        blank_start = phase == "startup" and document.scheme in ("", "about") and init_type in (None,"other")
+        internal_initiator = all(s in CHROME_INTERNAL_SCHEMES or s in ("", "about") for s in contexts)
+        if (internal_document or blank_start) and internal_initiator and req.get("method") in ("GET","HEAD"):
+            return "chrome-nonnetwork", target, detail
+        return "page-associated-chrome-resource", target, detail
+    return "unsupported-scheme", target, detail
+
+
+def verify_network(entries, server_origin, allowed_paths, phase):
+    require(isinstance(entries, list), "no network performance log")
+    count, internal = 0, 0
+    for entry in entries:
         try:
             event = json.loads(entry["message"])["message"]
         except (KeyError, TypeError, ValueError):
@@ -394,25 +475,45 @@ def verify_logs(driver, server_origin, allowed_paths):
         method = event.get("method")
         params = event.get("params", {})
         if method == "Network.requestWillBeSent":
-            req = params.get("request", {})
-            target = urlsplit(req.get("url", ""))
-            if target.scheme in ("about", "data", "blob"):
+            scope, target, detail = network_scope(params, server_origin, phase)
+            if scope == "local-nonnetwork":
                 continue
-            require(target.scheme == "http" and f"{target.scheme}://{target.netloc}" == server_origin,
-                    "non-loopback page network request")
-            require(req.get("method") in ("GET", "HEAD"), "page attempted network write")
+            if scope == "chrome-nonnetwork":
+                internal += 1
+                continue
+            require(scope == "verified-origin", "network scope rejected ("+scope+"; "+detail+")")
+            req = params["request"]
+            require(req.get("method") in ("GET", "HEAD"), "page attempted network write ("+detail+")")
             require(not target.query and target.path.lstrip("/") in allowed_paths,
-                    "page requested path outside verified package")
+                    "page requested path outside verified package ("+detail+")")
             count += 1
         elif method == "Network.responseReceived":
             response = params.get("response", {})
-            target = urlsplit(response.get("url", ""))
+            target = _url(response.get("url"))
             if target.scheme in ("http", "https"):
-                require(response.get("status", 500) < 400, "static player resource failed")
+                require(target.scheme=="http" and f"{target.scheme}://{target.netloc}"==server_origin,
+                        "non-package HTTP response in "+phase)
+                require(response.get("status", 500) < 400, "static player resource failed in "+phase)
         elif method == "Network.loadingFailed":
-            require(not params.get("blockedReason"), "blocked network request")
-    require(count > 0, "no actual page requests captured")
+            require(not params.get("blockedReason"), "blocked network request in "+phase)
+    return count, internal
 
+
+def verify_logs(driver, server_origin, allowed_paths):
+    counters = driver.script("return window.__venusSmoke || null")
+    require(counters and counters["csp"] == 0 and counters["errors"] == 0,
+            "page emitted a CSP violation/resource/JavaScript error")
+    browser = driver.startup_browser + driver.logs("browser")
+    require(isinstance(browser, list), "no browser diagnostic log")
+    bad = [entry for entry in browser if entry.get("level") == "SEVERE"
+           or "content security policy" in str(entry.get("message", "")).lower()]
+    require(not bad, "browser diagnostic errors or CSP warnings")
+    _, startup_internal = verify_network(driver.startup_performance, server_origin, allowed_paths, "startup")
+    count, page_internal = verify_network(driver.logs("performance"), server_origin, allowed_paths, "player")
+    require(count > 0, "no actual page requests captured")
+    if startup_internal or page_internal:
+        print("Classified Chrome browser-internal non-network events: "+
+              f"startup={startup_internal}, player-phase={page_internal}", flush=True)
 
 def play_and_reopen(driver_path, chrome, server, manifest, profile, mobile):
     url = server.base + "/index.html"
