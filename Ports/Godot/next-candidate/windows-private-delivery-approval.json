@@ -1,0 +1,51 @@
+{
+  "format": "venus-next-default-owner-private-delivery-approval",
+  "schemaVersion": 2,
+  "phase": "g3-default-static-audio-v2",
+  "role": "owner-private-next-default-delivery-only",
+  "repository": "lunagreen705/Venus-Dream",
+  "candidateBranch": "candidate/venus-375-polish",
+  "reviewedSourceCommit": "5e4277cfc1f7c6455d5a95a71752af188362840c",
+  "reviewedSourceTree": "6ba317ac9d0f5f0847689097b5f028d403b3888c",
+  "priorVerificationEventCommitSha": "3967cce6aaf5be9ca5b2f42352757d5a9ba5e65e",
+  "priorVerificationEventTreeSha": "e86a54f3e437efd64af8b16b7c7bdffb2f883915",
+  "verifiedProofCheckoutSha": "26ff7d153800b0088c793417fcda5ec2d67deb7d",
+  "verifiedProofCheckoutTreeSha": "f98b149ef684161ecc430052d4cdcf1a7944521a",
+  "priorVerificationRunId": "52998699090",
+  "priorVerificationJobId": "164099169148",
+  "priorActualSourceStageProofSha256": "b14ab82d00aa924a98bfc0cdf1fa6562e161d7b9c63ff782e9e7ecc70911f8d6",
+  "priorActualWindowsProofSha256": "d4c495b82f2032620583e6150623fa7d39b7d235e5b7d0301236ce86d33d6833",
+  "priorWindowsPckSha256": "6ab695811e4b5c8632df5cbd52e60ad115b618e75680b2ec1daa6cb914ecabad",
+  "priorVerifiedBinaryFiles": {
+    "VenusDream-NextDefault-Proof.console.exe": {
+      "bytes": 193225,
+      "sha256": "807045fc41f3a28a2340e142399b9985c39de764fee3f07dcd682da0596e9abe"
+    },
+    "VenusDream-NextDefault-Proof.exe": {
+      "bytes": 123878496,
+      "sha256": "c79b4ffffa90d7953d660d0c81ba0cc59e215895bd7fa1e7af8a3bdc7fbcc40c"
+    }
+  },
+  "priorProofWorkflowSha256": "32dd07665c656a365917167cedf72ff25d214ada72ffdb62443dc3d6abd56380",
+  "priorCanonicalRetryManifestSha256": "05af88176a0ab244e208675514b18a8982dbb2a9b4ea3e958eba3c20549b097a",
+  "priorOriginalProofApprovalSha256": "d634ee369bb2f65cdac9144b75e2e97d3033ad8ff85a5537e4bb36478d288b41",
+  "reviewedScopeSha256": "a32072e5b4841e54821b6e0afe8abe0e4f99481c6ca5d82df44d21ca95ea7033",
+  "reviewedProofIndexSha256": "0af6caa08fdbd84193aa973c27bcbe90adffff65246d4e00be1df3106ec6496a",
+  "localSourceIdentitySha256": "a46a3454edd68c536f983cfaf6530a0a652de5be224bdc53eaf143fe62b43f4f",
+  "allowedDeliveryDeltaPaths": [
+    ".github/workflows/godot-next-default-windows-delivery.yml",
+    "Ports/Godot/next-candidate/windows-private-delivery-approval.json",
+    "Source/finalizeNextDefaultPrivateArtifact.cjs"
+  ],
+  "finalizerSha256": "ba1022ffd0e4d7a64cb58fa2014fb0c6072debdb0757e4a4b3d3dbe97376bce7",
+  "commonCanonicalRetryAttestationRequired": true,
+  "originalAuthoritativeValidatorUnchanged": true,
+  "ownerPrivateOnly": true,
+  "existingAuthorizedPrivateRepositoryReadersOnly": true,
+  "noNewAudienceOrAclChange": true,
+  "privateArtifactUploadApproved": true,
+  "formalReleaseApproved": false,
+  "externalShareAllowed": false,
+  "publicReleaseApproved": false,
+  "filmPlaybackImplemented": false
+}
