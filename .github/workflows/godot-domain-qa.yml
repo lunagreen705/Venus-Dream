@@ -74,7 +74,9 @@ jobs:
             Ports/Godot/tests/journey/check_focus_audit.gd \
             Ports/Godot/tests/journey/generate_desecration_reference.cjs Ports/Godot/tests/journey/check_desecration.gd \
             Ports/Godot/tests/journey/check_desecration_probes.gd Ports/Godot/tests/journey/generate_desecration_ui_reference.cjs \
-            Ports/Godot/tests/journey/generate_desecration_native_reference.cjs Ports/Godot/tests/journey/check_desecration_ui.gd; do
+            Ports/Godot/tests/journey/generate_desecration_native_reference.cjs Ports/Godot/tests/journey/check_desecration_ui.gd \
+            Ports/Godot/ui/journey_journal.gd Ports/Godot/tests/check_journey_host_return.gd \
+            Ports/Godot/tests/journey/check_ui_polish.gd Ports/Godot/tests/journey/check_desecration_polish.gd; do
             if [ ! -s "$f" ]; then
               echo "Independent private slice source incomplete: $f" >&2
               exit 1
@@ -458,10 +460,24 @@ jobs:
           run_native desecration-ui \
             'PASS actual tenth native source UI: 22 G2 + 64 G3; 4 exact source RNG draws; 13 combat/ 5 empty-hearing views; 8 actual warning cancels; 9 Tab/ShiftTab/Enter focus checks; 2 exact push variants; failed wax blocked; 5 source fates and consent0; native replay/save preserved' \
             res://tests/journey/check_desecration_ui.gd g3-desecration-ui
+          run_native retained-host-return \
+            'PASS native retained host return: 24 actual Mortal journey choices; dirty cancellation then confirmed return; 3 exact retained host restores (actual G2 terminal and fresh startup), clean return + re-resume, G2/G3 slot bytes unchanged, no stale sibling or signal' \
+            res://tests/check_journey_host_return.gd g3-mortal
+          run_native source-journal-font-polish \
+            'PASS G3 read-only UI polish: 3 journal & recap checks; 15 actual source-size changes; exact source route and accepted logs; dirty cancel/confirm/clean return; save bytes unchanged on return and resumed final clean' \
+            res://tests/journey/check_ui_polish.gd g3-late-ui
+          export VENUS_TEST_REQUIRE_PARENT_RETURN=1
+          run_native tenth-source-polish \
+            'PASS tenth source-backed polish: 3 exact read-only blank-note journals; 5 source font sizes at desktop >=450px; 1 unsaved terminal cancel; actual parent clean return/resume=1' \
+            res://tests/journey/check_desecration_polish.gd g3-desecration-ui
+          unset VENUS_TEST_REQUIRE_PARENT_RETURN
+          marker='PASS actual tenth native source UI: 22 G2 + 64 G3; 4 exact source RNG draws; 13 combat/ 5 empty-hearing views; 8 actual warning cancels; 9 Tab/ShiftTab/Enter focus checks; 2 exact push variants; failed wax blocked; 5 source fates and consent0; native replay/save preserved'
+          grep -Fqx "$marker" "$log"
+          printf '%s\n' "$marker"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --quiet
           git diff --cached --quiet
-          echo 'PASS tracked private source intact; ten complete original routes and bounded G3 replay slots, not all original branch combinations, arbitrary rewind or legacy save migration, all combat/gear/party, audio/physical Windows or formal release.'
+          echo 'PASS tracked private source intact; ten complete original routes, bounded G3 replay slots, source read-only journal/font and actual parent return, not all original branch combinations, arbitrary rewind or legacy save migration, all combat/gear/party, audio/physical Windows or formal release.'
 
       - name: Remove private temporary logs, fixtures and runtime
         if: always()

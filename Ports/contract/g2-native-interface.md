@@ -348,3 +348,14 @@ XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="
 獨立原樣 source-based native model 九個先前終局＋第十 Desecration 全通過：原 9 G1 choices、22 G2 source commands、32 pre-verdict + 32 later（13 true encounter turns），2+2 原 RNG draws 及原 failed-wax gate，原 state/view/fates/inheritance hashes，204 拒絕。實際整個真正 native live host 第十路徑另 PASS：9 原 G1 + 22 first-chapter + 64 journey（13 encounter turns），32 pre-verdict + 19 later + 1 final exact source views、13 實際 combat resource panels、165 atomic refusals、8 source warning cancellations/confirmations、原 −4 trust / 0 consent / actual Desecration fates & dominance inheritance，1 exact G3 terminal save/reload、G2 v2 prior slot 原 bytes 不變；2 G2 + 2 G3 確切實際 sampled draws，1 separate failed-wax no-reroll replay（2 test draws）、1 fresh startup actual final resume。該 rebase 使用相同原 native four/nine stage controls+durable save protocol 及已獨立核對的 source-link/roll 輸入，未改 canon。
 
 完整原 10 個 ending ID 已各有至少一條 native 實際完成路徑之證據；個別尚未 port 的 source side quests／可選交鋒／branch combinations、回溯、後續部、正式音樂/配音/電影／完整作者工具，及 Windows 成品真的匯出/實機操作，不得從這些 10 終局 proof 推論全部完成。原私人 source/projection 禁止外洩和任意資料 identity cross-load。
+
+### 已驗收終幕返回與閱讀介面（獨立 polishing stage）
+
+原十條已驗證路徑及 G2/G3 source replay identity 不變。G3 終幕提供「回旅程入口」，不是偽造新的主選單：保留原掛載的第一部終局／由啟動時選擇存檔所保留的原始 G2 入口。僅由當前已掛載的旅程 controller 在實際支援的終局發送返回訊號；有任何未存 state/log 先由該 controller 顯示明確不保留未存進度的確認。確認後不自動儲存、不覆寫 G2/G3 槽、不重開原局；移除舊 sibling 控制與輸入，恢復原 G2 state、phase、entry path、accepted command log、replay flag、save/load/restart/entry 選項。重複掛載不累積舊 callback。重新選擇現存旅程欄仍走原 source+recorded-RNG replay。
+
+閱讀介面：原 16/17/19/21/23 尺寸，不變更玩法、戰鬥按鍵、資料或選擇；日誌只讀地從當前已驗證 state 顯示真實隨身物、證據歸屬／連線、已經完成的聞見與終幕記錄，不揭示未持有證物，讀取中不能執行敘事指令。已驗證實際桌機 1000×700 閱讀介面，不宣稱物理 390px Windows/mobile 或所有未移植分支可用。
+
+額外 native tests（使用各自新建 XDG_DATA_HOME/CONFIG_HOME/CACHE_HOME，私人原 App/venus.json 和先前原 JS 產生的 hash-only fixture，禁止實際玩家檔）：
+- tests/check_journey_host_return.gd：實際 Mortal 24旅程 choices；未存返回取消／確認，返回原第一部終局、相同已存前綴重新執行、真終局再存、乾淨返回、新啟動載入後乾淨返回共三次原 host 完整恢復。兩類儲存槽 bytes 不變，已釋放舊 sibling 且無殘留 signal。
+- tests/journey/check_ui_polish.gd：實際 Salvation source view、3 日誌／recap、15 原尺寸變更、未存取消／確認／乾淨返回、重讀相同已存終局，state/log/disk 未被閱覽或返回更動。沿用 tests/journey/generate_late_ui_reference.cjs REPO OUT salvation。
+- VENUS_TEST_REQUIRE_PARENT_RETURN=1 tests/journey/check_desecration_polish.gd：沿用 tests/journey/generate_desecration_ui_reference.cjs REPO OUT 產生原 source bit-exact oracle；實際十號原路徑與所有原 22+64 選擇及 4 draws、3 原樣空欄筆記/已連線證物日誌、5 尺寸且閱讀 viewport ≥450px、1 未存返回取消、1 真 parent 乾淨返回及重新載入。保留原獨立 check_desecration_ui 的預設原驗證結果。

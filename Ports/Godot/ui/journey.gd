@@ -5,6 +5,22 @@ const JourneyState=preload("res://runtime/journey/state.gd")
 const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
 const JourneyReplay=preload("res://runtime/journey/save_replay.gd")
 const BODY_SIZE=23
+const READING_SIZES=[16,17,19,21,23]
+const Journal=preload("res://ui/journey_journal.gd")
+signal return_to_host_requested
+var reading_size:int=BODY_SIZE
+var font_picker:OptionButton
+var journal_button:Button
+var recap_button:Button
+var journal_window:Window
+var journal_text:RichTextLabel
+var journal_close:Button
+var return_button:Button
+var return_dialog:ConfirmationDialog
+var _journal_return_focus:Control
+var _return_request_digest:String=""
+var _saved_state_sha:String=""
+var _saved_log_sha:String=""
 var last_error:String=""
 var _engine:RefCounted
 var _state:Dictionary={}
@@ -61,7 +77,7 @@ func _ready()->void:
 func _label(size:int=BODY_SIZE)->Label:
 	var label=Label.new()
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size",size)
+	_reading_font(label,size-BODY_SIZE)
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	return label
 
@@ -78,6 +94,30 @@ func _build_ui()->void:
 	outer.add_child(notice)
 	status=_label(18)
 	outer.add_child(status)
+	var reading_controls=HFlowContainer.new()
+	reading_controls.add_theme_constant_override("h_separation",8)
+	reading_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	outer.add_child(reading_controls)
+	journal_button=Button.new()
+	journal_button.text="朝聖者手記"
+	journal_button.pressed.connect(func():_open_journal(false))
+	reading_controls.add_child(journal_button)
+	recap_button=Button.new()
+	recap_button.text="對話回顧"
+	recap_button.pressed.connect(func():_open_journal(true))
+	reading_controls.add_child(recap_button)
+	var size_label=_label(18)
+	size_label.text="閱讀字級"
+	# A short flow label must keep its natural width; autowrap gives a
+	# one-pixel width and a six-line toolbar in Godot.
+	size_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	size_label.size_flags_horizontal=Control.SIZE_FILL
+	reading_controls.add_child(size_label)
+	font_picker=OptionButton.new()
+	for size in READING_SIZES:font_picker.add_item(str(size),size)
+	font_picker.select(READING_SIZES.find(reading_size))
+	font_picker.item_selected.connect(func(index:int):set_reading_size(font_picker.get_item_id(index)))
+	reading_controls.add_child(font_picker)
 	scroll=ScrollContainer.new()
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -108,7 +148,7 @@ func _build_ui()->void:
 	body.selection_enabled=true
 	body.focus_mode=Control.FOCUS_ALL
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	body.add_theme_font_size_override("normal_font_size",BODY_SIZE)
+	_reading_font(body,0)
 	column.add_child(body)
 	note=_label()
 	column.add_child(note)
@@ -139,6 +179,15 @@ func _build_ui()->void:
 	column.add_child(options)
 	boundary=_label(20)
 	column.add_child(boundary)
+	return_button=Button.new()
+	return_button.text="回旅程入口"
+	return_button.tooltip_text="回到第一章旅程入口。可讀取已儲存的旅程，或另啟新旅程。"
+	return_button.custom_minimum_size=Vector2(0,48)
+	return_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_reading_font(return_button,0)
+	return_button.pressed.connect(_request_return)
+	column.add_child(return_button)
+	return_button.hide()
 	save_notice=_label(18)
 	save_notice.text="旅程三個獨立儲存欄；已驗證的重播含實際亂數。第一部存檔不會變動。"
 	outer.add_child(save_notice)
@@ -159,7 +208,7 @@ func _build_ui()->void:
 	save_controls.add_child(load_button)
 	_set_save_controls(false)
 	confirmation=ConfirmationDialog.new()
-	confirmation.title="確認本季行動"
+	confirmation.title="確認目前選擇"
 	confirmation.ok_button_text="繼續"
 	confirmation.cancel_button_text="取消"
 	confirmation.dialog_hide_on_ok=true
@@ -167,6 +216,114 @@ func _build_ui()->void:
 	confirmation.canceled.connect(func():_pending.clear())
 	confirmation.close_requested.connect(func():_pending.clear())
 	add_child(confirmation)
+	_build_reading_window()
+	return_dialog=ConfirmationDialog.new()
+	return_dialog.title="回旅程入口？"
+	return_dialog.ok_button_text="返回"
+	return_dialog.cancel_button_text="繼續旅程"
+	return_dialog.dialog_hide_on_ok=true
+	return_dialog.confirmed.connect(_confirmed_return)
+	return_dialog.canceled.connect(func():_return_request_digest="")
+	return_dialog.close_requested.connect(func():_return_request_digest="")
+	add_child(return_dialog)
+
+func _reading_font(control:Control,offset:int)->void:
+	control.set_meta("reading_offset",offset)
+	var name:String="normal_font_size" if control is RichTextLabel else "font_size"
+	control.add_theme_font_size_override(name,maxi(13,reading_size+offset))
+
+func _refresh_fonts(node:Node)->void:
+	if node is Control and node.has_meta("reading_offset"):
+		_reading_font(node,int(node.get_meta("reading_offset")))
+	for child in node.get_children():_refresh_fonts(child)
+
+func set_reading_size(size:int)->bool:
+	if not size in READING_SIZES:return false
+	reading_size=size
+	_refresh_fonts(self)
+	font_picker.select(READING_SIZES.find(size))
+	return true
+
+func _build_reading_window()->void:
+	journal_window=Window.new()
+	journal_window.title="朝聖者手記"
+	journal_window.transient=true
+	journal_window.exclusive=true
+	journal_window.visible=false
+	journal_window.min_size=Vector2i(300,260)
+	journal_window.close_requested.connect(_close_journal)
+	journal_window.window_input.connect(_journal_input)
+	add_child(journal_window)
+	var margin=MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for edge in ["left","top","right","bottom"]:margin.add_theme_constant_override("margin_"+edge,12)
+	journal_window.add_child(margin)
+	var layout=VBoxContainer.new()
+	layout.add_theme_constant_override("separation",8)
+	margin.add_child(layout)
+	journal_text=RichTextLabel.new()
+	journal_text.bbcode_enabled=false
+	journal_text.fit_content=false
+	journal_text.scroll_active=true
+	journal_text.selection_enabled=true
+	journal_text.focus_mode=Control.FOCUS_ALL
+	journal_text.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_reading_font(journal_text,0)
+	layout.add_child(journal_text)
+	journal_close=Button.new()
+	journal_close.text="關閉"
+	journal_close.custom_minimum_size=Vector2(0,44)
+	journal_close.pressed.connect(_close_journal)
+	layout.add_child(journal_close)
+
+func _modal_open()->bool:
+	return confirmation.visible or journal_window.visible or return_dialog.visible or font_picker.get_popup().visible or save_slot.get_popup().visible
+
+func _open_journal(recap:bool)->void:
+	if _state.is_empty() or _modal_open():return
+	_journal_return_focus=recap_button if recap else journal_button
+	journal_window.title="對話回顧" if recap else "朝聖者手記"
+	journal_text.text=Journal.recap(_state) if recap else Journal.project(_state,_engine.book)
+	journal_text.scroll_to_line(0)
+	journal_window.popup_centered_clamped(Vector2i(760,540),0.88)
+	journal_text.grab_focus()
+
+func _close_journal()->void:
+	journal_window.hide()
+	if is_instance_valid(_journal_return_focus):_journal_return_focus.grab_focus()
+
+func _journal_input(event:InputEvent)->void:
+	if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+		journal_window.set_input_as_handled()
+		_close_journal()
+
+func _log_digest()->String:
+	return JSON.stringify(_accepted_journey).sha256_text()
+
+func has_unsaved_progress()->bool:
+	return _engine!=null and not _state.is_empty() and (_replay_blocked or _saved_state_sha!=_engine.fingerprint(_state) or _saved_log_sha!=_log_digest())
+
+func _mark_saved()->void:
+	_saved_state_sha=_engine.fingerprint(_state)
+	_saved_log_sha=_log_digest()
+
+func _return_digest()->String:
+	return _engine.fingerprint(_state)+":"+_log_digest()
+
+func _request_return()->void:
+	if _state.is_empty() or not final_panel.visible or _modal_open():return
+	if has_unsaved_progress():
+		_return_request_digest=_return_digest()
+		return_dialog.dialog_text="尚未儲存的旅程進度將不保留。已儲存的欄位不會改動。"
+		return_dialog.popup_centered()
+		return
+	return_to_host_requested.emit()
+
+func _confirmed_return()->void:
+	var confirmed_digest:String=_return_request_digest
+	_return_request_digest=""
+	if _state.is_empty() or not final_panel.visible or confirmed_digest.is_empty() or confirmed_digest!=_return_digest():return
+	return_to_host_requested.emit()
 
 func _refuse(reason:String)->bool:
 	last_error=reason if not reason.is_empty() else "旅程操作未通過驗證。"
@@ -209,6 +366,8 @@ func start_from_end(chapter_engine:RefCounted,terminal:Dictionary,prologue_choic
 	_journey_entry_sha=result["stateSha256"]
 	_accepted_journey=[]
 	_replay_blocked=false
+	_saved_state_sha=""
+	_saved_log_sha=""
 	_state=next.duplicate(true)
 	_pending.clear()
 	_set_save_controls(true)
@@ -228,10 +387,11 @@ func accepted_journey_snapshot()->Array:
 
 func save_game()->bool:
 	if _chapter_engine==null or _state.is_empty() or save_button.disabled:return false
-	if confirmation.visible or not _pending.is_empty():return _refuse("請先完成或取消目前選擇。")
+	if _modal_open() or not _pending.is_empty():return _refuse("請先完成或取消目前選擇。")
 	if _replay_blocked:return _refuse("目前旅程紀錄超出安全重播範圍，無法儲存。")
 	if not journey_saves.write_file(_chapter_engine,save_slot.get_selected_id(),_g2_prologue,_g2_commands,_g2_terminal_sha,_journey_entry_sha,_accepted_journey,_state):
 		return _refuse(journey_saves.last_error)
+	_mark_saved()
 	last_error=""
 	status.text="已儲存旅程｜儲存欄 "+str(save_slot.get_selected_id())
 	return true
@@ -257,6 +417,7 @@ func _install_restored(chapter_engine:RefCounted,restored:Dictionary,slot:int)->
 	_accepted_journey=restored["journeyCommands"].duplicate(true)
 	_replay_blocked=false
 	_state=next.duplicate(true)
+	_mark_saved()
 	_pending.clear()
 	confirmation.hide()
 	save_slot.select(slot-1)
@@ -277,7 +438,7 @@ func resume_from_slot(chapter_engine:RefCounted,slot:int)->bool:
 
 func load_game()->bool:
 	if _chapter_engine==null or _state.is_empty() or load_button.disabled:return false
-	if confirmation.visible or not _pending.is_empty():return _refuse("請先完成或取消目前選擇。")
+	if _modal_open() or not _pending.is_empty():return _refuse("請先完成或取消目前選擇。")
 	var slot:int=save_slot.get_selected_id()
 	var restored:Dictionary=journey_saves.read_file(_chapter_engine,slot)
 	return _install_restored(_chapter_engine,restored,slot)
@@ -448,6 +609,7 @@ func _render(scene:Dictionary,proof_focus_id:String="")->void:
 	_battle_view()
 	_proof_panel(scene)
 	_final_view(scene)
+	return_button.visible=final_panel.visible
 	var ordinal:int=0
 	var enabled_count:int=0
 	var focus_target:Button=null
@@ -460,7 +622,7 @@ func _render(scene:Dictionary,proof_focus_id:String="")->void:
 		var b=Button.new()
 		var shortcut:int=_shortcut(option,ordinal,scene)
 		b.text=(str(shortcut)+". " if shortcut>0 else "")+option["label"]
-		b.add_theme_font_size_override("font_size",BODY_SIZE)
+		_reading_font(b,0)
 		b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size=Vector2(0,48)
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -520,7 +682,7 @@ func _current_option(selector:Dictionary)->Dictionary:
 	return {}
 
 func request_command(selector:Dictionary)->bool:
-	if confirmation.visible:return _refuse("請先確認或取消本季行動。")
+	if _modal_open():return _refuse("請先完成或取消目前選擇。")
 	var option:Dictionary=_current_option(selector)
 	if option.is_empty() or not option["available"] or not option["supported"]:return _refuse("此選擇在目前場景未驗收或已不可用。")
 	var warning:String=option.get("warning","")
@@ -579,7 +741,7 @@ func _commit(selector:Dictionary)->bool:
 	return true
 
 func _input(event:InputEvent)->void:
-	if not is_visible_in_tree() or _state.is_empty() or confirmation.visible or not event is InputEventKey or not event.pressed:return
+	if not is_visible_in_tree() or _state.is_empty() or _modal_open() or not event is InputEventKey or not event.pressed:return
 	if event.echo and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled();return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:

@@ -187,6 +187,9 @@ func _check_failed_wax(ui:Control,f:Dictionary)->bool:
 	failed_wax+=1
 	return true
 
+## Optional test-only hook for the separate polished UI acceptance suite.
+func _terminal_checkpoint(_ui:Control)->bool:return true
+
 func _live_route(f:Dictionary,snapshot:String)->bool:
 	var host:Control=_start_host(f,snapshot)
 	if host==null:return false
@@ -248,6 +251,7 @@ func _live_route(f:Dictionary,snapshot:String)->bool:
 		g3_count+=1;g3_draws+=draws.size()
 	var end:Dictionary=f["endpoint"];var s:Dictionary=ui.state_snapshot()
 	if not _compare(ui,end["view"],"actual tenth source terminal"):return false
+	if not await _terminal_checkpoint(ui):return false
 	if not _check(_hash(s)==end["stateSha"] and s["arc"]["final"]=="desecration" and s["VenusState"]["venus_consent"]==0 and s["arc"]["score"]==-4 and s["Arc2_WorldSeed"]["eligible"] and s["Arc2_WorldSeed"]["world_state_tag"]=="dominion_backlash" and ui.final_panel.visible and ui._buttons.all(func(b):return b.disabled),"Actual tenth source final fates, consent, inheritance or disabled rewind differs"):return false
 	if not _check(_hash(host.state)==terminal_sha and host.accepted_commands==parent_log and FileAccess.get_sha256(parent_save)==parent_sha,"G3 changed source G2 terminal or save"):return false
 	ui.save_slot.select(0)

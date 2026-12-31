@@ -279,6 +279,7 @@ func resume_journey()->bool:
 func _activate_journey(candidate:Control)->bool:
 	journey_control=candidate
 	journey_active=true
+	candidate.return_to_host_requested.connect(func(): _return_from_journey(candidate))
 	# The original G2 live state and any G2 disk slot remain intact. All
 	# subsequent player input belongs to the mounted sibling controller.
 	begin_journey_button.disabled=true
@@ -288,10 +289,38 @@ func _activate_journey(candidate:Control)->bool:
 	schedule_button.disabled=true
 	hide()
 	set_process_input(false)
-	tree_exiting.connect(func():
-		if is_instance_valid(candidate) and not candidate.is_queued_for_deletion():
-			candidate.queue_free())
+	if not tree_exiting.is_connected(_cleanup_journey):
+		tree_exiting.connect(_cleanup_journey,CONNECT_ONE_SHOT)
 	return true
+
+func _cleanup_journey()->void:
+	if is_instance_valid(journey_control) and not journey_control.is_queued_for_deletion():
+		journey_control.queue_free()
+
+func _return_from_journey(candidate:Control)->void:
+	# The journey owns confirmation of any unsaved progress. Only the
+	# currently mounted sibling may return; never restart or overwrite G2/G3.
+	if not journey_active or not is_instance_valid(candidate) or journey_control!=candidate:
+		return
+	if not candidate.final_panel.visible:
+		return
+	candidate.hide()
+	candidate.set_process_input(false)
+	candidate.set_process_unhandled_input(false)
+	journey_control=null
+	journey_active=false
+	if tree_exiting.is_connected(_cleanup_journey):
+		tree_exiting.disconnect(_cleanup_journey)
+	# Queue removal after this button/dialog signal finishes. The sibling
+	# is already hidden and disabled; a stale callback cannot enter the host.
+	candidate.queue_free()
+	show()
+	set_process_input(true)
+	restart_button.disabled=state.is_empty()
+	_set_save_controls(not state.is_empty())
+	if not _render():
+		_set_save_controls(false)
+		return
 
 func _first_enabled() -> void:
 	for child in options.get_children()+locations.get_children():
