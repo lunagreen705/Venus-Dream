@@ -67,7 +67,11 @@ jobs:
             Ports/Godot/tests/check_drill_host.gd \
             Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs \
             Ports/Godot/tests/chapter1/check_temple_revisit_reference.gd \
-            Ports/Godot/tests/check_temple_revisit_host.gd; do
+            Ports/Godot/tests/check_temple_revisit_host.gd \
+            Ports/Godot/runtime/chapter1/events_departure.gd \
+            Ports/Godot/tests/chapter1/generate_departure_reference.cjs \
+            Ports/Godot/tests/chapter1/check_departure_reference.gd \
+            Ports/Godot/tests/check_departure_host.gd; do
             if [ ! -s "$f" ]; then
               echo "G2 implementation incomplete: $f" >&2
               exit 1
@@ -123,7 +127,8 @@ jobs:
           run_checked "G2b ordinary drill settlement source oracles" node Ports/contract/export_drill_settlement.cjs --repo "$PWD" --out "$G2_DIR/drill-settlement.json" --ref "$GITHUB_SHA"
           run_checked "G2c ordinary drill flow source oracles" node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out "$G2_DIR/drill-flow.json" --ref "$GITHUB_SHA"
           run_checked "G2c prayer revisit source oracles" node Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs "$PWD" "$G2_DIR/temple-revisit.json"
-          for f in registration city events economy combat economy-host temple drill-settlement drill-flow temple-revisit; do test -s "$G2_DIR/$f.json"; done
+          run_checked "G2d actual peaceful departure source oracles" node Ports/Godot/tests/chapter1/generate_departure_reference.cjs "$PWD" "$G2_DIR/departure.json"
+          for f in registration city events economy combat economy-host temple drill-settlement drill-flow temple-revisit departure; do test -s "$G2_DIR/$f.json"; done
           # Fail if the combat oracle is stale/has different bounds before native replay.
           node - "$G2_DIR/combat.json" <<'JS'
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
@@ -324,7 +329,38 @@ jobs:
           run_native g2-replay-save \
             'PASS G2 native replay save: 3 independent slots, 5 verified writes, 7 exact reloads, 14 corrupt/incompatible originals preserved, 2 RNG refusals; G1 untouched' \
             res://tests/check_g2_save.gd "$snapshot" "$G2_DIR/economy-host.json" "$G2_DIR/temple.json"
-          echo 'NOT TESTED/IMPLEMENTED: complete chapter 1, all careers/gear/party/combat types, departure and later routes, visual/audio playback, physical Windows, final release. Separate G1 remains required.'
+          echo 'G2c scope only; actual G2d first-chapter peaceful departure evidence follows separately.'
+
+      - name: G2d genuine bounded peaceful first-chapter exit and actual native UI
+        run: |
+          set -euo pipefail
+          export XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
+          log="$G2_DIR/g2d-native.log"
+          trap 'rm -f "$log"' EXIT
+          snapshot="$PWD/App/venus.json"
+          run_native() {
+            local label="$1" marker="$2" script="$3"
+            shift 3
+            export XDG_DATA_HOME="$(mktemp -d "$G2_DIR/g2d-user-data.XXXXXX")"
+            local rc=0
+            timeout 5m "$G2_GODOT" --headless --path Ports/Godot --script "$script" -- "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf 'FAIL %s (exit %s)\n' "$label" "$rc" >&2
+              exit "$rc"
+            fi
+            if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: unexpected Godot error or missing coverage marker\n' "$label" >&2
+              exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          run_native departure \
+            'PASS G2 genuine peaceful exit: 63 contexts, 408 terminal paths, 5100 full-group transitions, 4284 intermediate scene hashes + 408 terminal views, zero RNG' \
+            res://tests/chapter1/check_departure_reference.gd "$snapshot" "$G2_DIR/departure.json"
+          run_native departure-host \
+            'PASS G2d native first chapter UI: 20 complete routes / 4 endings, 280 actual prelude commands + 250 departure state hashes, 210 intermediate + 20 terminal views, 529 atomic refusals, 4 terminal save/reloads; genuine arc eligibility, zero RNG' \
+            res://tests/check_departure_host.gd "$snapshot" "$G2_DIR/departure.json"
+          echo 'NOT TESTED/IMPLEMENTED: all first-chapter branches and combat/party types, actual G3 host/whole later journey, media playback, physical Windows or formal release. Separate G1 remains required.'
 
       - name: Confirm tracked files remain unchanged and remove private fixtures
         if: always()

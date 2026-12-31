@@ -49,7 +49,7 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation",8)
 	margin.add_child(col)
 	var notice=Label.new()
-	notice.text="維納斯之夢｜G2c 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
+	notice.text="維納斯之夢｜G2d 私人原生候選；未驗收的操作不執行（非完整遊戲或玩家包）"
 	notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(notice)
 	title_label=Label.new();title_label.add_theme_font_size_override("font_size",26);col.add_child(title_label)
@@ -245,12 +245,15 @@ func _render() -> bool:
 			if not str(option.get("hint","")).is_empty():tooltip+=("\n" if not tooltip.is_empty() else "")+str(option["hint"])
 			_button(options,str(ordinal)+". "+option["label"],option["selector"],
 				option.get("available",false) and option.get("supported",false),tooltip)
-		status.text="G2c｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
+		status.text="G2d｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
 		if state["node"]=="battle":
 			var b:Dictionary=state["battle"]
 			status.text+="\nHP "+str(state["hp"])+"/"+str(state["maxhp"])+"　SP "+str(state["sp"])+"/"+str(state["maxsp"])+"　對手 "+str(b["enemy"])+"/"+str(b["maxEnemy"])+"　能量 "+str(b["energy"])+"/4　招架 "+str(b["poise"])+"　回合 "+str(b["turn"])+"\n"+str(b["log"])
 		elif state["node"]=="report":
 			status.text+="\n"+str(state["path"]["fights"].back()["summary"])
+		elif state["node"]=="end":
+			status.text+="\n第一部結局："+str(state["ending"])
+			if engine.eligible_for_arc(state):status.text+="｜已證明可銜接後續；此 host 暫未接入第二部。"
 		if state["node"]=="hub" and engine.city!=null and engine.city.has_method("location_options"):
 			var place_result: Dictionary=engine.city.location_options(state)
 			if place_result.get("ok",false):
@@ -315,7 +318,7 @@ func _render_inventory()->bool:
 		if selector["op"]=="buy" and item["buyPrice"]!=null:label+="（−"+str(item["buyPrice"])+" G）"
 		elif selector["op"]=="sell" and item["offer"]!=null:label+="（+"+str(item["offer"])+" G）"
 		_button(options,str(ordinal)+". "+label,selector,option["available"] and option["supported"],option["reason"])
-	status.text="G2c｜商店／行囊｜免費操作，不推進時段。"
+	status.text="G2d｜商店／行囊｜免費操作，不推進時段。"
 	_first_enabled()
 	return true
 

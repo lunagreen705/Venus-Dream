@@ -134,3 +134,20 @@ done
 - Drill host 15 條真實鐵血路線（6 勝/3 負/6 撤），54 entry/cancel/return + 54 turn hash、87 live source views、68 atomic refusals、3 次**實際交鋒中及返 hub 後 replay reload**、0 RNG。
 - Revisit host 42 真新局代表性路線，387 次實際 native state transitions + 12 次同地點 no-op 完整 state hash、167 visible scene hashes、18 留文／13 移交／9 和解、404 atomic refusals（5 個實際 source rolls）、1 次實際 custody/truce 後 reload、0 RNG。
 - 上述是獨立確認的 deterministic 子集，不是任意組合 RPG 或第二部、原生 Windows 實機、原生完整 UI/藝術/聲音已驗收。後續若啟用實際離城、旅程、其他戰鬥和存檔遷移，須另外 exact source 對照及能力閘門。
+
+## G2d：真正從第一部序章到原普通結局
+
+`events_departure.gd` 只在 native host 實際抵達當前 source offered `hub.03`、action 4 並已有原私禱文保留與額頭證言、Elin、已簽署的和解、確切 custody／watch／XP／ledger 狀態時開放。已驗原 `depart/road/altar/symbol/bargain/resolve/return/pennyDesk/after/lastDream/end` 場景與完整規則從共享資料導出；保留原作取消離城、真正和平解決、謀定回報／明確跳過副請求、原有回憶與 4 種 ordinary endings，不改 canonical 內容、不由 fixture 製作新故事或跳關。源中其他路線、判定、隊伍、未驗支線劇情依實際顯示需求保留或禁用；轉交祈禱文的另一真實和解路徑也不能冒充已證明的保留路線。
+
+`engine.eligible_for_arc(state)` 只在當前實際出現原普通終局並由 Departure 驗證 original flags、report/custody 與沒有剩餘選項時為真；`engine.snapshot_path` 及 `reader.snapshot_sha256` 為同一已核對 snapshot。此 G2d host 顯示原結局名稱及後續銜接資格，但沒有假裝第二部已可開啟。往後 G3 host 必須在實際終局接受 G2 的合法 `entry_path`／deterministic `accepted_commands` 再全路徑重播並核對 state digest，不能載入任何種子／任意終局 dictionary。G2 三欄獨立存檔可以保留完整已驗終局；第二部後的 save/replay 自己需驗收。
+
+```sh
+node Ports/Godot/tests/chapter1/generate_departure_reference.cjs "$PWD" /tmp/venus-departure-parity.json
+godot --headless --path Ports/Godot --script res://tests/chapter1/check_departure_reference.gd -- "$PWD/App/venus.json" /tmp/venus-departure-parity.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_departure_host.gd -- "$PWD/App/venus.json" /tmp/venus-departure-parity.json
+```
+
+獨立源規則 native 驗收 P2a：63 真實 contexts、408 個從原新局完全到終局的和平路徑、5,100 complete state-group transitions、4,284 intermediate view + 408 terminal view，原四類 ordinary ending 均到達 arcReady。真實 native host 代表性仿真按鈕驗收另包含 20 條完整第一部路徑／4 種結局（6 pilgrimage、6 awake、4 invite、4 reversed），280 個源 prelude 命令＋250 個完整 exit state hash、210 intermediate + 20 terminal source views、529 個拒絕操作保持原 state/log、所有 4 個結局各一次實際 native terminal save/reload，0 RNG。沒有以測試終局直接指定出場資料。此為已證明可完成第一部的有限和平路線，並不代表其餘戰鬥／不同派系／隊友／支線等完整 RPG 已等價。

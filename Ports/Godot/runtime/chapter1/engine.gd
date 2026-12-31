@@ -1,5 +1,5 @@
 extends RefCounted
-## G2c orchestrator. Frozen G1 remains unchanged. Future city, event,
+## G2d orchestrator. Frozen G1 remains unchanged. Future city, event,
 ## economy, battle and journey modules are explicit, independent capabilities.
 
 const Prologue=preload("res://runtime/prologue.gd")
@@ -9,16 +9,19 @@ const CitySchedule=preload("res://runtime/chapter1/city_schedule.gd")
 const Events=preload("res://runtime/chapter1/events.gd")
 const Temple=preload("res://runtime/chapter1/events_temple.gd")
 const Revisit=preload("res://runtime/chapter1/events_temple_revisit.gd")
+const Departure=preload("res://runtime/chapter1/events_departure.gd")
 const Combat=preload("res://runtime/chapter1/combat.gd")
 const Economy=preload("res://runtime/chapter1/economy.gd")
 var reader=Prologue.new()
 var book: Dictionary={}
+var snapshot_path: String=""
 var core: RefCounted
 var registration: RefCounted
 var city: RefCounted
 var events: RefCounted
 var temple: RefCounted
 var revisit: RefCounted
+var departure: RefCounted
 var combat: RefCounted
 var economy: RefCounted
 var last_error: String=""
@@ -30,12 +33,14 @@ func _reject(message: String) -> Dictionary:
 func load_snapshot(path: String, expected_sha256: String) -> bool:
 	last_error=""
 	book={}
+	snapshot_path=""
 	core=null
 	registration=null
 	city=null
 	events=null
 	temple=null
 	revisit=null
+	departure=null
 	combat=null
 	economy=null
 	if not reader.load_snapshot(path,expected_sha256):
@@ -50,6 +55,7 @@ func load_snapshot(path: String, expected_sha256: String) -> bool:
 		last_error="Invalid G2a snapshot."
 		return false
 	book=parsed
+	snapshot_path=path
 	core=StateCore.new(book)
 	registration=Registration.new(book,core)
 	connect_city(CitySchedule.new(book))
@@ -69,6 +75,7 @@ func connect_city(module: RefCounted) -> void:
 	events=Events.new(book,core,city) if city!=null else null
 	temple=Temple.new(book,core,city) if city!=null else null
 	revisit=Revisit.new(book,core,city) if city!=null else null
+	departure=Departure.new(book,core,city) if city!=null else null
 
 func _entry_domain(selector: Dictionary) -> RefCounted:
 	if selector.get("kind")!="choice":return null
@@ -76,6 +83,7 @@ func _entry_domain(selector: Dictionary) -> RefCounted:
 	if selector.get("choiceId")=="hub.temple.lucien":return temple
 	if selector.get("choiceId") in ["hub.02","hub.yard.elin","hub.visit_lucien","hub.yard.orders"]:return revisit
 	if selector.get("choiceId")=="hub.yard.drill":return combat
+	if selector.get("choiceId")=="hub.03":return departure
 	return null
 
 func _scene_domain(node: Variant) -> RefCounted:
@@ -83,6 +91,7 @@ func _scene_domain(node: Variant) -> RefCounted:
 	if node in ["lucien","lucien2"]:return temple
 	if node in ["pause","elin","elin2","visit_lucien","orders"]:return revisit
 	if node in ["drill","battle","report"]:return combat
+	if node in ["depart","road","altar","symbol","bargain","resolve","return","pennyDesk","after","lastDream","end"]:return departure
 	return null
 
 func view(state: Dictionary) -> Dictionary:
@@ -104,7 +113,12 @@ func view(state: Dictionary) -> Dictionary:
 		return result
 	var domain=_scene_domain(state.get("node"))
 	if domain!=null:return domain.view(state)
-	return _reject("Unsupported G2c scene.")
+	return _reject("Unsupported G2d scene.")
+
+func eligible_for_arc(state:Dictionary)->bool:
+	# Only the reviewed chapter-one terminal domain may signal the source
+	# eligibility; the journey host additionally verifies the accepted replay.
+	return departure!=null and state.get("node")=="end" and departure.eligible_for_arc(state)
 
 func inventory_status(state:Dictionary)->Dictionary:
 	if economy==null or not economy.ready() or state.get("node")!="hub":
