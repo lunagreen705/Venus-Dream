@@ -360,7 +360,25 @@ func _render() -> bool:
 			if not str(option.get("hint","")).is_empty():tooltip+=("\n" if not tooltip.is_empty() else "")+str(option["hint"])
 			_button(options,str(ordinal)+". "+option["label"],option["selector"],
 				option.get("available",false) and option.get("supported",false),tooltip)
+		# The proof link is not a story choice. Display its two genuinely
+		# collected source witnesses, and use the actual source action label.
+		# Keep controls in the existing options scroller so focus and keyboard
+		# shortcut order stay compatible with the verified chapter UI.
+		for link in view.get("sourceLinks",[]):
+			if link.get("selector",{})!={"kind":"source-link","id":"time_rift"}:continue
+			var evidence:String="公文／宣稱說法："+link["witnessLeft"]+"\n現場物證／私人證詞："+link["witnessRight"]
+			body.text+="\n\n"+link["label"]+"\n"+evidence
+			ordinal+=1
+			_button(options,str(ordinal)+". "+link["label"]+"｜"+link["actionLabel"],link["selector"],
+				link.get("available",false) and link.get("supported",false),evidence)
+		for proof in view.get("linkedSourceProofs",[]):
+			if proof.get("id")!="time_rift":continue
+			body.text+="\n\n已連線　"+proof["label"]+"\n公文／宣稱說法："+proof["witnessLeft"]+"\n現場物證／私人證詞："+proof["witnessRight"]
 		status.text="G2d｜"+state["node"]+"｜"+str(state["job"])+" / "+str(state["gold"])+" G｜action "+str(state["actions"])
+		if state["node"] in ["merchant","merchant2","merchantFail"] and state.get("last") is Dictionary:
+			var check:Dictionary=state["last"]
+			if check.has("dice") and check.has("bonus") and check.has("total") and check.has("dc") and check.has("result"):
+				status.text+="\n"+str(check["label"])+"｜骰 "+str(check["dice"])+" · 加值 "+str(check["bonus"])+" → "+str(check["total"])+" / DC "+str(check["dc"])+"｜"+str(check["result"])
 		if state["node"]=="battle":
 			var b:Dictionary=state["battle"]
 			status.text+="\nHP "+str(state["hp"])+"/"+str(state["maxhp"])+"　SP "+str(state["sp"])+"/"+str(state["maxsp"])+"　對手 "+str(b["enemy"])+"/"+str(b["maxEnemy"])+"　能量 "+str(b["energy"])+"/4　招架 "+str(b["poise"])+"　回合 "+str(b["turn"])+"\n"+str(b["log"])
@@ -475,21 +493,32 @@ func command(selector: Dictionary) -> bool:
 			state=next
 		entry_path=chosen_path
 	else:
-		var actual_rng: Array=[0]
+		# Exact source transactions operate on a detached input. Counts and
+		# consumed draw bits must agree before the live state is installed.
+		var immutable:String=saves.state_hash(state)
+		var input:Dictionary=state.duplicate(true)
+		var sampled:Array=[]
 		var guarded_rng=func()->float:
-			actual_rng[0]+=1
-			return runtime_rng.randf()
-		var result: Dictionary=engine.apply(state,selector,guarded_rng)
-		if not result.get("ok",false):
+			var actual:float=minf(runtime_rng.randf(),1.0-0.0000000000000001)
+			sampled.append(saves.encode_draw(actual))
+			return actual
+		var result: Dictionary=engine.apply(input,selector,guarded_rng)
+		if not result.get("ok",false) or not result.get("state") is Dictionary:
 			status.text=result.get("error","未支援的命令")
 			return false
-		state=result["state"]
+		if result.get("rngCalls",-1)!=sampled.size() or saves.state_hash(input)!=immutable or saves.state_hash(state)!=immutable:
+			status.text="操作的實際亂數或來源交易驗證不一致，保留原進度。"
+			return false
+		var next:Dictionary=result["state"]
+		var received:Dictionary=saves.normalized_selector(selector)
+		var record_mode:bool=not sampled.is_empty() or selector.get("kind") in ["source-link","push"] or saves.contract_for_commands(accepted_commands)==saves.RECORDED_REPLAY_VERSION
+		if record_mode:received=saves.command_record(selector,sampled,saves.state_hash(next))
 		if not replay_blocked:
-			if actual_rng[0]!=0 or result.get("rngCalls",-1)!=0 or not saves.selector_supported(selector) or accepted_commands.size()>=saves.MAX_COMMANDS:
-				replay_blocked=true
-			else:
-				accepted_commands.append(selector.duplicate(true))
+			if received.is_empty() or accepted_commands.size()>=saves.MAX_COMMANDS:replay_blocked=true
+			else:accepted_commands.append(received)
+		state=next
 	var rendered=_render()
+	if rendered and replay_blocked:status.text+="｜目前記錄超出安全存檔範圍。"
 	if rendered and selector.get("kind")=="transact":
 		var last: Dictionary=state["pack"]["book"].back()
 		status.text=str(last["title"])+"｜"+str(last["balance"])+" G"

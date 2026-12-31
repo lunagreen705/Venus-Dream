@@ -303,3 +303,48 @@ done
 真正 native 交鋒 panels 在每一個 active encounter turn 驗目前 life、敵血、energy/will、poise cap、原 forecast/log/rune/shield 等；原 5 fate 與 source inheritance yes/no/tag/echo 全一致，原不具延續資格者不出現偽假 outlook。G3 讀存全路徑用 source 封閉 gates 與實際 RNG log。Player 的原公審固定證據焦點修補已合併：同輪切換 proof 回復對應的新 stamped button，不復用已失效 selector；獨立 focus 實測保留 scroll。G2 同一原生 chapter host desktop scroll 修補另有 39 真實場景、10 hub 以前 overflow 情境、245 focused accessible controls、21 真 Tab、8 expanded schedule 讀存/重新開始可達檢查（原 state/terminal hash 不變，1000×700 scale1），未改 project stretch；邏輯窄屏檢查不代表目前實際 390 px 視窗 / Windows/mobile 全驗收。
 
 此為九個原終局**各一條**完整實際 native 已驗路徑與各自 terminal 存讀，未宣稱尚未實際 UI 驗證的第十路線或所有原作分歧、全部交鋒、作者/編輯器完整移植、後續部、原 native Windows binary 或全媒體等價。
+
+## G2 recorded RNG v2：原 Vera／merchant／時間裂縫兩證人至 Awake
+
+獨立 `runtime/chapter1/events_blank_note.gd` 依實際已核對的 source route 加入原 Vera 與商人、真 portraitSketch 與 canvasSeal、既有 road/altar.09、實際 `time_rift` 兩頁證人連線、以及原 Awake／blank note 終局資格，既有已驗祈禱文和平離城域仍保留獨立 gate。原 native host 只在來源實際選項及實際已驗 sourceLinks 提供操作；兩頁原 witness text/identity 已具備才加入 time_rift actual source-link，已完成連線才允許原後續選擇，不容許自造旗標／跳步。原 merchant.02 用實際 2 個 runtime RNG draws（原 2d6 規則），實際 ordinary success/fail、near-miss 的 spend/pass pending 兩條 settlement（不重抽、0 額外 draws）完整支援；未驗其他分歧/roll/跨域任務仍封閉。原資料 projection 若需 road.variant3 label，必須由已授權 source exact label 產生最小 `presentation.playerRoadVariants` runtime table（不是原 editor metadata），後續玩家包另驗投影／資料身份；現行本階段 proof 使用原 private snapshot。
+
+舊 `venus-godot-g2-save / schemaVersion=1 / g2-deterministic-v1`（bare deterministic selectors）保持原 file path 與來源 replay 相容，並非改寫所有舊存檔。首次接納原 RNG step 或 source-link/push recorded step 後選擇明確 `replayVersion=g2-recorded-rng-v2`；v2 可保留原 bare deterministic prefix，但之後須完整逐步 `{selector,rngCalls,draws,stateSha256}`（即使之後 step 的 RNG 數是 0），不允許漏記或混入未記錄 suffix。舊 v1 不接納偽裝成舊版的 recorded entry。相同 slot namespace 保留舊使用者資料身份；新版只在舊有效欄可完整 replay 和玩家明確儲存時覆寫，舊 app 對未知 v2 拒絕並保留原始檔。G3 recorded save 本身已有原 G2 replay 契約欄位，現在允許明確 v1/v2 且需與實際 G2 command path 一致；舊 G3 v1 parent path 仍可讀。
+
+- 共用 `runtime/replay_rng.gd` 提供精確 IEEE-754 little-endian double 8 bytes hex 的編解碼、[0,1) finite/fixed range、拒絕錯誤 hex/NaN/負 sign-bit。G2 v2 實際 accepted selector、真正 sampled draw 個數、完整 state digest 必須重播一致；沒有用骰面或近似 decimal 代替原實際 draws。實際 native host 先在 detached input 執行，拒絕實際 draw 計數與 reducer 所報不一致或 input mutation 的故障配接器（不再接受一半 state），然後才提交完整 state。已拒絕 action 不進 log。
+- 新 selector `{kind:"source-link",id:"time_rift"}` 與 `{kind:"push",action:"spend"|"pass"}` 只允許原 domain 在當前真正 offered/available/supported；v2 每個 step 存 exact selector & source-state fingerprint。任何偽造 link、非 pending 的 push、missing/extra/invalid RNG draw、改 roll 導致 hash 差異、错误 version/source 均拒絕；壞檔保持原始 bytes，其他 slots 仍可讀。
+- pending merchant near-miss 目前可以實際儲存、restart & 讀回完整骰面、原 pending state、再選 spend/pass；不重新按 merchant.02／不重抽。真正 G2 terminal Awake 及 blank-note 顯示原 eligible-for-arc CTA，recorded source terminal 可完整 replay；第二部使用這個真終局才可實際 handoff（新 G3 Desecration 路線需另行整合及 proof）。
+
+```sh
+node Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs "$PWD" /tmp/venus-blank-note.json
+node Ports/Godot/tests/chapter1/generate_blank_note_merchant_reference.cjs "$PWD" /tmp/venus-blank-merchant.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/chapter1/check_blank_note_controls.gd -- "$PWD/App/venus.json" /tmp/venus-blank-note.json /tmp/venus-blank-merchant.json
+```
+
+P2a actual native host v2 PASS：真實 Awake 和 merchant 的四類 source routes（ordinary success/fail、near-miss spend/pass）共 64 post-prologue actual controls / 5 routes、2 visible witness checks、2 pending push no-reroll、10 exact sampled runtime RNG draws（各 test seed 獨立得到同 source 骰面）、24 recorded v2 steps、6 次 v1/v2 寫入、7 次 exact reloads（含 v1 prefix、v2 pending/終局）、8 個壞原始檔保持不變，真正 Awake 原資格。舊 G2 v1 三欄/5 寫/7 讀/14 壞檔/2 RNG refusal regression 全 PASS；source 故障配接器在實際 live 命令中報錯 RNG count 時現在原子拒絕，不安裝錯誤 state 或記錄。沒有宣稱 arbitrary G2 roll / 開放所有原事件，也沒有跨版 JS/G1 player save 匯入。
+
+## 真正第十原終局路徑 Desecration：G2 v2 + G3 recorded RNG v1 各自實際重播
+
+同一 native host 在原九個完整終局路徑之外，加入已驗真實新局 Vera/merchant/portrait/兩證人連線到 original Awake+blank_note 的 G2 source context、實際 native eligible CTA 到 G3、原四季與空白公審、原護心鏡實際 2-dice check、同源 13 encounter turns、原 Desecration final。這是第十個既有 original source ending ID 的一條完整可操作 native route，不是遊戲所有其他支線／原 check 結果／戰鬥變體已移植。當前 host 只開 source 真正 offered + 已驗 gate，不因另一 variant 同名而濫開。原 blank-note domain 配已核對投影 road.variant3 exact runtime label，乾淨投影不能帶作者 editor 原表；本 source proof 使用 pinned P2a 原資料，投影需自己的 exact hash/source equivalence。
+
+原 merchant.02 以實際 native RNG 結果得 2 draws，寫入 G2 recorded-RNG-v2 log，包含 exact binary double hex 與各步 state fingerprint；實際 source link/pending push 仍獨立 gate。第十路徑的已驗 G2 終局先實際 native v2 save/load 再按來源 CTA，G3 controller 重播相同 G2 v2 logs，再以實際 G3 wax/check 2 draws 進行同版世界/判決/繼承。真十終局的 G3 save 包含 parent replay v2 identity 及獨立兩個 G3 consumed draws，實際 fresh startup resume 重建原 G2/G3 路徑，G2 slot bytes 不動。舊 v1 G2/G3 同 snapshot records 仍 exact 可重播，不改成虛假 raw state。
+
+為精確測試真實 native RNG 所回傳值，僅測試 seed6 (merchant) 和 seed116 (wax)，不在 production 強制種子／抽值。G3 source JS oracle 使用這兩個 native test seeds 的原實際 double 數字，並由 JS Buffer.writeDoubleLE 額外輸出每個 draw 的 exact bit hex：Godot JSON 對浮點 decimal 誤差可偏一 ULP，不能以解析 decimal 再 encode 冒充原 draw。此 test wrapper 和原 default hash-only source core fixture 相互獨立，後者完全不改。另從真實 pre-wax state 實際另存欄位、fresh startup replay 的隔離測試分支用 real RNG seed 出現原 failed check 骰面；實際失敗 state、無再次 check 選項、原 accepted draws logged、失敗狀態能 reload，不能偷偷重新抽骰。原主要已驗成功路徑 state/hash/log 沒被此隔離 test branch 改變。這不是給 production 任何免費重抽捷徑，也不宣稱已驗其他所有 failure 的後續玩法。
+
+```sh
+# Default core JS test fixture (not the actual native test draw oracle):
+node Ports/Godot/tests/journey/generate_desecration_reference.cjs "$PWD" > /tmp/venus-desecration-core.json
+godot --headless --path Ports/Godot --script res://tests/journey/check_desecration.gd -- "$PWD/App/venus.json" /tmp/venus-desecration-core.json
+# Real native seed/test-source hex fixture, no raw state or production RNG override:
+node Ports/Godot/tests/journey/generate_desecration_native_reference.cjs "$PWD" > /tmp/venus-desecration-native.json
+TESTDIR="$(mktemp -d)"
+mkdir -p "$TESTDIR/data" "$TESTDIR/config" "$TESTDIR/cache"
+XDG_DATA_HOME="$TESTDIR/data" XDG_CONFIG_HOME="$TESTDIR/config" XDG_CACHE_HOME="$TESTDIR/cache" \
+  godot --headless --path Ports/Godot --script res://tests/check_live_journey_chain.gd -- "$PWD/App/venus.json" /tmp/venus-desecration-native.json
+```
+
+獨立原樣 source-based native model 九個先前終局＋第十 Desecration 全通過：原 9 G1 choices、22 G2 source commands、32 pre-verdict + 32 later（13 true encounter turns），2+2 原 RNG draws 及原 failed-wax gate，原 state/view/fates/inheritance hashes，204 拒絕。實際整個真正 native live host 第十路徑另 PASS：9 原 G1 + 22 first-chapter + 64 journey（13 encounter turns），32 pre-verdict + 19 later + 1 final exact source views、13 實際 combat resource panels、165 atomic refusals、8 source warning cancellations/confirmations、原 −4 trust / 0 consent / actual Desecration fates & dominance inheritance，1 exact G3 terminal save/reload、G2 v2 prior slot 原 bytes 不變；2 G2 + 2 G3 確切實際 sampled draws，1 separate failed-wax no-reroll replay（2 test draws）、1 fresh startup actual final resume。該 rebase 使用相同原 native four/nine stage controls+durable save protocol 及已獨立核對的 source-link/roll 輸入，未改 canon。
+
+完整原 10 個 ending ID 已各有至少一條 native 實際完成路徑之證據；個別尚未 port 的 source side quests／可選交鋒／branch combinations、回溯、後續部、正式音樂/配音/電影／完整作者工具，及 Windows 成品真的匯出/實機操作，不得從這些 10 終局 proof 推論全部完成。原私人 source/projection 禁止外洩和任意資料 identity cross-load。

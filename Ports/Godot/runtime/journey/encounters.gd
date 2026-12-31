@@ -10,6 +10,7 @@ extends RefCounted
 const PATHS={4:["art","guard","art","art"],8:["rune","rune","rune","art","guard","burst","art","art","art"],9:["art","guard","art","art","guard","burst","art","art"]}
 const PROFILE_ATTR={"str":12,"dex":11,"con":11,"int":14,"wis":13,"cha":12}
 const REVERSED_ATTR={"str":11,"dex":11,"con":10,"int":13,"wis":13,"cha":12}
+const BLANK_NOTE_ATTR={"str":11,"dex":12,"con":10,"int":13,"wis":12,"cha":12}
 const PROOFS=["prayerKept","lime","clay","clay","box","neighbor"]
 const BASE_ARGS={"autonomyIntact":true,"weirDestroyed":false,"settled":true,"honestReunion":true,"respectedIdentity":true}
 const LATE_ARGS={"autonomyIntact":true,"weirDestroyed":false,"settled":true,"honestReunion":true,"respectedIdentity":true,"leftRainOpen":true,"vessel":true,"regentDeal":true,"stance":"mediate"}
@@ -64,13 +65,15 @@ func _profile(s:Dictionary,n:int)->String:
 	if _truth(a.get("sample")) or _truth(a.get("final")) or s["WorldState"].get("difficulty")!="iron_blood" or s.get("job")!="戰士":return "Only the genuine default-iron warrior route is proved"
 	var reversed:bool=_eq(s.get("attr"),REVERSED_ATTR) and s.get("maxhp")==31 and s.get("hp")==31
 	var original:bool=_eq(s.get("attr"),PROFILE_ATTR) and s.get("maxhp")==33 and s.get("hp")==33
-	if (not original and not reversed) or not _eq(s["life"].get("team"),[]) or not _eq(s["pack"].get("worn"),{}) or not _eq(s["pack"].get("bag"),{}):return "Other attributes, wounds, equipment and companions not proved"
+	var blank_note:bool=_eq(s.get("attr"),BLANK_NOTE_ATTR) and s.get("maxhp")==31 and s.get("hp")==31
+	if blank_note and (not s.get("Knowledge") is Dictionary or s["Knowledge"].get("blank_note")!=true or not s.get("flags") is Dictionary or s["flags"].get("time_rift")!=true or s["flags"].get("endAwake")!=true):return "Missing genuine blank-note source provenance"
+	if (not original and not reversed and not blank_note) or not _eq(s["life"].get("team"),[]) or not _eq(s["pack"].get("worn"),{}) or not _eq(s["pack"].get("bag"),{}):return "Other attributes, wounds, equipment and companions not proved"
 	# Two independently traversed genuine source routes. Positive +6
 	# Salvation and blank -4 Sacrifice remain separate exact profiles.
 	var negative:bool=a.get("score")==-4
-	if reversed and negative:return "Unproved reversed-context blank hearing profile"
-	var held:Array=[true,false,false,false,false,false] if negative else [true,true,true,true,true,true]
-	var sources:Array=["prayerKept",null,null,null,null,null] if negative else PROOFS
+	if reversed and negative or blank_note and not negative:return "Unproved first-chapter/hearing profile combination"
+	var held:Array=[false,false,false,false,false,false] if blank_note else [true,false,false,false,false,false] if negative else [true,true,true,true,true,true]
+	var sources:Array=[null,null,null,null,null,null] if blank_note else ["prayerKept",null,null,null,null,null] if negative else PROOFS
 	if (not negative and a.get("score")!=6) or a.get("round")!=3 or a.get("flipped")!=(not negative) or not _eq(a.get("pair"),[]) or not _eq(a.get("exhibits"),held) or not _eq(a.get("proofSources"),sources):return "Source hearing provenance absent"
 	var trial:Variant=a.get("trialRecord")
 	if not trial is Array or trial.size()!=3:return "Missing genuine trial history"

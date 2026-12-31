@@ -1,6 +1,6 @@
 # Preserve independent private resource/pure-domain slices, plus only the
-# separately verified nine complete native source routes and their actual UI.
-# Not all routes, player export, physical window, CSS, audio or movie playback.
+# separately verified ten complete native source routes and their actual UI.
+# Not all source branches/profiles, player export, physical window, CSS, audio or movie playback.
 name: Venus private Godot domain QA (G1 source resources and G3 pure slices)
 
 on:
@@ -71,7 +71,10 @@ jobs:
             Ports/Godot/tests/journey/generate_mutual_fall_reference.cjs Ports/Godot/tests/journey/check_mutual_fall.gd \
             Ports/Godot/tests/journey/generate_godslayer_reference.cjs Ports/Godot/tests/journey/check_godslayer.gd \
             Ports/Godot/tests/journey/generate_context1_encounters_reference.cjs \
-            Ports/Godot/tests/journey/check_focus_audit.gd; do
+            Ports/Godot/tests/journey/check_focus_audit.gd \
+            Ports/Godot/tests/journey/generate_desecration_reference.cjs Ports/Godot/tests/journey/check_desecration.gd \
+            Ports/Godot/tests/journey/check_desecration_probes.gd Ports/Godot/tests/journey/generate_desecration_ui_reference.cjs \
+            Ports/Godot/tests/journey/generate_desecration_native_reference.cjs Ports/Godot/tests/journey/check_desecration_ui.gd; do
             if [ ! -s "$f" ]; then
               echo "Independent private slice source incomplete: $f" >&2
               exit 1
@@ -239,7 +242,11 @@ jobs:
             generate_stdout "g3-$route" "Ports/Godot/tests/journey/generate_"$route"_reference.cjs"
             generate_file "g3-$route-ui" Ports/Godot/tests/journey/generate_late_ui_reference.cjs "$route"
           done
-          for route in pure_love mutual_fall godslayer; do
+          generate_stdout g3-desecration Ports/Godot/tests/journey/generate_desecration_reference.cjs
+          generate_stdout g3-desecration-probes Ports/Godot/tests/journey/generate_desecration_reference.cjs --local-probes
+          generate_file g3-desecration-ui Ports/Godot/tests/journey/generate_desecration_ui_reference.cjs
+          generate_stdout g3-desecration-native Ports/Godot/tests/journey/generate_desecration_native_reference.cjs
+          for route in pure_love mutual_fall godslayer desecration; do
             fixture="$DOMAIN_DIR/g3-context1-$route.json"
             test ! -e "$fixture"
             rc=0
@@ -256,7 +263,7 @@ jobs:
           const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
           const dir=process.argv[2],hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
           const game=hash('App/game.html'),snapshot=hash('App/venus.json');
-          for(const id of ['g3-income','g3-state','g3-middle','g3-late','g3-late-probes','g3-encounters','g3-season-ui','g3-middle-ui','g3-late-ui','g3-sacrifice','g3-sacrifice-probes','g3-negative-encounters','g3-mortal','g3-power','g3-sacrifice-ui','g3-mortal-ui','g3-power-ui','g3-possession','g3-possession-ui','g3-fanaticism','g3-fanaticism-ui','g3-pure_love','g3-pure_love-ui','g3-mutual_fall','g3-mutual_fall-ui','g3-godslayer','g3-godslayer-ui','g3-context1-pure_love','g3-context1-mutual_fall','g3-context1-godslayer']){
+          for(const id of ['g3-income','g3-state','g3-middle','g3-late','g3-late-probes','g3-encounters','g3-season-ui','g3-middle-ui','g3-late-ui','g3-sacrifice','g3-sacrifice-probes','g3-negative-encounters','g3-mortal','g3-power','g3-sacrifice-ui','g3-mortal-ui','g3-power-ui','g3-possession','g3-possession-ui','g3-fanaticism','g3-fanaticism-ui','g3-pure_love','g3-pure_love-ui','g3-mutual_fall','g3-mutual_fall-ui','g3-godslayer','g3-godslayer-ui','g3-context1-pure_love','g3-context1-mutual_fall','g3-context1-godslayer','g3-context1-desecration','g3-desecration','g3-desecration-probes','g3-desecration-ui','g3-desecration-native']){
             const fixture=JSON.parse(fs.readFileSync(path.join(dir,id+'.json'),'utf8'));
             assert.equal(fixture.source.snapshotSha256 ?? fixture.source['App/venus.json'],snapshot,id);
             assert.equal(fixture.source.gameSha256 ?? fixture.source['App/game.html'],game,id);
@@ -269,10 +276,23 @@ jobs:
             assert.equal(f.prologue.length,9);assert.equal(f.previous.length,29);assert.equal(f.steps.length,early);
             assert.equal((f.later||[]).length,lateCount);assert.equal(f.endpoint.id,ending);
           }
-          console.log('PASS precise source identities for nine original route oracles (private ephemeral fixtures)');
+          const desecration=JSON.parse(fs.readFileSync(path.join(dir,'g3-desecration.json'),'utf8'));
+          assert.equal(desecration.format,'venus-native-chain-parity-g3-desecration');
+          assert.equal(desecration.prologue.length,9);assert.equal(desecration.previous.length,22);assert.equal(desecration.steps.length,32);assert.equal(desecration.later.length,32);
+          assert.equal(desecration.later.filter(x=>x.selector.kind==='encounter-key').length,13);
+          assert.equal(desecration.previous.reduce((n,s)=>n+s.n,0)+desecration.steps.reduce((n,s)=>n+s.n,0)+desecration.later.reduce((n,s)=>n+s.rngCalls,0),4);
+          assert.equal(desecration.endpoint.id,'desecration');assert.equal(desecration.endpoint.eligible,true);
+          const native=JSON.parse(fs.readFileSync(path.join(dir,'g3-desecration-native.json'),'utf8'));
+          const hex=x=>{const b=Buffer.alloc(8);b.writeDoubleLE(x,0);return b.toString('hex')};
+          assert.equal(native.nativeSampleProof.merchantSeed,6);assert.equal(native.nativeSampleProof.waxSeed,116);
+          assert.deepEqual(native.nativeSampleProof.merchantHex,native.previous.flatMap(s=>s.rng||[]).map(hex));
+          assert.deepEqual(native.nativeSampleProof.waxHex,native.later.flatMap(s=>s.rng||[]).map(hex));
+          assert.equal(native.nativeSampleProof.merchantHex.length,2);assert.equal(native.nativeSampleProof.waxHex.length,2);
+          for(const step of [...native.previous,...native.later])assert.deepEqual(step.rngHex,(step.rng||[]).map(hex));
+          console.log('PASS precise source identities for ten original route oracles (private ephemeral fixtures)');
           JS
 
-      - name: G3 integrated native entry, hearing, encounter profiles and nine complete actual source routes
+      - name: G3 integrated native entry, hearing, encounter profiles and ten complete actual source routes
         run: |
           set -euo pipefail
           log="$DOMAIN_DIR/g3-flow-native.log"
@@ -423,10 +443,25 @@ jobs:
           run_native actual-live-godslayer \
             'PASS native live G1→G2→G3 Godslayer: 9 actual prologue choices, 29 chapter-one + 82 journey choices (21 encounter turns), 42 pre-verdict + 19 later + 1 final source views, 21 actual combat resource panels, 209 atomic refusals, 4 warning confirmations; +6 trust, 4 consent, source Godslayer fates/inheritance; 1 exact G3 terminal save/reload, G2 save untouched' \
             res://tests/check_live_journey_chain.gd g3-godslayer
+          run_native desecration \
+            'PASS complete genuine G1→G2→G3 native Desecration route: 22 chapter-one + 32 pre-verdict + 32 later commands (13 encounter turns), actual awake blank-note proof link, four source RNG draws, failed perception/no reroll verified, six unheld and three blank trust -4, consent0, original final and dominance inheritance, every full-state fingerprint exact; 204 rejected' \
+            res://tests/journey/check_desecration.gd g3-desecration
+          run_native desecration-probes \
+            'PASS genuine JS-terminal G3 downstream probe: 64 native journey transactions incl 13 combat turns, actual 2d6 perception success and failure, no reroll, all full-state fingerprints exact; native G2 chain test separate' \
+            res://tests/journey/check_desecration_probes.gd g3-desecration-probes
+          run_native context1-desecration-encounters \
+            'PASS G3 source encounters: 2 genuine starts, 13 actual deterministic squad/colossus turns, 13 exact source views, 626 local/full-group hash matches, 4 settlement-owned sync differences, 125 atomic refusals; zero RNG; only proved command prefixes' \
+            res://tests/journey/check_encounters.gd g3-context1-desecration
+          run_native actual-live-desecration \
+            'PASS native live G1→G2→G3 Desecration: 9 actual prologue choices, 22 chapter-one + 64 journey choices (13 encounter turns), 32 pre-verdict + 19 later + 1 final source views, 13 actual combat resource panels, 165 atomic refusals, 8 warning confirmations; −4 trust, 0 consent, source Desecration fates/inheritance; 1 exact G3 terminal save/reload, G2 save untouched; 2 G2 + 2 G3 sampled RNG draws, 1 separate failed-wax no-reroll replay (2 draws), 1 fresh startup final resume' \
+            res://tests/check_live_journey_chain.gd g3-desecration-native
+          run_native desecration-ui \
+            'PASS actual tenth native source UI: 22 G2 + 64 G3; 4 exact source RNG draws; 13 combat/ 5 empty-hearing views; 8 actual warning cancels; 9 Tab/ShiftTab/Enter focus checks; 2 exact push variants; failed wax blocked; 5 source fates and consent0; native replay/save preserved' \
+            res://tests/journey/check_desecration_ui.gd g3-desecration-ui
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --quiet
           git diff --cached --quiet
-          echo 'PASS tracked private source intact; nine complete original routes and bounded G3 replay slots, not all ten routes, arbitrary rewind or legacy save migration, all combat/gear/party, audio/physical Windows or formal release.'
+          echo 'PASS tracked private source intact; ten complete original routes and bounded G3 replay slots, not all original branch combinations, arbitrary rewind or legacy save migration, all combat/gear/party, audio/physical Windows or formal release.'
 
       - name: Remove private temporary logs, fixtures and runtime
         if: always()

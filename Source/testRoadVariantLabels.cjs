@@ -1,0 +1,33 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {projectRoadVariantLabels,verifyPlayerRoadVariants}=require('./projectRoadVariantLabels.cjs');
+const {project}=require('./exportGodotPlayerG3.cjs');
+const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);
+const {base,d,source}=project(root);
+const old=base.projectGodotData(root),current=d.snapshot,clone=x=>JSON.parse(JSON.stringify(x));
+const p=JSON.parse(fs.readFileSync(path.join(out,'venus-player.json'))),binding=JSON.parse(fs.readFileSync(path.join(out,'projection-manifest.json')));
+assert.deepEqual(p,current);assert.deepEqual(verifyPlayerRoadVariants(source,p),projectRoadVariantLabels(source));
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+assert.equal(binding.projectedSnapshotSha256,sha(fs.readFileSync(path.join(out,'venus-player.json'))));
+assert.equal(binding.projectedMediaManifestSha256,old.chain.projectedMediaManifestSha256);
+assert.equal(binding.playerRoadVariantsSha256,sha(JSON.stringify(p.presentation.playerRoadVariants)));
+assert.equal(binding.allRuntimeAssetsVerified,true);assert.equal(binding.verifiedRuntimeAssets.length,117);
+assert.equal(binding.g3HostEquivalent,false);assert.equal(binding.g3SaveEquivalent,false);assert.equal(binding.nativeExportApproved,false);
+const restored=clone(p);
+delete restored.presentation.playerRoadVariants;
+for(const k of ['projectionRevision','playerRoadVariantsSha256','roadVariantChoiceIds'])delete restored.presentation.playerProjection[k];
+assert.deepEqual(restored,old.snapshot,'unexpected projected data change beyond display table + 3 identity fields');
+function sourceBad(edit){const b=clone(source),r=b.content.scenes.find(x=>x.id==='road');edit(b,r);assert.throws(()=>projectRoadVariantLabels(b));}
+function playerBad(edit){const p2=clone(p),r=p2.content.scenes.find(x=>x.id==='road');edit(p2,r);assert.throws(()=>verifyPlayerRoadVariants(source,p2));}
+sourceBad((b,r)=>r.editor.options=r.editor.options.filter(x=>x?.choiceId!=='road.variant3'));
+sourceBad((b,r)=>r.editor.options.push(r.editor.options.find(x=>x?.choiceId==='road.variant3')));
+sourceBad((b,r)=>r.editor.options.find(x=>x?.choiceId==='road.variant3').secret='extra');
+sourceBad((b,r)=>b.content.variants.scenes.road[0].labelId.$if.reverse());
+playerBad((b,r)=>delete b.presentation.playerRoadVariants);
+playerBad((b,r)=>b.presentation.playerRoadVariants.labels['road.variant4']='unverified');
+playerBad((b,r)=>b.presentation.playerRoadVariants.labels['road.variant3']='altered');
+playerBad((b,r)=>r.editor={options:[]});
+playerBad((b,r)=>b.presentation.playerProjection.formalReleaseApproved=true);
+playerBad((b,r)=>b.presentation.playerProjection.playerRoadVariantsSha256='0'.repeat(64));
+playerBad((b,r)=>b.presentation.playerRoadVariants.unknown=true);
+console.log('PASS 11 negative source/projection label cases; only actual variant3 source label plus identity fields differ, 117 original runtime media unchanged');

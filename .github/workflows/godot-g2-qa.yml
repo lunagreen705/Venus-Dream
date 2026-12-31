@@ -71,7 +71,11 @@ jobs:
             Ports/Godot/runtime/chapter1/events_departure.gd \
             Ports/Godot/tests/chapter1/generate_departure_reference.cjs \
             Ports/Godot/tests/chapter1/check_departure_reference.gd \
-            Ports/Godot/tests/check_departure_host.gd; do
+            Ports/Godot/tests/check_departure_host.gd \
+            Ports/Godot/runtime/chapter1/events_blank_note.gd \
+            Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs Ports/Godot/tests/chapter1/check_blank_note_reference.gd \
+            Ports/Godot/tests/chapter1/generate_blank_note_merchant_reference.cjs Ports/Godot/tests/chapter1/check_blank_note_merchant_reference.gd \
+            Ports/Godot/tests/chapter1/check_blank_note_controls.gd; do
             if [ ! -s "$f" ]; then
               echo "G2 implementation incomplete: $f" >&2
               exit 1
@@ -128,7 +132,19 @@ jobs:
           run_checked "G2c ordinary drill flow source oracles" node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out "$G2_DIR/drill-flow.json" --ref "$GITHUB_SHA"
           run_checked "G2c prayer revisit source oracles" node Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs "$PWD" "$G2_DIR/temple-revisit.json"
           run_checked "G2d actual peaceful departure source oracles" node Ports/Godot/tests/chapter1/generate_departure_reference.cjs "$PWD" "$G2_DIR/departure.json"
-          for f in registration city events economy combat economy-host temple drill-settlement drill-flow temple-revisit departure; do test -s "$G2_DIR/$f.json"; done
+          run_checked "G2 actual blank-note source oracle" node Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs "$PWD" "$G2_DIR/blank-note.json"
+          run_checked "G2 actual merchant source oracle" node Ports/Godot/tests/chapter1/generate_blank_note_merchant_reference.cjs "$PWD" "$G2_DIR/blank-note-merchant.json"
+          node - "$G2_DIR" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          for(const [id,format] of [['blank-note','venus-g2-blank-note-source-parity'],['blank-note-merchant','venus-g2-blank-note-merchant-source-parity']]){
+            const f=JSON.parse(fs.readFileSync(path.join(process.argv[2],id+'.json'),'utf8'));
+            assert.equal(f.format,format);assert.equal(f.schemaVersion,1);
+            assert.equal(f.source.gameSha256,hash('App/game.html'));assert.equal(f.source.snapshotSha256,hash('App/venus.json'));
+          }
+          console.log('PASS exact actual blank-note and merchant source identities');
+          JS
+          for f in registration city events economy combat economy-host temple drill-settlement drill-flow temple-revisit departure blank-note blank-note-merchant; do test -s "$G2_DIR/$f.json"; done
           # Fail if the combat oracle is stale/has different bounds before native replay.
           node - "$G2_DIR/combat.json" <<'JS'
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
@@ -331,7 +347,7 @@ jobs:
             res://tests/check_g2_save.gd "$snapshot" "$G2_DIR/economy-host.json" "$G2_DIR/temple.json"
           echo 'G2c scope only; actual G2d first-chapter peaceful departure evidence follows separately.'
 
-      - name: G2d genuine bounded peaceful first-chapter exit and actual native UI
+      - name: G2d genuine bounded peaceful first-chapter exit and blank-note v2 native UI
         run: |
           set -euo pipefail
           export XDG_CACHE_HOME="$G2_DIR/xdg-cache" XDG_CONFIG_HOME="$G2_DIR/xdg-config"
@@ -360,6 +376,15 @@ jobs:
           run_native departure-host \
             'PASS G2d native first chapter UI: 20 complete routes / 4 endings, 280 actual prelude commands + 250 departure state hashes, 210 intermediate + 20 terminal views, 529 atomic refusals, 4 terminal save/reloads; genuine arc eligibility, zero RNG' \
             res://tests/check_departure_host.gd "$snapshot" "$G2_DIR/departure.json"
+          run_native blank-note-source \
+            'PASS genuine native blank-note source chain with 22 actual post-prologue commands, 44 atomic refusals and exact source RNG/group/whole-state hashes; actual Awake terminal blank-note eligibility' \
+            res://tests/chapter1/check_blank_note_reference.gd "$snapshot" "$G2_DIR/blank-note.json"
+          run_native blank-note-merchant-source \
+            'PASS genuine G2 blank-note and 4 original merchant success/failure/push cases: 64 actual state transitions, 34 native scene/choice view hashes, 10 original RNG draws, 198 atomic refusals; real Awake eligibility' \
+            res://tests/chapter1/check_blank_note_merchant_reference.gd "$snapshot" "$G2_DIR/blank-note.json" "$G2_DIR/blank-note-merchant.json"
+          run_native blank-note-v2-actual-controls \
+            'PASS true G2 recorded-RNG blank-note UI: 64 actual controls across 5 source routes, 2 visible witness checks, 2 pending push choices with no reroll, 10 exact sampled RNG draws, 24 recorded v2 steps; 6 v1/v2 writes, 7 exact reloads, 8 bad originals preserved; actual Awake terminal eligible' \
+            res://tests/chapter1/check_blank_note_controls.gd "$snapshot" "$G2_DIR/blank-note.json" "$G2_DIR/blank-note-merchant.json"
           echo 'NOT TESTED/IMPLEMENTED: all first-chapter branches and combat/party types, actual G3 host/whole later journey, media playback, physical Windows or formal release. Separate G1 remains required.'
 
       - name: Confirm tracked files remain unchanged and remove private fixtures

@@ -2,6 +2,7 @@ extends RefCounted
 ## G3 durable command/draw replay, independent of G1/G2/JS files.
 ## Every state is freshly reconstructed from the same verified source.
 const ChapterSave=preload("res://runtime/chapter1/save_replay.gd")
+const DrawCodec=preload("res://runtime/replay_rng.gd")
 const JourneyState=preload("res://runtime/journey/state.gd")
 const FORMAT="venus-godot-g3-save"
 const SCHEMA_VERSION=1
@@ -15,13 +16,11 @@ const COMMAND_FIELDS=["selector","rngCalls","draws","stateSha256"]
 var last_error:String=""
 var _id_re=RegEx.new()
 var _hash_re=RegEx.new()
-var _draw_re=RegEx.new()
 var _stamp_re=RegEx.new()
 
 func _init()->void:
 	_id_re.compile("^[A-Za-z0-9_.:/-]+$")
 	_hash_re.compile("^[0-9a-f]{64}$")
-	_draw_re.compile("^[0-9a-f]{16}$")
 	_stamp_re.compile("^[0-9-]+$")
 
 func _reject(message:String)->Dictionary:
@@ -55,22 +54,8 @@ func normalized_selector(raw:Variant)->Dictionary:
 		return {"kind":"encounter-key","key":raw["key"],"encounterId":int(raw["encounterId"]),"turn":int(raw["turn"])}
 	return {}
 
-func encode_draw(value:float)->String:
-	# Save the exact consumed IEEE-754 double, not a seed or rounded JSON
-	# decimal; Godot's encode/decode_double uses the same little-endian bytes.
-	if not is_finite(value) or value<0.0 or value>=1.0:return ""
-	var bytes=PackedByteArray()
-	bytes.resize(8)
-	bytes.encode_double(0,value)
-	return "" if (bytes[7]&128)!=0 else bytes.hex_encode()
-
-func decode_draw(hex_value:Variant)->Variant:
-	if not hex_value is String or hex_value.length()!=16 or _draw_re.search(hex_value)==null:return null
-	var bytes=hex_value.hex_decode()
-	if bytes.size()!=8 or (bytes[7]&128)!=0:return null
-	var value:float=bytes.decode_double(0)
-	if not is_finite(value) or value<0.0 or value>=1.0:return null
-	return value
+func encode_draw(value:float)->String:return DrawCodec.encode_draw(value)
+func decode_draw(hex_value:Variant)->Variant:return DrawCodec.decode_draw(hex_value)
 
 func command_record(selector:Dictionary,draws:Array,after_hash:String)->Dictionary:
 	var normalized=normalized_selector(selector)
@@ -149,7 +134,7 @@ func decode(chapter:RefCounted,record:Variant)->Dictionary:
 	last_error=""
 	if not _identity_ready(chapter):return _reject("No validated original G2 source.")
 	if not _fields(record,FIELDS):return _reject("Malformed G3 save; original retained.")
-	if record["format"]!=FORMAT or not _natural(record["schemaVersion"],10) or record["schemaVersion"]!=SCHEMA_VERSION or record["replayVersion"]!=REPLAY_VERSION or record["snapshotSha256"]!=chapter.reader.snapshot_sha256 or record["projectId"]!=chapter.reader.project_id or record["gameVersion"]!=chapter.reader.game_version or record["g2ReplayVersion"]!=ChapterSave.REPLAY_VERSION or not _hash(record["stateSha256"]):
+	if record["format"]!=FORMAT or not _natural(record["schemaVersion"],10) or record["schemaVersion"]!=SCHEMA_VERSION or record["replayVersion"]!=REPLAY_VERSION or record["snapshotSha256"]!=chapter.reader.snapshot_sha256 or record["projectId"]!=chapter.reader.project_id or record["gameVersion"]!=chapter.reader.game_version or record["g2ReplayVersion"] not in [ChapterSave.REPLAY_VERSION,ChapterSave.RECORDED_REPLAY_VERSION] or record["g2ReplayVersion"]!=ChapterSave.new().contract_for_commands(record["g2Commands"]) or not _hash(record["stateSha256"]):
 		return _reject("G3 format, version, project or source differs; original retained.")
 	var restored=replay(chapter,record["g2PrologueChoices"],record["g2Commands"],record["g2TerminalSha256"],record["journeyEntrySha256"],record["journeyCommands"])
 	if restored.is_empty():return restored
@@ -165,7 +150,7 @@ func encode(chapter:RefCounted,prologue:Array,chapter_commands:Array,terminal_ha
 	var source=JourneyState.new()
 	var current_hash:String=source.fingerprint(current_state)
 	var record={"format":FORMAT,"schemaVersion":SCHEMA_VERSION,"replayVersion":REPLAY_VERSION,"snapshotSha256":chapter.reader.snapshot_sha256,
-		"projectId":chapter.reader.project_id,"gameVersion":chapter.reader.game_version,"g2ReplayVersion":ChapterSave.REPLAY_VERSION,"g2PrologueChoices":prologue.duplicate(true),"g2Commands":chapter_commands.duplicate(true),
+		"projectId":chapter.reader.project_id,"gameVersion":chapter.reader.game_version,"g2ReplayVersion":ChapterSave.new().contract_for_commands(chapter_commands),"g2PrologueChoices":prologue.duplicate(true),"g2Commands":chapter_commands.duplicate(true),
 		"g2TerminalSha256":terminal_hash,"journeyEntrySha256":entry_hash,"journeyCommands":journey_commands.duplicate(true),"stateSha256":current_hash}
 	if decode(chapter,record).is_empty():return {}
 	if JSON.stringify(record,"",true,true).to_utf8_buffer().size()>MAX_BYTES:return _reject("G3 replay record exceeds size limit.")

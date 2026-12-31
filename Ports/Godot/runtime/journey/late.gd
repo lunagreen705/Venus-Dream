@@ -38,7 +38,15 @@ func _negative(a:Dictionary)->bool:
 		var r:Variant=a["trialRecord"][i]
 		if not r is Dictionary or r.get("round")!=i or r.get("pair")!=[] or r.get("result")!="blank" or r.get("delta")!=0:return false
 	return true
-func _proved(a:Dictionary)->bool:return _positive(a) or _negative(a)
+func _empty_hearing(a:Dictionary)->bool:
+	if a.get("score")!=-4 or a.get("flipped")!=false or a.get("round")!=3 or a.get("exhibits")!=[false,false,false,false,false,false] or a.get("proofSources")!=[null,null,null,null,null,null] or a.get("trialRecord",[]).size()!=3:return false
+	for i in range(3):
+		var r:Variant=a["trialRecord"][i]
+		if not r is Dictionary or r.get("round")!=i or r.get("pair")!=[] or r.get("result")!="blank" or r.get("delta")!=0:return false
+	return true
+func _blank_profile(s:Dictionary)->bool:
+	return s["VenusState"].get("ch1_ending")=="awake" and s["Knowledge"].get("blank_note")==true and _f(s["flags"],"time_rift") and s.get("maxhp")==31 and s.get("attr")=={"str":11,"dex":12,"con":10,"int":13,"wis":12,"cha":12} and _empty_hearing(s["arc"])
+func _proved(s:Dictionary)->bool:return _positive(s["arc"]) or _negative(s["arc"]) or _blank_profile(s)
 func _context1(s:Dictionary)->bool:
 	return s["VenusState"].get("ch1_ending")=="reversed" and s.get("maxhp")==31 and s.get("attr")=={"str":11,"dex":11,"con":10,"int":13,"wis":13,"cha":12} and _positive(s["arc"])
 func _original_profile(s:Dictionary)->bool:return s["VenusState"].get("ch1_ending")=="pilgrimage"
@@ -60,7 +68,7 @@ func _valid(s:Dictionary)->String:
 		if not a.get(k) is Array:return "Missing route record "+k
 	if not a["cargo"].get("bag") is Dictionary or not _int(a["cargo"].get("tick")) or _f(a["cargo"],"page") or _f(a["cargo"],"wine") or (_truth(a["cargo"]["bag"].get("bm_clay_shard")) and not _f(a["cargo"],"whisper")):return "Optional field or aging hook unsupported"
 	if not a.get("note") is String or not a.get("date") is String or not _int(a.get("stress")):return "Missing late clock"
-	if id!="breakout" and not _proved(a):return "Alternate hearing outcome continuation not proved"
+	if id!="breakout" and not _proved(s):return "Alternate hearing outcome continuation not proved"
 	if id!="final" and a.has("final"):return "Invalid recorded ending"
 	if id=="final":
 		var salvation:bool=a.get("final")=="salvation" and a["args"].get("action")=="return" and _positive(a) and not _f(a["args"],"peacefulReturn")
@@ -71,7 +79,8 @@ func _valid(s:Dictionary)->String:
 		var pure_love:bool=a.get("final")=="pure_love" and a["args"].get("action")=="release" and _context1(s) and a["args"].get("stance")=="mediate" and _f(a["args"],"weirDestroyed") and _f(a["args"],"sheAgrees")
 		var mutual:bool=a.get("final")=="mutual_fall" and a["args"].get("action")=="close" and _context1(s) and a["args"].get("stance")=="aid" and _f(a["args"],"sheAgrees")
 		var godslayer:bool=a.get("final")=="godslayer" and a["args"].get("action")=="burn" and _context1(s) and a["args"].get("stance")=="mediate" and _f(a["args"],"throne") and a["rewards"].has(9)
-		if not salvation and not sacrifice and not power and not possession and not fanaticism and not pure_love and not mutual and not godslayer:return "Unproved actual final route"
+		var desecration:bool=a.get("final")=="desecration" and a["args"].get("action")=="research" and _blank_profile(s) and _f(a["args"],"vessel") and _f(a["args"],"specimen") and not _f(a["args"],"autonomyIntact")
+		if not salvation and not sacrifice and not power and not possession and not fanaticism and not pure_love and not mutual and not godslayer and not desecration:return "Unproved actual final route"
 	if id in ["wax","rain","king","deal"] and not a["rewards"].has(4):return "Missing actual breakout reward"
 	if id in ["crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control","final"]:
 		if not (a["args"].get("stance")=="mediate" or (a["args"].get("stance")=="aid" and _context1(s))) or not _int(a.get("day")) or a["day"]<0 or a["day"]>3 or not _int(a.get("corpses")) or not _int(a.get("cover")):return "Only actual mediate road or context1 aid snow tracker supported"
@@ -105,7 +114,7 @@ func _take(opts:Array,s:Dictionary,key:String,label:String,args:Dictionary,suppo
 	if id!=null:
 		var original:bool=_original_profile(s) and ((id=="salvation" and _positive(s["arc"])) or (id=="sacrifice" and _negative(s["arc"])) or (id in ["power","possession","fanaticism"] and _positive(s["arc"]) and _f(s["arc"]["args"],"regentDeal")))
 		var new_route:bool=_context1(s) and ((id=="pure_love" and s["arc"]["args"].get("stance")=="mediate") or (id=="mutual_fall" and s["arc"]["args"].get("stance")=="aid") or (id=="godslayer" and s["arc"]["args"].get("stance")=="mediate" and _f(s["arc"]["args"],"throne")))
-		_opt(opts,s["arc"],key,label,"",supported and (original or new_route))
+		_opt(opts,s["arc"],key,label,"",supported and (original or new_route or (id=="desecration" and _blank_profile(s))))
 	return ""
 func _frontier(s:Dictionary)->String:
 	var lines:PackedStringArray=[]
@@ -122,12 +131,12 @@ func view(s:Dictionary)->Dictionary:
 		"breakout":
 			_show(sc,"十八席同時發問" if a["flipped"] else "封存的右頁","議事席上，第一個倒下的是洛德維希的椅子。處刑騎士奉命清場，唱詩班在盾牆後吸氣。" if a["flipped"] else "控狀照原樣蓋上紅蠟。處刑騎士堵住證人席唯一的出口。有人把長凳倒過來，替你擋住第一槍。",111)
 			if _present(s,"vera") and a["allies"].has("ally_saved_aide"):sc["text"]+="\n\n"+b3["trial"]["escape"]
-			_opt(opts,a,"squad","打斷唱詩，帶證人破圍","",encounters!=null and _proved(a) and encounters.entry_status(s,4,"wax").get("ok",false),"Encounter 4 actual route profile not installed")
+			_opt(opts,a,"squad","打斷唱詩，帶證人破圍","",encounters!=null and _proved(s) and encounters.entry_status(s,4,"wax").get("ok",false),"Encounter 4 actual route profile not installed")
 		"wax":
 			_show(sc,"護心鏡下","西郊的鐘響了。賽維爾胸前的銀片跳了一下，一滴黑水沿著盔甲落在靴尖。","067wax","賽維爾")
 			if not _f(a,"checked"):
 				var clue:bool=_clue(s)
-				_opt(opts,a,"check","循著線索查看護心鏡" if clue else "聽清護甲裡第二個心跳","線索免檢" if clue else "感知 2d6 · DC 8",clue,"Unproved perception-roll branch")
+				_opt(opts,a,"check","循著線索查看護心鏡" if clue else "聽清護甲裡第二個心跳","線索免檢" if clue else "感知 2d6 · DC 8",clue or _blank_profile(s),"Unproved perception-roll branch")
 			else:
 				if _f(a,"spot"):_opt(opts,a,"duel","指向裂口，與他單挑","剩餘生命兩成以下可留手",false,"Encounter 5 not installed")
 				_opt(opts,a,"rain","壓下這個秘密，留到北境" if _f(a,"spot") else "跟上撤退的證人","保留護心鏡的破綻。到北境可用它逼他交信。" if _f(a,"spot") else "",_f(a,"spot"),"Unproved failed clue route")
@@ -212,7 +221,7 @@ func view(s:Dictionary)->Dictionary:
 			else:
 				reason=_take(opts,s,"burn","擊碎神座，焚盡洗禮總簿",{"action":"burn"},_context1(s) and a["rewards"].has(9))
 				if reason!="":return _reject(reason)
-			_opt(opts,a,"control","查看桌上的信件與權印","其他抉擇與尚缺的條件",_original_profile(s) and _positive(a) and _f(g,"regentDeal"))
+			_opt(opts,a,"control","查看桌上的信件與權印","其他抉擇與尚缺的條件",(_original_profile(s) and _positive(a) or _blank_profile(s)) and _f(g,"regentDeal"))
 		"control":
 			var h:Dictionary=s["hidden"]
 			_show(sc,"有人替她作主","「停下。」她看著伸向信堆的手。「先聽我把話說完。」\n\n"+("攔信需慾望 80。" if h["des"]<80 else "")+("加冕需信仰 80 或創教。" if h["fai"]<80 and not _f(g,"religionFounded") else "")+("稱王需政治 40 與權力交易。" if h["pol"]<40 or not (_f(g,"northDeal") or _f(g,"regentDeal") or _f(g,"seizedPower")) else "")+("研究需〈醒來的人〉空欄筆記及接管容器。" if not _f(s["Knowledge"],"blank_note") or not _f(g,"vessel") else ""),0,"維納斯")
@@ -223,7 +232,7 @@ func view(s:Dictionary)->Dictionary:
 			if reason!="":return _reject(reason)
 			reason=_take(opts,s,"rule","收編容器，奪取王權",{"action":"rule","autonomyIntact":false},_positive(a) and _f(g,"regentDeal"))
 			if reason!="":return _reject(reason)
-			reason=_take(opts,s,"research","把她交給學會，拆解研究神格",{"action":"research","specimen":true,"autonomyIntact":false})
+			reason=_take(opts,s,"research","把她交給學會，拆解研究神格",{"action":"research","specimen":true,"autonomyIntact":false},_blank_profile(s) and _f(g,"vessel"))
 			if reason!="":return _reject(reason)
 			_opt(opts,a,"choice","鬆開手，回到巨石前")
 		"final":
@@ -232,7 +241,7 @@ func view(s:Dictionary)->Dictionary:
 				if r["id"]==a["final"]:row=r;break
 			if row.is_empty():return _reject("Missing source ending row")
 			var epi:Array=j["epilogues"][a["final"]]
-			_show(sc,"終曲　·　"+row["name"],epi[0]+"\n\n"+epi[1],"","餘生","z2_port")
+			_show(sc,"終曲　·　"+row["name"],epi[0]+"\n\n"+epi[1],153 if a["final"]=="desecration" else "","餘生","z2_port")
 			sc["after"]=row["companions"].duplicate(true);sc["outlook"]=b3["seeds"][row["tag"]]["echo"] if row["tag"]!=null else ""
 			var keys:Array=a["anchors"].keys();keys.sort();keys.reverse()
 			var parts:Dictionary={"2":"眾生皆有所求","3":"聖徒、異端與劊子手","4":"北境遠征"}
@@ -248,7 +257,7 @@ func _mark(a:Dictionary,k:String,v:String)->void:
 func _anchor(x:Dictionary,key:String)->void:
 	var a:Dictionary=x["arc"];var copy:Dictionary=a.duplicate(true);copy.erase("anchors")
 	a["anchors"][key]={"arc":copy,"gold":x["gold"],"hp":x["hp"],"hidden":x["hidden"].duplicate(true),"web":x["web"].duplicate(true),"reading":x.get("reading",[]).duplicate(true)}
-func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionary:
+func apply(s:Dictionary,selector:Dictionary,rng:Callable=Callable())->Dictionary:
 	var view_r:Dictionary=view(s)
 	if not view_r.get("ok",false):return view_r
 	var opt:Dictionary={}
@@ -261,12 +270,22 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 	if key=="giant":return encounters.start(s,8,"cassius")
 	if key=="throne":return encounters.start(s,9,"choice")
 	var x:Dictionary=s.duplicate(true);var a:Dictionary=x["arc"];var g:Dictionary=a["args"];var f:Dictionary=x["flags"];var w:Dictionary=a["work"]
-	var node:String=a["id"]
+	var node:String=a["id"];var rng_calls:int=0
 	a["note"]=""
 	match node:
 		"wax":
 			if key=="check":
-				a["checked"]=true;a["spot"]=true;a["note"]=mail["scent"] if _f(a,"guest") or _f(f,"coldWaxRecognized") else mail["clue"]
+				a["checked"]=true
+				if _clue(x):
+					a["spot"]=true;a["note"]=mail["scent"] if _f(a,"guest") or _f(f,"coldWaxRecognized") else mail["clue"]
+				else:
+					if not _blank_profile(x) or not rng.is_valid():return _reject("Actual source perception roll requires valid RNG")
+					var first:Variant=rng.call();var second:Variant=rng.call()
+					if not (first is int or first is float) or not (second is int or second is float) or not is_finite(float(first)) or not is_finite(float(second)) or first<0 or first>=1 or second<0 or second>=1:return _reject("Invalid source perception dice")
+					rng_calls=2
+					var roll:int=2+floori(float(first)*6)+floori(float(second)*6)
+					a["spot"]=roll>=mail["dc"]
+					a["note"]="感知 "+str(roll)+" ／ "+str(int(mail["dc"]))+"　"+(mail["seen"] if a["spot"] else "鐘聲蓋過了呼吸。")
 			else:a["id"]="rain";a["secret734"]="held";a["note"]=mail["promise"]
 		"rain":g["leftRainOpen"]=true;a["id"]="king";a["date"]="744 封倉日"
 		"king":g["vessel"]=true;a["id"]="deal";a["rumor"]=true;_mark(a,"ANT_03","fled")
@@ -310,12 +329,12 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 				if not result.get("ok",false) or result["outcome"]["id"]!=expected:return _reject("Actual verified source final gate not met")
 				g.merge(args,true);a["id"]="final";a["final"]=expected
 		"control":
-			var actions:Dictionary={"rule":{"action":"rule","autonomyIntact":false},"intercept":{"intercepted":true,"autonomyIntact":false},"crown":{"action":"crown","ignoredStop":true,"autonomyIntact":false}}
-			var outcomes:Dictionary={"rule":"power","intercept":"possession","crown":"fanaticism"}
+			var actions:Dictionary={"rule":{"action":"rule","autonomyIntact":false},"intercept":{"intercepted":true,"autonomyIntact":false},"crown":{"action":"crown","ignoredStop":true,"autonomyIntact":false},"research":{"action":"research","specimen":true,"autonomyIntact":false}}
+			var outcomes:Dictionary={"rule":"power","intercept":"possession","crown":"fanaticism","research":"desecration"}
 			if not actions.has(key):return _reject("Unproved control command")
 			var proposal:Dictionary=g.duplicate(true);proposal.merge(actions[key],true)
 			var result:Dictionary=routes.resolve(x,proposal)
-			if not result.get("ok",false) or result["outcome"]["id"]!=outcomes[key] or not _positive(a) or not _f(g,"regentDeal"):return _reject("Verified source control outcome condition not met")
+			if not result.get("ok",false) or result["outcome"]["id"]!=outcomes[key] or not (_blank_profile(x) if key=="research" else _positive(a)) or not _f(g,"regentDeal"):return _reject("Verified source control outcome condition not met")
 			g.merge(actions[key],true);a["id"]="final";a["final"]=outcomes[key]
 	var changed_part:bool=a["part"]!=s["arc"]["part"]
 	if not _f(a,"final"):
@@ -323,4 +342,4 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 		a["journal"].append(opt["label"])
 	if changed_part:_anchor(x,str(int(a["part"])))
 	if node=="answer":_anchor(x,"5")
-	return {"ok":true,"state":x,"error":"","rngCalls":0,"requiresWorldSync":true,"scope":"late-road-salvation-local-only"}
+	return {"ok":true,"state":x,"error":"","rngCalls":rng_calls,"requiresWorldSync":true,"scope":"verified-late-route-local-only"}

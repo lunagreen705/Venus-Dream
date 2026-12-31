@@ -21,12 +21,20 @@ const ROUTES={
  "venus-native-chain-parity-g3-fanaticism":["fanaticism",42,32,13],
  "venus-native-chain-parity-g3-pure_love":["pure_love",42,31,13],
  "venus-native-chain-parity-g3-mutual_fall":["mutual_fall",42,31,13],
- "venus-native-chain-parity-g3-godslayer":["godslayer",42,40,21]
+ "venus-native-chain-parity-g3-godslayer":["godslayer",42,40,21],
+ "venus-native-chain-parity-g3-desecration":["desecration",32,32,13]
 }
 var route_id:String="middle"
 var full_late:bool=false
 var mortal:bool=false
 var expected_pre:int=42
+var expected_prior:int=29
+var desecration:bool=false
+var g2_draws:int=0
+var g3_draws:int=0
+var failed_wax_checks:int=0
+var failed_wax_draws:int=0
+var startup_final:int=0
 var expected_later:int=0
 var expected_encounters:int=0
 var final_score:int=0
@@ -122,6 +130,63 @@ func compare_journey_view(ui:Control,step:Dictionary,where:String,late_phase:boo
 		later_views+=1
 		if not check(not ui.battle_panel.visible,"Stale battle panel visible outside encounter"):return false
 	return true
+func actual_failed_wax(original:Control,chapter:Control,fixture:Dictionary,snapshot:String,identity:String)->bool:
+	# Separate QA branch from an actual saved accepted prefix, never a
+	# prepared source state or hidden production reroll.
+	var p:Dictionary=fixture["failedWax"]
+	var pristine:String=digest(original.state_snapshot())
+	var pristine_log=original.accepted_journey_snapshot()
+	if not check(pristine==p["initialSha"],"Actual failed-wax source context differs"):return false
+	original.save_slot.select(1)
+	original.save_button.pressed.emit()
+	if not check(original.status.text.contains("已儲存旅程"),"Actual pre-wax checkpoint refused"):return false
+	original.hide()
+	original.set_process_input(false)
+	var branch_host=ChapterScene.instantiate()
+	root.add_child(branch_host)
+	if not check(branch_host.configure(snapshot,identity),"Separate failure host source refused"):return false
+	branch_host.resume_journey_slot.select(1)
+	branch_host.resume_journey_button.pressed.emit()
+	if not check(branch_host.journey_active and branch_host.journey_control.is_visible_in_tree(),"Actual checkpoint startup resume failed"):return false
+	var branch:Control=branch_host.journey_control
+	if not check(digest(branch.state_snapshot())==pristine and branch.accepted_journey_snapshot()==pristine_log,"Pristine actual replay changed"):return false
+	var sampled:Array=[]
+	for seed_value in range(1,10000):
+		var probe=RandomNumberGenerator.new();probe.seed=seed_value
+		var a:float=minf(probe.randf(),1.0-0.0000000000000001)
+		var b:float=minf(probe.randf(),1.0-0.0000000000000001)
+		if floori(a*6.0)==0 and floori(b*6.0)==0:
+			sampled=[branch.journey_saves.encode_draw(a),branch.journey_saves.encode_draw(b)]
+			branch._rng.seed=seed_value
+			break
+	if not check(sampled.size()==2,"Actual failing test dice unavailable"):return false
+	var button=journey_button(branch,p["selector"])
+	if not check(button!=null and not button.disabled,"Actual failure source check unavailable"):return false
+	button.pressed.emit()
+	await process_frame
+	var failed:Dictionary=branch.state_snapshot()
+	if not groups(failed,p["afterGroups"],"actual failed wax check") or not check(digest(failed)==p["afterSha"] and failed["arc"]["checked"] and not failed["arc"]["spot"],"Native failed source check differed"):return false
+	var record:Dictionary=branch.accepted_journey_snapshot().back()
+	if not check(record["draws"]==sampled and record["rngCalls"]==2 and record["stateSha256"]==p["afterSha"],"Actual failed draw record differs"):return false
+	var view:Dictionary=branch._engine.view(failed)
+	if not check(view.get("ok",false),"Actual failed source view unavailable"):return false
+	var scene:Dictionary=view["scene"].duplicate(true)
+	if not check(branch.title_label.text==scene["title"] and branch.speaker_label.text==scene["speaker"] and branch.body.text==scene["text"],"Failed native scene differs"):return false
+	for row in scene["options"]:
+		row.erase("supported");row.erase("reason")
+	if not check(digest(scene)==p["viewSha"],"Actual failed source view hash differs"):return false
+	var failed_sha=digest(failed);var failed_log=branch.accepted_journey_snapshot()
+	if not check(not branch.request_command(p["selector"]) and digest(branch.state_snapshot())==failed_sha and branch.accepted_journey_snapshot()==failed_log,"Failed wax reroll allowed"):return false
+	branch.save_slot.select(2);branch.save_button.pressed.emit()
+	if not check(branch.status.text.contains("已儲存旅程"),"Failed source branch could not be saved"):return false
+	branch.load_button.pressed.emit()
+	if not check(digest(branch.state_snapshot())==failed_sha and branch.accepted_journey_snapshot()==failed_log and not branch.request_command(p["selector"]),"Failed wax did not restore without reroll"):return false
+	failed_wax_checks+=1;failed_wax_draws+=2
+	branch_host.queue_free()
+	await process_frame
+	await process_frame
+	original.show();original.set_process_input(true)
+	return check(digest(original.state_snapshot())==pristine and original.accepted_journey_snapshot()==pristine_log and not chapter.is_visible_in_tree(),"Separate actual failure branch mutated main native route")
 func _run()->void:
 	var args=OS.get_cmdline_user_args()
 	if args.size()!=2:printerr("Need private snapshot and genuine chain fixture");quit(1);return
@@ -133,8 +198,10 @@ func _run()->void:
 	if not check(ROUTES.has(fixture.get("format")) and fixture.get("schemaVersion")==1,"Wrong chain fixture"):_finish();return
 	var scope:Array=ROUTES[fixture["format"]]
 	route_id=scope[0];expected_pre=scope[1];expected_later=scope[2];expected_encounters=scope[3]
+	desecration=route_id=="desecration";expected_prior=22 if desecration else 29
+	if desecration and not check(fixture.get("nativeSampleProof",{}).get("merchantSeed")==6 and fixture.get("nativeSampleProof",{}).get("waxSeed")==116,"Tenth actual UI requires source RNG hex oracle generated from actual native seeds"):_finish();return
 	mortal=route_id=="mortal";full_late=expected_later>0
-	if not check(fixture["previous"].size()==29 and fixture["steps"].size()==expected_pre and fixture["source"].get("snapshotSha256") is String and (not full_late or fixture["later"].size()==expected_later),"Wrong reviewed chain coverage"):_finish();return
+	if not check(fixture["previous"].size()==expected_prior and fixture["steps"].size()==expected_pre and fixture["source"].get("snapshotSha256") is String and (not full_late or fixture["later"].size()==expected_later),"Wrong reviewed chain coverage"):_finish();return
 	var ui=ChapterScene.instantiate()
 	root.add_child(ui)
 	if not check(ui.configure(args[0],fixture["source"]["snapshotSha256"]),"Actual chapter-one host source refused"):_finish();return
@@ -150,8 +217,20 @@ func _run()->void:
 	if not groups(ui.state,fixture["guildGroups"],"native prologue→guild"):_finish();return
 	for step in fixture["previous"]:
 		var sel:Dictionary=step["selector"]
+		var count:int=ui.accepted_commands.size()
+		var encoded:Array=[]
+		if desecration and sel.get("choiceId")=="merchant.02":
+			# Reproducible actual native samples, not injected source state.
+			ui.runtime_rng.seed=6
+			encoded=step["rngHex"].duplicate()
 		if not check(click(ui.locations if sel["kind"]=="visit" else ui.options,sel),"Actual chapter-one button unavailable "+JSON.stringify(sel)):_finish();return
-		if not groups(ui.state,step["afterGroups"],"chapter one "+JSON.stringify(sel)) or not check(digest(ui.state)==step["afterSha"] and not ui.replay_blocked,"Actual chapter-one fingerprint differs"):_finish();return
+		if not groups(ui.state,step["afterGroups"],"chapter one "+JSON.stringify(sel)) or not check(digest(ui.state)==step["afterSha"] and not ui.replay_blocked and ui.accepted_commands.size()==count+1,"Actual chapter-one fingerprint/log differs"):_finish();return
+		var recorded:Dictionary=ui.accepted_commands.back()
+		if ui.saves.contract_for_commands(ui.accepted_commands)==ui.saves.RECORDED_REPLAY_VERSION:
+			if not check(recorded==ui.saves.command_record(sel,encoded,step["afterSha"]) and recorded["rngCalls"]==step["n"],"Exact G2 sampled draw and recorded step differ"):_finish();return
+			g2_draws+=recorded["rngCalls"]
+		else:
+			if not check(recorded==sel and step["n"]==0,"Legacy G2 deterministic selector differs"):_finish();return
 		prior+=1
 		if ui.state["node"]!="end" and not check(not ui.begin_journey_button.visible and not ui.engine.eligible_for_arc(ui.state),"Premature visible continuation"):_finish();return
 	var terminal_hash=digest(ui.state)
@@ -171,6 +250,12 @@ func _run()->void:
 	var save_path:String=ui.saves.file_path(ui.engine,1)
 	var save_hash=FileAccess.get_sha256(save_path)
 	if not check(save_hash.length()==64 and ui.status.text.contains("已儲存"),"Actual terminal save failed"):_finish();return
+	if desecration:
+		var record:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if not check(record["replayVersion"]==ui.saves.RECORDED_REPLAY_VERSION and g2_draws==2 and ui.engine.core.normalized(record["commands"])==terminal_log,"Actual G2 v2 record missing exact sampled path"):_finish();return
+		if not check(ui.restart(),"Restart before v2 terminal reload failed"):_finish();return
+		ui.load_button.pressed.emit()
+		if not check(digest(ui.state)==terminal_hash and ui.accepted_commands==terminal_log and not ui.replay_blocked and ui.engine.eligible_for_arc(ui.state) and not ui.begin_journey_button.disabled,"Actual v2 terminal reload differs"):_finish();return
 	ui.begin_journey_button.pressed.emit()
 	if not check(ui.journey_active and is_instance_valid(ui.journey_control) and not ui.is_visible_in_tree() and not ui.is_processing_input() and ui.journey_control.is_visible_in_tree() and ui.journey_control.get_parent()==ui.get_parent(),"Actual replay-gated sibling handoff failed: "+ui.status.text):_finish();return
 	var journey:Control=ui.journey_control
@@ -224,6 +309,9 @@ func _run()->void:
 			var selector:Dictionary=step["selector"]
 			var where:String=selector.get("choiceId","encounter "+str(selector.get("encounterId"))+"/"+str(selector.get("turn"))+"/"+str(selector.get("key")))
 			if not compare_journey_view(journey,step,where,true) or not refuse_journey(journey,choice("p4.fake/command"),where):_finish();return
+			if desecration and selector.get("choiceId")=="p3.wax/check":
+				if not await actual_failed_wax(journey,ui,fixture,args[0],fixture["source"]["snapshotSha256"]):_finish();return
+				journey._rng.seed=116
 			var button=journey_button(journey,selector)
 			var before=digest(journey.state_snapshot())
 			var count:int=journey.accepted_journey_snapshot().size()
@@ -243,6 +331,10 @@ func _run()->void:
 			if not groups(new_state,step["afterGroups"],"actual later "+where) or not check(digest(new_state)==step["afterSha"],"Actual later full-state fingerprint differs "+where+" error="+journey.last_error):_finish();return
 			var log:Array=journey.accepted_journey_snapshot()
 			if not check(not journey._replay_blocked and log.size()==count+1 and log.back()["stateSha256"]==step["afterSha"] and log.back()["rngCalls"]==step["rngCalls"],"Actual later accepted log differs "+where):_finish();return
+			if desecration:
+				var sampled:Array=step["rngHex"]
+				if not check(log.back()["draws"]==sampled,"Exact native sampled source RNG hex differs "+where):_finish();return
+				g3_draws+=log.back()["rngCalls"]
 			later_steps+=1
 			if selector["kind"]=="encounter-key":encounter_turns+=1
 	if full_late or mortal:
@@ -263,17 +355,29 @@ func _run()->void:
 		journey.load_button.pressed.emit()
 		if not check(g3_hash.length()==64 and FileAccess.get_sha256(g3_path)==g3_hash and digest(journey.state_snapshot())==final_sha and journey.accepted_journey_snapshot()==log and journey.final_panel.visible and not journey._replay_blocked,"Exact final G3 save/reload failed: "+journey.last_error):_finish();return
 		terminal_reloads+=1
+		if desecration:
+			var record:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(g3_path))
+			if not check(record["g2ReplayVersion"]==ui.saves.RECORDED_REPLAY_VERSION and record["g2TerminalSha256"]==terminal_hash and ui.engine.core.normalized(record["g2Commands"])==terminal_log and g2_draws==2 and g3_draws==2,"G3 file lacks exact G2/G3 recorded RNG identities"):_finish();return
+			var fresh=ChapterScene.instantiate();root.add_child(fresh)
+			if not check(fresh.configure(args[0],fixture["source"]["snapshotSha256"]),"Fresh actual tenth resume source rejected"):_finish();return
+			var fresh_state=digest(fresh.state)
+			fresh.resume_journey_slot.select(0)
+			fresh.resume_journey_button.pressed.emit()
+			if not check(fresh.journey_active and digest(fresh.state)==fresh_state and digest(fresh.journey_control.state_snapshot())==final_sha and fresh.journey_control.accepted_journey_snapshot()==log and fresh.journey_control.final_panel.visible and FileAccess.get_sha256(g3_path)==g3_hash,"Fresh startup did not replay actual v2 G2+G3 draws/final"):_finish();return
+			startup_final+=1
+			fresh.queue_free()
+			await process_frame
 	if not check(digest(ui.state)==terminal_hash and FileAccess.get_sha256(save_path)==save_hash and ui.accepted_commands==terminal_log,"G3 altered original G2 terminal save or accepted path"):_finish();return
 	_finish()
 func _finish()->void:
-	if failure.is_empty() and prologue_count==9 and prior==29 and journey_steps==expected_pre and views==expected_pre and refusals>=30 and (not full_late or (later_steps==expected_later and encounter_turns==expected_encounters and encounter_views==expected_encounters and later_views==expected_later-expected_encounters and final_views==1 and terminal_reloads==1)) and (not mortal or (later_steps==0 and encounter_turns==0 and final_views==1 and terminal_reloads==1)):
+	if failure.is_empty() and prologue_count==9 and prior==expected_prior and journey_steps==expected_pre and views==expected_pre and refusals>=30 and (not full_late or (later_steps==expected_later and encounter_turns==expected_encounters and encounter_views==expected_encounters and later_views==expected_later-expected_encounters and final_views==1 and terminal_reloads==1)) and (not mortal or (later_steps==0 and encounter_turns==0 and final_views==1 and terminal_reloads==1)) and (not desecration or (g2_draws==2 and g3_draws==2 and failed_wax_checks==1 and failed_wax_draws==2 and startup_final==1)):
 		if full_late or mortal:
 			var ending:String=route_id.capitalize()
 			var trust:String="+"+str(final_score) if final_score>0 else str(final_score).replace("-","−")
-			print("PASS native live G1→G2→G3 ",ending,": ",prologue_count," actual prologue choices, ",prior," chapter-one + ",journey_steps+later_steps," journey choices (",encounter_turns," encounter turns), ",views,(" journey" if mortal else " pre-verdict")," + ",later_views," later + ",final_views," final source views, ",encounter_views," actual combat resource panels, ",refusals," atomic refusals, ",warning_checks," warning confirmations; ",("initial " if mortal else ""),trust," trust, ",final_consent," consent, source ",ending," fates/inheritance; ",terminal_reloads," exact G3 terminal save/reload, G2 save untouched")
+			print("PASS native live G1→G2→G3 ",ending,": ",prologue_count," actual prologue choices, ",prior," chapter-one + ",journey_steps+later_steps," journey choices (",encounter_turns," encounter turns), ",views,(" journey" if mortal else " pre-verdict")," + ",later_views," later + ",final_views," final source views, ",encounter_views," actual combat resource panels, ",refusals," atomic refusals, ",warning_checks," warning confirmations; ",("initial " if mortal else ""),trust," trust, ",final_consent," consent, source ",ending," fates/inheritance; ",terminal_reloads," exact G3 terminal save/reload, G2 save untouched",("; "+str(g2_draws)+" G2 + "+str(g3_draws)+" G3 sampled RNG draws, "+str(failed_wax_checks)+" separate failed-wax no-reroll replay ("+str(failed_wax_draws)+" draws), "+str(startup_final)+" fresh startup final resume" if desecration else ""))
 		else:
 			print("PASS native live G1→G2→G3 host: ",prologue_count," actual prologue choices, ",prior," chapter-one and ",journey_steps," journey choices, ",views," source view hashes, ",refusals," atomic refusals, ",warning_checks," warning confirmations; actual beginArc, +6 sourced hearing verdict, verified breakout entrance only, original G2 save untouched")
 		quit(0)
 	else:
-		printerr("FAIL native live chain: "+failure+" counts="+str([prologue_count,prior,journey_steps,later_steps,views,later_views,final_views,encounter_turns,encounter_views,refusals,warning_checks]))
+		printerr("FAIL native live chain: "+failure+" counts="+str([prologue_count,prior,journey_steps,later_steps,views,later_views,final_views,encounter_turns,encounter_views,refusals,warning_checks,g2_draws,g3_draws,failed_wax_checks,failed_wax_draws,startup_final]))
 		quit(1)

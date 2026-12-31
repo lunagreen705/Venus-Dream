@@ -201,7 +201,8 @@ func _run()->void:
 	if not check(click(ui.locations,visit("library")) and click(ui.options,choice(context["philo"][0])),"RNG guard true event entry failed"):_finish();return
 	ui.engine.events=RngProbe.new(oracle)
 	ui.save_slot.select(1)
-	if not check(click(ui.options,choice(context["philo"][1])) and ui.replay_blocked and not ui.save_game() and FileAccess.get_sha256(slot2)==raw2,"Live RNG history silently omitted or saved"):_finish();return
+	var before_fault=capture(ui)
+	if not check(click(ui.options,choice(context["philo"][1])) and capture(ui)==before_fault and not ui.replay_blocked and FileAccess.get_sha256(slot2)==raw2,"Mismatched live RNG transaction changed state or recorded history"):_finish();return
 	rng_refusals+=1
 	ui.engine.events=oracle
 	# Bad slot cannot prevent a valid load from another slot, even after RNG.

@@ -293,7 +293,7 @@ func _is_in_scope(state:Dictionary)->bool:
 	if arc.has("fight"):
 		var fight:Variant=arc["fight"]
 		return fight is Dictionary and ((arc.get("part")==3 and arc.get("id")=="breakout" and fight.get("n")==4) or (arc.get("part")==4 and arc.get("id")=="gate" and fight.get("n")==8) or (arc.get("part")==4 and arc.get("id")=="choice" and fight.get("n")==9))
-	if arc.has("final"):return arc.get("id")=="final" and ((arc.get("part")==2 and arc.get("final")=="mortal") or (arc.get("part")==4 and arc.get("final") in ["salvation","sacrifice","power","possession","fanaticism","pure_love","mutual_fall","godslayer"]))
+	if arc.has("final"):return arc.get("id")=="final" and ((arc.get("part")==2 and arc.get("final")=="mortal") or (arc.get("part")==4 and arc.get("final") in ["salvation","sacrifice","power","possession","fanaticism","pure_love","mutual_fall","godslayer","desecration"]))
 	return (arc.get("part")==2 and arc.get("id") in ["out","work","forge","god","village","tale","feast","night","ledger","sea","call"]) or (arc.get("part")==3 and arc.get("id") in ["report","scarlet","wedding","sword","apple","mirror","prepare","trial","breakout","wax","rain","king","deal"]) or (arc.get("part")==4 and arc.get("id") in ["north","crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control"])
 
 func _renderable(result:Dictionary)->bool:

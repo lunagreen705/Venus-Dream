@@ -1,0 +1,168 @@
+# Explicit native-only internal projected road label + genuine blank-note
+# engine equivalence. Never mutate existing web/player exporter or release.
+name: Venus private G3 clean road projection QA
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+    paths:
+      - '.github/workflows/godot-g3-road-projection-qa.yml'
+      - 'Source/exportGodotPlayerG3.cjs'
+      - 'Source/projectRoadVariantLabels.cjs'
+      - 'Source/testRoadVariantLabels.cjs'
+      - 'Ports/Godot/runtime/chapter1/events_blank_note.gd'
+      - 'Ports/Godot/tests/chapter1/check_blank_note_projection.gd'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venus-g3-road-projection-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  projection-only:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out exact private candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Node 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require exact source and make private temporary root
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for f in Source/exportGodotPlayerG3.cjs Source/projectRoadVariantLabels.cjs Source/testRoadVariantLabels.cjs \
+            Source/exportGodotPlayer.cjs Ports/Godot/runtime/chapter1/events_blank_note.gd \
+            Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs Ports/Godot/tests/chapter1/generate_blank_note_merchant_reference.cjs \
+            Ports/Godot/tests/chapter1/check_blank_note_merchant_reference.gd Ports/Godot/tests/chapter1/check_blank_note_projection.gd; do
+            test -s "$f"
+          done
+          dir="$(mktemp -d "$RUNNER_TEMP/venus-g3-road-projection.XXXXXX")"
+          echo "ROAD_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Rebuild exact actual JS and generate minimized candidate data only
+        run: |
+          set -euo pipefail
+          log="$ROAD_DIR/private.log"
+          trap 'rm -f "$log"' EXIT
+          run_checked() {
+            local label="$1" marker="$2" rc=0
+            shift 2
+            "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ] || { [ -n "$marker" ] && ! grep -Fqx "$marker" "$log"; }; then
+              printf 'FAIL %s (exit %s or marker missing)\n' "$label" "$rc" >&2
+              exit 1
+            fi
+            if [ -n "$marker" ]; then printf '%s\n' "$marker"; else printf 'PASS %s\n' "$label"; fi
+          }
+          run_checked 'fresh actual private JS' '' node build.cjs
+          run_checked 'actual original blank-note oracle' '' node Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs "$PWD" "$ROAD_DIR/blank.json"
+          run_checked 'actual original merchant oracle' '' node Ports/Godot/tests/chapter1/generate_blank_note_merchant_reference.cjs "$PWD" "$ROAD_DIR/merchant.json"
+          run_checked 'fresh private native-only projected data' 'PASS separate internal speaker-label candidate data only: 117 verified original runtime bytes, exact road.variant3 projection; no G3/Windows approval' \
+            node Source/exportGodotPlayerG3.cjs --repo "$PWD" --out "$ROAD_DIR/projected" --mode internal-candidate
+          run_checked 'minimized road label table negative checks' 'PASS 11 negative source/projection label cases; only actual variant3 source label plus identity fields differ, 117 original runtime media unchanged' \
+            node Source/testRoadVariantLabels.cjs "$PWD" "$ROAD_DIR/projected"
+          node - "$ROAD_DIR" <<'JS'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const root=process.argv[2],p=path.join(root,'projected'),hash=x=>crypto.createHash('sha256').update(fs.readFileSync(x)).digest('hex');
+          assert.deepEqual(fs.readdirSync(p).sort(),['player-media-manifest.json','projection-manifest.json','venus-player.json']);
+          const binding=JSON.parse(fs.readFileSync(path.join(p,'projection-manifest.json'),'utf8'));
+          for(const name of ['blank','merchant']){
+            const f=JSON.parse(fs.readFileSync(path.join(root,name+'.json'),'utf8'));
+            assert.equal(f.source.snapshotSha256,hash('App/venus.json'));assert.equal(f.source.gameSha256,hash('App/game.html'));
+          }
+          assert.equal(binding.sourceSnapshotSha256,hash('App/venus.json'));assert.equal(binding.sourceGameSha256,hash('App/game.html'));
+          assert.equal(binding.sourceMediaManifestSha256,hash('Content/presentation/media-manifest.json'));
+          assert.equal(binding.projectedSnapshotSha256,hash(path.join(p,'venus-player.json')));
+          assert.equal(binding.projectedMediaManifestSha256,hash(path.join(p,'player-media-manifest.json')));
+          assert.equal(binding.g3HostEquivalent,false);assert.equal(binding.g3SaveEquivalent,false);assert.equal(binding.nativeExportApproved,false);
+          console.log('PASS exact source/projected artifact identities; three JSON data files only, all 117 original media verified');
+          JS
+      - name: Install checksum-pinned official Godot 4.8 Linux
+        run: |
+          set -euo pipefail
+          archive="$ROAD_DIR/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$ROAD_DIR/godot"
+          unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' >"$binary"
+          chmod 0755 "$binary"; rm -f "$archive"
+          d="$(mktemp -d "$ROAD_DIR/version.XXXXXX")"
+          export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          test "$("$binary" --version)" = '4.8.stable.official.6b1d9928d'
+          echo "ROAD_GODOT=$binary" >> "$GITHUB_ENV"
+
+      - name: Independent original and projected actual blank-note engine proof
+        run: |
+          set -euo pipefail
+          log="$ROAD_DIR/projection.log"
+          trap 'rm -f "$log"' EXIT
+          temp_user() {
+            local d
+            d="$(mktemp -d "$ROAD_DIR/user.XXXXXX")"
+            export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache" XDG_RUNTIME_DIR="$d/runtime"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+            chmod 700 "$XDG_RUNTIME_DIR"
+          }
+          marker='PASS genuine G2 blank-note and 4 original merchant success/failure/push cases: 64 actual state transitions, 34 native scene/choice view hashes, 10 original RNG draws, 198 atomic refusals; real Awake eligibility'
+          binding_marker='PASS exact minimized road variant3 internal data binding; original JS oracles unchanged'
+          temp_user
+          rc=0
+          timeout 5m "$ROAD_GODOT" --headless --path Ports/Godot --script res://tests/chapter1/check_blank_note_merchant_reference.gd -- \
+            "$PWD/App/venus.json" "$ROAD_DIR/blank.json" "$ROAD_DIR/merchant.json" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ] || grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+            printf 'FAIL actual source blank-note engine (%s or marker absent)\n' "$rc" >&2; exit 1
+          fi
+          printf '%s\n' "$marker"
+          p="$ROAD_DIR/projected"
+          pin="$(sha256sum "$p/projection-manifest.json" | cut -d' ' -f1)"
+          run_projected() {
+            temp_user
+            timeout 5m "$ROAD_GODOT" --headless --path Ports/Godot --script res://tests/chapter1/check_blank_note_projection.gd -- \
+              "$p/venus-player.json" "$ROAD_DIR/blank.json" "$ROAD_DIR/merchant.json" "$PWD/App/venus.json" "$PWD/App/game.html" "$PWD/Content/presentation/media-manifest.json" "$p/projection-manifest.json" "$1" "$p/player-media-manifest.json" >"$log" 2>&1
+          }
+          rc=0; run_projected "$pin" || rc=$?
+          if [ "$rc" -ne 0 ] || grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log" || ! grep -Fqx "$binding_marker" "$log"; then
+            printf 'FAIL projected blank-note engine (%s or marker absent)\n' "$rc" >&2; exit 1
+          fi
+          printf '%s\n%s\n' "$binding_marker" "$marker"
+          rc=0; run_projected "$(printf '%064d' 0)" || rc=$?
+          if [ "$rc" -ne 1 ] || ! grep -Fq 'FAIL blank-note merchant/native view: Exact road projection binding refused' "$log" || grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL projected wrong-binding did not cleanly refuse' >&2; exit 1
+          fi
+          echo 'PASS wrong native projection binding refused'
+          echo 'PASS bounded original/projected blank-note engine equivalence; not G3 live host, G3 save, Windows export or formal release'
+
+      - name: Verify tracked files intact and erase private data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git diff --quiet
+            git diff --cached --quiet
+          fi
+          if [ -n "${ROAD_DIR:-}" ] && [ -d "$ROAD_DIR" ]; then
+            case "$ROAD_DIR" in
+              "$RUNNER_TEMP"/venus-g3-road-projection.*) rm -rf -- "$ROAD_DIR" ;;
+              *) echo 'Refusing unexpected cleanup path' >&2; exit 1 ;;
+            esac
+          fi
+
+# No artifacts, raw private data, source fixtures, deployments or release.
