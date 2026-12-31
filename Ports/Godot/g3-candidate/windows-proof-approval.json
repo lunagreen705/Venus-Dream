@@ -1,0 +1,15 @@
+{
+  "format": "venus-g3-private-windows-approval",
+  "schemaVersion": 1,
+  "role": "verification-only",
+  "candidateBranch": "candidate/venus-375-polish",
+  "sourceBaselineRef": "abfe269547cc966abfd21423c8f71234feb9e3e8",
+  "reviewedScopeSha256": "42387175b2fa2751802fd47f024f252902ee5938e6d182226b86e3766d527d5e",
+  "reviewedProofIndexSha256": "5c0eb7bedd38f229cb0dc0a4558b6625bb31c04b1947c36e864f183e7a8d3a0d",
+  "officialWindowsTemplateDownloadApproved": true,
+  "privateArtifactUploadApproved": false,
+  "privateRepoOnly": true,
+  "formalReleaseApproved": false,
+  "externalShareAllowed": false,
+  "publicReleaseApproved": false
+}

@@ -1,0 +1,103 @@
+# Reproduce the separately reviewed internal ten-route static-media product.
+# The reviewed JSON is hash-only evidence, never a replacement for testing.
+name: Venus private G3 integrated static-media QA
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+    paths:
+      - '.github/workflows/godot-g3-integrated-media-qa.yml'
+      - 'Source/checkProjectedJourneyStageQA.py'
+      - 'Source/packageProjectedJourneyStage.py'
+      - 'Ports/Godot/g3-candidate/evidence/**'
+      - 'Ports/Godot/runtime/projected_journey_presentation.gd'
+      - 'Ports/Godot/ui/chapter1.gd'
+      - 'Ports/Godot/ui/journey.gd'
+      - 'Ports/Godot/tests/check_g3_integrated_projected_media.gd'
+      - 'Ports/Godot/tests/check_g3_integrated_projected_save_media.gd'
+      - 'Ports/Godot/tests/check_integrated_projected_host_return.gd'
+      - 'Ports/Godot/tests/check_independent_projected_desktop_ux.gd'
+      - 'Ports/Godot/tests/journey/generate_current_visual_reference.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: venus-g3-integrated-media-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  integrated-static-media:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish' && github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout precise private candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Require exact reviewed private source and Pillow RGBA decoder
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          root="$(mktemp -d "$RUNNER_TEMP/venus-g3-integrated-tools.XXXXXX")"
+          echo "MEDIA_TOOLS=$root" >> "$GITHUB_ENV"
+          for f in Source/checkProjectedJourneyStageQA.py Source/packageProjectedJourneyStage.py \
+            Ports/Godot/g3-candidate/evidence/core-proof.json Ports/Godot/g3-candidate/evidence/routes-proof.json \
+            Ports/Godot/g3-candidate/evidence/save-proof.json Ports/Godot/g3-candidate/evidence/visual-proof.json \
+            Ports/Godot/g3-candidate/evidence/media-descriptor.json; do
+            test -s "$f"
+          done
+          python -m pip install --disable-pip-version-check --no-input --no-deps --only-binary=:all: --index-url https://pypi.org/simple Pillow==13.0.0 >"$root/pillow.log" 2>&1 || { echo 'FAIL pinned independent Pillow decoder install' >&2; exit 1; }
+          python -c 'import PIL;assert PIL.__version__=="13.0.0"'
+          rm -f "$root/pillow.log"
+      - name: Build real private JS candidate bytes
+        run: |
+          set -euo pipefail
+          log="$MEDIA_TOOLS/build.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0; node build.cjs >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then printf 'FAIL exact actual JS build (exit %s)\n' "$rc" >&2; exit "$rc"; fi
+          echo 'PASS exact actual private JS build'
+      - name: Install checksum-pinned official Godot 4.8 Linux
+        run: |
+          set -euo pipefail
+          archive="$MEDIA_TOOLS/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$MEDIA_TOOLS/godot"
+          unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' >"$binary"; chmod 0755 "$binary"
+          rm -f "$archive"
+          export XDG_DATA_HOME="$MEDIA_TOOLS/version-data" XDG_CONFIG_HOME="$MEDIA_TOOLS/version-config" XDG_CACHE_HOME="$MEDIA_TOOLS/version-cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          test "$("$binary" --version)" = '4.8.stable.official.6b1d9928d'
+          echo "MEDIA_GODOT=$binary" >> "$GITHUB_ENV"
+      - name: Actual source/projected 10 routes, clean media descriptor, native configured save and parent return
+        run: |
+          set -euo pipefail
+          # Orchestrator prints only verified safe coverage markers.
+          # Every source/visual oracle, log, and modified .bin is inside
+          # an isolated private TemporaryDirectory with guaranteed cleanup.
+          python Source/checkProjectedJourneyStageQA.py --repo "$PWD" --godot "$MEDIA_GODOT" --include-independent-desktop
+      - name: Verify tracked source intact and remove private tools
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then test "$(git rev-parse HEAD)" = "$GITHUB_SHA"; git diff --quiet; git diff --cached --quiet; fi
+          if [ -n "${MEDIA_TOOLS:-}" ] && [ -d "$MEDIA_TOOLS" ]; then
+            case "$MEDIA_TOOLS" in "$RUNNER_TEMP"/venus-g3-integrated-tools.*) rm -rf -- "$MEDIA_TOOLS";; *) exit 1;; esac
+          fi
+# No upload-artifact, raw source/oracle/PNG/media logs, public deployment,
+# Windows export or audio/movie/physical-display claim.

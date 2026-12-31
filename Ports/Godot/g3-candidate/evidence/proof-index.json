@@ -1,0 +1,28 @@
+{
+  "format": "venus-g3-private-native-proof-index",
+  "schemaVersion": 1,
+  "scopeSha256": "42387175b2fa2751802fd47f024f252902ee5938e6d182226b86e3766d527d5e",
+  "sourceBaselineRef": "abfe269547cc966abfd21423c8f71234feb9e3e8",
+  "proofs": {
+    "core": {
+      "file": "core-proof.json",
+      "sha256": "0baf5f1d3fd02a3b0489b55acf035526dfc6d08a2f798f0f1bd5faff35184556"
+    },
+    "routes": {
+      "file": "routes-proof.json",
+      "sha256": "f3771e449c1074e2663281e98b565c3d3cdba9bad5093b055af00712f6828031"
+    },
+    "save": {
+      "file": "save-proof.json",
+      "sha256": "185367a8dab4680126f86acd174a8319e8f09393df22e8604b3f1de6ec5602d8"
+    },
+    "visual": {
+      "file": "visual-proof.json",
+      "sha256": "c905124634f6f8ee2c739e323e1a31ac1306f11013862f0c2f3b9fbc2ce810c7"
+    },
+    "mediaDescriptor": {
+      "file": "media-descriptor.json",
+      "sha256": "70c4e4f115536697348d62b161d67f69cceda9f06f953d7af711c94fc417328e"
+    }
+  }
+}
