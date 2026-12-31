@@ -254,7 +254,7 @@ jobs:
             'PASS G2b native economy UI: 33 actual source steps, 18 accepted transactions, 6 denied commands, 3 confirmation/cancel checks; complete state-group hashes including trade journals' \
             res://tests/check_economy_host.gd "$snapshot" "$G2_DIR/economy-host.json"
           run_native temple \
-            'PASS G2 temple: 690 native registered contexts, 2139 exact JS state-group transitions, 1381 view comparisons, source prayer custody not later testimony, fail-closed scope and zero RNG' \
+            'PASS G2 temple: 69 native registered contexts, 2139 exact JS state-group transitions, 1381 view comparisons, source prayer custody not later testimony, fail-closed scope and zero RNG' \
             res://tests/chapter1/check_temple_reference.gd "$snapshot" "$G2_DIR/temple.json"
           run_native temple-host \
             'PASS G2b native temple UI: 40 actual routes (fresh and prior Philo), 124 full state-group transitions, 80 visible scene/choice hashes; 164 atomic command refusals; prayer custody and return verified' \
