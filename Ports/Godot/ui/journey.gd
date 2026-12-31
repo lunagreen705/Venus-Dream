@@ -3,6 +3,13 @@ extends Control
 ## JS import or serialized state. Entry/resume rebuilds native G2 + G3 replay.
 const JourneyState=preload("res://runtime/journey/state.gd")
 const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
+const ProjectedVisual=preload("res://runtime/projected_journey_presentation.gd")
+var projected_stage:Control
+var projected_stage_slot:VBoxContainer
+var projected_hearing_slot:HBoxContainer
+var projected_stage_notice:Label
+var _projected_media_requested:bool=false
+var _projected_media_configured:bool=false
 const JourneyReplay=preload("res://runtime/journey/save_replay.gd")
 const BODY_SIZE=23
 const READING_SIZES=[16,17,19,21,23]
@@ -130,6 +137,17 @@ func _build_ui()->void:
 	scroll.add_child(column)
 	title_label=_label(26)
 	column.add_child(title_label)
+	projected_stage_slot=VBoxContainer.new()
+	projected_stage_slot.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	projected_stage_slot.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	column.add_child(projected_stage_slot)
+	projected_stage_slot.hide()
+	projected_stage=ProjectedVisual.new()
+	projected_stage_slot.add_child(projected_stage)
+	projected_stage_notice=_label(16)
+	projected_stage_notice.text="本場景原始圖像尚未通過媒體驗證；仍可閱讀及操作。"
+	column.add_child(projected_stage_notice)
+	projected_stage_notice.hide()
 	speaker_label=_label()
 	column.add_child(speaker_label)
 	battle_panel=VBoxContainer.new()
@@ -156,6 +174,11 @@ func _build_ui()->void:
 	hearing_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	hearing_panel.add_theme_constant_override("separation",8)
 	column.add_child(hearing_panel)
+	projected_hearing_slot=HBoxContainer.new()
+	projected_hearing_slot.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	projected_hearing_slot.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	hearing_panel.add_child(projected_hearing_slot)
+	projected_hearing_slot.hide()
 	hearing_summary=_label();hearing_panel.add_child(hearing_summary)
 	hearing_case=_label();hearing_panel.add_child(hearing_case)
 	hearing_outlook=_label();hearing_panel.add_child(hearing_outlook)
@@ -324,6 +347,34 @@ func _confirmed_return()->void:
 	_return_request_digest=""
 	if _state.is_empty() or not final_panel.visible or confirmed_digest.is_empty() or confirmed_digest!=_return_digest():return
 	return_to_host_requested.emit()
+
+## Only called from the owning chapter host with prevalidated player data
+## and independently pinned descriptor, before any live journey begins.
+func configure_projected_media(snapshot:String,identity:String,descriptor:String,pin:String)->bool:
+	if not is_node_ready() or not _state.is_empty():return false
+	_projected_media_requested=true
+	_projected_media_configured=projected_stage.open_projected(snapshot,identity,descriptor,pin)
+	return _projected_media_configured
+
+func _refresh_projected_media()->void:
+	projected_stage_slot.hide()
+	projected_hearing_slot.hide()
+	projected_stage_notice.hide()
+	if not _projected_media_requested:
+		projected_stage.clear()
+		return
+	if not _projected_media_configured or projected_stage.snapshot_sha256!=_snapshot_sha256 or not projected_stage.mount(_state):
+		projected_stage.clear()
+		projected_stage_notice.show()
+		return
+	var frame:Dictionary=projected_stage.frame_metadata()
+	var target:Control=projected_hearing_slot if frame["hearingBoard"] else projected_stage_slot
+	if projected_stage.get_parent()!=target:
+		projected_stage.reparent(target,false)
+	target.show()
+
+func projected_media_metadata()->Dictionary:
+	return {"requested":_projected_media_requested,"configured":_projected_media_configured,"frame":projected_stage.frame_metadata() if is_instance_valid(projected_stage) else {},"error":projected_stage.last_error if is_instance_valid(projected_stage) else ""}
 
 func _refuse(reason:String)->bool:
 	last_error=reason if not reason.is_empty() else "旅程操作未通過驗證。"
@@ -609,6 +660,7 @@ func _render(scene:Dictionary,proof_focus_id:String="")->void:
 	_battle_view()
 	_proof_panel(scene)
 	_final_view(scene)
+	_refresh_projected_media()
 	return_button.visible=final_panel.visible
 	var ordinal:int=0
 	var enabled_count:int=0

@@ -3,6 +3,9 @@ extends Control
 const ChapterEngine=preload("res://runtime/chapter1/engine.gd")
 const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
 const JourneyScene=preload("res://ui/journey.tscn")
+const ProjectedJourneyVisual=preload("res://runtime/projected_journey_presentation.gd")
+var _projected_media_descriptor:String=""
+var _projected_media_pin:String=""
 var engine=ChapterEngine.new()
 var phase: String="prologue"
 var state: Dictionary={}
@@ -166,6 +169,8 @@ func _clear(container: Container) -> void:
 
 func configure(snapshot: String,hash: String) -> bool:
 	if journey_active:return false
+	_projected_media_descriptor=""
+	_projected_media_pin=""
 	if not engine.load_snapshot(snapshot,hash):
 		_clear(options);_clear(locations)
 		status.text=engine.last_error
@@ -178,6 +183,29 @@ func configure(snapshot: String,hash: String) -> bool:
 		replay_blocked=true
 		return false
 	return restart()
+
+## Explicit package-only visual pins. The launcher supplies the independently
+## reviewed descriptor digest; this never derives authorization from the file.
+## Legacy source/developer configure remains unchanged and text-only.
+func configure_projected_media(descriptor:String,pin:String)->bool:
+	if journey_active or not is_node_ready():return false
+	_projected_media_descriptor="";_projected_media_pin=""
+	var snapshot:String=engine.snapshot_path
+	var identity:String=engine.reader.snapshot_sha256
+	var probe=ProjectedJourneyVisual.new()
+	var valid:bool=probe.open_projected(snapshot,identity,descriptor,pin)
+	probe.free()
+	if not valid:
+		return false
+	_projected_media_descriptor=descriptor
+	_projected_media_pin=pin
+	return true
+
+func _handoff_projected_media(candidate:Control)->void:
+	if _projected_media_descriptor.is_empty():return
+	# A later corrupt media binding hides only art. It never authorizes a
+	# fallback to source/private data and never blocks source text/replay.
+	candidate.configure_projected_media(engine.snapshot_path,engine.reader.snapshot_sha256,_projected_media_descriptor,_projected_media_pin)
 
 func install_city(validated_module: RefCounted) -> void:
 	# Do not infer capability from the existence of a module file.
@@ -256,6 +284,7 @@ func begin_journey()->bool:
 		return false
 	var candidate=JourneyScene.instantiate()
 	host.add_child(candidate)
+	_handoff_projected_media(candidate)
 	if not candidate.start_from_end(engine,state,entry_path,accepted_commands):
 		status.text=candidate.last_error
 		host.remove_child(candidate)
@@ -269,6 +298,7 @@ func resume_journey()->bool:
 	if host==null:return false
 	var candidate=JourneyScene.instantiate()
 	host.add_child(candidate)
+	_handoff_projected_media(candidate)
 	if not candidate.resume_from_slot(engine,resume_journey_slot.get_selected_id()):
 		status.text=candidate.last_error
 		host.remove_child(candidate)

@@ -1,0 +1,47 @@
+{
+  "classification": "internal-candidate-only",
+  "equivalenceTestSha256": "a86f0d17f4247248d71971f0fefeafee7216ebca7f325c43bbc0028c76ca0ff4",
+  "externalShareAllowed": false,
+  "formalReleaseApproved": false,
+  "format": "venus-native-projection-equivalence",
+  "g1": {
+    "choiceIds": 26,
+    "paths": 4374,
+    "prefixStates": 6567
+  },
+  "g2a": {
+    "careerSelections": 21,
+    "combatAccepted": 267,
+    "combatRejected": 244,
+    "economyAccepted": 30,
+    "economyRejected": 27,
+    "eventTransitions": 62,
+    "fixedRngChecks": 6,
+    "freeVisits": 8,
+    "motiveSelections": 63,
+    "seventhCareerSelections": 3
+  },
+  "nativeEngineVersion": "4.8-stable (official)",
+  "nativeExportApproved": false,
+  "nativeRuntimeSha256": {
+    "runtime/chapter1/city_schedule.gd": "a9ebaa6ccefea46670e453110d685b11f4ca15e5abe960d645aa21abe826fb5b",
+    "runtime/chapter1/combat.gd": "914d61ee7e59b314b2aaa819bb6a6d0bd4f0b03d9dba70b7147a42abb5dcf909",
+    "runtime/chapter1/economy.gd": "7df16215514f6d22cc0ad1167668f21932f0b90fa1bf3c5a8f36401dbb17b7bd",
+    "runtime/chapter1/engine.gd": "20a6896df7c4647cf089a01f306d6aacc9fca7bf49fdd865c38b29e6431ff401",
+    "runtime/chapter1/events.gd": "77fc4a1f593c9fc3767fc6a828b3ac5220ad4140a65daf6924ae9b7f3670d215",
+    "runtime/chapter1/registration.gd": "a01bd01a535bd8501d1f9ccfdce4be030425aa9caa2243bafdcdb6423bad5e26",
+    "runtime/chapter1/state.gd": "06c35ed21e7315734d13fc362dc08afbaed61c43e0905d9553f4ac5024799ff6",
+    "runtime/media_manifest.gd": "cdea658d8c63ba1116387706659d3a008fd27a9791078f234e4be8c88035bb00",
+    "runtime/prologue.gd": "7393fee63f51336dcec0bd964755c575c41c3e64ed9b39342be3f7b90650961e"
+  },
+  "projectedMediaManifestSha256": "66a1c4d43653d88d6e206d9003d97805904e9b8fcb3aa0a6447d175a71762099",
+  "projectedSnapshotSha256": "c891111164e3650feb25409f219ac4f777e1330c7eff9e455eb8679b623a52ef",
+  "projectionManifestSha256": "c6c63833384faa93de5d8217559d44aabda3bb4d1d21c8dbc9d048dd2141528b",
+  "schemaVersion": 1,
+  "sourceGameSha256": "ae97698633b095a71f7b195c028f2550dfc56664c031e5297bf415bf77d5e56b",
+  "sourceMediaManifestSha256": "5e2d2b3158bb35a57e862e199fc26a414872edf1b5edc5175087eeaa9a80a07c",
+  "sourceSnapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9",
+  "stageHostMounted": false,
+  "status": "PASS",
+  "verifiedRuntimeMedia": 117
+}
