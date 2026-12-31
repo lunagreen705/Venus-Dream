@@ -1,0 +1,837 @@
+{
+  "format": "venus-native-next-default-candidate-scope",
+  "schemaVersion": 2,
+  "phase": "g3-default-static-audio-v2",
+  "classification": "internal-candidate-only",
+  "developmentOnly": true,
+  "sourceIdentityKind": "local-frozen-overlay",
+  "remoteAncestorRef": "148c7aa856176aba8bad964d36e1553eceb6b7d0",
+  "localSourceIdentitySha256": "a46a3454edd68c536f983cfaf6530a0a652de5be224bdc53eaf143fe62b43f4f",
+  "chain": {
+    "sourceGameSha256": "ae97698633b095a71f7b195c028f2550dfc56664c031e5297bf415bf77d5e56b",
+    "sourceSnapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9",
+    "sourceMediaManifestSha256": "5e2d2b3158bb35a57e862e199fc26a414872edf1b5edc5175087eeaa9a80a07c",
+    "sourceInputPinsSha256": "d76641d66f8ca30e4c97436112821deaf535c9a6845c5ce5d29c10fa6405476d",
+    "projectedSnapshotSha256": "c891111164e3650feb25409f219ac4f777e1330c7eff9e455eb8679b623a52ef",
+    "projectedMediaManifestSha256": "66a1c4d43653d88d6e206d9003d97805904e9b8fcb3aa0a6447d175a71762099",
+    "projectionManifestSha256": "c6c63833384faa93de5d8217559d44aabda3bb4d1d21c8dbc9d048dd2141528b"
+  },
+  "projectionRevision": "road-variant3-v1",
+  "defaultOnly": true,
+  "optionalModesShipping": false,
+  "capabilityDigest": "211209a79dc90d9d69792c05ff333d7f759c39696f88802429259b740fc0af81",
+  "modeContractSha256": "7d487e9cd89c3ef4c250278b70123b8ed564ffadc1a70cfe35a139121ec06233",
+  "saveNamespace": "Venus-Dream-G3-Internal-next-default-v2-c891111164e3650f-211209a79dc90d9d",
+  "approvedDefaultJourneySha256": {
+    "runtime/journey/state.gd": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04",
+    "runtime/journey/travel.gd": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d",
+    "runtime/journey/middle.gd": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666",
+    "runtime/journey/late.gd": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813",
+    "runtime/journey/encounters.gd": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30",
+    "runtime/journey/hearing.gd": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f",
+    "runtime/journey/routes.gd": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38",
+    "runtime/journey/save_replay.gd": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299"
+  },
+  "canonicalSourceMediaOracleSha256": "3be23af4e10a5ae7ca49fca49240bcef99f1f688bc203f04ba707b374d80923c",
+  "actualCurrentMediaOracleSha256": "3be23af4e10a5ae7ca49fca49240bcef99f1f688bc203f04ba707b374d80923c",
+  "legacyWarriorOrdinaryDrill": true,
+  "newTrainingExtensionsShipping": false,
+  "legacyTenRouteKeys": [
+    "desecration",
+    "fanaticism",
+    "godslayer",
+    "mortal",
+    "mutual_fall",
+    "possession",
+    "power",
+    "pure_love",
+    "sacrifice",
+    "salvation"
+  ],
+  "ordinaryCaseIds": [
+    "directMortal:dragon-1",
+    "directMortal:dragon-2",
+    "directMortal:elin-witness",
+    "directMortal:fae-1",
+    "directMortal:fae-2",
+    "directMortal:vera-coin",
+    "directMortal:writ-document",
+    "sourceFailure:dragon-1",
+    "sourceFailure:dragon-2",
+    "sourceFailure:fae-1",
+    "sourceFailure:fae-2",
+    "sourceFailure:original-awake-failed-wax",
+    "sourceFailure:vera-coin",
+    "sourceFailure:writ-document",
+    "uniqueSuccess:dragon-1",
+    "uniqueSuccess:dragon-2",
+    "uniqueSuccess:elin-witness",
+    "uniqueSuccess:fae-1",
+    "uniqueSuccess:fae-2",
+    "uniqueSuccess:vera-coin",
+    "uniqueSuccess:writ-document"
+  ],
+  "ordinaryCaseFamilies": {
+    "directMortal": [
+      "dragon-1",
+      "dragon-2",
+      "elin-witness",
+      "fae-1",
+      "fae-2",
+      "vera-coin",
+      "writ-document"
+    ],
+    "sourceFailure": [
+      "dragon-1",
+      "dragon-2",
+      "fae-1",
+      "fae-2",
+      "original-awake-failed-wax",
+      "vera-coin",
+      "writ-document"
+    ],
+    "uniqueSuccess": [
+      "dragon-1",
+      "dragon-2",
+      "elin-witness",
+      "fae-1",
+      "fae-2",
+      "vera-coin",
+      "writ-document"
+    ]
+  },
+  "ordinarySourceOracleSha256": {
+    "directMortal": "d3e77bad382e65904d7b22191b137d1a756a173b4a76d08fd54d58eed28b9c30",
+    "uniqueSuccess": "47cf0059961fa14066747ea4d8f5f507f99b64bdeb8f8f84f327e8394cedb22c",
+    "sourceFailure": "2d89d8f89438ac404da758288572c834b106add2d8ca76217b256ba684698cdc"
+  },
+  "proofSha256": {
+    "core": "c610385ef636977a21c8508a22dd575c17445a1e18ae2a9c3d8a9e510108eb4c",
+    "sourceOrdinary": "dbe568cd216e06e5287b9f9707f6019ef927dd0a07d3c5818a7e24de5f4b9744",
+    "sourceQa": "6dce29da7ab85d429ed81dbca0d726e0ba97fc35072fced7f15fec869170e797",
+    "trainingBoundaryQa": "b71724f93537b26465dd608ef25801b58bc3bd323aa87315e32ab3709ecfbf68",
+    "sourceHostAcceptance": "0eece14508a4836960ce14afdbcebb82329db898e262f7e8aaf323c4abfff812",
+    "mediaIntegratedSourceQa": "897ec0b5bc93da273be9254555eb356322e202365067a6ec1e0cf2f281a75e46",
+    "productMedia": "d064272bf4124b4cc64c8483e58538441abc8a2dcb697954c10f7346b0c5b389",
+    "journeyDescriptor": "5aec56b283c0819ca3aca011ecdfeed1976f4d27803f88c3517b5550f3c1e1d1",
+    "chapterDescriptor": "c09fb5ae9a1421085027b50e809330dd57b0ae21a356c9ec7a6288355825adad",
+    "audioDescriptor": "19851dbc64344c2ac345c4c3d2ac1667cefc1165341345f173777704b454c505"
+  },
+  "actualProofInputFilesSha256": {
+    "native:project.godot": "b84bf08a11d0063195b2d76450ef931491763f3d96b08f25ab07cadce5ad466e",
+    "native:runtime/chapter1/city_schedule.gd": "a9ebaa6ccefea46670e453110d685b11f4ca15e5abe960d645aa21abe826fb5b",
+    "native:runtime/chapter1/combat.gd": "100123d2cfe05336569d53e1dd5dcc93965e42ec631e7aa2caa64dd97f766e0e",
+    "native:runtime/chapter1/economy.gd": "00c2df20da1c6b1b174930c40da41c3cb7d789145913c4e84726dcf7fc8101a6",
+    "native:runtime/chapter1/engine.gd": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03",
+    "native:runtime/chapter1/events.gd": "77fc4a1f593c9fc3767fc6a828b3ac5220ad4140a65daf6924ae9b7f3670d215",
+    "native:runtime/chapter1/events_blank_note.gd": "1c2c3d9fd273ab2d0c0adc43eefd9a77d178712ab9ea6c06644c034072d0d0c3",
+    "native:runtime/chapter1/events_departure.gd": "4be7e1ffd095b3e4bbc2b958c8198c763cbb42a01b16211f6f0eb25baa2ac680",
+    "native:runtime/chapter1/events_streets.gd": "e3f4d66a8b6ffa233fcb90e88ce297fb261e9a10277a2f5055e76fb662c5a096",
+    "native:runtime/chapter1/events_temple.gd": "5f060a7ec2b701fccc6d545a5820b9b2857c25a7d7b030e485ba2fb09dfecfac",
+    "native:runtime/chapter1/events_temple_revisit.gd": "179952a673e8cae143e5aff27b1a07abaa03bb1142b4ba6055cb9c7566a82f43",
+    "native:runtime/chapter1/events_watch_party.gd": "6694e4f03d306d18e6d86a5221b04f2e15b390077a2f50fa057c14a9b5b6d4fd",
+    "native:runtime/chapter1/registration.gd": "a01bd01a535bd8501d1f9ccfdce4be030425aa9caa2243bafdcdb6423bad5e26",
+    "native:runtime/chapter1/save_replay.gd": "ecb3e8a4a4e0d9b351379b4bffc4f75f432b954147c877014272afb56d22d538",
+    "native:runtime/chapter1/state.gd": "06c35ed21e7315734d13fc362dc08afbaed61c43e0905d9553f4ac5024799ff6",
+    "native:runtime/g1_presentation.gd": "70cd85ff8e343a2c271f349692a1edfbbda7b42c49b32016f9d336fefd404816",
+    "native:runtime/g1_stage_host.gd": "4ac4ecf8546b7fc1ea8d75263247e9fb0a10ac9e9e2bfeb1a5d9fae77126b02b",
+    "native:runtime/hearth_presentation.gd": "22c410eeba906231a0391bcdeb3f2a136ce540aceb428eec086b78fd67c6a2a9",
+    "native:runtime/journey/encounters.gd": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30",
+    "native:runtime/journey/hearing.gd": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f",
+    "native:runtime/journey/late.gd": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813",
+    "native:runtime/journey/middle.gd": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666",
+    "native:runtime/journey/routes.gd": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38",
+    "native:runtime/journey/save_replay.gd": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299",
+    "native:runtime/journey/state.gd": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04",
+    "native:runtime/journey/travel.gd": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d",
+    "native:runtime/media_manifest.gd": "cdea658d8c63ba1116387706659d3a008fd27a9791078f234e4be8c88035bb00",
+    "native:runtime/projected_audio_session.gd": "e559ec26fbc1f377858771726f6059d41f46af12ece94253b57f3f6f66531495",
+    "native:runtime/projected_chapter_stage.gd": "3ba2107b30df125066fead60a2c4d34601f695afcfe6807f3d359f604c1cf1d5",
+    "native:runtime/projected_journey_presentation.gd": "1f6448bc4765c7d4feb1cbce8176656a06357687a0f00aed5e1bf824e25515e9",
+    "native:runtime/projected_original_audio.gd": "778ede6bc42babf87c38848a15acbe13cd44d23afe1b0024c60003cad20352ff",
+    "native:runtime/prologue.gd": "7393fee63f51336dcec0bd964755c575c41c3e64ed9b39342be3f7b90650961e",
+    "native:runtime/replay_rng.gd": "88c3eac3549b1ff7dfadfd07d02a98f12deb971053e61f8b38b6c178dac7fdc5",
+    "native:runtime/save_identity.gd": "9528cfa5dc7bb2f990b95f958194408197cdb177025031b55ab0f96bbb2bd9ba",
+    "native:tests/build_next_default_media_descriptors.py": "4556184ddcc728668f436f63e8cc82a0f98eae7ea43ede6c152b33ae29420f25",
+    "native:tests/chapter1/check_current_chapter_projected_stage.gd": "0d231ff9f09ca124092f246e918ca084c94e3c1e4a46d1112ce489d91cd34af6",
+    "native:tests/chapter1/check_ordinary_training_scope.gd": "8911a5bb80a304bd9246368eae2a33f62aa873ca9e2ed75e4a63ed5ea7cb1bef",
+    "native:tests/chapter1/generate_geared_drill_reference.cjs": "1786df024c65689fddc213a825cafdc51d214ec07c0ec60498bfa0df5e3b4898",
+    "native:tests/chapter1/generate_legacy_drill_media_reference.cjs": "d74a02fc2e6041e103149145ff4c55f606e893c5001fa824cb1b9d2cc7e18efe",
+    "native:tests/check_current_projected_income_buckets.gd": "79813bbd8ad7ae15ad81292d133d73ca218862392144c78ea9afd03efe5365e4",
+    "native:tests/check_current_projected_raw_audio.gd": "513563c99961e644776c16331b8016223a5dd3180080e4ffd78aed5979b6ab30",
+    "native:tests/check_current_projected_save_media.gd": "58ea8826910ddfb9d2834625c19f09b1d937b377916f9eafbc6dbf8dc3b95f6e",
+    "native:tests/check_drill_host.gd": "f51a0aa56898057a3fc98f50bec9bb046eeaba24e726721aca16c7838b9b535a",
+    "native:tests/check_g3_income_replay.gd": "7a8ced0fe8823eee3ec6970ad124a366be90911dc6c97403a905288eea245eff",
+    "native:tests/check_g3_save.gd": "b7035fd3d5b45a5277ab98a3df4550566b89b31451772c9503ddebe4273ad656",
+    "native:tests/check_next_chapter_audio_host.gd": "484b3b1f0ad7d7da57b1d8c0449c3130f90741d0e42fbe98b68a38f1505fea5b",
+    "native:tests/check_next_default_raw_media.gd": "8a5fd2b11ff050515c15e2b51ffde1105104e21006c53e467b673921b084132b",
+    "native:tests/check_player_projection.gd": "a86f0d17f4247248d71971f0fefeafee7216ebca7f325c43bbc0028c76ca0ff4",
+    "native:tests/check_projected_legacy_drill_media.gd": "b977d9ce1bd02ecc4a3461a0fc195647b9d56b700e0d9747b4cd0b538f702e89",
+    "native:tests/collect_current_ordinary_integrated_proof.py": "d6ca3ef74aa9818ac5812b2cd50dc3871c03d405ecc8f8a2192a6b8d7ae87f81",
+    "native:tests/journey/check_default_only_31_projected_media.gd": "75e0f3bf8db717676d8eba23ec58abbadc395f3edd3d85d10a7f8960cbdc8070",
+    "native:tests/journey/check_default_only_31_ui.gd": "7c8fc53fc7b634ea10f2a362fdf627d5704392f8cf01aee8ecbf14cf09b8217e",
+    "native:tests/journey/check_desecration.gd": "494d052f8a55bd37353e6a0c5b708678a4f1814034dc3b0981bb54c448a0383b",
+    "native:tests/journey/check_fanaticism.gd": "872b23baadfa987d3ea0b360356228a56302e3b28292e3d1529b763ba068a541",
+    "native:tests/journey/check_godslayer.gd": "959c7a47256d16275394d0ee81ddc38d154b0bd488ea18c9fa5b905e3f163ff8",
+    "native:tests/journey/check_late.gd": "5a3a1d5d92d208bf9f5b4e16bd991d59a5b870be4d1655d725cff9915f147c97",
+    "native:tests/journey/check_mortal.gd": "57b684d476ee20b3d2a02446118c49e215da7ed11139b43ac4707b546579ae2c",
+    "native:tests/journey/check_mutual_fall.gd": "5b13976d7c0ae463e7cfe3c7a93d8c0c511a022a5f75ebcb2e26623e717cc98b",
+    "native:tests/journey/check_origin_encounter_probes.gd": "c7311eb19b09a5b5e6d1729254b49bff9be76226fd7e6c2508f731c57cab72ba",
+    "native:tests/journey/check_origin_failed_wax.gd": "5fe06baa2deef011ca8370f13846986b73f3161efdf65129f2bfa3f141dd8172",
+    "native:tests/journey/check_origin_mortal.gd": "3684bf7329bb13fbe8c4b78f858126ae5006bc1ff57276d40b2c62179904cf19",
+    "native:tests/journey/check_origin_unique_end.gd": "fdee9e42a57cb9685bb18b274120cb1f22514d35a38103d9e9e111b8d6e2e29b",
+    "native:tests/journey/check_possession.gd": "1a0665b0cb69dad0a11d224aae245e827b8682464de11905b191c18e5c67f30b",
+    "native:tests/journey/check_power.gd": "bf8e7ff008fc37c4ff58ad6d66d54e82b5c0cd9fe94a621f1f417fa00fdb81af",
+    "native:tests/journey/check_pure_love.gd": "8feb1f4b03b2e6ecb9f2c211bce44dba4230ae77f4d2f3f642d9ce029dd6c3ed",
+    "native:tests/journey/check_sacrifice.gd": "1545b3031fb5245f505589e4f42783f36b930fef1e736ab4212f20e9da15f7e4",
+    "native:tests/journey/default_media_assertions.gd": "dfb8c4a5e23ffaa5a4d6c336d706f0b98902d621323abe88dbb7995c9a89f0d2",
+    "native:tests/journey/generate_default_only_31_ui_reference.cjs": "f5c60e97df23268c46b4fb8059e9220a1e8986f5eacdf9333ea1472995ce53d7",
+    "native:tests/journey/generate_next_default_media_reference.cjs": "fb4e52e378c25af22fdc2ba1f6fc4ecc12a0fe491b650f3e89dd1e3f136851ea",
+    "native:ui/chapter1.gd": "474c2b2eefc891b0937df55b2f0425e69a745debaf20dfa5ff72316531c70752",
+    "native:ui/chapter1.tscn": "fa93cefc232f3c793d1d8de1b8db9e825a459124ed818015361bb854ff4adacf",
+    "native:ui/journey.gd": "fe807f35f14233d43140a1c26f4337237efa68b428ad3749805bba16357bc80b",
+    "native:ui/journey.tscn": "c97733711b93355b7d8d009ad7cdd6cc1b0dbadcf201430a3a4c951898670d69",
+    "native:ui/journey_journal.gd": "4e8b81475cf7c8e48489053be2a17620f93130c44381dd1418774e25e5a8d847",
+    "native:ui/main.gd": "2d614477f2573cae455eba29b07b0f42ce5cf23acdcd8289ccda45e3012f60d7",
+    "native:ui/main.tscn": "65e5d8381a861bc2c2c38dd86a7cc8a6cd7c69eac4e8de9646065cc2e722ee95",
+    "native:ui/original_audio_controls.gd": "20f558918bee806d30efff1e658737bae008205be57f655a594f5dd88b0a13c7",
+    "repo:Source/exportGodotPlayer.cjs": "95b57372170e4cbfab822ddf93a862c7a21ec255b9526c33756abc3d147c1d98",
+    "repo:Source/exportGodotPlayerG3.cjs": "da35b1d219fbd0c10639f71547dd8ddb889fa47fe306d0cd363809549505ab60",
+    "repo:Source/exportParity.cjs": "8fa9b27adefcb8396e1d875d961caf0610d02bbcc995a1b03cd10f8e8f6bc14d",
+    "repo:Source/projectRoadVariantLabels.cjs": "979b54b43916a6180782bed3454cf510fa2a7936002eda53f711bbb8e92bb94a",
+    "repo:Source/releaseDataPins.json": "d76641d66f8ca30e4c97436112821deaf535c9a6845c5ce5d29c10fa6405476d",
+    "repo:Source/releasePlayer.cjs": "e1a3e7aa94e71ca22f8658f99d050a2d6878d40771346ae7f3eb9deffafae74b",
+    "repo:Source/test335.cjs": "c1f9c05e61ba3dc5cdc7c6cffe1735b21c7431ab5f18f4b39f961090e65c5112",
+    "repo:Source/test372.cjs": "842479834f179bf55c969786de8dde082ca617511818f49d430c8e560fcfd341"
+  },
+  "runtimeClosureSha256": {
+    "runtime/chapter1/city_schedule.gd": "a9ebaa6ccefea46670e453110d685b11f4ca15e5abe960d645aa21abe826fb5b",
+    "runtime/chapter1/combat.gd": "100123d2cfe05336569d53e1dd5dcc93965e42ec631e7aa2caa64dd97f766e0e",
+    "runtime/chapter1/economy.gd": "00c2df20da1c6b1b174930c40da41c3cb7d789145913c4e84726dcf7fc8101a6",
+    "runtime/chapter1/engine.gd": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03",
+    "runtime/chapter1/events.gd": "77fc4a1f593c9fc3767fc6a828b3ac5220ad4140a65daf6924ae9b7f3670d215",
+    "runtime/chapter1/events_blank_note.gd": "1c2c3d9fd273ab2d0c0adc43eefd9a77d178712ab9ea6c06644c034072d0d0c3",
+    "runtime/chapter1/events_departure.gd": "4be7e1ffd095b3e4bbc2b958c8198c763cbb42a01b16211f6f0eb25baa2ac680",
+    "runtime/chapter1/events_streets.gd": "e3f4d66a8b6ffa233fcb90e88ce297fb261e9a10277a2f5055e76fb662c5a096",
+    "runtime/chapter1/events_temple.gd": "5f060a7ec2b701fccc6d545a5820b9b2857c25a7d7b030e485ba2fb09dfecfac",
+    "runtime/chapter1/events_temple_revisit.gd": "179952a673e8cae143e5aff27b1a07abaa03bb1142b4ba6055cb9c7566a82f43",
+    "runtime/chapter1/events_watch_party.gd": "6694e4f03d306d18e6d86a5221b04f2e15b390077a2f50fa057c14a9b5b6d4fd",
+    "runtime/chapter1/registration.gd": "a01bd01a535bd8501d1f9ccfdce4be030425aa9caa2243bafdcdb6423bad5e26",
+    "runtime/chapter1/save_replay.gd": "ecb3e8a4a4e0d9b351379b4bffc4f75f432b954147c877014272afb56d22d538",
+    "runtime/chapter1/state.gd": "06c35ed21e7315734d13fc362dc08afbaed61c43e0905d9553f4ac5024799ff6",
+    "runtime/journey/encounters.gd": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30",
+    "runtime/journey/hearing.gd": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f",
+    "runtime/journey/late.gd": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813",
+    "runtime/journey/middle.gd": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666",
+    "runtime/journey/routes.gd": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38",
+    "runtime/journey/save_replay.gd": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299",
+    "runtime/journey/state.gd": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04",
+    "runtime/journey/travel.gd": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d",
+    "runtime/projected_audio_session.gd": "e559ec26fbc1f377858771726f6059d41f46af12ece94253b57f3f6f66531495",
+    "runtime/projected_chapter_stage.gd": "3ba2107b30df125066fead60a2c4d34601f695afcfe6807f3d359f604c1cf1d5",
+    "runtime/projected_journey_presentation.gd": "1f6448bc4765c7d4feb1cbce8176656a06357687a0f00aed5e1bf824e25515e9",
+    "runtime/projected_original_audio.gd": "778ede6bc42babf87c38848a15acbe13cd44d23afe1b0024c60003cad20352ff",
+    "runtime/prologue.gd": "7393fee63f51336dcec0bd964755c575c41c3e64ed9b39342be3f7b90650961e",
+    "runtime/replay_rng.gd": "88c3eac3549b1ff7dfadfd07d02a98f12deb971053e61f8b38b6c178dac7fdc5",
+    "ui/chapter1.gd": "474c2b2eefc891b0937df55b2f0425e69a745debaf20dfa5ff72316531c70752",
+    "ui/chapter1.tscn": "fa93cefc232f3c793d1d8de1b8db9e825a459124ed818015361bb854ff4adacf",
+    "ui/journey.gd": "fe807f35f14233d43140a1c26f4337237efa68b428ad3749805bba16357bc80b",
+    "ui/journey.tscn": "c97733711b93355b7d8d009ad7cdd6cc1b0dbadcf201430a3a4c951898670d69",
+    "ui/journey_journal.gd": "4e8b81475cf7c8e48489053be2a17620f93130c44381dd1418774e25e5a8d847",
+    "ui/original_audio_controls.gd": "20f558918bee806d30efff1e658737bae008205be57f655a594f5dd88b0a13c7"
+  },
+  "templateSha256": {
+    "export_presets.cfg": "f749afa9b6eb567c1173c84689b72f80971abb5296236b9547bbeac6bd61007b",
+    "player_entry.gd": "6a2cc9614cdd358ed117b0d403848773e69fd22f8999d58e1326ad9102178ac1",
+    "player_entry.tscn": "0d85df4692c514d45b1170c3af2c4cf9bf2958065f7e3aee47c8735d29f11b0e"
+  },
+  "developmentPackageToolSha256": {
+    "checkNextDefaultWindowsCandidate.cjs": "848d809a8bc5fcf1fed061e8f317a1ce08c1f6b0e08f96391f0fa8eb9bd33a4a",
+    "nextDefaultScope.cjs": "a31ceefa3d9fb5f5644bc646623593016ad6527af0a6a08a83acff0447dc3d9f",
+    "prepareNextDefaultScope.cjs": "ea0400ad21eeca22be65b1901b0f05175d0549cce8d0771868d6ec99110db4b4",
+    "prepareNextDefaultWindowsProofApproval.cjs": "d5e07caf09c18c2e9f34d432059e28fbdcf666353a672e36dcf0886fce55e130",
+    "stageNextDefaultCandidate.cjs": "08f0a3201f74d1818e0404f4c58aa12ad3236a751a4e5e025d96fc03f51c269f",
+    "validateNextDefaultResources.py": "9eb58af00edab94e16c7a78e91008fc125d1442ccdeede9e1ba0304fd484b204",
+    "existingPckFormatAuditor": "05abe07128a52418b9a721235c840467cfe95b6bce98a11d4a1e5b64d4edfcb1"
+  },
+  "rawInventorySha256": "2e2a94f16105ff9551beb3a600e0f5c9a88d463180f6c305002428fbf2d60199",
+  "expectedStageFiles": {
+    "data/audio/a_horizon.mp3.bin": {
+      "bytes": 641324,
+      "sha256": "740b207b22233b90dad03c8f23c720bb807b84dc29d925b062c329300b611338"
+    },
+    "data/audio/fx_air.wav.bin": {
+      "bytes": 283724,
+      "sha256": "42dcd128f808a0c79817ec5bc99810248899c812b94bdb7d5e4fcbbdfd9f9f25"
+    },
+    "data/audio/fx_back.wav.bin": {
+      "bytes": 12524,
+      "sha256": "9bc84532af3d62f55e3b30858b7a284c9d3ea6311795325d9148a63be3276f4c"
+    },
+    "data/audio/fx_book.wav.bin": {
+      "bytes": 283724,
+      "sha256": "21976bff5d68ace2d6763a5dc9cceb353eccb0b898f25d444ab9c423d3e728fc"
+    },
+    "data/audio/fx_paper.wav.bin": {
+      "bytes": 12524,
+      "sha256": "dc27b182aa54aceea304a25877bfacae0c7290c90138afafee6c6c51c6a48b1f"
+    },
+    "data/audio/fx_river.wav.bin": {
+      "bytes": 283724,
+      "sha256": "db3218aa463ed518db7beffbe834c0bf37ded322997a48902e0656b6e5eb2b8a"
+    },
+    "data/audio/fx_room.wav.bin": {
+      "bytes": 283724,
+      "sha256": "4d256ea67e5db69b6acf8e111369193003e26c37140a70272e0b5049c1850d7f"
+    },
+    "data/audio/fx_street.wav.bin": {
+      "bytes": 283724,
+      "sha256": "a3b5d47ed1147db33cdd501a18cb888c66292ef9fca1653f432a02759b855ad9"
+    },
+    "data/audio/fx_tap.wav.bin": {
+      "bytes": 12524,
+      "sha256": "d9d03e2170b45d351e0fbf907724a1f6db10bba3c812d55df7693aa996effcb4"
+    },
+    "data/audio/fx_touch1.wav.bin": {
+      "bytes": 6524,
+      "sha256": "7ec2ab747f7920a976b13ef4d7cbb25a3f01be173f9d9ba9d0e942b4ebbea40a"
+    },
+    "data/audio/fx_touch2.wav.bin": {
+      "bytes": 6524,
+      "sha256": "1e64de7f286b466e997c8e1fad96633ee66aa1e888c7882bae9b448ebb41d664"
+    },
+    "data/audio/fx_walk.wav.bin": {
+      "bytes": 12524,
+      "sha256": "d8c663681017d7f888c5a30fe9eb3b5be0054eed10e457b5ea4fcb05bba880c0"
+    },
+    "data/audio/fx_yard.wav.bin": {
+      "bytes": 283724,
+      "sha256": "67423c7ac322274724693085a3ffde771e1f725d4ed9562a16a70cab71427771"
+    },
+    "data/chapter-rasters/original-procedural-drill-043fd3956c71c96b04669ec5a5386f2fc4d9d70101cf885194ab728038541dd5.png.bin": {
+      "bytes": 748,
+      "sha256": "a44b04a35ce987d5b65d4252830e816153b1bbfd4b28cd3d8e46a2783cd810c9"
+    },
+    "data/chapter-stage-media.json": {
+      "bytes": 793191,
+      "sha256": "c09fb5ae9a1421085027b50e809330dd57b0ae21a356c9ec7a6288355825adad"
+    },
+    "data/chapter-vectors/svg_5b3eb3b46cbe366cd7709be81c23ebf7c428372843badd7505214f696392bc45.svg.bin": {
+      "bytes": 2110,
+      "sha256": "cb495b2dba1a300c0d1a58bedad457788925085ba90838be23d5dcd736fbad93"
+    },
+    "data/chapter-vectors/svg_753b4c7a84921788a3836429671103af06e93f9f48265d5459040a395282bb4d.svg.bin": {
+      "bytes": 6710,
+      "sha256": "b66cc5fb05c12453ca0b94024fb4d6c7f23950cf8a0d217db7ae0098049d541c"
+    },
+    "data/chapter-vectors/svg_86fd6c5727ac116a3fa118ef6319e320da0c6870db0b4fe79c5e0590575ec9f4.svg.bin": {
+      "bytes": 1023,
+      "sha256": "3ac059498c149ecb090e018a4e3d16ba06af17658f021b3f01f5cb9ca8dc9952"
+    },
+    "data/chapter-vectors/svg_8b5390923d91a38e8e82dbfb7e85ac5aa5d22bb882d68e6e8e2d50e955423d46.svg.bin": {
+      "bytes": 6710,
+      "sha256": "5b27409493e84dce6326229edb6bc926c0d6f6fedde2ef54b3454c12cfa85b49"
+    },
+    "data/chapter-vectors/svg_8d9089f1f993fce0205eb113b9c432efd8d97fe5fe34bcea84231cddc6baf922.svg.bin": {
+      "bytes": 6710,
+      "sha256": "fd3c5c6bbb210cad6a98a904b5303310994af4205368181bb7c60e86f84ac945"
+    },
+    "data/chapter-vectors/svg_9ff53cbb43fedd38d9520356ff52da00e598622f8f8ff6159f841bfad9173587.svg.bin": {
+      "bytes": 447,
+      "sha256": "ec43d996799fcb3077bfbfa64772d3f486e98f7cf71f611295afc7d29891322e"
+    },
+    "data/chapter-vectors/svg_a2e74d5f9a874107143d08cdbe5d5ef5bc10af0ed6b9e2ac85380581177f799b.svg.bin": {
+      "bytes": 491,
+      "sha256": "397602b12b13b8a51579f950fc6612d76cb110afdeef4be49cdbe500039e4afe"
+    },
+    "data/chapter-vectors/svg_b0b5a2ecae407df79270289eae391f321db4d7ddbc2ddda2268c447e4c876f59.svg.bin": {
+      "bytes": 1446,
+      "sha256": "b9eebf37b57bfc2d2598ff43231fea523e6decc081b24db45af65f8dc8faab45"
+    },
+    "data/chapter-vectors/svg_b5eca94f1f3fedefc6439f3aaa96183883c9c274b4e0f64c1640411aa634b020.svg.bin": {
+      "bytes": 6296,
+      "sha256": "2c003c0a5401de1068a819fd5dc5381a70ca2fd0cd9f9e0806139df5dc8d5555"
+    },
+    "data/chapter-vectors/svg_b77e0f6f7483dd48135b2938bf76ded72e72ec0d715a35dff6fcd8c0ff343cef.svg.bin": {
+      "bytes": 1051,
+      "sha256": "b7c6f6e8c400ae0587e44ebd56371375e25d2e2fc808a83b6f5f167551b9b83a"
+    },
+    "data/chapter-vectors/svg_b86b8849bac2fd173cd5f877b6eb31a9d4f33d45a1ed7f211e1d7ecf6e44bd1c.svg.bin": {
+      "bytes": 448,
+      "sha256": "39543f4565ea6d9161917c0afce971d517ae80bed3b476296edafd6a3b645d62"
+    },
+    "data/media/atlas.png.bin": {
+      "bytes": 3900186,
+      "sha256": "0c54359b152d41936dc5e65751057d6ad24a9783cfe93cce51cee9d0a0807c4d"
+    },
+    "data/media/bg_forest.png.bin": {
+      "bytes": 654717,
+      "sha256": "41ad28998df9e604a453f8a6ffce3a09d553675638124cc323c4a0da6b5ae652"
+    },
+    "data/media/bg_gate.png.bin": {
+      "bytes": 654223,
+      "sha256": "62cdb735ff3d2bb2dc54ece5bb3f4649de4f7522bd38522202f20b725fa79809"
+    },
+    "data/media/bg_home.png.bin": {
+      "bytes": 600429,
+      "sha256": "d87b4ea103157fff353e4b4e26068ece918e644074e23ff0680f48750e63c5ad"
+    },
+    "data/media/bg_market.png.bin": {
+      "bytes": 728856,
+      "sha256": "0daad880d1eea6cb02f702fe252350279be3968ae44697d79202feee7bc9ea2d"
+    },
+    "data/media/bg_temple.png.bin": {
+      "bytes": 664608,
+      "sha256": "68086468b56783c6e31474f89fd3c57d96f929cd02816e35e619cd68f0e3c5b7"
+    },
+    "data/media/bg_trial.png.bin": {
+      "bytes": 617005,
+      "sha256": "4aaa629553a13794d0b1538e70eb98fe5d902f97fa4d8152d92161a91b19673a"
+    },
+    "data/media/bg_village.png.bin": {
+      "bytes": 662834,
+      "sha256": "0dbefe5efc3b8c8e109d824e06d7220b8fd2895ca61a7a2dc16e3f521ed07a26"
+    },
+    "data/media/bg_weir.png.bin": {
+      "bytes": 691935,
+      "sha256": "9efacfbabf3b3bd978cb446b70d0e0f44e4b4a4ceda05496d2d553219bcf66c2"
+    },
+    "data/media/bg_yard.png.bin": {
+      "bytes": 711411,
+      "sha256": "b1cf296dd8e3f7704ce1989231ae7befa8358c6edb00d629dde3cc4bd9123f3e"
+    },
+    "data/media/bg_z2_port.png.bin": {
+      "bytes": 628244,
+      "sha256": "b83bdc24bb173e7ed9c5524acfcfb7e309729cdf257b284f4c88d08dfca99dc5"
+    },
+    "data/media/lily.png.bin": {
+      "bytes": 1376101,
+      "sha256": "922202682d2402483f899dbbcdf808cf7f046eb60643459a7e1b765dcbca02ca"
+    },
+    "data/media/p031.png.bin": {
+      "bytes": 25020,
+      "sha256": "98f4eab77ca59696723f7765c21dfd9ed4f84b7052e8d03ee7f58d4a3c1e0c95"
+    },
+    "data/media/p032.png.bin": {
+      "bytes": 17406,
+      "sha256": "475345c6a038127287357d06d25480efe71d6475f2520a1b4941e7dd642f753c"
+    },
+    "data/media/p052.png.bin": {
+      "bytes": 16393,
+      "sha256": "023dcec3aaf8b452973de53957afa777ae129ba791250f68963449a188286f27"
+    },
+    "data/media/p061.png.bin": {
+      "bytes": 26372,
+      "sha256": "88425c51a02f142f48e1a9ddb56d0aac7fe140aaa50057b08801dd2dc3341a49"
+    },
+    "data/media/p065.png.bin": {
+      "bytes": 26358,
+      "sha256": "6162ba00dfc4b67c9e91fc9291dde160250564690b5d7555bde5a4b3ced3c1ec"
+    },
+    "data/media/p067.png.bin": {
+      "bytes": 25703,
+      "sha256": "c393e16fa2b274709e587e4b99c63429dc6049c5db76774e3ef14cf1876a61e5"
+    },
+    "data/media/p067wax.png.bin": {
+      "bytes": 29484,
+      "sha256": "a66c20f6c499dadffbf929f0b959714555b26dd4188dec4b4c60bcdf53594442"
+    },
+    "data/media/p068.png.bin": {
+      "bytes": 23476,
+      "sha256": "8f16babafe9db28bf5aa324387e53771b0fe33033ba89cc14fb1a47434fa8854"
+    },
+    "data/media/p076.png.bin": {
+      "bytes": 27106,
+      "sha256": "4e81cdf2a53f43bd776b1f18ef43abe188bed352f02c8d44adcfb673a95e97a1"
+    },
+    "data/media/p077.png.bin": {
+      "bytes": 21228,
+      "sha256": "33e3316801cc2ba11c04f68602e531eb9544b345e8ccc7bd949fd0c10db607b0"
+    },
+    "data/media/p082.png.bin": {
+      "bytes": 22716,
+      "sha256": "900de5f58eb210e932c08457cebf1e7d52604a15d006e2abbf1ee5fde005b492"
+    },
+    "data/media/p085.png.bin": {
+      "bytes": 19793,
+      "sha256": "b3830ea01cc6def9b95607a814b86c3145d0f8b074bac6c39a5f2c5e16171414"
+    },
+    "data/media/p087.png.bin": {
+      "bytes": 23256,
+      "sha256": "aa8737fdec074ae359bdc8d00b8b6d5ff1ed78ed7a9964fa4844d7fd4fd24f21"
+    },
+    "data/media/p089.png.bin": {
+      "bytes": 24326,
+      "sha256": "176153cc3e9c40ac02f2dbf78cf9ada338bed0122310b4404eaa41e530a84716"
+    },
+    "data/media/p097.png.bin": {
+      "bytes": 22046,
+      "sha256": "ab89eb4c996d9a6fdeb1e5ad0ae17a7096282cf86c7c8c357b4a621830e843fd"
+    },
+    "data/media/p108.png.bin": {
+      "bytes": 24838,
+      "sha256": "18de635902613a66fe6891ba69e72ce37dcf21a0e972d032e3e472ee2c4f8d4e"
+    },
+    "data/media/p111.png.bin": {
+      "bytes": 33070,
+      "sha256": "e250594177e91f8b07bb5ab60ae967542e4d08a61de8bb50ed75be9c6d8d1b9b"
+    },
+    "data/media/p112.png.bin": {
+      "bytes": 28256,
+      "sha256": "9d3258edf24dca0379864913b3d927fc924b7b5c09fd317935c5ef531ccfa7bf"
+    },
+    "data/media/p113.png.bin": {
+      "bytes": 40834,
+      "sha256": "5e8c3f56fb70f7ef77f733e80e09504ac063bcc017364c46b39be54095372a59"
+    },
+    "data/media/p125.png.bin": {
+      "bytes": 17563,
+      "sha256": "4b23d66efea684cbc04e3afaa67d0d3bd3d4e6563032de4bc55be355ee6abbdb"
+    },
+    "data/media/p142.png.bin": {
+      "bytes": 25367,
+      "sha256": "057b41b0988f3862fd6a6d87416e6aa1ce4e2a3aace365b7e33170d4f5ff9c0d"
+    },
+    "data/media/p143.png.bin": {
+      "bytes": 23950,
+      "sha256": "a5a401e5e68b2dc54785298ee6c88aefb3833d5232f11a92d8f6d84278dc7eda"
+    },
+    "data/media/p144.png.bin": {
+      "bytes": 22173,
+      "sha256": "f9ce5e59733b4ebaffbd988d108afd332daac4b2d792c513c9380a63d128ec9d"
+    },
+    "data/media/p149.png.bin": {
+      "bytes": 20408,
+      "sha256": "042e865c371e23e06dd5ade279e79a7c3d154c5d90e5a25916a7155cfce43d91"
+    },
+    "data/media/p153.png.bin": {
+      "bytes": 20335,
+      "sha256": "53e69160c106eaad3a78aed9a6cd3f472b5df0da056cfe7c9947753830a31fd8"
+    },
+    "data/media/sprites.png.bin": {
+      "bytes": 1273587,
+      "sha256": "8877b7f8e004d1cdc6bc1cfd9df2b8065ca0a0e1fe566cd398b320740706ccd6"
+    },
+    "data/player-audio.json": {
+      "bytes": 10716,
+      "sha256": "19851dbc64344c2ac345c4c3d2ac1667cefc1165341345f173777704b454c505"
+    },
+    "data/player-media-manifest.json": {
+      "bytes": 53569,
+      "sha256": "66a1c4d43653d88d6e206d9003d97805904e9b8fcb3aa0a6447d175a71762099"
+    },
+    "data/player-mode-contract.json": {
+      "bytes": 880,
+      "sha256": "7d487e9cd89c3ef4c250278b70123b8ed564ffadc1a70cfe35a139121ec06233"
+    },
+    "data/player-stage-media.json": {
+      "bytes": 859169,
+      "sha256": "5aec56b283c0819ca3aca011ecdfeed1976f4d27803f88c3517b5550f3c1e1d1"
+    },
+    "data/projection-manifest.json": {
+      "bytes": 27862,
+      "sha256": "c6c63833384faa93de5d8217559d44aabda3bb4d1d21c8dbc9d048dd2141528b"
+    },
+    "data/venus-player.json": {
+      "bytes": 671831,
+      "sha256": "c891111164e3650feb25409f219ac4f777e1330c7eff9e455eb8679b623a52ef"
+    },
+    "export_presets.cfg": {
+      "bytes": 1868,
+      "sha256": "f749afa9b6eb567c1173c84689b72f80971abb5296236b9547bbeac6bd61007b"
+    },
+    "preview/player_data_pins.gd": {
+      "bytes": 19941,
+      "sha256": "72d8c9a95d3d5bb4b369e6d909b52c0429b9de5058400b247de067834c157ed7"
+    },
+    "preview/player_entry.gd": {
+      "bytes": 7198,
+      "sha256": "6a2cc9614cdd358ed117b0d403848773e69fd22f8999d58e1326ad9102178ac1"
+    },
+    "preview/player_entry.tscn": {
+      "bytes": 310,
+      "sha256": "0d85df4692c514d45b1170c3af2c4cf9bf2958065f7e3aee47c8735d29f11b0e"
+    },
+    "project.godot": {
+      "bytes": 726,
+      "sha256": "01f6d6bdbc1952afec2ab07d4e452289040528033d1b931f92607aa7ff06e7b7"
+    },
+    "runtime/chapter1/city_schedule.gd": {
+      "bytes": 31370,
+      "sha256": "a9ebaa6ccefea46670e453110d685b11f4ca15e5abe960d645aa21abe826fb5b"
+    },
+    "runtime/chapter1/combat.gd": {
+      "bytes": 49729,
+      "sha256": "100123d2cfe05336569d53e1dd5dcc93965e42ec631e7aa2caa64dd97f766e0e"
+    },
+    "runtime/chapter1/economy.gd": {
+      "bytes": 22208,
+      "sha256": "00c2df20da1c6b1b174930c40da41c3cb7d789145913c4e84726dcf7fc8101a6"
+    },
+    "runtime/chapter1/engine.gd": {
+      "bytes": 18971,
+      "sha256": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03"
+    },
+    "runtime/chapter1/events.gd": {
+      "bytes": 23745,
+      "sha256": "77fc4a1f593c9fc3767fc6a828b3ac5220ad4140a65daf6924ae9b7f3670d215"
+    },
+    "runtime/chapter1/events_blank_note.gd": {
+      "bytes": 33000,
+      "sha256": "1c2c3d9fd273ab2d0c0adc43eefd9a77d178712ab9ea6c06644c034072d0d0c3"
+    },
+    "runtime/chapter1/events_departure.gd": {
+      "bytes": 33245,
+      "sha256": "4be7e1ffd095b3e4bbc2b958c8198c763cbb42a01b16211f6f0eb25baa2ac680"
+    },
+    "runtime/chapter1/events_streets.gd": {
+      "bytes": 10925,
+      "sha256": "e3f4d66a8b6ffa233fcb90e88ce297fb261e9a10277a2f5055e76fb662c5a096"
+    },
+    "runtime/chapter1/events_temple.gd": {
+      "bytes": 11776,
+      "sha256": "5f060a7ec2b701fccc6d545a5820b9b2857c25a7d7b030e485ba2fb09dfecfac"
+    },
+    "runtime/chapter1/events_temple_revisit.gd": {
+      "bytes": 22427,
+      "sha256": "179952a673e8cae143e5aff27b1a07abaa03bb1142b4ba6055cb9c7566a82f43"
+    },
+    "runtime/chapter1/events_watch_party.gd": {
+      "bytes": 11039,
+      "sha256": "6694e4f03d306d18e6d86a5221b04f2e15b390077a2f50fa057c14a9b5b6d4fd"
+    },
+    "runtime/chapter1/registration.gd": {
+      "bytes": 6241,
+      "sha256": "a01bd01a535bd8501d1f9ccfdce4be030425aa9caa2243bafdcdb6423bad5e26"
+    },
+    "runtime/chapter1/save_replay.gd": {
+      "bytes": 13597,
+      "sha256": "ecb3e8a4a4e0d9b351379b4bffc4f75f432b954147c877014272afb56d22d538"
+    },
+    "runtime/chapter1/state.gd": {
+      "bytes": 12433,
+      "sha256": "06c35ed21e7315734d13fc362dc08afbaed61c43e0905d9553f4ac5024799ff6"
+    },
+    "runtime/journey/encounters.gd": {
+      "bytes": 22213,
+      "sha256": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30"
+    },
+    "runtime/journey/hearing.gd": {
+      "bytes": 13585,
+      "sha256": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f"
+    },
+    "runtime/journey/late.gd": {
+      "bytes": 33904,
+      "sha256": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813"
+    },
+    "runtime/journey/middle.gd": {
+      "bytes": 23227,
+      "sha256": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666"
+    },
+    "runtime/journey/routes.gd": {
+      "bytes": 10649,
+      "sha256": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38"
+    },
+    "runtime/journey/save_replay.gd": {
+      "bytes": 13766,
+      "sha256": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299"
+    },
+    "runtime/journey/state.gd": {
+      "bytes": 48864,
+      "sha256": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04"
+    },
+    "runtime/journey/travel.gd": {
+      "bytes": 21239,
+      "sha256": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d"
+    },
+    "runtime/projected_audio_session.gd": {
+      "bytes": 11622,
+      "sha256": "e559ec26fbc1f377858771726f6059d41f46af12ece94253b57f3f6f66531495"
+    },
+    "runtime/projected_chapter_stage.gd": {
+      "bytes": 18605,
+      "sha256": "3ba2107b30df125066fead60a2c4d34601f695afcfe6807f3d359f604c1cf1d5"
+    },
+    "runtime/projected_journey_presentation.gd": {
+      "bytes": 14116,
+      "sha256": "1f6448bc4765c7d4feb1cbce8176656a06357687a0f00aed5e1bf824e25515e9"
+    },
+    "runtime/projected_original_audio.gd": {
+      "bytes": 22285,
+      "sha256": "778ede6bc42babf87c38848a15acbe13cd44d23afe1b0024c60003cad20352ff"
+    },
+    "runtime/prologue.gd": {
+      "bytes": 16712,
+      "sha256": "7393fee63f51336dcec0bd964755c575c41c3e64ed9b39342be3f7b90650961e"
+    },
+    "runtime/replay_rng.gd": {
+      "bytes": 811,
+      "sha256": "88c3eac3549b1ff7dfadfd07d02a98f12deb971053e61f8b38b6c178dac7fdc5"
+    },
+    "ui/chapter1.gd": {
+      "bytes": 37544,
+      "sha256": "474c2b2eefc891b0937df55b2f0425e69a745debaf20dfa5ff72316531c70752"
+    },
+    "ui/chapter1.tscn": {
+      "bytes": 274,
+      "sha256": "fa93cefc232f3c793d1d8de1b8db9e825a459124ed818015361bb854ff4adacf"
+    },
+    "ui/journey.gd": {
+      "bytes": 41025,
+      "sha256": "fe807f35f14233d43140a1c26f4337237efa68b428ad3749805bba16357bc80b"
+    },
+    "ui/journey.tscn": {
+      "bytes": 274,
+      "sha256": "c97733711b93355b7d8d009ad7cdd6cc1b0dbadcf201430a3a4c951898670d69"
+    },
+    "ui/journey_journal.gd": {
+      "bytes": 5927,
+      "sha256": "4e8b81475cf7c8e48489053be2a17620f93130c44381dd1418774e25e5a8d847"
+    },
+    "ui/original_audio_controls.gd": {
+      "bytes": 7524,
+      "sha256": "20f558918bee806d30efff1e658737bae008205be57f655a594f5dd88b0a13c7"
+    }
+  },
+  "allowedStagePaths": [
+    "data/audio/a_horizon.mp3.bin",
+    "data/audio/fx_air.wav.bin",
+    "data/audio/fx_back.wav.bin",
+    "data/audio/fx_book.wav.bin",
+    "data/audio/fx_paper.wav.bin",
+    "data/audio/fx_river.wav.bin",
+    "data/audio/fx_room.wav.bin",
+    "data/audio/fx_street.wav.bin",
+    "data/audio/fx_tap.wav.bin",
+    "data/audio/fx_touch1.wav.bin",
+    "data/audio/fx_touch2.wav.bin",
+    "data/audio/fx_walk.wav.bin",
+    "data/audio/fx_yard.wav.bin",
+    "data/chapter-rasters/original-procedural-drill-043fd3956c71c96b04669ec5a5386f2fc4d9d70101cf885194ab728038541dd5.png.bin",
+    "data/chapter-stage-media.json",
+    "data/chapter-vectors/svg_5b3eb3b46cbe366cd7709be81c23ebf7c428372843badd7505214f696392bc45.svg.bin",
+    "data/chapter-vectors/svg_753b4c7a84921788a3836429671103af06e93f9f48265d5459040a395282bb4d.svg.bin",
+    "data/chapter-vectors/svg_86fd6c5727ac116a3fa118ef6319e320da0c6870db0b4fe79c5e0590575ec9f4.svg.bin",
+    "data/chapter-vectors/svg_8b5390923d91a38e8e82dbfb7e85ac5aa5d22bb882d68e6e8e2d50e955423d46.svg.bin",
+    "data/chapter-vectors/svg_8d9089f1f993fce0205eb113b9c432efd8d97fe5fe34bcea84231cddc6baf922.svg.bin",
+    "data/chapter-vectors/svg_9ff53cbb43fedd38d9520356ff52da00e598622f8f8ff6159f841bfad9173587.svg.bin",
+    "data/chapter-vectors/svg_a2e74d5f9a874107143d08cdbe5d5ef5bc10af0ed6b9e2ac85380581177f799b.svg.bin",
+    "data/chapter-vectors/svg_b0b5a2ecae407df79270289eae391f321db4d7ddbc2ddda2268c447e4c876f59.svg.bin",
+    "data/chapter-vectors/svg_b5eca94f1f3fedefc6439f3aaa96183883c9c274b4e0f64c1640411aa634b020.svg.bin",
+    "data/chapter-vectors/svg_b77e0f6f7483dd48135b2938bf76ded72e72ec0d715a35dff6fcd8c0ff343cef.svg.bin",
+    "data/chapter-vectors/svg_b86b8849bac2fd173cd5f877b6eb31a9d4f33d45a1ed7f211e1d7ecf6e44bd1c.svg.bin",
+    "data/media/atlas.png.bin",
+    "data/media/bg_forest.png.bin",
+    "data/media/bg_gate.png.bin",
+    "data/media/bg_home.png.bin",
+    "data/media/bg_market.png.bin",
+    "data/media/bg_temple.png.bin",
+    "data/media/bg_trial.png.bin",
+    "data/media/bg_village.png.bin",
+    "data/media/bg_weir.png.bin",
+    "data/media/bg_yard.png.bin",
+    "data/media/bg_z2_port.png.bin",
+    "data/media/lily.png.bin",
+    "data/media/p031.png.bin",
+    "data/media/p032.png.bin",
+    "data/media/p052.png.bin",
+    "data/media/p061.png.bin",
+    "data/media/p065.png.bin",
+    "data/media/p067.png.bin",
+    "data/media/p067wax.png.bin",
+    "data/media/p068.png.bin",
+    "data/media/p076.png.bin",
+    "data/media/p077.png.bin",
+    "data/media/p082.png.bin",
+    "data/media/p085.png.bin",
+    "data/media/p087.png.bin",
+    "data/media/p089.png.bin",
+    "data/media/p097.png.bin",
+    "data/media/p108.png.bin",
+    "data/media/p111.png.bin",
+    "data/media/p112.png.bin",
+    "data/media/p113.png.bin",
+    "data/media/p125.png.bin",
+    "data/media/p142.png.bin",
+    "data/media/p143.png.bin",
+    "data/media/p144.png.bin",
+    "data/media/p149.png.bin",
+    "data/media/p153.png.bin",
+    "data/media/sprites.png.bin",
+    "data/player-audio.json",
+    "data/player-media-manifest.json",
+    "data/player-mode-contract.json",
+    "data/player-stage-media.json",
+    "data/projection-manifest.json",
+    "data/venus-player.json",
+    "export_presets.cfg",
+    "preview/player_data_pins.gd",
+    "preview/player_entry.gd",
+    "preview/player_entry.tscn",
+    "project.godot",
+    "runtime/chapter1/city_schedule.gd",
+    "runtime/chapter1/combat.gd",
+    "runtime/chapter1/economy.gd",
+    "runtime/chapter1/engine.gd",
+    "runtime/chapter1/events.gd",
+    "runtime/chapter1/events_blank_note.gd",
+    "runtime/chapter1/events_departure.gd",
+    "runtime/chapter1/events_streets.gd",
+    "runtime/chapter1/events_temple.gd",
+    "runtime/chapter1/events_temple_revisit.gd",
+    "runtime/chapter1/events_watch_party.gd",
+    "runtime/chapter1/registration.gd",
+    "runtime/chapter1/save_replay.gd",
+    "runtime/chapter1/state.gd",
+    "runtime/journey/encounters.gd",
+    "runtime/journey/hearing.gd",
+    "runtime/journey/late.gd",
+    "runtime/journey/middle.gd",
+    "runtime/journey/routes.gd",
+    "runtime/journey/save_replay.gd",
+    "runtime/journey/state.gd",
+    "runtime/journey/travel.gd",
+    "runtime/projected_audio_session.gd",
+    "runtime/projected_chapter_stage.gd",
+    "runtime/projected_journey_presentation.gd",
+    "runtime/projected_original_audio.gd",
+    "runtime/prologue.gd",
+    "runtime/replay_rng.gd",
+    "ui/chapter1.gd",
+    "ui/chapter1.tscn",
+    "ui/journey.gd",
+    "ui/journey.tscn",
+    "ui/journey_journal.gd",
+    "ui/original_audio_controls.gd"
+  ],
+  "provenanceReview": {
+    "audience": "owner-private-only",
+    "ownerPrivateOriginalBytesAuthorized": true,
+    "preserveExactOriginalBytes": true,
+    "structuralJumbfReviewOnly": true,
+    "opaquePayloadExamined": false,
+    "formalOrPublicMediaPrivacyReviewApproved": false,
+    "claimNoEmbeddedMetadata": false,
+    "chunkSha256ByAsset": {
+      "atlas": "307a1156a7f435a683e05afa711d5c7cbaf4a760b180c1c106f32b944c5957f4",
+      "lily": "67c1cfb2cc5902caac83f1a066f487545a9adbfe1f71309f8584a43bd21df076",
+      "sprites": "31e4d366fd0bee1bf083bfd9ec89a4f273d58f1533f58215119d3f58feb2b270"
+    }
+  },
+  "media": {
+    "originalPng": 38,
+    "sourceDerivedPng": 1,
+    "sourceDerivedSvg": 11,
+    "originalRawAudio": 13,
+    "originalEmbeddedPcm": 6
+  },
+  "localDevelopmentOnly": true,
+  "windowsProofPreset": "Windows Desktop (Next Default Proof)",
+  "actualWindowsExportVerified": false,
+  "nativeExportApproved": false,
+  "deliveryApproved": false,
+  "filmPlaybackImplemented": false,
+  "formalReleaseApproved": false,
+  "externalShareAllowed": false,
+  "publicReleaseApproved": false
+}

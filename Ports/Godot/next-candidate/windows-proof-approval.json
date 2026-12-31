@@ -1,0 +1,27 @@
+{
+  "format": "venus-next-default-private-windows-proof-approval",
+  "schemaVersion": 2,
+  "phase": "g3-default-static-audio-v2",
+  "role": "verification-only-next-default",
+  "candidateBranch": "candidate/venus-375-polish",
+  "reviewedSourceCommit": "5e4277cfc1f7c6455d5a95a71752af188362840c",
+  "reviewedSourceTree": "6ba317ac9d0f5f0847689097b5f028d403b3888c",
+  "remoteAncestorRef": "148c7aa856176aba8bad964d36e1553eceb6b7d0",
+  "localSourceIdentitySha256": "a46a3454edd68c536f983cfaf6530a0a652de5be224bdc53eaf143fe62b43f4f",
+  "reviewedScopeSha256": "a32072e5b4841e54821b6e0afe8abe0e4f99481c6ca5d82df44d21ca95ea7033",
+  "reviewedProofIndexSha256": "0af6caa08fdbd84193aa973c27bcbe90adffff65246d4e00be1df3106ec6496a",
+  "localStageProofSha256": "4bf522842daeb3a9f1b29ac7f8c8c0fdd7bf38c6f2546c08f7a3b3f19ece3058",
+  "allowedApprovalDeltaPaths": [
+    ".github/workflows/godot-next-default-windows-qa.yml",
+    "Ports/Godot/next-candidate/evidence/local-stage-proof.json",
+    "Ports/Godot/next-candidate/evidence/proof-index.json",
+    "Ports/Godot/next-candidate/reviewed-scope.json",
+    "Ports/Godot/next-candidate/windows-proof-approval.json"
+  ],
+  "officialWindowsTemplateDownloadApproved": true,
+  "ownerPrivateOnly": true,
+  "privateArtifactUploadApproved": false,
+  "formalReleaseApproved": false,
+  "externalShareAllowed": false,
+  "publicReleaseApproved": false
+}

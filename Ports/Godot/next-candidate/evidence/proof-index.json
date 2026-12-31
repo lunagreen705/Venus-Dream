@@ -1,0 +1,48 @@
+{
+  "format": "venus-next-default-private-proof-index-v2",
+  "schemaVersion": 2,
+  "scopeSha256": "a32072e5b4841e54821b6e0afe8abe0e4f99481c6ca5d82df44d21ca95ea7033",
+  "localSourceIdentitySha256": "a46a3454edd68c536f983cfaf6530a0a652de5be224bdc53eaf143fe62b43f4f",
+  "proofs": {
+    "core": {
+      "file": "core.json",
+      "sha256": "c610385ef636977a21c8508a22dd575c17445a1e18ae2a9c3d8a9e510108eb4c"
+    },
+    "sourceOrdinary": {
+      "file": "sourceOrdinary.json",
+      "sha256": "dbe568cd216e06e5287b9f9707f6019ef927dd0a07d3c5818a7e24de5f4b9744"
+    },
+    "sourceQa": {
+      "file": "sourceQa.json",
+      "sha256": "6dce29da7ab85d429ed81dbca0d726e0ba97fc35072fced7f15fec869170e797"
+    },
+    "trainingBoundaryQa": {
+      "file": "trainingBoundaryQa.json",
+      "sha256": "b71724f93537b26465dd608ef25801b58bc3bd323aa87315e32ab3709ecfbf68"
+    },
+    "sourceHostAcceptance": {
+      "file": "sourceHostAcceptance.json",
+      "sha256": "0eece14508a4836960ce14afdbcebb82329db898e262f7e8aaf323c4abfff812"
+    },
+    "mediaIntegratedSourceQa": {
+      "file": "mediaIntegratedSourceQa.json",
+      "sha256": "897ec0b5bc93da273be9254555eb356322e202365067a6ec1e0cf2f281a75e46"
+    },
+    "productMedia": {
+      "file": "productMedia.json",
+      "sha256": "d064272bf4124b4cc64c8483e58538441abc8a2dcb697954c10f7346b0c5b389"
+    },
+    "journeyDescriptor": {
+      "file": "journeyDescriptor.json",
+      "sha256": "5aec56b283c0819ca3aca011ecdfeed1976f4d27803f88c3517b5550f3c1e1d1"
+    },
+    "chapterDescriptor": {
+      "file": "chapterDescriptor.json",
+      "sha256": "c09fb5ae9a1421085027b50e809330dd57b0ae21a356c9ec7a6288355825adad"
+    },
+    "audioDescriptor": {
+      "file": "audioDescriptor.json",
+      "sha256": "19851dbc64344c2ac345c4c3d2ac1667cefc1165341345f173777704b454c505"
+    }
+  }
+}
