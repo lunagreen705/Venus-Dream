@@ -1,0 +1,277 @@
+# INACTIVE DRAFT. Root must install only after fresh current proof + approval.
+# Exact narrow candidate approval manifest push trigger, not on general code.
+# Replace the review placeholders only with independently reviewed SHA pins.
+name: Venus private G3 Windows candidate delivery
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+    paths:
+      - 'Ports/Godot/g3-candidate/windows-private-delivery-approval.json'
+permissions:
+  contents: read
+  actions: read # only prior verification-run metadata; no raw log download
+concurrency:
+  group: venus-private-g3-delivery-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.event.repository.private == true && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      REQUESTED_CANDIDATE: ${{ github.sha }}
+      REVIEWED_SCOPE_SHA: '42387175b2fa2751802fd47f024f252902ee5938e6d182226b86e3766d527d5e'
+      REVIEWED_PROOF_INDEX_SHA: '5c0eb7bedd38f229cb0dc0a4558b6625bb31c04b1947c36e864f183e7a8d3a0d'
+      REVIEWED_APPROVAL_SHA: '0f61b7764844bddb21ed92405fe2c7817fcf537e0f0d98d65368b74d3b14c0ea'
+      REVIEWED_SOURCE_BASELINE: 'abfe269547cc966abfd21423c8f71234feb9e3e8'
+      APPROVAL_ROLE: private-delivery
+      APPROVAL_FILE: Ports/Godot/g3-candidate/windows-private-delivery-approval.json
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out exact private candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Node 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require reviewed private evidence and independent pins
+        env:
+          PRIOR_RUN_METADATA_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:REQUESTED_CANDIDATE -cnotmatch '^[a-f0-9]{40}$' -or $env:REVIEWED_SOURCE_BASELINE -cnotmatch '^[a-f0-9]{40}$' -or $env:REVIEWED_SCOPE_SHA -cnotmatch '^[a-f0-9]{64}$' -or $env:REVIEWED_PROOF_INDEX_SHA -cnotmatch '^[a-f0-9]{64}$' -or $env:REVIEWED_APPROVAL_SHA -cnotmatch '^[a-f0-9]{64}$') { throw 'Explicit reviewed SHA pins required' }
+          if ((& git rev-parse HEAD).Trim() -cne $env:REQUESTED_CANDIDATE -or $env:GITHUB_SHA -cne $env:REQUESTED_CANDIDATE) { throw 'Candidate commit mismatch' }
+          if (-not [Environment]::Is64BitOperatingSystem) { throw 'Actual Windows x64 required' }
+          $repo = $env:GITHUB_WORKSPACE
+          $scope = Join-Path $repo 'Ports/Godot/g3-candidate/reviewed-scope.json'
+          $index = Join-Path $repo 'Ports/Godot/g3-candidate/evidence/proof-index.json'
+          if ((Get-FileHash -LiteralPath $scope -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:REVIEWED_SCOPE_SHA -or (Get-FileHash -LiteralPath $index -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:REVIEWED_PROOF_INDEX_SHA) { throw 'Independent scope/evidence pin mismatch' }
+          $s = Get-Content -LiteralPath $scope -Raw | ConvertFrom-Json
+          $approval = Join-Path $repo $env:APPROVAL_FILE
+          if ((Get-FileHash -LiteralPath $approval -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:REVIEWED_APPROVAL_SHA) { throw 'Independent explicit pin of new candidate approval manifest differs' }
+          $a = Get-Content -LiteralPath $approval -Raw | ConvertFrom-Json
+          if ($a.format -cne 'venus-g3-private-windows-approval' -or $a.schemaVersion -ne 1 -or $a.role -cne $env:APPROVAL_ROLE -or $a.candidateBranch -cne 'candidate/venus-375-polish' -or $a.sourceBaselineRef -cne $env:REVIEWED_SOURCE_BASELINE -or $s.sourceBaselineRef -cne $env:REVIEWED_SOURCE_BASELINE -or $a.reviewedScopeSha256 -cne $env:REVIEWED_SCOPE_SHA -or $a.reviewedProofIndexSha256 -cne $env:REVIEWED_PROOF_INDEX_SHA -or $a.officialWindowsTemplateDownloadApproved -ne $true -or $a.privateRepoOnly -ne $true -or $a.formalReleaseApproved -ne $false -or $a.externalShareAllowed -ne $false -or $a.publicReleaseApproved -ne $false) { throw 'Unexpected approved private manifest scope' }
+          if ($a.privateArtifactUploadApproved -ne $true) { throw 'Approval does not authorize this exact workflow role' }
+          if ($s.sourceBaselineRef -cnotmatch '^[a-f0-9]{40}$' -or $s.phase -cnotin @('g3-nine-v1','g3-ten-v1')) { throw 'Unreviewed current source scope' }
+          & git merge-base --is-ancestor $s.sourceBaselineRef $env:REQUESTED_CANDIDATE
+          if ($LASTEXITCODE -ne 0) { throw 'Reviewed runtime baseline is not in exact candidate history' }
+          if ($a.priorVerificationRunId -cnotmatch '^[0-9]+$' -or $a.priorVerificationCommitSha -cnotmatch '^[a-f0-9]{40}$' -or $a.priorActualWindowsProofSha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Exact prior green proof and root-reviewed digest required' }
+          & git merge-base --is-ancestor $a.priorVerificationCommitSha $env:REQUESTED_CANDIDATE
+          if ($LASTEXITCODE -ne 0 -or $a.priorVerificationCommitSha -ceq $env:REQUESTED_CANDIDATE) { throw 'Separate prior verified commit required' }
+          $headers = @{ Authorization = "Bearer $env:PRIOR_RUN_METADATA_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $run = Invoke-RestMethod -Method Get -Headers $headers -Uri ('https://api.github.com/repos/lunagreen705/Venus-Dream/actions/runs/' + $a.priorVerificationRunId)
+          if ([string]$run.id -cne $a.priorVerificationRunId -or $run.head_sha -cne $a.priorVerificationCommitSha -or $run.head_branch -cne 'candidate/venus-375-polish' -or $run.event -cne 'push' -or $run.status -cne 'completed' -or $run.conclusion -cne 'success' -or $run.path -cne '.github/workflows/godot-g3-windows-qa.yml') { throw 'Prior actual proof-only run metadata mismatch' }
+          Write-Output ('PASS separate prior verified private Windows run ' + $a.priorVerificationRunId)
+          $dir = Join-Path $env:RUNNER_TEMP ('venus-g3-windows-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          foreach ($n in @('engine','roaming','local','logs')) { New-Item -ItemType Directory -Path (Join-Path $dir $n) | Out-Null }
+          "VENUS_WIN_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VENUS_SCOPE=$scope" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VENUS_INDEX=$index" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "APPDATA=$(Join-Path $dir 'roaming')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "LOCALAPPDATA=$(Join-Path $dir 'local')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "Candidate source: $env:REQUESTED_CANDIDATE; independently reviewed scope: $env:REVIEWED_SCOPE_SHA"
+      - name: Build exact private source and require fresh current projection (not exported)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:VENUS_WIN_DIR 'logs/build.out'
+          $err = Join-Path $env:VENUS_WIN_DIR 'logs/build.err'
+          & node build.cjs 1> $out 2> $err
+          if ($LASTEXITCODE -ne 0) { throw 'FAIL exact private JS build' }
+          $projection = Join-Path $env:VENUS_WIN_DIR 'projection'
+          $scope = Get-Content -LiteralPath $env:VENUS_SCOPE -Raw | ConvertFrom-Json
+          if ($scope.projectionRevision -ceq 'base-v1') {
+            & node Source/exportGodotPlayer.cjs --out $projection --mode internal-candidate 1> $out 2> $err
+          } elseif ($scope.projectionRevision -ceq 'road-variant3-v1') {
+            & node Source/exportGodotPlayerG3.cjs --repo $env:GITHUB_WORKSPACE --out $projection --mode internal-candidate 1> $out 2> $err
+          } else { throw 'Unreviewed projection revision' }
+          if ($LASTEXITCODE -ne 0) { throw 'FAIL current strict projection' }
+          "VENUS_PROJECTION=$projection" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output 'PASS exact source build and fresh private projection'
+      - name: Preflight current source route save and integrated player media evidence (before downloads)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:VENUS_WIN_DIR 'logs/preflight.out'
+          $err = Join-Path $env:VENUS_WIN_DIR 'logs/preflight.err'
+          & node Source/stageGodotG3Candidate.cjs preflight --repo $env:GITHUB_WORKSPACE --runtime-root (Join-Path $env:GITHUB_WORKSPACE 'Ports/Godot') --projection $env:VENUS_PROJECTION --scope $env:VENUS_SCOPE --scope-sha $env:REVIEWED_SCOPE_SHA --proof-index $env:VENUS_INDEX --proof-index-sha $env:REVIEWED_PROOF_INDEX_SHA 1> $out 2> $err
+          if ($LASTEXITCODE -ne 0 -or -not ((Get-Content -LiteralPath $out) -ccontains 'PASS reviewed actual G3 source/projected/route/save/integrated-media evidence and runtime preflight; no Godot download or stage output')) { throw 'FAIL current independently reviewed G3 evidence preflight' }
+          Write-Output 'PASS current exact source, projection, proof, runtime and original-only static media gates'
+      - name: Fetch and check official Windows x64 Godot editor
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:VENUS_WIN_DIR 'editor.zip'
+          $engineDir = Join-Path $env:VENUS_WIN_DIR 'engine'
+          $url = 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip'
+          & curl.exe --fail --silent --show-error --location --proto '=https' --tlsv1.2 --retry 2 --output $archive $url
+          if ($LASTEXITCODE -ne 0) { throw 'Official Windows editor download failed' }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001') { throw 'Windows editor SHA256 mismatch' }
+          $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+          try {
+            foreach ($name in @('Godot_v4.8-stable_win64.exe','Godot_v4.8-stable_win64_console.exe')) {
+              $entries = @($zip.Entries | Where-Object { $_.FullName -ceq $name })
+              if ($entries.Count -ne 1 -or $entries[0].Length -le 0) { throw 'Unexpected official editor ZIP member layout' }
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entries[0], (Join-Path $engineDir $name), $false)
+            }
+          } finally { $zip.Dispose() }
+          Remove-Item -LiteralPath $archive
+          New-Item -ItemType File -Path (Join-Path $engineDir '._sc_') | Out-Null
+          $editor = Join-Path $engineDir 'Godot_v4.8-stable_win64_console.exe'
+          $version = (& $editor --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -ne '4.8.stable.official.6b1d9928d') { throw 'Windows Godot version differs' }
+          "VENUS_WIN_GODOT=$editor" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "Godot: $version"
+      - name: Verify actual sanitized native source stage and refusal gates
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:VENUS_WIN_DIR 'staged-player'
+          $proof = Join-Path $env:VENUS_WIN_DIR 'stage-proof.json'
+          $out = Join-Path $env:VENUS_WIN_DIR 'logs/stage.out'
+          $err = Join-Path $env:VENUS_WIN_DIR 'logs/stage.err'
+          & node Source/stageGodotG3Candidate.cjs --repo $env:GITHUB_WORKSPACE --runtime-root (Join-Path $env:GITHUB_WORKSPACE 'Ports/Godot') --projection $env:VENUS_PROJECTION --scope $env:VENUS_SCOPE --scope-sha $env:REVIEWED_SCOPE_SHA --proof-index $env:VENUS_INDEX --proof-index-sha $env:REVIEWED_PROOF_INDEX_SHA --out $stage --evidence $proof --godot $env:VENUS_WIN_GODOT --mode internal-candidate-prototype --linux-pack-sanity false 1> $out 2> $err
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $proof -PathType Leaf)) {
+            $diagnostic = (Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)
+            # Only constant failure categories may leave runner temp. Never
+            # echo actual messages, private paths, state, or source code.
+            $class = 'stage-preflight-or-inventory'
+            if ($diagnostic -match 'actual G3 source-stage core/asset boot') { $class = 'actual-source-boot' }
+            elseif ($diagnostic -match 'source path negative') { $class = 'external-snapshot-refusal' }
+            elseif ($diagnostic -match 'raw asset negative') { $class = 'raw-media-refusal' }
+            elseif ($diagnostic -match 'stage changed during actual smoke') { $class = 'stage-inventory-drift' }
+            throw ('FAIL sanitized native player source stage: ' + $class)
+          }
+          $marker = 'PASS VENUS_NATIVE_G3_PLAYER_BOOT: actual intro/guild UI; exact bundled projected data and approved raw media decoded; no external snapshot or author data'
+          if (-not ((Get-Content -LiteralPath $out) -ccontains $marker)) { throw 'Actual native source boot marker absent' }
+          $p = Get-Content -LiteralPath $proof -Raw | ConvertFrom-Json
+          if ($p.status -cne 'PASS' -or -not $p.sourceProjectSmokePassed -or $p.negativeChecks -ne 2 -or $p.actualWindowsExeSmokePassed -ne $false -or $p.nativeExportCompleted -ne $false -or $p.formalReleaseApproved -ne $false -or $p.externalShareAllowed -ne $false -or $p.publicReleaseApproved -ne $false) { throw 'Unexpected source-stage proof classification' }
+          "VENUS_STAGE=$stage" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VENUS_STAGE_PROOF=$proof" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VENUS_STAGE_PROOF_SHA=$((Get-FileHash -LiteralPath $proof -Algorithm SHA256).Hash.ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output $marker
+          Write-Output ('PASS current sanitized native source stage and two negative gates; proof SHA256 ' + (Get-FileHash -LiteralPath $proof -Algorithm SHA256).Hash.ToLowerInvariant())
+      - name: Fetch exact official template only after validated stage
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:VENUS_WIN_DIR 'templates.tpz'
+          $url = 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz'
+          & curl.exe --fail --silent --show-error --location --proto '=https' --tlsv1.2 --retry 2 --output $archive $url
+          if ($LASTEXITCODE -ne 0) { throw 'Official export template download failed' }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78') { throw 'Export template SHA256 mismatch' }
+          # Full TPZ ~1.26GB; extract only the exact Windows release binary
+          # and console wrapper, not debug templates or other OSes.
+          $templateDir = Join-Path $env:VENUS_WIN_DIR 'engine/editor_data/export_templates/4.8.stable'
+          New-Item -ItemType Directory -Path $templateDir -Force | Out-Null
+          $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+          try {
+            foreach ($name in @('version.txt','windows_release_x86_64.exe','windows_release_x86_64_console.exe')) {
+              $entries = @($zip.Entries | Where-Object { $_.FullName -ceq "templates/$name" })
+              if ($entries.Count -ne 1 -or $entries[0].Length -le 0) { throw 'Unexpected official template ZIP member layout' }
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entries[0], (Join-Path $templateDir $name), $false)
+            }
+            # Official 4.8 PC export optionally copies this exact template DLL.
+            $access = @($zip.Entries | Where-Object { $_.FullName -ceq 'templates/accesskit.x86_64.dll' })
+            if ($access.Count -gt 1) { throw 'Duplicate accesskit library in template archive' }
+            if ($access.Count -eq 1) {
+              if ($access[0].Length -le 0) { throw 'Empty accesskit template library' }
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($access[0], (Join-Path $templateDir 'accesskit.x86_64.dll'), $false)
+            }
+          } finally { $zip.Dispose() }
+          Remove-Item -LiteralPath $archive
+          if ((Get-Content -LiteralPath (Join-Path $templateDir 'version.txt') -Raw).Trim() -ne '4.8.stable') { throw 'Template version mismatch' }
+          Write-Output 'PASS official checksum-pinned Windows x64 release template and console wrapper'
+      - name: Verify exact official extracted files, private PE export, embedded PCK and actual Windows processes
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = Join-Path $env:VENUS_WIN_DIR 'engine'
+          $templates = Join-Path $engine 'editor_data/export_templates/4.8.stable'
+          $proof = Join-Path $env:VENUS_WIN_DIR 'official-engine-proof.json'
+          $editorFiles = [ordered]@{}
+          foreach ($name in @('Godot_v4.8-stable_win64.exe','Godot_v4.8-stable_win64_console.exe')) {
+            $f = Get-Item -LiteralPath (Join-Path $engine $name)
+            $editorFiles[$name] = [ordered]@{ bytes=$f.Length; sha256=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+          }
+          $templateFiles = [ordered]@{}
+          foreach ($f in @(Get-ChildItem -LiteralPath $templates -Force -File)) {
+            $templateFiles[$f.Name] = [ordered]@{ bytes=$f.Length; sha256=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+          }
+          [ordered]@{ format='venus-official-godot-win64-engine'; schemaVersion=1; version='4.8.stable.official.6b1d9928d'; editorArchiveSha256='a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001'; templateArchiveSha256='b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78'; editorFiles=$editorFiles; templateFiles=$templateFiles } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $proof -Encoding utf8NoBOM
+          $engineSha = (Get-FileHash -LiteralPath $proof -Algorithm SHA256).Hash.ToLowerInvariant()
+          $windowsProof = Join-Path $env:VENUS_WIN_DIR 'windows-proof.json'
+          $out = Join-Path $env:VENUS_WIN_DIR 'logs/windows.out'
+          $err = Join-Path $env:VENUS_WIN_DIR 'logs/windows.err'
+          & node Source/checkGodotG3WindowsCandidate.cjs --repo $env:GITHUB_WORKSPACE --runtime-root (Join-Path $env:GITHUB_WORKSPACE 'Ports/Godot') --projection $env:VENUS_PROJECTION --scope $env:VENUS_SCOPE --scope-sha $env:REVIEWED_SCOPE_SHA --proof-index $env:VENUS_INDEX --proof-index-sha $env:REVIEWED_PROOF_INDEX_SHA --stage $env:VENUS_STAGE --stage-proof $env:VENUS_STAGE_PROOF --stage-proof-sha $env:VENUS_STAGE_PROOF_SHA --godot $env:VENUS_WIN_GODOT --templates $templates --engine-proof $proof --engine-proof-sha $engineSha --out (Join-Path $env:VENUS_WIN_DIR 'verified-binary') --evidence $windowsProof --mode verification-only 1> $out 2> $err
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $windowsProof -PathType Leaf)) {
+            $diagnostic = (Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)
+            $class = 'windows-preflight-or-tool-identity'
+            if ($diagnostic -match 'actual G3 Windows x64 embedded export') { $class = 'actual-windows-export' }
+            elseif ($diagnostic -match 'console wrapper differs|optional DLL differs|unexpected Windows output') { $class = 'official-binary-output-identity' }
+            elseif ($diagnostic -match 'packed|PCK|pack structure|pack directory|pack member|PE32|PE file|embedded') { $class = 'embedded-pck-or-pe-audit' }
+            elseif ($diagnostic -match 'actual console|console-wrapper game') { $class = 'actual-console-exe-smoke' }
+            elseif ($diagnostic -match 'actual direct|direct GUI executable') { $class = 'actual-direct-exe-smoke' }
+            elseif ($diagnostic -match 'binary smoke changed|post-smoke|validated source stage modified') { $class = 'post-smoke-output-drift' }
+            throw ('FAIL actual private Windows binary/PCK verification: ' + $class)
+          }
+          $p = Get-Content -LiteralPath $windowsProof -Raw | ConvertFrom-Json
+          if ($p.status -cne 'PASS' -or -not $p.actualDirectWindowsExeSmokePassed -or -not $p.actualConsoleWrapperSmokePassed -or -not $p.pckExactPayloadAndOnlyEngineMetadata -or -not $p.actualBundledRawMediaDecoded -or $p.actualWindowsAllRoutesPlayed -ne $false -or $p.formalReleaseApproved -ne $false -or $p.externalShareAllowed -ne $false -or $p.publicReleaseApproved -ne $false -or $p.artifactUploaded -ne $false) { throw 'Actual Windows proof scope mismatch' }
+          Write-Output ('PASS actual Windows x64 embedded PCK, bundled player-only intro/guild and original raw PNG decode; verified proof SHA256 ' + (Get-FileHash -LiteralPath $windowsProof -Algorithm SHA256).Hash.ToLowerInvariant())
+          Write-Output 'NOT VERIFIED: all routes played in Windows executable, physical hardware, audio/film, code signing, official release.'
+      - name: Prepare exact private downloadable bundle after actual Windows proof
+        if: success()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $binary = Join-Path $env:VENUS_WIN_DIR 'verified-binary'
+          $windowsProof = Join-Path $env:VENUS_WIN_DIR 'windows-proof.json'
+          if (-not (Test-Path -LiteralPath $windowsProof -PathType Leaf)) { throw 'No actual Windows binary verification proof' }
+          $windowsSha = (Get-FileHash -LiteralPath $windowsProof -Algorithm SHA256).Hash.ToLowerInvariant()
+          $bundle = Join-Path $env:VENUS_WIN_DIR 'private-player-handoff'
+          $out = Join-Path $env:VENUS_WIN_DIR 'logs/handoff.out'
+          $err = Join-Path $env:VENUS_WIN_DIR 'logs/handoff.err'
+          & node Source/finalizeGodotG3PrivateArtifact.cjs --repo $env:GITHUB_WORKSPACE --scope $env:VENUS_SCOPE --scope-sha $env:REVIEWED_SCOPE_SHA --proof-index $env:VENUS_INDEX --proof-index-sha $env:REVIEWED_PROOF_INDEX_SHA --stage-proof $env:VENUS_STAGE_PROOF --stage-proof-sha $env:VENUS_STAGE_PROOF_SHA --windows-proof $windowsProof --windows-proof-sha $windowsSha --binary $binary --out $bundle --mode internal-candidate-only 1> $out 2> $err
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $bundle 'package-manifest.json') -PathType Leaf)) { throw 'FAIL private player handoff' }
+          if ((& git rev-parse HEAD).Trim() -cne $env:REQUESTED_CANDIDATE) { throw 'Unexpected candidate source prior to private artifact' }
+          & git diff --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked source changed before private artifact' }
+          & git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked index changed before private artifact' }
+          "VENUS_PRIVATE_HANDOFF=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output ('PASS exact private player-only handoff; manifest SHA256 ' + (Get-FileHash -LiteralPath (Join-Path $bundle 'package-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant())
+      - name: Upload only the verified private Windows player handoff
+        id: private_player_artifact
+        if: success() && github.event.repository.private == true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: venus-375-native-g3-internal-candidate-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.VENUS_PRIVATE_HANDOFF }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          include-hidden-files: false
+          overwrite: false
+      - name: Keep source intact and delete private verification material
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          try {
+            if (Test-Path -LiteralPath '.git') {
+              if ((& git rev-parse HEAD).Trim() -cne $env:REQUESTED_CANDIDATE) { throw 'Unexpected candidate source change' }
+              & git diff --quiet
+              if ($LASTEXITCODE -ne 0) { throw 'Tracked source changed' }
+              & git diff --cached --quiet
+              if ($LASTEXITCODE -ne 0) { throw 'Tracked index changed' }
+            }
+          } finally {
+            if ($env:VENUS_WIN_DIR -and (Test-Path -LiteralPath $env:VENUS_WIN_DIR)) {
+              $temp = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd([char]92,[char]47) + [IO.Path]::DirectorySeparatorChar
+              $dir = [IO.Path]::GetFullPath($env:VENUS_WIN_DIR)
+              if (-not $dir.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase)) { throw 'Refuse to delete non-runner path' }
+              Remove-Item -LiteralPath $dir -Recurse -Force
+            }
+          }
+          Write-Output 'Private candidate workflow; only the separately approved verified player handoff may be uploaded; no deployment or publication.'
