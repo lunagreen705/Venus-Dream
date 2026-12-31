@@ -325,6 +325,11 @@ func _sync_ledger(s: Dictionary,bread_combat: bool) -> void:
 	l["daily_trade_bought"]={"linen_roll":int(bought.get(_today(s,"linenRoll"),0)),"sea_salt":int(bought.get(_today(s,"salt"),0)),
 		"squid_ink":int(bought.get(_today(s,"ink"),0))}
 	l["trade_profit"]=_profit(s)
+	# Source transact returns journal337 -> journal350, so an already
+	# selected source difficulty is reflected in the existing Arc1_Meta.
+	# Never create metadata when using a deliberately projected pure probe.
+	if s.get("Arc1_Meta") is Dictionary and s.get("WorldState") is Dictionary and s["WorldState"].get("difficulty") in ["story","iron_blood"]:
+		s["Arc1_Meta"]["difficulty"]=s["WorldState"]["difficulty"]
 
 func _reject(state: Dictionary,error: String) -> Dictionary:
 	return {"ok":false,"state":state.duplicate(true),"error":error,"rngCalls":0}

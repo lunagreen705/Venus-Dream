@@ -1,13 +1,16 @@
 extends RefCounted
-## G2 combat slice: ordinary drill, unarmed unspecialized warrior, no party.
+## G2 combat slice: ordinary drill, unarmed unspecialized careers, no party.
 ## Source: combat337.js:33-65, 67-211; world338.js:39-65; ledger337.js:124-131.
 ## Nonterminal G2a turns keep their exact default behavior. An explicit G2b
 ## opt-in permits proven *fresh regular-drill* settlement only. Entrance,
 ## returning to hub enabled only by a second, independent G2c flow opt-in.
-## Other jobs, equipment, companions, spare/advanced drills and mid-fight
-## difficulty scaling remain closed.
+## Independently proven careers and negotiated spare settlement use
+## explicit additional opt-ins. Equipment, companions, advanced drills
+## and mid-fight difficulty scaling remain closed.
 const State = preload("res://runtime/chapter1/state.gd")
 const City = preload("res://runtime/chapter1/city_schedule.gd")
+const Registration = preload("res://runtime/chapter1/registration.gd")
+const Economy = preload("res://runtime/chapter1/economy.gd")
 const COMMANDS = ["attack", "skill", "guard", "observe", "art", "retreat"]
 const MAX_SAFE = 9007199254740991
 const BATTLE_KEYS = ["kind", "story350", "enemy", "maxEnemy", "turn", "log", "observe", "poise", "energy", "lines", "struck"]
@@ -17,19 +20,35 @@ var _chapter: Dictionary = {}
 var _lines: Dictionary = {}
 var _foe: Dictionary = {}
 var _career: Dictionary = {}
+var _careers: Dictionary = {}
+var _book: Dictionary = {}
+var _registration: RefCounted
 var _ready := false
 var _allow_settlement := false
 var _allow_flow := false
+var _allow_careers := false
+var _allow_spare := false
+var _allow_gear := false
+var _gear_economy:RefCounted
+const GEAR_PROFILES={"戰士":[["sword"],["leather"]],"法師":[["staff"],["sword","leather"]],"盜賊":[["axe"],["sword","lens"]],"神官":[["mail"],["sword","thorn"]],"吟遊詩人":[["brooch"],["brooch","leather"]],"遊俠":[["lens"]],"渡夢人":[["thorn"]]}
+const GEAR_SITES={"sword":"yard","axe":"yard","staff":"temple","mail":"yard","brooch":"guild","lens":"market","thorn":"temple","leather":"yard"}
+var _spare_source_ready := false
 var _city: RefCounted
 var _flow_source_ready := false
 var _base_trial: Dictionary = {}
 var _early_flags: Dictionary = {"drill":true}
 var _derived_flag_re := RegEx.new()
 
-func _init(book: Dictionary, allow_proven_settlement: bool = false, allow_proven_flow: bool = false) -> void:
+func _init(book: Dictionary, allow_proven_settlement: bool = false, allow_proven_flow: bool = false, allow_proven_careers: bool = false, allow_proven_spare: bool = false, allow_proven_gear:bool=false) -> void:
 	_shared = State.new(book)
+	_book=book
+	_registration=Registration.new(book,_shared)
+	_allow_careers=allow_proven_careers
 	_allow_settlement = allow_proven_settlement
 	_allow_flow = allow_proven_flow and allow_proven_settlement
+	_allow_spare = allow_proven_spare and _allow_flow
+	_allow_gear=allow_proven_gear and _allow_flow and _allow_careers
+	_gear_economy=Economy.new(book)
 	_city = City.new(book) if _allow_flow else null
 	if book.get("format") != "venus-dream" or book.get("schemaVersion") != 1 or book.get("version") != "3.7.5": return
 	var content: Variant = book.get("content")
@@ -56,9 +75,16 @@ func _init(book: Dictionary, allow_proven_settlement: bool = false, allow_proven
 			if not _foe.is_empty(): return
 			_foe = f.duplicate(true)
 	for c in project["careers"]:
-		if c is Dictionary and c.get("name") == "戰士" and c.get("template") == "戰士":
-			if not _career.is_empty(): return
-			_career = c.duplicate(true)
+		if not c is Dictionary: return
+		var name:Variant=c.get("name")
+		if not name is String or not name in ["戰士","法師","盜賊","神官","吟遊詩人","遊俠","渡夢人"] or _careers.has(name): return
+		if not c.get("template") in ["戰士","法師","盜賊","神官","吟遊詩人","遊俠"] or (name!="渡夢人" and name!=c["template"]) or (name=="渡夢人" and (c["template"]!="神官" or c.get("id")!="z2_ferryman")): return
+		for k in ["cost","dice","bonus"]:
+			if not _integer(c.get(k)):return
+		if c["cost"]<0 or c["dice"]<=0 or not c.get("stat") in ["str","dex","int","wis","cha"] or not c.get("skill") is String or not c.get("art") is String or not c.get("study") is String:return
+		_careers[name]=c.duplicate(true)
+		if name=="戰士":_career=c.duplicate(true)
+	if _careers.size()!=7:return
 	if _foe.get("origin338") != "craft" or _foe.get("talk") != 0 or not _foe.get("pattern") is String or _foe["pattern"].is_empty(): return
 	for ch in _foe["pattern"]:
 		if not ch in ["重", "架", "斬"]: return
@@ -111,6 +137,35 @@ func _init(book: Dictionary, allow_proven_settlement: bool = false, allow_proven
 	for key in ["drill","drill_7","report_2"]:
 		if not scene.get(key) is String: return
 	_flow_source_ready=true
+	if not _allow_spare:return
+	# Source install337/prize337/complete337 and earn. Do not infer
+	# a reward from the label or invent one when author data changes.
+	var charm:Variant=_systems.get("loot337",{}).get("charm337")
+	var reward:Dictionary=content["dialogue"].get("complete337",{})
+	if not charm is Array or charm.size()!=3 or not charm[0] is String or charm[0].is_empty() or charm[1]!="charm" or not charm[2] is String:return
+	if not reward.get("drill") is String or not reward.get("drill_2") is String:return
+	if _systems.get("routes337",{}).get("drill")!="drill" or _shared.normalized(_systems.get("thresholds",[]))!=[0,2,6,10]:return
+	_spare_source_ready=true
+
+func _select_career(s:Dictionary)->bool:
+	var name:Variant=s.get("job")
+	if not name is String or not _careers.has(name) or (not _allow_careers and name!="戰士"):return false
+	_career=_careers[name].duplicate(true)
+	return true
+
+func _career_choice()->Dictionary:
+	for row in _shared.rows.get("guild",{}).get("choices",[]):
+		if row.get("job")==_career.get("name"):
+			var choice:Dictionary=row.duplicate(true)
+			choice["attr"]={_career["stat"]:1};choice["skill"]=_career["study"]
+			return choice
+	if _career.get("id")!="z2_ferryman":return {}
+	var row:Dictionary=_shared.rows.get("guild",{})
+	var id:Variant=_book["content"]["actors"]["registration"].get(_career["id"],{}).get(_career["name"])
+	if id!="guild.variant7":return {}
+	var label:String=_registration._variant_label(row,id)
+	if label.is_empty():return {}
+	return {"choiceId":id,"text":label,"job":_career["name"],"attr":{_career["stat"]:1},"skill":_career["study"],"to":"guild2"}
 
 func _integer(x: Variant) -> bool:
 	return (x is int or x is float) and is_finite(float(x)) and floor(float(x)) == float(x) and abs(float(x)) <= MAX_SAFE
@@ -125,6 +180,33 @@ func _keys(d: Dictionary, allowed: Array) -> bool:
 
 func _gearless(s: Dictionary) -> bool:
 	return s.get("pack") is Dictionary and s["pack"].get("worn") is Dictionary and s["pack"]["worn"].is_empty()
+
+func _worn(s:Dictionary,id:String)->bool:return s.get("pack",{}).get("worn",{}).values().has(id)
+func _bonus(s:Dictionary,id:String)->int:return _gear_economy.gear_bonus(s,id) if _allow_gear else 0
+
+func _gear_scope(s:Dictionary)->bool:
+	if not _allow_gear or _gear_economy==null or not _gear_economy.ready() or not GEAR_PROFILES.has(s.get("job")):return false
+	var p:Variant=s.get("pack")
+	if not p is Dictionary or not p.get("bag") is Dictionary or not p.get("book") is Array or not p.get("worn") is Dictionary:return false
+	if p.get("opening")!=_systems["initial"]["gold"] or s["actions"]!=0 or s["day"]!=1:return false
+	for list in GEAR_PROFILES[s["job"]]:
+		var probe:Dictionary=s.duplicate(true)
+		probe["node"]="hub";probe["battle"]=null;probe["gold"]=p["opening"]
+		probe["pack"]={"bag":{},"worn":{},"sold":{},"bought":{},"book":[],"opening":p["opening"]}
+		var ok:bool=true
+		for id in list:
+			probe["place"]=GEAR_SITES[id]
+			for op in ["buy","equip"]:
+				var r:Dictionary=_gear_economy.apply(probe,{"kind":"transact","op":op,"itemId":id})
+				if not r.get("ok",false):ok=false;break
+				probe=r["state"]
+			if not ok:break
+		if not ok or probe["pack"]!=p or probe["gold"]!=s["gold"]:continue
+		var exact:bool=true
+		for k in ["black_rye_bread","squid_ink","ginger_tea","daily_trade_bought","trade_profit"]:
+			if probe["ItemLedger"].get(k)!=s["ItemLedger"].get(k):exact=false
+		if exact:return true
+	return false
 
 func _rank(s: Dictionary) -> int:
 	var n := 0
@@ -145,7 +227,7 @@ func _cap(b: Dictionary) -> int:
 func _reason(s: Dictionary) -> String:
 	if not _ready: return "Unsupported or incomplete G2 combat source snapshot."
 	if s.get("node") != "battle" or s.get("arc") != null or s.get("ending") != null or s.get("push337") != null: return "Only active chapter-one battle is supported."
-	if s.get("job") != "戰士" or not _gearless(s): return "Only an unequipped base warrior is supported."
+	if not _select_career(s) or (not _gearless(s) and not _gear_scope(s)): return "Only independently supported base career and equipment profiles are supported."
 	if not s.get("life") is Dictionary or not s["life"].get("team") is Array or not s["life"]["team"].is_empty(): return "Companion combat is not implemented."
 	if not s.get("path") is Dictionary or not s["path"].has("track") or s["path"]["track"] != null or not _between(s["path"].get("xp"), 0, 10): return "Unsupported mastery state."
 	if not s.get("flags") is Dictionary or s["flags"].get("drill") != true: return "Not a started regular drill."
@@ -154,7 +236,21 @@ func _reason(s: Dictionary) -> String:
 	if not _between(s.get("maxhp"), 1, MAX_SAFE) or not _between(s.get("hp"), 1, int(s["maxhp"])) or not _between(s.get("maxsp"), 0, MAX_SAFE) or not _between(s.get("sp"), 0, int(s["maxsp"])): return "Invalid HP/SP."
 	if not s.get("battle") is Dictionary: return "Missing battle state."
 	var b: Dictionary = s["battle"]
-	if not _keys(b, BATTLE_KEYS) or b.get("kind") != "drill": return "Advanced/other drills, statuses, and mid-fight difficulty scaling are unsupported."
+	var allowed_keys:Array=BATTLE_KEYS.duplicate()
+	if _allow_careers:
+		match _career["template"]:
+			"法師":allowed_keys.append("fire")
+			"吟遊詩人":allowed_keys.append_array(["lyric","song"])
+			"遊俠":allowed_keys.append_array(["mark","bound338"])
+		if _career["name"]=="渡夢人":allowed_keys.append("expose")
+		for field in ["mark","bound338","expose"]:
+			if b.has(field) and b[field]!=true:return "Invalid career status."
+		for row in [["fire",0,1],["lyric",3,3],["song",6,6]]:
+			if b.has(row[0]) and not _between(b[row[0]],row[1],row[2]):return "Invalid career status."
+	if _allow_gear and _worn(s,"axe"):
+		allowed_keys.append("bleedEnemy")
+		if b.has("bleedEnemy") and not _between(b["bleedEnemy"],0,1):return "Invalid bleed status."
+	if not _keys(b, allowed_keys) or b.get("kind") != "drill": return "Advanced/other drills, statuses, and mid-fight difficulty scaling are unsupported."
 	if not b.get("story350") is bool or b["story350"] != (s["WorldState"]["difficulty"] == "story"): return "Inconsistent difficulty state."
 	if b.get("maxEnemy") != _max_enemy(b["story350"]) or not _between(b.get("enemy"), 1, int(b["maxEnemy"])): return "Invalid enemy HP."
 	if not _between(b.get("poise"), 0, _cap(b)-1) or not _between(b.get("energy"), 0, 4) or not _between(s.get("energy337"), 0, 4) or s["energy337"] != b["energy"]: return "Invalid poise/energy."
@@ -197,6 +293,8 @@ func _turn(state: Dictionary, command: String) -> Dictionary:
 	var guard := command == "guard"
 	var art := command == "art"
 	var safe := false
+	var weak := false
+	var role:String=_career["template"]
 	var br := 0
 	var dmg := 0
 	var line := ""
@@ -206,38 +304,58 @@ func _turn(state: Dictionary, command: String) -> Dictionary:
 		line = _career["art"] + "。"
 		safe = true
 		br = 2
-		dmg = 12 # combat337 warrior art on a normal opponent.
+		dmg = 12 if role=="戰士" else 8
+		if role=="神官":s["hp"]=mini(s["maxhp"],s["hp"]+9)
+		if role=="吟遊詩人":b["song"]=6
+		if role=="盜賊":b["observe"]=true
+		if role=="遊俠":b["mark"]=true;b["bound338"]=true
 	elif guard:
 		line = "舉盾。"
 		_sp(s, 1)
 		_power(s, b, 1)
-		br = 2 if move == "重" else 0
+		br = (2 if move == "重" else 0)+int(_worn(s,"mail"))
 	elif command == "observe":
 		line = _lines["note_9"]
 		b["observe"] = true
 		_power(s, b, 1)
 	elif command == "attack" or special:
 		if special: _sp(s, -int(_career["cost"]))
-		_power(s, b, 1)
-		var stat: String = _career["stat"] if special else "str"
+		_power(s,b,2 if not special and _worn(s,"sword") else 1)
+		var stat: String = _career["stat"] if special else ("dex" if _career["name"] in ["盜賊","遊俠"] else "str")
 		dmg = (int(rule["skillDie"]) * int(_career["dice"]) + int(_career["bonus"]) if special else int(rule["basic"])) + _mod(int(s["attr"][stat]))
+		dmg+=_bonus(s,"damage")
+		if special:dmg+=_bonus(s,"skillDamage")
 		if _rank(s) >= int(rule["veteranRank"]): dmg += int(rule["veteran"])
-		if move == "架" and not b["observe"]: dmg -= int(rule["block"])
+		if special and role=="盜賊" and b["observe"]:dmg+=int(rule["thief"])
+		if b.get("expose",false):dmg+=int(rule["exposed"])
+		if move == "架" and not (special and role in ["遊俠","法師"]) and not b["observe"]: dmg -= int(rule["block"])
 		dmg = maxi(int(rule["floor"]), dmg)
-		br = 2 if special else 1
+		br = 1 + int(special and role=="戰士") + int(b.get("expose",false)) + int(special and role=="法師")
 		b["struck"] = true
+		if special:
+			if role=="法師":b["fire"]=2
+			if role=="神官":s["hp"]=mini(s["maxhp"],s["hp"]+3)
+			if role=="吟遊詩人":weak=true;b["lyric"]=3
+			if role=="遊俠":b["mark"]=true
+			if _career["name"]=="渡夢人":b["expose"]=true
 		line = (_career["skill"] if special else "普通攻擊") + "。"
 		b["observe"] = false
 	else: return _reject(state, "Unknown combat command.")
+	if special and role=="法師":line+=_lines["note_11"]
 	var broken: bool = int(b["poise"]) + br >= cap
 	b["poise"] = 0 if broken else int(b["poise"]) + br
 	if broken:
 		safe = true
-		_sp(s, 1)
-		_power(s, b, 2)
+		_sp(s,1+int(special and _worn(s,"staff")))
+		_power(s,b,2)
 		line += _lines["note_12"]
+	if dmg > 0 and broken:
+		dmg=ceili(dmg*(1.8 if special and role=="盜賊" else 1.5))
+		if _worn(s,"axe"):dmg=ceili(dmg*1.5);b["bleedEnemy"]=2
+		if _worn(s,"brooch"):dmg+=2
+	if b.get("fire",0)>0:dmg+=2;b["fire"]-=1
+	if b.get("bleedEnemy",0)>0:dmg+=2;b["bleedEnemy"]-=1
 	if dmg > 0:
-		if broken: dmg = ceili(dmg * 1.5)
 		b["enemy"] = maxi(0,int(b["enemy"]) - dmg)
 		line += "造成 " + str(dmg) + " 傷害。"
 	# battle.finish occurs before the enemy counterattack. Gate the exact fresh
@@ -248,10 +366,17 @@ func _turn(state: Dictionary, command: String) -> Dictionary:
 	var loss := 0 if move == "架" else (8 if move == "重" else 4) + int(_foe["extra"])
 	if b["story350"]: loss = ceili(float(loss) * float(_chapter["story"]["damage"]) / 100.0)
 	if safe: loss = 0
-	if guard: loss = floori(loss / 2.0)
-	loss = maxi(0, loss)
+	if weak:loss=floori(loss/2.0)
+	if guard:loss=0 if _worn(s,"mail") else floori(loss/2.0)
+	loss=maxi(0,loss-_bonus(s,"resist"))
+	if loss>0 and _worn(s,"thorn"):
+		b["enemy"]=maxi(0,int(b["enemy"])-3)
+		line+="造成 3 傷害。";_sp(s,1)
 	s["hp"] = maxi(0, int(s["hp"]) - loss)
 	line += "失去 " + str(loss) + " HP。" if loss > 0 else _lines["note_16"]
+	if b["enemy"]==0:
+		if not _allow_settlement:return _reject(state,"Victory settlement outside slice.")
+		return _settle(state,s,b,line,"kill")
 	if s["hp"] == 0:
 		if not _allow_settlement: return _reject(state, "Defeat settlement is outside this slice.")
 		return _settle(state,s,b,line,"loss")
@@ -280,15 +405,17 @@ func _knowledge_flags(flags: Dictionary) -> Array:
 func _fresh_reason(s: Dictionary, report: bool = false, pending_story: bool = false) -> String:
 	for group in ["flags","path","pack","life","web","quill","WorldState","Knowledge","PartyAndCast","VenusState","Arc1_Meta","ItemLedger","canon336","hidden","trait","attr"]:
 		if not s.get(group) is Dictionary: return "Incomplete registered state: "+group
-	if s.get("arc")!=null or s.get("ending")!=null or s.get("push337")!=null or s.get("job")!="戰士" or s["path"].get("track")!=null: return "Not an ordinary unspecialized warrior state."
+	if s.get("arc")!=null or s.get("ending")!=null or s.get("push337")!=null or not _select_career(s) or s["path"].get("track")!=null: return "Not an independently supported ordinary unspecialized career state."
 	if s.get("place")!="yard" or s.get("day")!=1 or s.get("slot")!=0 or s.get("actions")!=0 or not s["flags"].get("registered",false): return "Settlement supports only the first registered daytime drill."
 	for flag in s["flags"]:
 		if (not _early_flags.has(flag) and not (report and flag=="Encounter_drill_Kill")) or not s["flags"][flag] is bool: return "Prior/unrecognized flags require full journal settlement."
 		if str(flag).begins_with("seen_") and not s["flags"].get(str(flag).trim_prefix("seen_"),false): return "Unproven prologue memory flag."
 	if not report and (s["path"].get("xp")!=0 or not _empty_list(s["path"].get("record")) or not _empty_list(s["path"].get("fights"))): return "Prior mastery/fight settlement is outside the proven scope."
+	var has_items:bool=false
 	for key in ["bag","worn","sold","bought"]:
-		if not _empty_map(s["pack"].get(key)): return "Prior equipment/inventory/trade requires a wider projection."
-	if not _empty_list(s["pack"].get("book")): return "Prior ledger changes require full projection."
+		if not _empty_map(s["pack"].get(key)):has_items=true
+	if not _empty_list(s["pack"].get("book")):has_items=true
+	if has_items and not _gear_scope(s):return "Prior equipment/inventory/trade requires a verified exact profile."
 	for key in ["left","work","used"]:
 		if not _empty_map(s["life"].get(key)): return "Prior companion/work state requires full projection."
 	for key in ["team","diary","outbound"]:
@@ -364,17 +491,16 @@ func _settle(before: Dictionary, s: Dictionary, b: Dictionary, line: String, mod
 
 ## The optional G2c flow uses the live city source option, not a fabricated
 ## trial ID. Only ordinary training, cancel, deterministic battle and the
-## actual report return are enabled; advanced/spare remain explicit refusals.
+## actual report return are enabled; negotiated spare is separately gated,
+## advanced remains an explicit refusal.
 func _flow_stats(s: Dictionary) -> bool:
 	# Proven warrior/motive have only the source career attribute increment.
 	# Reject edited attributes, skills, max resources, or gold rather than
 	# opening the route to a synthetic or prior-progress state.
 	var initial: Dictionary=_systems.get("initial",{})
 	var attrs: Dictionary=_shared.normalized(initial.get("attr",{}))
-	var career: Dictionary={}
+	var career:Dictionary=_career_choice()
 	var motive: Dictionary={}
-	for choice in _shared.rows.get("guild",{}).get("choices",[]):
-		if choice.get("choiceId")=="guild.01": career=choice
 	for choice in _shared.rows.get("guild2",{}).get("choices",[]):
 		if choice.get("choiceId")=="guild2.01": motive=choice
 	if attrs.is_empty() or career.is_empty() or motive.is_empty() or not career.get("skill") is String: return false
@@ -383,7 +509,7 @@ func _flow_stats(s: Dictionary) -> bool:
 		attrs[key]=int(attrs[key])+int(career["attr"][key])
 	if career.get("gold",0)!=0 or motive.get("gold",0)!=0 or not motive.get("attr",{}).is_empty() or motive.has("skill"): return false
 	if attrs.get("con")!=initial.get("attr",{}).get("con"): return false
-	return s.get("attr")==attrs and s.get("skills")==[career["skill"]] and s.get("maxhp")==initial.get("maxhp") and s.get("maxsp")==initial.get("maxsp") and s.get("gold")==initial.get("gold") and s.get("pack",{}).get("opening")==initial.get("gold")
+	return s.get("attr")==attrs and s.get("skills")==[career["skill"]] and s.get("maxhp")==initial.get("maxhp") and s.get("maxsp")==initial.get("maxsp") and (s.get("gold")==initial.get("gold") or _gear_scope(s)) and s.get("pack",{}).get("opening")==initial.get("gold")
 
 func _flow_registration_history(s: Dictionary, tail: int) -> bool:
 	# The proven flow comes from G1 and the source warrior + first motive,
@@ -391,10 +517,8 @@ func _flow_registration_history(s: Dictionary, tail: int) -> bool:
 	# do not write history; canceled introductions may repeat harmlessly.
 	var guild: Dictionary=_shared.rows.get("guild",{})
 	var guild2: Dictionary=_shared.rows.get("guild2",{})
-	var career: Dictionary={}
+	var career:Dictionary=_career_choice()
 	var motive: Dictionary={}
-	for option in guild.get("choices",[]):
-		if option.get("choiceId")=="guild.01" and option.get("job")=="戰士": career=option
 	for option in guild2.get("choices",[]):
 		if option.get("choiceId")=="guild2.01": motive=option
 	if career.is_empty() or motive.is_empty() or not guild.get("title") is String or not guild2.get("title") is String: return false
@@ -498,9 +622,10 @@ func _drill_view(state: Dictionary) -> Dictionary:
 	if not why.is_empty() or not _drill_history_valid(state): return {"ok":false,"scene":{},"error":why if not why.is_empty() else "Unverified opening history."}
 	var c: Dictionary=_shared.content["dialogue"]["combatScene"]
 	var f: Dictionary=_shared.content["dialogue"]["flow337"]
+	var spare_supported:bool=_allow_spare and _spare_source_ready and _gearless(state) and state["pack"]["book"].is_empty() and state.get("discovered") is Array and state["discovered"].all(func(x):return x is String)
 	return {"ok":true,"error":"","scene":{"node":"drill","title":"交鋒・"+_foe["name"],"speaker":"敘事","text":_base_trial["intro"]+"\n"+f["drillRule"],"actorIds":["hero","drill"],"options":[
 		{"selector":_dynamic("battle",0),"label":c["drill"],"hint":f["drill"],"available":true,"supported":true,"reason":""},
-		{"selector":_dynamic("hub",0),"label":f["drill_2"],"hint":f["drill_3"],"available":true,"supported":false,"reason":"Spare settlement is not implemented."},
+		{"selector":_dynamic("hub",0),"label":f["drill_2"],"hint":f["drill_3"],"available":true,"supported":spare_supported,"reason":"" if spare_supported else "Spare settlement is not enabled for this state."},
 		{"selector":_dynamic("battle",1),"label":f["advancedDrill"],"hint":f["note"]+" · "+f["drillReward"],"available":true,"supported":false,"reason":"Advanced multi-round drill is not implemented."},
 		{"selector":_dynamic("hub",1),"label":c["drill_7"],"available":true,"supported":true,"reason":""}]}}
 
@@ -510,6 +635,9 @@ func _drill_apply(state: Dictionary, selector: Dictionary) -> Dictionary:
 	var next: Dictionary=_shared.normalized(state)
 	if selector==_dynamic("hub",1):
 		next["node"]="hub"
+	elif selector==_dynamic("hub",0):
+		if not scene["scene"]["options"][1]["supported"]:return _reject(state,"Spare settlement is not enabled for this state.")
+		return _spare_settlement(state,next,scene["scene"])
 	elif selector==_dynamic("battle",0):
 		var label: String=scene["scene"]["options"][0]["label"]
 		next["flags"]["drill"]=true
@@ -518,12 +646,39 @@ func _drill_apply(state: Dictionary, selector: Dictionary) -> Dictionary:
 		var story: bool=next["WorldState"]["difficulty"]=="story"
 		if story: next["energy337"]=maxi(int(next["energy337"]),int(_chapter["story"]["openingEnergy"]))
 		var enemy:=_max_enemy(story)
-		next["battle"]={"kind":"drill","story350":story,"enemy":enemy,"maxEnemy":enemy,"turn":1,"log":_foe["line"],"observe":false,"poise":0,"energy":next["energy337"],"lines":[]}
+		next["battle"]={"kind":"drill","story350":story,"enemy":enemy,"maxEnemy":enemy,"turn":1,"log":_foe["line"],"observe":_worn(next,"lens"),"poise":0,"energy":next["energy337"],"lines":[]}
 		var reason:=_reason(next)
 		if not reason.is_empty(): return _reject(state,reason)
 		if not _terminal_reason(next).is_empty(): return _reject(state,"Ordinary drill entry cannot prove settlement scope.")
 	else: return _reject(state,"Unsupported or nonexistent drill option.")
 	return {"ok":true,"state":next,"error":"","rngCalls":0}
+
+func _spare_settlement(before:Dictionary,s:Dictionary,scene:Dictionary)->Dictionary:
+	# Original free unrolled source option, no battle or report.
+	# chooseCore337 -> complete337 (recordRoute/prize/earn) -> journal337.
+	# _drill_view already verified fresh unequipped registration, clock,
+	# exact source history, no prior XP/ledger/encounters/party.
+	if not _allow_spare or not _spare_source_ready:return _reject(before,"Unsupported negotiated settlement.")
+	s["flags"]["drill"]=true
+	if not _record_step(s,scene["title"],scene["options"][1]["label"]):return _reject(before,"Unverified spare personality.")
+	s["node"]="hub"
+	s["WorldState"]["encounters"]["drill"]="negotiated"
+	s["flags"]["Encounter_drill_Negotiated"]=true
+	var charm:String=_systems["loot337"]["charm337"][0]
+	var reward:Dictionary=_shared.content["dialogue"]["complete337"]
+	s["pack"]["bag"]["charm337"]=1
+	s["pack"]["book"].append({"at":s["actions"],"title":"取得"+charm,"delta":0,"balance":s["gold"]})
+	if not s["discovered"].has(charm):s["discovered"].append(charm)
+	s["path"]["xp"]=4
+	s["path"]["record"].append({"note":reward["drill"],"delta":4})
+	s["discovered"].append(reward["drill_2"])
+	var flags:Array=_knowledge_flags(s["flags"])
+	s["Knowledge"]["flags"]=flags
+	s["PartyAndCast"]["carry_flags"]=flags.filter(func(x):return not x.begins_with("Ext_"))
+	# Exact first-rank XP=4 cannot cross the source +HP/+SP thresholds.
+	# All other early journal fields remain as proven; no early re-derive
+	# that could erase later history, and no new short-slot use.
+	return {"ok":true,"state":s,"error":"","rngCalls":0}
 
 func _report_return(state: Dictionary,selector: Dictionary) -> Dictionary:
 	var why:=_flow_reason(state,"report")
@@ -543,7 +698,7 @@ func _report_view(state: Dictionary) -> Dictionary:
 	var mode: String="kill" if out=="win" else out
 	var xp: int=4 if out=="win" else (2 if out=="loss" else 0)
 	var records: Array=[{"note":_foe["name"],"delta":xp}] if xp>0 else []
-	if state.get("place")!="yard" or state.get("day")!=1 or state.get("actions")!=0 or state.get("slot")!=0 or state.get("job")!="戰士" or state.get("hp")!=state.get("maxhp") or state.get("sp")!=state.get("maxsp") or state["path"].get("xp")!=xp or state["path"].get("record")!=records or r.get("mode")!=mode or r.get("loot")!=0 or not r.get("lines") is Array or r["lines"].is_empty():
+	if state.get("place")!="yard" or state.get("day")!=1 or state.get("actions")!=0 or state.get("slot")!=0 or not _select_career(state) or state.get("hp")!=state.get("maxhp") or state.get("sp")!=state.get("maxsp") or state["path"].get("xp")!=xp or state["path"].get("record")!=records or r.get("mode")!=mode or r.get("loot")!=0 or not r.get("lines") is Array or r["lines"].is_empty():
 		return {"ok":false,"scene":{},"error":"Inconsistent source settlement state."}
 	if not state.get("flags") is Dictionary or not state.get("WorldState") is Dictionary or not state.get("Knowledge") is Dictionary or not state.get("PartyAndCast") is Dictionary or not state.get("history") is Array or state["history"].is_empty(): return {"ok":false,"scene":{},"error":"Missing report ledger."}
 	if state["WorldState"].get("encounters")!=({"drill":"kill"} if out=="win" else {}) or state["flags"].get("Encounter_drill_Kill",false)!=(out=="win"): return {"ok":false,"scene":{},"error":"Report outcome and encounter disagree."}

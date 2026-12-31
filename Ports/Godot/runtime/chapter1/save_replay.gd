@@ -35,7 +35,7 @@ func _identity_ready(engine:RefCounted)->bool:
 
 func selector_supported(selector:Variant)->bool:
 	# Shape only. Each selector must additionally pass live source gates;
-	# source proof/link and near-miss settlement require the v2 record.
+	# source proof/link, near-miss and companion actions require the v2 record.
 	if not selector is Dictionary:return false
 	match selector.get("kind"):
 		"choice":
@@ -53,6 +53,8 @@ func selector_supported(selector:Variant)->bool:
 			return selector.size()==2 and selector.get("id")=="time_rift"
 		"push":
 			return selector.size()==2 and selector.get("action") in ["spend","pass"]
+		"party":
+			return selector.size()==3 and selector.get("actorId") in ["elin","philo","vera","lucien"] and selector.get("action") in ["join","part"]
 	return false
 
 func normalized_selector(raw:Variant)->Dictionary:
@@ -90,7 +92,7 @@ func contract_for_commands(commands:Variant)->String:
 	for row in commands:
 		if _record_valid(row):
 			recorded=true
-		elif not recorded and selector_supported(row) and row["kind"] not in ["source-link","push"]:
+		elif not recorded and selector_supported(row) and row["kind"] not in ["source-link","push","party"]:
 			pass
 		else:return ""
 	return RECORDED_REPLAY_VERSION if recorded else REPLAY_VERSION

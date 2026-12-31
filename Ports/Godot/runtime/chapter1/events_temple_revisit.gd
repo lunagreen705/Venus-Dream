@@ -2,9 +2,9 @@ extends "res://runtime/chapter1/events_temple.gd"
 ## G2 bounded original prayer custody, first Elin encounter and orders.
 ## Rest and first Elin encounter permit an independently verified revisit at
 ## action 2; only deterministic orders (or free back) are executable.
-const NEXT_NODES=["pause","elin","elin2","visit_lucien","orders"]
-const NEXT_ENTRY={"hub.02":"pause","hub.yard.elin":"elin","hub.visit_lucien":"visit_lucien","hub.yard.orders":"orders"}
-const NEXT_FLAGS=["elinMet","honestElin","knightAdvice","sawOrder","orderSealSource","lucienSourceHeard","Lucien_ForeheadTestimony","Lucien_Transferred","prayerGiven","truce","Loin_PrepaidDeath"]
+const NEXT_NODES=["pause","elin","elin2","visit_lucien","visit_elin","orders"]
+const NEXT_ENTRY={"hub.02":"pause","hub.yard.elin":"elin","hub.visit_lucien":"visit_lucien","hub.visit_elin":"visit_elin","hub.yard.orders":"orders"}
+const NEXT_FLAGS=["elinMet","Elinor_Signed","Elinor_WitnessVoid","sawBlankRoll350","honestElin","knightAdvice","sawOrder","orderSealSource","lucienSourceHeard","Lucien_ForeheadTestimony","Lucien_Transferred","prayerGiven","truce","Loin_PrepaidDeath"]
 
 func _has_prayer(s:Dictionary)->bool:
 	return _truth(s["flags"].get("prayer")) and not _truth(s["flags"].get("prayerGiven")) and s["web"]["visits"].get("lucien",0)!=-1
@@ -51,7 +51,7 @@ func _capability(s:Dictionary)->String:
 	for key in s["flags"]:
 		if not _allowed_flags().has(key):return "Unverified other event flags"
 	for key in s["web"]["visits"]:
-		if key!="lucien" or s["web"]["visits"][key] not in [-1,1]:return "Other visit effects not integrated"
+		if not (key=="lucien" and s["web"]["visits"][key] in [-1,1] or key=="elin" and s["web"]["visits"][key]==1) or s["web"]["visits"].size()>1:return "Other visit effects not integrated"
 	for key in ["posts","cases"]:
 		if not s["web"][key].is_empty():return "Unverified city missions"
 	if not s["WorldState"].get("shortUsed") is Array or not s["WorldState"]["shortUsed"].is_empty():return "Short action effects not verified"
@@ -77,8 +77,9 @@ func _capability(s:Dictionary)->String:
 	var a:int=s["actions"]
 	var n:String=s["node"]
 	var v:int=int(s["web"]["visits"].get("lucien",0))
+	var signed:bool=s["web"]["visits"].get("elin")==1
 	if not _truth(f.get("lucienMet")) or not _truth(f.get("prayerRead")) or _truth(f.get("copy")) or _truth(f.get("Philo_Neologism")):return "Original initial prayer and verified first encounters required"
-	if n in ["elin","elin2","orders"] and s["place"]!="yard":return "Wrong yard scene location"
+	if n in ["elin","elin2","visit_elin","orders"] and s["place"]!="yard":return "Wrong yard scene location"
 	if n=="visit_lucien" and s["place"]!="temple":return "Later Lucien site not verified"
 	# All actually reached initial encounter routes in this slice have trust 1.
 	# High-trust delivery needs the separate kitchen/delivery adapter.
@@ -86,14 +87,14 @@ func _capability(s:Dictionary)->String:
 	if v>=0 and not s["pack"]["book"].is_empty():return "Other gold ledger changes not verified"
 	if v==-1 and s["pack"]["book"].size()!=1:return "Unexpected transfer ledger"
 	if a==1 and v==0 and _has_prayer(s) and not _truth(f.get("elinMet")) and not _truth(f.get("philoMet")) and n in ["hub","pause","elin","elin2"] and int(s["path"]["xp"])==int(content["systems"]["bounds"]["actionXP"]):return ""
-	if a==2 and v==0 and _has_prayer(s) and n in ["hub","visit_lucien"]:
+	if a==2 and v==0 and _has_prayer(s) and n in ["hub","visit_lucien","visit_elin"]:
 		# Three verified ways here: original paid rest, initial yard encounter,
 		# or genuine Philo-first research then initial temple prayer.
 		var rested:bool=s["path"]["xp"]==2 and not _truth(f.get("elinMet")) and not _truth(f.get("philoMet"))
 		var yard:bool=s["path"]["xp"]==4 and _truth(f.get("elinMet")) and not _truth(f.get("philoMet"))
 		var library:bool=s["path"]["xp"]==4 and not _truth(f.get("elinMet")) and _truth(f.get("philoMet")) and _truth(f.get("archive"))
-		if rested or yard or library:return ""
-	if a==3 and v in [-1,1] and not _truth(f.get("philoMet")) and _truth(f.get("elinMet")) and not _truth(f.get("truce")) and n in ["hub","orders"] and s["path"]["xp"]==6:return ""
+		if (n=="visit_elin" and yard) or (n!="visit_elin" and (rested or yard or library)):return ""
+	if a==3 and (v in [-1,1] or signed) and not _truth(f.get("philoMet")) and _truth(f.get("elinMet")) and not _truth(f.get("truce")) and n in ["hub","orders"] and s["path"]["xp"]==6:return ""
 	return "Outside verified prayer custody route"
 
 func _source_scene(s:Dictionary)->Dictionary:
@@ -123,6 +124,7 @@ func _source_scene(s:Dictionary)->Dictionary:
 		else:
 			last_error="Unknown revisit stage"
 			return {}
+	if n=="visit_elin" and s["web"]["bonds"]["elin"]["trust"]>=1:sc["text"]+="\n"+content["dialogue"]["tell336"]["visit_elin"]
 	if n=="visit_lucien":
 		if s["web"]["bonds"]["lucien"]["trust"]>=2:sc["text"]+="\n"+content["dialogue"]["tell336"]["visit_lucien"]
 		sc["text"]+="\n"+content["chapter"]["choices"]["privatePrayer"]
@@ -157,6 +159,7 @@ func _entry_choice(s:Dictionary,sel:Dictionary)->Dictionary:
 	if id=="hub.02" and s["actions"]!=1:return {}
 	if id=="hub.yard.elin" and (s["actions"]!=1 or s["place"]!="yard"):return {}
 	if id=="hub.visit_lucien" and (s["actions"]!=2 or s["place"]!="temple"):return {}
+	if id=="hub.visit_elin" and (s["actions"]!=2 or s["place"]!="yard" or not _truth(s["flags"].get("elinMet")) or not _has_prayer(s) or s["path"]["xp"]!=4 or not s["web"]["visits"].is_empty()):return {}
 	if id=="hub.yard.orders" and (s["actions"]!=3 or s["place"]!="yard"):return {}
 	var result:Dictionary=city.district_options(s)
 	if not result.get("ok",false):return {}
@@ -178,12 +181,16 @@ func view(s:Dictionary)->Dictionary:
 	var r:Dictionary=super.view(s)
 	if r.get("ok",false):
 		for option in r["scene"]["options"]:
+			if (s["node"]=="visit_elin" and option["selector"].get("choiceId")!="visit_elin.01") or (s["node"]=="orders" and s["web"]["visits"].get("elin")==1 and option["selector"].get("choiceId")!="orders.02"):
+				option["supported"]=false;option["reason"]="Other original Elin witness disposition not verified"
 			if option["selector"].get("choiceId")=="orders.05":
+				option["rolled"]=true
 				option["supported"]=false
 				option["reason"]="Negotiation roll requires a separately verified adapter"
 	return r
 
 func apply(s:Dictionary,sel:Dictionary,rng:Callable)->Dictionary:
+	if (s.get("node")=="visit_elin" and sel.get("choiceId")!="visit_elin.01") or (s.get("node")=="orders" and s.get("web",{}).get("visits",{}).get("elin")==1 and sel.get("choiceId")!="orders.02"):return _reject("Only actual signed Elin witness disposition verified")
 	if sel.get("choiceId")=="orders.05":return _reject("Negotiation roll not yet verified")
 	return super.apply(s,sel,rng)
 
@@ -193,17 +200,18 @@ func _record_relationships(s:Dictionary,before:Dictionary,c:Dictionary,scene:Dic
 	if not super._record_relationships(s,before,c,scene):return false
 	if not c.has("effect"):return true
 	var visit:Variant=c["effect"].get("visit")
-	if not visit is Array or visit.size()!=2 or visit[0]!="lucien" or int(visit[1]) not in [-1,1] or c["effect"].size()!=1:return false
+	if not visit is Array or visit.size()!=2 or not (visit[0]=="lucien" and int(visit[1]) in [-1,1] or visit[0]=="elin" and int(visit[1])==1) or c["effect"].size()!=1:return false
 	var n:int=visit[1]
+	var actor:String=visit[0]
 	var old_web:Dictionary=before["web"]
 	var web:Dictionary=s["web"]
 	var delta:Dictionary=content["effects"]["visit"]["positive" if n==1 else "negative"]
-	var row:Array=content["world"]["visits"]["lucien"]
-	web["visits"]["lucien"]=n
-	_bond(s,"lucien",delta["trust"],delta["warmth"],delta["guard"],row[6 if n==1 else 7],before["actions"])
-	_increment(s["relation"],{"lucien":delta["relation"]},[-10,10])
+	var row:Array=content["world"]["visits"][actor]
+	web["visits"][actor]=n
+	_bond(s,actor,delta["trust"],delta["warmth"],delta["guard"],row[6 if n==1 else 7],before["actions"])
+	_increment(s["relation"],{actor:delta["relation"]},[-10,10])
 	_increment(web["renown"],{row[5]:delta["renown"]},[-10,10])
-	_increment(web["locals"],{content["actors"]["ties"]["lucien"]:delta["local"]},[-10,10])
+	_increment(web["locals"],{content["actors"]["ties"][actor]:delta["local"]},[-10,10])
 	var shifts:Array=[]
 	for key in content["world"]["houses"]:
 		var prior:int=old_web["renown"].get(key,0)
@@ -282,17 +290,23 @@ func _refresh_witness(s:Dictionary)->void:
 	var missed:bool=s["actions"]>=4 and vow and knock
 	if missed:f["Loin_PrepaidDeath"]=true
 	else:f.erase("Loin_PrepaidDeath")
+	var signed:bool=visits.get("elin")==1
+	if signed:f["Elinor_Signed"]=true
+	else:f.erase("Elinor_Signed")
+	var reported:bool=_truth(f.get("sealed")) or _truth(f.get("matched")) or _truth(f.get("published")) or _truth(f.get("anonymous")) or _truth(f.get("deposited")) or _truth(f.get("referral")) or _truth(f.get("audited"))
+	if signed and reported and not _truth(f.get("concealed")):f["Elinor_WitnessVoid"]=true
+	else:f.erase("Elinor_WitnessVoid")
 	super._refresh_philo(s)
 	var k:Dictionary=s["Knowledge"]
 	var flags:Array=k["flags"].duplicate()
-	for id in ["Lucien_ForeheadTestimony","Lucien_Transferred","Loin_PrepaidDeath"]:
+	for id in ["Lucien_ForeheadTestimony","Lucien_Transferred","Loin_PrepaidDeath","Elinor_Signed","Elinor_WitnessVoid"]:
 		flags.erase(id)
 		if _truth(f.get(id)):flags.append(id)
 	flags.sort()
 	k["flags"]=flags
 	s["PartyAndCast"]["carry_flags"]=flags.duplicate()
 	k["seal_source"]=f.get("orderSealSource")
-	var tier:int=1 if _truth(f.get("elinMet")) else 0
+	var tier:int=2 if signed and _truth(f.get("truce")) and not _truth(f.get("concealed")) else 1 if _truth(f.get("elinMet")) else 0
 	k["tiers"]["elin"]=tier
 	s["PartyAndCast"]["companions"]["ELN"]["tier"]=tier
 	var cards:Array=[]
@@ -303,10 +317,12 @@ func _refresh_witness(s:Dictionary)->void:
 				if card.begins_with(code+"_"):cards.append(card)
 		else:
 			for i in range(1,tier*5+1):
-				if i not in [4,5]:cards.append("ELN_%02d"%i)
+				if i in [1,2,3,10] or (i==4 and _truth(f.get("writ")) and _truth(f.get("sawOrder"))) or (i==5 and (signed or _truth(f.get("sawBlankRoll350")))) or (i==6 and (_truth(f.get("seen_snowDoor")) or _truth(f.get("seen_inkLine")))):cards.append("ELN_%02d"%i)
 	for card in k["cards"]:
 		if card.begins_with("V09_"):cards.append(card)
 	k["cards"]=cards
+	s["canon336"]["witness"]["signed"]=signed
+	s["canon336"]["witness"]["withdrawn"]=signed and _truth(f.get("concealed"))
 	s["canon336"]["witness"]["prayer"]=v
 	s["canon336"]["witness"]["guildCopy"]=_truth(s["life"]["work"].get("handoff"))
 	s["canon336"]["companionsLost"]["lucien"]=v==-1 or _truth(f.get("prayerGiven"))

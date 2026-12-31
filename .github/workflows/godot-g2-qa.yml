@@ -1,41 +1,43 @@
+# Archived verified first-candidate reproduction only; immutable 148c7aa856176aba8bad964d36e1553eceb6b7d0.
+# Manual dispatch never tests the current ordinary31 candidate, and does not publish.
 # Separate G2 module/host evidence; does not change or replace godot-qa.yml G1.
 # Runtime/action pins match the proven G1 at 60fcb39 (workflow blob 4efe72e75195a83cf0157d31e4d886e73edbf6b3).
 # Only submit with ALL matching G2 sources after their independent local proofs.
-name: Venus private Godot G2 (bounded chapter-one module and host evidence)
+name: Venus archived first candidate bounded chapter-one QA (historical only)
 
 on:
-  push:
-    branches:
-      - candidate/venus-375-polish
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: venus-godot-g2-${{ github.sha }}
+  group: venus-archived-first-g2-148c7aa
   cancel-in-progress: false
 
 jobs:
   g2-slices:
-    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish' && github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      HISTORICAL_CHECKOUT_SHA: '148c7aa856176aba8bad964d36e1553eceb6b7d0'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out the precise candidate revision
+      - name: Check out immutable earlier verified source (not current candidate)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.HISTORICAL_CHECKOUT_SHA }}
           fetch-depth: 1
           persist-credentials: false
 
       - name: Require every independently tested G2 implementation
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
+          echo "ARCHIVED FIRST CANDIDATE ONLY: $HISTORICAL_CHECKOUT_SHA; not current ordinary31 candidate."
           for f in \
             Ports/Godot/project.godot \
             Ports/Godot/runtime/chapter1/state.gd \
@@ -83,7 +85,7 @@ jobs:
           done
           dir="$(mktemp -d "$RUNNER_TEMP/venus-g2.XXXXXX")"
           echo "G2_DIR=$dir" >> "$GITHUB_ENV"
-          echo "Candidate SHA: $GITHUB_SHA"
+          echo "Archived exact source SHA: $HISTORICAL_CHECKOUT_SHA"
 
       - name: Node.js 24
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -125,11 +127,11 @@ jobs:
           echo 'PASS: event source oracles'
           run_checked "economy source oracles" node Ports/Godot/tests/generate_economy_fixture.cjs --repo "$PWD" --out "$G2_DIR/economy.json"
           grep -Fqx 'PASS actual JS economy oracle 57 cases (30 allowed / 27 rejected), no fixture in runtime' "$log"
-          run_checked "combat source oracles" node Ports/contract/export_combat_slice.cjs --repo "$PWD" --output "$G2_DIR/combat.json" --ref "$GITHUB_SHA"
+          run_checked "combat source oracles" node Ports/contract/export_combat_slice.cjs --repo "$PWD" --output "$G2_DIR/combat.json" --ref "$HISTORICAL_CHECKOUT_SHA"
           run_checked "G2b host economy source oracles" node Source/exportEconomyHostParity.cjs "$PWD" "$G2_DIR/economy-host.json"
           run_checked "G2b temple source oracles" node Ports/Godot/tests/chapter1/generate_temple_reference.cjs "$PWD" "$G2_DIR/temple.json"
-          run_checked "G2b ordinary drill settlement source oracles" node Ports/contract/export_drill_settlement.cjs --repo "$PWD" --out "$G2_DIR/drill-settlement.json" --ref "$GITHUB_SHA"
-          run_checked "G2c ordinary drill flow source oracles" node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out "$G2_DIR/drill-flow.json" --ref "$GITHUB_SHA"
+          run_checked "G2b ordinary drill settlement source oracles" node Ports/contract/export_drill_settlement.cjs --repo "$PWD" --out "$G2_DIR/drill-settlement.json" --ref "$HISTORICAL_CHECKOUT_SHA"
+          run_checked "G2c ordinary drill flow source oracles" node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out "$G2_DIR/drill-flow.json" --ref "$HISTORICAL_CHECKOUT_SHA"
           run_checked "G2c prayer revisit source oracles" node Ports/Godot/tests/chapter1/generate_temple_revisit_reference.cjs "$PWD" "$G2_DIR/temple-revisit.json"
           run_checked "G2d actual peaceful departure source oracles" node Ports/Godot/tests/chapter1/generate_departure_reference.cjs "$PWD" "$G2_DIR/departure.json"
           run_checked "G2 actual blank-note source oracle" node Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs "$PWD" "$G2_DIR/blank-note.json"
@@ -150,7 +152,7 @@ jobs:
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
           const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
           assert.equal(f.format,'venus-g2-combat-slice'); assert.equal(f.schemaVersion,1);
-          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          assert.equal(f.source.referenceLabel,process.env.HISTORICAL_CHECKOUT_SHA);
           for(const [k,p] of [['gameSha256','App/game.html'],['snapshotSha256','App/venus.json'],['projectSha256','Project/project.json']])
             assert.equal(f.source[k],crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
           assert.equal(f.coverage.supported,267);assert.equal(f.coverage.blocked,244);assert.equal(f.coverage.terminal,134);
@@ -161,7 +163,7 @@ jobs:
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
           const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
           assert.equal(f.format,'venus-g2b-drill-settlement');assert.equal(f.schemaVersion,1);
-          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          assert.equal(f.source.referenceLabel,process.env.HISTORICAL_CHECKOUT_SHA);
           for(const [k,p] of [['gameSha256','App/game.html'],['snapshotSha256','App/venus.json'],['projectSha256','Project/project.json']])
             assert.equal(f.source[k],crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
           assert.deepEqual(f.coverage,{win:12,loss:6,leave:12,iron_blood:15,story:15,turns:108});
@@ -172,7 +174,7 @@ jobs:
           const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
           const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
           assert.equal(f.format,'venus-g2c-drill-flow');assert.equal(f.schemaVersion,1);
-          assert.equal(f.source.referenceLabel,process.env.GITHUB_SHA);
+          assert.equal(f.source.referenceLabel,process.env.HISTORICAL_CHECKOUT_SHA);
           for(const [k,p] of [['gameSha256','App/game.html'],['snapshotSha256','App/venus.json'],['projectSha256','Project/project.json']])
             assert.equal(f.source[k],crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
           assert.deepEqual(f.counts,{win:12,loss:6,leave:12,iron_blood:15,story:15,battleTurns:108,flowSteps:102,cancelRoutes:6,viewChecks:162});
@@ -392,7 +394,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -d .git ]; then
-            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
             git diff --quiet
             git diff --cached --quiet
           fi
@@ -402,6 +404,11 @@ jobs:
               *) echo 'Refusing to clean an unexpected path' >&2; exit 1 ;;
             esac
           fi
+
+      - name: Archived historical scope (not current evidence)
+        if: always()
+        run: echo 'This manual reproduction is pinned to previously verified first-candidate source; it never validates the current ordinary31 candidate.'
+
 
 # No upload-artifact: reference fixtures may contain simulated state or text.
 # No raw fixture or output logs, no deploy, no export templates, no Windows claim.

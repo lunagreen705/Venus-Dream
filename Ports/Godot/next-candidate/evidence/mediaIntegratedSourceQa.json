@@ -1,0 +1,176 @@
+{
+  "actualVerifiedChecks": [
+    {
+      "actualExitCode": 0,
+      "actualMarker": "PASS G3 native recorded-RNG replay save: 3 independent slots, 4 verified writes, 3 active reloads + 3 fresh startup resumes, 19 corrupt/incompatible originals preserved, 1 exact actual RNG draw through 4 seasons, active encounter + Salvation final restored, 4 desktop controls reachable, 8 source warnings; G2 untouched",
+      "fixtureSha256": {
+        "late.json": "a6dd4a018fad072200a9c15b54c5312bc148938d201433166c85715553a2432d",
+        "save.json": "873d17256250d861cd9ee9d1b1762c8ba0b54e9930c7701ab5aa8429a5b4e67d"
+      },
+      "id": "legacy",
+      "markerSha256": "334fb22063af689ce2a2d856f84813ee46a53ed7edb5b5a8a5f2d3dbd97bfb12",
+      "scriptPath": "Ports/Godot/tests/check_g3_save.gd",
+      "scriptSha256": "b7035fd3d5b45a5277ab98a3df4550566b89b31451772c9503ddebe4273ad656"
+    },
+    {
+      "actualExitCode": 0,
+      "actualMarker": "PASS G3 exact native RNG codec and replay: 7 real random-income buckets / 140 source transitions through fourth season; exact binary values and range guards",
+      "fixtureSha256": {
+        "save.json": "873d17256250d861cd9ee9d1b1762c8ba0b54e9930c7701ab5aa8429a5b4e67d"
+      },
+      "id": "income",
+      "markerSha256": "fcd84eb41ce97a91b351a74f75afb68e8ea451ad7e0edd92a9246a22222cf91f",
+      "scriptPath": "Ports/Godot/tests/check_g3_income_replay.gd",
+      "scriptSha256": "7a8ced0fe8823eee3ec6970ad124a366be90911dc6c97403a905288eea245eff"
+    },
+    {
+      "actualExitCode": 0,
+      "actualMarker": "PASS G2c native drill UI: 15 real iron-mode routes (6 wins / 3 losses / 6 retreats), 54 entry/cancel/return and 54 turn state hashes, 87 live view comparisons, 68 atomic refusals, 3 exact replay save/reloads; zero RNG",
+      "fixtureSha256": {
+        "legacy-drill-flow.json": "39fba98e285d5b6680bd4ce2c9b72f34e17cd9297776dc08f1542a89c316ec26"
+      },
+      "id": "basic",
+      "markerSha256": "a15153537b1fe26853a17634c3ba7742b5c33989675fc84f117dd2db18ba1ab9",
+      "scriptPath": "Ports/Godot/tests/check_drill_host.gd",
+      "scriptSha256": "f51a0aa56898057a3fc98f50bec9bb046eeaba24e726721aca16c7838b9b535a"
+    },
+    {
+      "actualExitCode": 0,
+      "actualMarker": "PASS ordinary-only training boundary UI: 6 genuine unarmed nonwarrior registrations, 12 real purchased/equipped source profiles, 48 exact source transaction/location hashes, 18 disabled visible source drill labels, 20 atomic later training refusals incl spare/advanced; shipped regular/cancel available; no injected state",
+      "fixtureSha256": {
+        "geared-training-boundary.json": "2fabd2033f2330d4ffb1be035f9c1315d1d4031f5c39c3ff1c0d1281639a6b93"
+      },
+      "id": "training",
+      "markerSha256": "a58b63983d04de82009bb866759ca3ddd6f4b7d2070ca5c0baf7d55037d97133",
+      "scriptPath": "Ports/Godot/tests/chapter1/check_ordinary_training_scope.gd",
+      "scriptSha256": "8911a5bb80a304bd9246368eae2a33f62aa873ca9e2ed75e4a63ed5ea7cb1bef"
+    }
+  ],
+  "addedMediaRuntimeFiles": {
+    "runtime/projected_audio_session.gd": "e559ec26fbc1f377858771726f6059d41f46af12ece94253b57f3f6f66531495",
+    "runtime/projected_chapter_stage.gd": "3ba2107b30df125066fead60a2c4d34601f695afcfe6807f3d359f604c1cf1d5",
+    "runtime/projected_original_audio.gd": "778ede6bc42babf87c38848a15acbe13cd44d23afe1b0024c60003cad20352ff"
+  },
+  "basicAndTrainingScope": {
+    "actualPurchasedEquippedProfiles": 12,
+    "actualUnarmedNonwarriorRegistrations": 6,
+    "atomicLaterTrainingRefusals": 20,
+    "disabledOriginalDrillLabels": 18,
+    "exactSourceTransactionLocationHashes": 48,
+    "injectedState": false,
+    "regularCancelAvailable": true,
+    "shippedActualRoutes": 15,
+    "shippedAtomicRefusals": 68,
+    "shippedEntryCancelReturnHashes": 54,
+    "shippedLiveViewChecks": 87,
+    "shippedReplayReloads": 3,
+    "shippedTurnHashes": 54
+  },
+  "canonicalRuntimeChanges": {
+    "runtime/projected_journey_presentation.gd": {
+      "canonicalSha256": "16594f94b3ba0492045ea4f643a1638c73c1a28f67b7972263814ff9865a8ed2",
+      "currentSha256": "1f6448bc4765c7d4feb1cbce8176656a06357687a0f00aed5e1bf824e25515e9"
+    }
+  },
+  "canonicalSourceQaSha256": "6dce29da7ab85d429ed81dbca0d726e0ba97fc35072fced7f15fec869170e797",
+  "canonicalSourceReducerUnchanged": true,
+  "defaultSaveAbi": {
+    "activeReloads": 3,
+    "actualValidOriginalRecords": 2,
+    "corruptOrIncompatibleOriginalsPreserved": 19,
+    "defaultOnly": true,
+    "defaultSaveNamespaceUnchanged": true,
+    "desktopControls": 4,
+    "exactRecordedRngDraws": 1,
+    "format": "venus-godot-g3-save",
+    "freshStartupResumes": 3,
+    "g2Untouched": true,
+    "modeIdPresentInValidRecords": false,
+    "observedG2ReplayVersions": [
+      "g2-deterministic-v1"
+    ],
+    "optionalModeSlotsCreated": false,
+    "replayVersion": "g3-recorded-rng-v1",
+    "schemaVersion": 1,
+    "slots": 3,
+    "sourceWarnings": 8,
+    "writes": 4
+  },
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "formalReleaseApproved": false,
+  "format": "venus-native-ordinary-media-integrated-source-qa",
+  "ordinaryDefaultScope": {
+    "basicCombatConstructor": "Combat.new(book,true,true)",
+    "defaultMode": "default",
+    "journeyRuntimeClosureFileCount": 8,
+    "laterIndependentTrainingEnabled": false,
+    "technicalAdapterFilesPresent": false,
+    "technicalConstructorsOrModeIdsPresent": false,
+    "technicalUiPickerPresent": false
+  },
+  "privateCandidate": true,
+  "projectGodotSha256": "b84bf08a11d0063195b2d76450ef931491763f3d96b08f25ab07cadce5ad466e",
+  "projectionIdentity": {
+    "dataIdentityVerified": true,
+    "embeddedSourceSnapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9",
+    "playerMediaManifestSha256": "66a1c4d43653d88d6e206d9003d97805904e9b8fcb3aa0a6447d175a71762099",
+    "projectedRouteReplayIncluded": false,
+    "projectionManifestSha256": "c6c63833384faa93de5d8217559d44aabda3bb4d1d21c8dbc9d048dd2141528b",
+    "snapshotSha256": "c891111164e3650feb25409f219ac4f777e1330c7eff9e455eb8679b623a52ef"
+  },
+  "publicApproved": false,
+  "runtimeSha256": {
+    "runtime/chapter1/city_schedule.gd": "a9ebaa6ccefea46670e453110d685b11f4ca15e5abe960d645aa21abe826fb5b",
+    "runtime/chapter1/combat.gd": "100123d2cfe05336569d53e1dd5dcc93965e42ec631e7aa2caa64dd97f766e0e",
+    "runtime/chapter1/economy.gd": "00c2df20da1c6b1b174930c40da41c3cb7d789145913c4e84726dcf7fc8101a6",
+    "runtime/chapter1/engine.gd": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03",
+    "runtime/chapter1/events.gd": "77fc4a1f593c9fc3767fc6a828b3ac5220ad4140a65daf6924ae9b7f3670d215",
+    "runtime/chapter1/events_blank_note.gd": "1c2c3d9fd273ab2d0c0adc43eefd9a77d178712ab9ea6c06644c034072d0d0c3",
+    "runtime/chapter1/events_departure.gd": "4be7e1ffd095b3e4bbc2b958c8198c763cbb42a01b16211f6f0eb25baa2ac680",
+    "runtime/chapter1/events_streets.gd": "e3f4d66a8b6ffa233fcb90e88ce297fb261e9a10277a2f5055e76fb662c5a096",
+    "runtime/chapter1/events_temple.gd": "5f060a7ec2b701fccc6d545a5820b9b2857c25a7d7b030e485ba2fb09dfecfac",
+    "runtime/chapter1/events_temple_revisit.gd": "179952a673e8cae143e5aff27b1a07abaa03bb1142b4ba6055cb9c7566a82f43",
+    "runtime/chapter1/events_watch_party.gd": "6694e4f03d306d18e6d86a5221b04f2e15b390077a2f50fa057c14a9b5b6d4fd",
+    "runtime/chapter1/registration.gd": "a01bd01a535bd8501d1f9ccfdce4be030425aa9caa2243bafdcdb6423bad5e26",
+    "runtime/chapter1/save_replay.gd": "ecb3e8a4a4e0d9b351379b4bffc4f75f432b954147c877014272afb56d22d538",
+    "runtime/chapter1/state.gd": "06c35ed21e7315734d13fc362dc08afbaed61c43e0905d9553f4ac5024799ff6",
+    "runtime/g1_presentation.gd": "70cd85ff8e343a2c271f349692a1edfbbda7b42c49b32016f9d336fefd404816",
+    "runtime/g1_stage_host.gd": "4ac4ecf8546b7fc1ea8d75263247e9fb0a10ac9e9e2bfeb1a5d9fae77126b02b",
+    "runtime/hearth_presentation.gd": "22c410eeba906231a0391bcdeb3f2a136ce540aceb428eec086b78fd67c6a2a9",
+    "runtime/journey/encounters.gd": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30",
+    "runtime/journey/hearing.gd": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f",
+    "runtime/journey/late.gd": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813",
+    "runtime/journey/middle.gd": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666",
+    "runtime/journey/routes.gd": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38",
+    "runtime/journey/save_replay.gd": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299",
+    "runtime/journey/state.gd": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04",
+    "runtime/journey/travel.gd": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d",
+    "runtime/media_manifest.gd": "cdea658d8c63ba1116387706659d3a008fd27a9791078f234e4be8c88035bb00",
+    "runtime/projected_audio_session.gd": "e559ec26fbc1f377858771726f6059d41f46af12ece94253b57f3f6f66531495",
+    "runtime/projected_chapter_stage.gd": "3ba2107b30df125066fead60a2c4d34601f695afcfe6807f3d359f604c1cf1d5",
+    "runtime/projected_journey_presentation.gd": "1f6448bc4765c7d4feb1cbce8176656a06357687a0f00aed5e1bf824e25515e9",
+    "runtime/projected_original_audio.gd": "778ede6bc42babf87c38848a15acbe13cd44d23afe1b0024c60003cad20352ff",
+    "runtime/prologue.gd": "7393fee63f51336dcec0bd964755c575c41c3e64ed9b39342be3f7b90650961e",
+    "runtime/replay_rng.gd": "88c3eac3549b1ff7dfadfd07d02a98f12deb971053e61f8b38b6c178dac7fdc5",
+    "runtime/save_identity.gd": "9528cfa5dc7bb2f990b95f958194408197cdb177025031b55ab0f96bbb2bd9ba"
+  },
+  "schemaVersion": 1,
+  "scope": "Actual independent source-side re-verification of current final media-integrated UI/default ABI/shipped basic warrior and blocked training. Clean source-side project intentionally has no projected stage data; no claim of configured projected media, audio playback, source/projected live-route parity, native export or public release. Canonical ordinary31 source proof separately immutable.",
+  "source": {
+    "baselineCommit": "dbd318521eda8f0247fc14cfa5332a0138e49683",
+    "gameSha256": "ae97698633b095a71f7b195c028f2550dfc56664c031e5297bf415bf77d5e56b",
+    "snapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9"
+  },
+  "status": "PASS",
+  "trainingBoundaryQaSha256": "b71724f93537b26465dd608ef25801b58bc3bd323aa87315e32ab3709ecfbf68",
+  "uiSha256": {
+    "ui/chapter1.gd": "474c2b2eefc891b0937df55b2f0425e69a745debaf20dfa5ff72316531c70752",
+    "ui/chapter1.tscn": "fa93cefc232f3c793d1d8de1b8db9e825a459124ed818015361bb854ff4adacf",
+    "ui/journey.gd": "fe807f35f14233d43140a1c26f4337237efa68b428ad3749805bba16357bc80b",
+    "ui/journey.tscn": "c97733711b93355b7d8d009ad7cdd6cc1b0dbadcf201430a3a4c951898670d69",
+    "ui/journey_journal.gd": "4e8b81475cf7c8e48489053be2a17620f93130c44381dd1418774e25e5a8d847",
+    "ui/main.gd": "2d614477f2573cae455eba29b07b0f42ce5cf23acdcd8289ccda45e3012f60d7",
+    "ui/main.tscn": "65e5d8381a861bc2c2c38dd86a7cc8a6cd7c69eac4e8de9646065cc2e722ee95",
+    "ui/original_audio_controls.gd": "20f558918bee806d30efff1e658737bae008205be57f655a594f5dd88b0a13c7"
+  }
+}

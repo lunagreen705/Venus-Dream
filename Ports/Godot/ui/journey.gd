@@ -4,6 +4,9 @@ extends Control
 const JourneyState=preload("res://runtime/journey/state.gd")
 const SaveReplay=preload("res://runtime/chapter1/save_replay.gd")
 const ProjectedVisual=preload("res://runtime/projected_journey_presentation.gd")
+const OriginalAudioControls=preload("res://ui/original_audio_controls.gd")
+var audio_session:Node
+var audio_controls:Control
 var projected_stage:Control
 var projected_stage_slot:VBoxContainer
 var projected_hearing_slot:HBoxContainer
@@ -125,6 +128,7 @@ func _build_ui()->void:
 	font_picker.select(READING_SIZES.find(reading_size))
 	font_picker.item_selected.connect(func(index:int):set_reading_size(font_picker.get_item_id(index)))
 	reading_controls.add_child(font_picker)
+	audio_controls=OriginalAudioControls.new();reading_controls.add_child(audio_controls)
 	scroll=ScrollContainer.new()
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -208,7 +212,9 @@ func _build_ui()->void:
 	return_button.custom_minimum_size=Vector2(0,48)
 	return_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_reading_font(return_button,0)
-	return_button.pressed.connect(_request_return)
+	return_button.pressed.connect(func():
+		if return_button.visible and not return_button.disabled and not _modal_open():
+			_original_operation("back");_request_return())
 	column.add_child(return_button)
 	return_button.hide()
 	save_notice=_label(18)
@@ -236,7 +242,9 @@ func _build_ui()->void:
 	confirmation.cancel_button_text="取消"
 	confirmation.dialog_hide_on_ok=true
 	confirmation.confirmed.connect(_confirmed)
-	confirmation.canceled.connect(func():_pending.clear())
+	confirmation.canceled.connect(func():
+		if not _pending.is_empty():_original_operation("back")
+		_pending.clear())
 	confirmation.close_requested.connect(func():_pending.clear())
 	add_child(confirmation)
 	_build_reading_window()
@@ -246,7 +254,9 @@ func _build_ui()->void:
 	return_dialog.cancel_button_text="繼續旅程"
 	return_dialog.dialog_hide_on_ok=true
 	return_dialog.confirmed.connect(_confirmed_return)
-	return_dialog.canceled.connect(func():_return_request_digest="")
+	return_dialog.canceled.connect(func():
+		if not _return_request_digest.is_empty():_original_operation("back")
+		_return_request_digest="")
 	return_dialog.close_requested.connect(func():_return_request_digest="")
 	add_child(return_dialog)
 
@@ -299,11 +309,14 @@ func _build_reading_window()->void:
 	journal_close.pressed.connect(_close_journal)
 	layout.add_child(journal_close)
 
+func audio_settings_allowed()->bool:return is_visible_in_tree() and not _state.is_empty() and not _modal_open()
+
 func _modal_open()->bool:
-	return confirmation.visible or journal_window.visible or return_dialog.visible or font_picker.get_popup().visible or save_slot.get_popup().visible
+	return confirmation.visible or journal_window.visible or return_dialog.visible or font_picker.get_popup().visible or save_slot.get_popup().visible or (is_instance_valid(audio_controls) and audio_controls.modal_open())
 
 func _open_journal(recap:bool)->void:
 	if _state.is_empty() or _modal_open():return
+	_original_operation("paper")
 	_journal_return_focus=recap_button if recap else journal_button
 	journal_window.title="對話回顧" if recap else "朝聖者手記"
 	journal_text.text=Journal.recap(_state) if recap else Journal.project(_state,_engine.book)
@@ -312,6 +325,7 @@ func _open_journal(recap:bool)->void:
 	journal_text.grab_focus()
 
 func _close_journal()->void:
+	if journal_window.visible:_original_operation("back")
 	journal_window.hide()
 	if is_instance_valid(_journal_return_focus):_journal_return_focus.grab_focus()
 
@@ -355,6 +369,22 @@ func configure_projected_media(snapshot:String,identity:String,descriptor:String
 	_projected_media_requested=true
 	_projected_media_configured=projected_stage.open_projected(snapshot,identity,descriptor,pin)
 	return _projected_media_configured
+
+## The owning chapter host passes the one validated original sound service
+## before an independently replay-verified journey is begun/resumed.
+func attach_projected_audio(shared:Node)->bool:
+	if not is_node_ready() or not _state.is_empty() or not is_instance_valid(shared) or not shared.configured:return false
+	audio_session=shared;audio_controls.bind_audio(audio_session,self);return true
+
+func _original_operation(category:String)->void:
+	if is_instance_valid(audio_session):audio_session.source_operation(self,category)
+
+func _sync_original_audio(restoring:bool=false)->void:
+	if is_instance_valid(audio_session) and audio_session.configured and _engine!=null:
+		audio_session.sync_journey(self,projected_stage,_state,_engine.fingerprint(_state),restoring)
+
+func _exit_tree()->void:
+	if is_instance_valid(audio_session):audio_session.release_owner(self)
 
 func _refresh_projected_media()->void:
 	projected_stage_slot.hide()
@@ -476,7 +506,7 @@ func _install_restored(chapter_engine:RefCounted,restored:Dictionary,slot:int)->
 	last_error=""
 	show()
 	set_process_input(true)
-	_render(view["scene"])
+	_render(view["scene"],"",true)
 	status.text+="｜已讀取旅程 "+str(slot)
 	return true
 
@@ -648,7 +678,7 @@ func _clear_options()->void:
 		options.remove_child(child)
 		child.queue_free()
 
-func _render(scene:Dictionary,proof_focus_id:String="")->void:
+func _render(scene:Dictionary,proof_focus_id:String="",restoring_audio:bool=false)->void:
 	_epoch+=1
 	_clear_options()
 	title_label.text=scene["title"]
@@ -661,6 +691,7 @@ func _render(scene:Dictionary,proof_focus_id:String="")->void:
 	_proof_panel(scene)
 	_final_view(scene)
 	_refresh_projected_media()
+	_sync_original_audio(restoring_audio)
 	return_button.visible=final_panel.visible
 	var ordinal:int=0
 	var enabled_count:int=0
@@ -685,7 +716,9 @@ func _render(scene:Dictionary,proof_focus_id:String="")->void:
 		var selector:Dictionary=option["selector"].duplicate(true)
 		var epoch:int=_epoch
 		b.pressed.connect(func():
-			if epoch==_epoch:request_command(selector))
+			if epoch==_epoch and not b.disabled and not _modal_open():
+				if is_instance_valid(audio_session):audio_session.source_selector(self,selector)
+				request_command(selector))
 		row.add_child(b)
 		_buttons.append(b)
 		if not b.disabled:
@@ -806,5 +839,5 @@ func _input(event:InputEvent)->void:
 		for b in _buttons:
 			if b.get_meta("shortcut")==number:
 				get_viewport().set_input_as_handled()
-				if not b.disabled:request_command(b.get_meta("source_option")["selector"])
+				if not b.disabled:b.pressed.emit()
 				return

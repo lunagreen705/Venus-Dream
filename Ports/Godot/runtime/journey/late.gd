@@ -38,15 +38,31 @@ func _negative(a:Dictionary)->bool:
 		var r:Variant=a["trialRecord"][i]
 		if not r is Dictionary or r.get("round")!=i or r.get("pair")!=[] or r.get("result")!="blank" or r.get("delta")!=0:return false
 	return true
-func _empty_hearing(a:Dictionary)->bool:
-	if a.get("score")!=-4 or a.get("flipped")!=false or a.get("round")!=3 or a.get("exhibits")!=[false,false,false,false,false,false] or a.get("proofSources")!=[null,null,null,null,null,null] or a.get("trialRecord",[]).size()!=3:return false
+func _blank_rulings(a:Dictionary)->bool:
+	if a.get("score")!=-4 or a.get("flipped")!=false or a.get("round")!=3 or a.get("trialRecord",[]).size()!=3:return false
 	for i in range(3):
 		var r:Variant=a["trialRecord"][i]
 		if not r is Dictionary or r.get("round")!=i or r.get("pair")!=[] or r.get("result")!="blank" or r.get("delta")!=0:return false
 	return true
+func _empty_hearing(a:Dictionary)->bool:
+	return _blank_rulings(a) and a.get("exhibits")==[false,false,false,false,false,false] and a.get("proofSources")==[null,null,null,null,null,null]
 func _blank_profile(s:Dictionary)->bool:
-	return s["VenusState"].get("ch1_ending")=="awake" and s["Knowledge"].get("blank_note")==true and _f(s["flags"],"time_rift") and s.get("maxhp")==31 and s.get("attr")=={"str":11,"dex":12,"con":10,"int":13,"wis":12,"cha":12} and _empty_hearing(s["arc"])
-func _proved(s:Dictionary)->bool:return _positive(s["arc"]) or _negative(s["arc"]) or _blank_profile(s)
+	var a:Dictionary=s["arc"];var f:Dictionary=s["flags"]
+	if s["VenusState"].get("ch1_ending")!="awake" or s["Knowledge"].get("blank_note")!=true or not _f(f,"time_rift") or s.get("maxhp")!=31 or not _blank_rulings(a):return false
+	var standard:bool=s.get("attr")=={"str":11,"dex":12,"con":10,"int":13,"wis":12,"cha":12}
+	var coin:bool=s.get("attr")=={"str":11,"dex":11,"con":10,"int":13,"wis":12,"cha":12} and _f(f,"coin") and _f(s["Knowledge"],"vera_coin_owned") and a.get("tax")=="coinPass" and a.get("exhibits")==[false,false,false,false,false,true] and a.get("proofSources")==[null,null,null,null,null,"coinPass"]
+	var writ:bool=standard and _f(f,"writ") and _f(s["Knowledge"],"read_drawer_original") and a.get("tax")=="ledger" and a.get("exhibits")==[false,false,false,false,true,false] and a.get("proofSources")==[null,null,null,null,"writ",null]
+	return (standard and _empty_hearing(a)) or coin or writ
+
+func _signed_negative(s:Dictionary)->bool:
+	var a:Dictionary=s["arc"];var f:Dictionary=s["flags"]
+	return s["VenusState"].get("ch1_ending")=="pilgrimage" and _f(f,"Elinor_WitnessVoid") and _f(f,"Elinor_Signed") and s["web"]["visits"].get("elin")==1 and s.get("maxhp")==33 and s.get("attr")=={"str":12,"dex":11,"con":11,"int":14,"wis":13,"cha":12} and _empty_hearing(a) and a["allies"].has("ally_saved_aide")
+func _negative_profile(s:Dictionary)->bool:return _negative(s["arc"]) or _signed_negative(s)
+func _proved(s:Dictionary)->bool:return _positive(s["arc"]) or _negative_profile(s) or _blank_profile(s)
+
+func failed_snow_profile(s:Dictionary)->bool:
+	var a:Dictionary=s["arc"]
+	return _blank_profile(s) and _f(a,"checked") and a.get("spot")==false and a.get("secret734")=="none"
 func _context1(s:Dictionary)->bool:
 	return s["VenusState"].get("ch1_ending")=="reversed" and s.get("maxhp")==31 and s.get("attr")=={"str":11,"dex":11,"con":10,"int":13,"wis":13,"cha":12} and _positive(s["arc"])
 func _original_profile(s:Dictionary)->bool:return s["VenusState"].get("ch1_ending")=="pilgrimage"
@@ -72,7 +88,7 @@ func _valid(s:Dictionary)->String:
 	if id!="final" and a.has("final"):return "Invalid recorded ending"
 	if id=="final":
 		var salvation:bool=a.get("final")=="salvation" and a["args"].get("action")=="return" and _positive(a) and not _f(a["args"],"peacefulReturn")
-		var sacrifice:bool=a.get("final")=="sacrifice" and a["args"].get("action")=="replace" and _negative(a) and _f(a["args"],"cassius")
+		var sacrifice:bool=a.get("final")=="sacrifice" and a["args"].get("action")=="replace" and _negative_profile(s) and _f(a["args"],"cassius")
 		var power:bool=a.get("final")=="power" and a["args"].get("action")=="rule" and _positive(a) and _f(a["args"],"regentDeal") and a["args"].get("autonomyIntact")==false
 		var possession:bool=a.get("final")=="possession" and _positive(a) and _f(a["args"],"regentDeal") and _f(a["args"],"intercepted") and a["args"].get("autonomyIntact")==false and s["hidden"]["des"]>=80
 		var fanaticism:bool=a.get("final")=="fanaticism" and a["args"].get("action")=="crown" and _positive(a) and _f(a["args"],"regentDeal") and _f(a["args"],"ignoredStop") and a["args"].get("autonomyIntact")==false and s["hidden"]["fai"]>=80
@@ -82,17 +98,17 @@ func _valid(s:Dictionary)->String:
 		var desecration:bool=a.get("final")=="desecration" and a["args"].get("action")=="research" and _blank_profile(s) and _f(a["args"],"vessel") and _f(a["args"],"specimen") and not _f(a["args"],"autonomyIntact")
 		if not salvation and not sacrifice and not power and not possession and not fanaticism and not pure_love and not mutual and not godslayer and not desecration:return "Unproved actual final route"
 	if id in ["wax","rain","king","deal"] and not a["rewards"].has(4):return "Missing actual breakout reward"
-	if id in ["crossing","palace","letter","horse","gate","cassius","hearth","answer","choice","control","final"]:
+	if id in ["crossing","palace","cellar","letter","horse","gate","cassius","hearth","answer","choice","control","final"]:
 		if not (a["args"].get("stance")=="mediate" or (a["args"].get("stance")=="aid" and _context1(s))) or not _int(a.get("day")) or a["day"]<0 or a["day"]>3 or not _int(a.get("corpses")) or not _int(a.get("cover")):return "Only actual mediate road or context1 aid snow tracker supported"
 		if id=="crossing" and a["day"]>=3:return "Road crossing already complete"
 		if id!="crossing" and a["day"]!=3:return "Road distance incomplete"
-	if id in ["horse","gate","cassius","hearth","answer","choice","control","final"] and (a.get("secret734")!="released" or not _f(a,"letter") or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _f(a,"roster")):return "Actual published letter route required"
+	if id in ["horse","gate","cassius","hearth","answer","choice","control","final"] and (not _f(a,"letter") or a.get("letterUse")!="public" or not _f(a,"roster") or not ((a.get("letterFrom")=="snow" and (a.get("secret734")=="released" or failed_snow_profile(s))))):return "Actual published letter route required"
 	if id in ["cassius","hearth","answer","choice","control","final"] and not a["rewards"].has(8):return "Missing actual giant reward"
 	var date:String="744 長晝月" if id in ["breakout","wax","rain"] else "744 封倉日" if id in ["king","deal"] else "745 初春" if id in ["choice","control","final"] else "744 冬"
 	var stage:int=4 if id in ["hearth","answer","choice","control","final"] else 3
 	if a["date"]!=date or a.get("stage")!=stage:return "Actual late-route date/stage required"
 	if a["part"]==4 and a.get("pledge")!="regent":return "Alternative pledge not verified"
-	if id in ["rain","king","deal","north","crossing","palace","letter"] and a.get("secret734")!="held":return "Preserved actual wax secret required"
+	if id in ["rain","king","deal","north","crossing","palace","cellar","letter"] and a.get("secret734")!="held" and not failed_snow_profile(s):return "Preserved actual wax secret required"
 	return ""
 func _scene_key(a:Dictionary)->String:
 	var id:String=a["id"]
@@ -112,7 +128,7 @@ func _take(opts:Array,s:Dictionary,key:String,label:String,args:Dictionary,suppo
 	if not r.get("ok",false):return r.get("error","Invalid source route gate")
 	var id:Variant=r["outcome"]["id"]
 	if id!=null:
-		var original:bool=_original_profile(s) and ((id=="salvation" and _positive(s["arc"])) or (id=="sacrifice" and _negative(s["arc"])) or (id in ["power","possession","fanaticism"] and _positive(s["arc"]) and _f(s["arc"]["args"],"regentDeal")))
+		var original:bool=_original_profile(s) and ((id=="salvation" and _positive(s["arc"])) or (id=="sacrifice" and _negative_profile(s)) or (id in ["power","possession","fanaticism"] and _positive(s["arc"]) and _f(s["arc"]["args"],"regentDeal")))
 		var new_route:bool=_context1(s) and ((id=="pure_love" and s["arc"]["args"].get("stance")=="mediate") or (id=="mutual_fall" and s["arc"]["args"].get("stance")=="aid") or (id=="godslayer" and s["arc"]["args"].get("stance")=="mediate" and _f(s["arc"]["args"],"throne")))
 		_opt(opts,s["arc"],key,label,"",supported and (original or new_route or (id=="desecration" and _blank_profile(s))))
 	return ""
@@ -138,8 +154,8 @@ func view(s:Dictionary)->Dictionary:
 				var clue:bool=_clue(s)
 				_opt(opts,a,"check","循著線索查看護心鏡" if clue else "聽清護甲裡第二個心跳","線索免檢" if clue else "感知 2d6 · DC 8",clue or _blank_profile(s),"Unproved perception-roll branch")
 			else:
-				if _f(a,"spot"):_opt(opts,a,"duel","指向裂口，與他單挑","剩餘生命兩成以下可留手",false,"Encounter 5 not installed")
-				_opt(opts,a,"rain","壓下這個秘密，留到北境" if _f(a,"spot") else "跟上撤退的證人","保留護心鏡的破綻。到北境可用它逼他交信。" if _f(a,"spot") else "",_f(a,"spot"),"Unproved failed clue route")
+				if _f(a,"spot"):_opt(opts,a,"duel","指向裂口，與他單挑","剩餘生命兩成以下可留手",false,"Unproved optional wax duel profile")
+				_opt(opts,a,"rain","壓下這個秘密，留到北境" if _f(a,"spot") else "跟上撤退的證人","保留護心鏡的破綻。到北境可用它逼他交信。" if _f(a,"spot") else "",_f(a,"spot") or failed_snow_profile(s),"Unproved failed clue route")
 		"rain":
 			_show(sc,"雨巷","「妳還記得我的名字嗎？」\n\n她伸手接屋簷的水。等掌心盛滿，她才露出一點笑。「呵呵，不一定。」雨水從她的指縫一線一線流下去。",0,"維納斯","market")
 			_opt(opts,a,"king","把傘往她那邊挪一點，讓問題留在雨裡","",true);_opt(opts,a,"force","逼她把本名說完","慾望 +30 · 傷害自主權")
@@ -183,19 +199,20 @@ func view(s:Dictionary)->Dictionary:
 			_field(opts,a)
 		"palace":
 			_show(sc,"王座空著","黑蠟順著扶手往上爬。有人報了自己的名字，王座便用那人的聲音問：「下一位呢？」\n\n冰窖門後有一道馬尾線，穿過一位老人縫死的腹部。",61,"極北冰宮")
-			_opt(opts,a,"cellar","舉燈下到冰窖");_opt(opts,a,"letter","把門封好，立刻趕去死亡谷","",a.get("secret734")=="held","Unproved letter handoff");_field(opts,a)
+			_opt(opts,a,"cellar","舉燈下到冰窖","",false)
+			_opt(opts,a,"letter","把門封好，立刻趕去死亡谷","",a.get("secret734")=="held" or failed_snow_profile(s),"Unproved letter handoff");_field(opts,a)
 		"letter":
 			var held:bool=not _f(a,"letter") and a.get("secret734")=="held"
 			var text:String=mail["opening"] if held else mail["snow"] if not _f(a,"letter") else mail["answer"] if a.get("letterFrom")=="leverage" else mail.get(a.get("letterFrom"),mail["legacy"])
 			_show(sc,"裂開的護心鏡" if held else "七三四年的密信",text+"\n\n"+("" if held else mail["paper"]+"\n\n")+j["expedition"]["roster"],"067wax" if held else 68,"賽維爾" if held else "莫爾・無籍","village")
 			if held:_opt(opts,a,"press734",mail["ask"],"先取得密信，再決定交給誰。無單挑戰利品。")
-			_opt(opts,a,"horse","不以此相逼，等他吐出信後交給莫爾" if held else "交給莫爾，讓他衝入中軍帳","血契與名冊同時公開，聯軍失去開戰法理" if _f(a,"pact") else "在兩軍面前公開密信",held)
+			_opt(opts,a,"horse","不以此相逼，等他吐出信後交給莫爾" if held else "交給莫爾，讓他衝入中軍帳","血契與名冊同時公開，聯軍失去開戰法理" if _f(a,"pact") else "在兩軍面前公開密信",held or (failed_snow_profile(s) and _f(a,"letter") and a.get("letterFrom")=="snow" and a.get("letterUse")=="held"))
 			_opt(opts,a,"private","等他自己交信，再私留換取北境權柄" if held else "收起信，拿它換北境的權柄","政治 +40")
 		"horse":
 			_show(sc,"死亡谷的黑鐵",("戰團長把馬勒在名冊前。" if _f(a,"roster") else "戰團長勒住寒馬。你把信往懷裡藏深了一點。")+("四四二年血契傳到最後一列，聯軍旗幟一面一面降了下來。" if _f(a,"pact") and _f(a,"roster") else "骨甲下的寒馬還在刨地。")+"他問，誰肯簽字，讓這些死人明天也能領到口糧？",112,"北境復仇派","village")
 			if g.get("stance")=="war" and _f(a,"pact") and _f(a,"roster") and not _f(g,"seizedPower"):_opt(opts,a,"takeCommand","憑血契撤下軍旗，接管聯軍指揮權","政治 +25")
 			if _f(a,"roster") and g.get("stance") in ["mediate","aid"]:_opt(opts,a,"gate","和莫爾一起在名冊底下簽字","",true)
-			_opt(opts,a,"charge","舉盾接住衝鋒","",false,"Encounter 7 not installed")
+			_opt(opts,a,"charge","舉盾接住衝鋒","",false,"Unproved cavalry encounter profile")
 		"gate":
 			_show(sc,"十二座攔魂鐵堰","每一顆鉚釘都在念名字。銅皮底下，有十萬隻手在朝不同方向扳同一根槓桿。"+("你撕下軍牌的那個位置，鐵網少了一格。" if _f(a,"tags") else "")+_frontier(s),113,"主堰核心")
 			_opt(opts,a,"giant","走到鐵網下面","",encounters!=null and _f(a,"tags") and _f(a,"roster") and encounters.entry_status(s,8,"cassius").get("ok",false),"Encounter 8 actual road setup not installed")
@@ -286,7 +303,9 @@ func apply(s:Dictionary,selector:Dictionary,rng:Callable=Callable())->Dictionary
 					var roll:int=2+floori(float(first)*6)+floori(float(second)*6)
 					a["spot"]=roll>=mail["dc"]
 					a["note"]="感知 "+str(roll)+" ／ "+str(int(mail["dc"]))+"　"+(mail["seen"] if a["spot"] else "鐘聲蓋過了呼吸。")
-			else:a["id"]="rain";a["secret734"]="held";a["note"]=mail["promise"]
+			else:
+				a["id"]="rain"
+				if _f(a,"spot"):a["secret734"]="held";a["note"]=mail["promise"]
 		"rain":g["leftRainOpen"]=true;a["id"]="king";a["date"]="744 封倉日"
 		"king":g["vessel"]=true;a["id"]="deal";a["rumor"]=true;_mark(a,"ANT_03","fled")
 		"deal":g["regentDeal"]=true;a["pledge"]="regent";_gain(x,"pol",40);a["part"]=4;a["id"]="north";a["date"]="744 冬"
@@ -302,11 +321,15 @@ func apply(s:Dictionary,selector:Dictionary,rng:Callable=Callable())->Dictionary
 				if g["stance"] in ["war","mediate"] and _present(x,"lorin"):_ally(a,"ally_lantern")
 			a["stress"]+=1;_gain(x,"eth",5);a["day"]+=1
 			if a["day"]==3:a["id"]="palace"
-		"palace":a["id"]="letter"
+		"palace":a["id"]=key
 		"letter":
-			a["letter"]=true;a["letterFrom"]="snow";a["letterUse"]="held";_mark(a,"ANT_04","fallen_734");a["secret734"]="released"
-			a["journal"].append(mail["sources"]["snow"]+"　·　"+mail["snow"])
-			a["note"]=mail["snow"]+"\n"+mail["paper"];a["letterUse"]="public";a["roster"]=true;_mark(a,"ANT_05","witnessed");a["id"]="horse"
+			# Exact source send(true): preserve a letter already held by the
+			# genuine failed clue route; do not regrant or rewrite its source.
+			if not _f(a,"letter"):
+				a["letter"]=true;a["letterFrom"]="snow";a["letterUse"]="held";_mark(a,"ANT_04","fallen_734");a["secret734"]="released"
+				a["journal"].append(mail["sources"]["snow"]+"　·　"+mail["snow"])
+				a["note"]=mail["snow"]+"\n"+mail["paper"]
+			a["letterUse"]="public";a["roster"]=true;_mark(a,"ANT_05","witnessed");a["id"]="horse"
 		"horse":a["id"]="gate";_ally(a,"cavalry");a["note"]="巨騎轉身，為抬名冊的人開道。"
 		"cassius":g["cassius"]=true;a["stage"]=4;a["id"]="hearth";_mark(a,"ANT_06","confessed")
 		"hearth":g["acceptedCause"]=true;a["id"]="answer"

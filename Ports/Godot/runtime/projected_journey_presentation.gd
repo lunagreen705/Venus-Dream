@@ -2,15 +2,16 @@ extends Control
 ## Standalone private G3 projected static original renderer. It never owns journey input,
 ## text, state, choices, save, audio or film, and mounts no new/candidate artwork.
 const Journey=preload("res://runtime/journey/state.gd")
-# Exact 26 original IDs observed across the frozen ten genuine source routes,
-# not the broader album, all previews, or later unverified paths.
+# Exact 28 original G3 IDs observed across next reviewed default source routes,
+# no wider album, author-only, new/candidate assets or unverified previews.
 const BACKGROUNDS=["bg_market","bg_temple","bg_trial","bg_village","bg_weir","bg_z2_port"]
-const PORTRAITS=["p061","p065","p067","p067wax","p076","p077","p082","p085","p087","p089","p097","p108","p111","p112","p113","p142","p143","p144","p149","p153"]
+const PORTRAITS=["p061","p065","p067","p067wax","p068","p076","p077","p082","p085","p087","p089","p097","p108","p111","p112","p113","p125","p142","p143","p144","p149","p153"]
 var last_error:String=""
 var snapshot_sha256:String=""
 var _source:RefCounted
 var _backgrounds:Dictionary={}
 var _expected_frames:Dictionary={}
+var _source_audio_contexts:Dictionary={}
 var descriptor_sha256:String=""
 var _records:Dictionary={}
 var _textures:Dictionary={}
@@ -55,7 +56,7 @@ func _read_doc(path:String)->Dictionary:
 ## never receives or reads the full author snapshot, source fixture or editor.
 func open_projected(snapshot:String,pin:String,descriptor:String,descriptor_pin:String)->bool:
 	clear()
-	_ready=false;_source=Journey.new();_textures.clear();_records.clear();_backgrounds.clear();_expected_frames.clear()
+	_ready=false;_source=Journey.new();_textures.clear();_records.clear();_backgrounds.clear();_expected_frames.clear();_source_audio_contexts.clear()
 	snapshot_sha256="";descriptor_sha256="";last_error=""
 	if not _hex(pin,64) or not _hex(descriptor_pin,64) or FileAccess.get_sha256(descriptor)!=descriptor_pin or not _source.load_snapshot(snapshot,pin):
 		return _fail("Projected original visual identity refused.")
@@ -64,19 +65,23 @@ func open_projected(snapshot:String,pin:String,descriptor:String,descriptor_pin:
 	if not p is Dictionary or not p.get("playerProjection") is Dictionary or not p.get("mediaManifest") is Dictionary:
 		return _fail("Sanitized projected stage data is required.")
 	var stamp:Dictionary=p["playerProjection"];var m:Dictionary=p["mediaManifest"]
-	if d.get("schemaVersion")!=1 or d.get("format")!="venus-g3-private-projected-media-bundle" or d.get("classification")!="internal-candidate-only" or d.get("projectedSnapshotSha256")!=pin or stamp.get("schemaVersion")!=1 or stamp.get("classification")!="internal-candidate-only":
+	if d.get("schemaVersion")!=2 or d.get("scope")!="g3-default-static-audio-v2" or d.get("format")!="venus-g3-private-projected-media-bundle" or d.get("classification")!="internal-candidate-only" or d.get("projectedSnapshotSha256")!=pin or stamp.get("schemaVersion")!=1 or stamp.get("classification")!="internal-candidate-only":
 		return _fail("Invalid projected visual descriptor.")
+	if not d.get("developmentOnly") is bool:return _fail("Explicit development or reviewed product stage required.")
+	if not d["developmentOnly"]:
+		for key in ["currentCoreProofSha256","currentRoutesProofSha256","currentSaveProofSha256"]:
+			if not _hex(d.get(key),64):return _fail("Missing current reviewed default-scope proof.")
 	for flag in ["formalReleaseApproved","externalShareAllowed","nativeExportApproved"]:
 		if d.get(flag)!=false or stamp.get(flag)!=false:
 			return _fail("Unsupported projected release boundary.")
-	for k in ["sourceSnapshotSha256","sourceGameSha256","sourceMediaManifestSha256","projectedMediaManifestSha256"]:
+	for k in ["sourceSnapshotSha256","sourceGameSha256","sourceMediaManifestSha256","projectedMediaManifestSha256","sourceInputPinsSha256","playerRoadVariantsSha256"]:
 		if not _hex(d.get(k),64) or d[k]!=stamp.get(k):
 			return _fail("Projected stage source/projection hash differs.")
 	if d["sourceSnapshotSha256"]==pin:
 		return _fail("Source and projected snapshot identities must be distinct.")
-	for key in ["projectionManifestSha256","coreProofSha256","routeProofSha256","saveProofSha256","originalVisualOracleSetSha256"]:
+	for key in ["projectionManifestSha256","sourceScopeOracleSha256","sourceScopeOracleInputPinsSha256","historicalDeliveredStageDescriptorSha256"]:
 		if not _hex(d.get(key),64):return _fail("Projected stage evidence pin missing.")
-	if not m.get("assets") is Array or m["assets"].size()!=117 or not m.get("references",{}).get("backgrounds") is Dictionary or not d.get("assets") is Array or d["assets"].size()!=BACKGROUNDS.size()+PORTRAITS.size() or not d.get("frames") is Dictionary or d["frames"].is_empty():
+	if not m.get("assets") is Array or m["assets"].size()!=117 or not m.get("references",{}).get("backgrounds") is Dictionary or not d.get("assets") is Array or d["assets"].size()!=BACKGROUNDS.size()+PORTRAITS.size() or not d.get("frames") is Dictionary or d["frames"].size()!=1153 or not d.get("sourceAudioContexts") is Dictionary or d["sourceAudioContexts"].size()!=1153 or d.get("sourceScopeCases")!=32 or d.get("legacyDrillCases")!=18 or not _hex(d.get("legacyDrillOracleSha256"),64):
 		return _fail("Projected original asset/frame closure differs.")
 	for row in _source.book.get("content",{}).get("scenes",[]):
 		if row.has("editor"):return _fail("Author editor is forbidden in projected stage data.")
@@ -102,6 +107,10 @@ func open_projected(snapshot:String,pin:String,descriptor:String,descriptor_pin:
 		if not _hex(key,64) or not frame is Dictionary or frame.get("stateSha256")!=key or (not frame.get("backgroundId","").is_empty() and not frame["backgroundId"] in BACKGROUNDS) or (not frame.get("portraitId","").is_empty() and not frame["portraitId"] in PORTRAITS):
 			return _fail("Unverified projected state/media binding.")
 		_expected_frames[key]=frame
+		var c:Variant=d["sourceAudioContexts"].get(key)
+		if not c is Dictionary or c.get("phase")!="journey" or c.get("stateSha256")!=key or c.get("sourceStagePresent")!=false or c.get("sourceStageClasses")!=[] or c.get("sourceStageSite")!="" or c.get("hasArtOverride")!=false or c.get("naturalBed")!="" or c.get("sourceFilmId")!="":
+			return _fail("Actual original G3 audio context differs.")
+		_source_audio_contexts[key]=c.duplicate(true)
 	snapshot_sha256=pin;descriptor_sha256=descriptor_pin;_ready=true
 	return true
 
@@ -147,6 +156,13 @@ func _describe(state:Dictionary)->Dictionary:
 		_fail("Unverified original portrait.");return {}
 	var fight:Variant=state.get("arc",{}).get("fight")
 	return {"node":sc["node"],"journeyKey":key,"sourceArt":art,"sourceFace":sc["face"],"hearingBoard":board,"backgroundId":bg,"portraitId":portrait,"encounterId":fight["n"] if fight is Dictionary else null,"turn":fight["turn"] if fight is Dictionary else null,"stateSha256":_source.fingerprint(state)}
+
+func audio_context(state:Dictionary)->Dictionary:
+	var row=_describe(state)
+	if row.is_empty():return {}
+	var key:String=row["stateSha256"]
+	if not _expected_frames.has(key) or _source._normalized(row)!=_source._normalized(_expected_frames[key]) or not _source_audio_contexts.has(key):return {}
+	return _source_audio_contexts[key].duplicate(true)
 
 func _sha(bytes:PackedByteArray)->String:
 	var c=HashingContext.new()

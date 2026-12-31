@@ -1,40 +1,34 @@
+# Archived verified first-candidate reproduction only; immutable 4ac6ee290ee1e0fd11f6dc327b3e86a41e9c47f1.
+# Manual dispatch never tests the current ordinary31 candidate, and does not publish.
 # Explicit opt-in independent nine-original-boss combat rule evidence only.
 # Default journey/UI tests remain separately required. Do not claim all
 # nine native player entry/return branches or full-route integration here.
-name: Venus private G3 expanded original boss QA
+name: Venus archived first candidate expanded boss developer QA (historical only)
 
 on:
-  push:
-    branches:
-      - candidate/venus-375-polish
-    paths:
-      - '.github/workflows/godot-g3-expanded-qa.yml'
-      - 'Ports/Godot/runtime/journey/encounters_expanded.gd'
-      - 'Ports/Godot/runtime/journey/encounters_expansion.gd'
-      - 'Ports/Godot/tests/journey/generate_expanded_encounters.cjs'
-      - 'Ports/Godot/tests/journey/check_expanded_encounters.gd'
-      - 'Ports/Godot/tests/journey/generate_expanded_late_reference.cjs'
   workflow_dispatch:
 
 permissions:
   contents: read
 concurrency:
-  group: venus-g3-expanded-${{ github.sha }}
+  group: venus-archived-first-expanded-4ac6ee29
   cancel-in-progress: false
 
 jobs:
   expanded-source-slice:
-    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish' && github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      HISTORICAL_CHECKOUT_SHA: '4ac6ee290ee1e0fd11f6dc327b3e86a41e9c47f1'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out exact private candidate
+      - name: Check out immutable earlier verified source (not current candidate)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.HISTORICAL_CHECKOUT_SHA }}
           fetch-depth: 1
           persist-credentials: false
       - name: Node.js 24
@@ -45,7 +39,8 @@ jobs:
       - name: Require exact default and opt-in source contracts
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
+          echo "ARCHIVED FIRST CANDIDATE ONLY: $HISTORICAL_CHECKOUT_SHA; not current ordinary31 candidate."
           for f in \
             Ports/Godot/project.godot Ports/Godot/runtime/journey/encounters.gd \
             Ports/Godot/runtime/journey/encounters_expanded.gd Ports/Godot/runtime/journey/encounters_expansion.gd \
@@ -57,7 +52,7 @@ jobs:
           done
           dir="$(mktemp -d "$RUNNER_TEMP/venus-g3-expanded.XXXXXX")"
           echo "EXPANDED_DIR=$dir" >> "$GITHUB_ENV"
-          echo "Candidate SHA: $GITHUB_SHA"
+          echo "Archived exact source SHA: $HISTORICAL_CHECKOUT_SHA"
       - name: Build exact JS and generate actual source combat branch oracles
         run: |
           set -euo pipefail
@@ -149,7 +144,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -d .git ]; then
-            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
             git diff --quiet
             git diff --cached --quiet
           fi
@@ -159,6 +154,11 @@ jobs:
               *) echo 'Refusing unexpected cleanup path' >&2; exit 1 ;;
             esac
           fi
+
+      - name: Archived historical scope (not current evidence)
+        if: always()
+        run: echo 'This manual reproduction is pinned to previously verified first-candidate source; it never validates the current ordinary31 candidate.'
+
 
 # No raw fixture/log/asset upload or deploy. New opt-in scope is not a
 # claim of all nine native host branches or actual Windows game export.

@@ -1,0 +1,36 @@
+{
+  "actualExitCode": 0,
+  "actualMarker": "PASS ordinary-only training boundary UI: 6 genuine unarmed nonwarrior registrations, 12 real purchased/equipped source profiles, 48 exact source transaction/location hashes, 18 disabled visible source drill labels, 20 atomic later training refusals incl spare/advanced; shipped regular/cancel available; no injected state",
+  "chapterUiSha256": "115a0f2bc439adfb3e55f50e4cb83367c20ace086daacbb69dd021d0c112a001",
+  "checkerPath": "Ports/Godot/tests/chapter1/check_ordinary_training_scope.gd",
+  "checkerSha256": "8911a5bb80a304bd9246368eae2a33f62aa873ca9e2ed75e4a63ed5ea7cb1bef",
+  "constructor": "Combat.new(book,true,true)",
+  "coverage": {
+    "atomicLaterTrainingRefusals": 20,
+    "disabledOriginalDrillLabels": 18,
+    "injectedState": false,
+    "laterTrainingEnabled": false,
+    "purchasedEquippedSourceProfiles": 12,
+    "shippedRegularCancelAvailable": true,
+    "transactionLocationHashes": 48,
+    "unarmedNonwarriorRegistrations": 6
+  },
+  "format": "venus-native-ordinary-training-boundary-qa",
+  "generatorPath": "Ports/Godot/tests/chapter1/generate_geared_drill_reference.cjs",
+  "generatorSha256": "1786df024c65689fddc213a825cafdc51d214ec07c0ec60498bfa0df5e3b4898",
+  "journeyUiSha256": "49e123183367e7511007840228ecb67ed51476d09c3c84115afb5b025010e526",
+  "markerSha256": "a58b63983d04de82009bb866759ca3ddd6f4b7d2070ca5c0baf7d55037d97133",
+  "ordinaryDefaultSourceProofSha256": "6dce29da7ab85d429ed81dbca0d726e0ba97fc35072fced7f15fec869170e797",
+  "privateCandidate": true,
+  "publicApproved": false,
+  "runtimeEngineSha256": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03",
+  "schemaVersion": 1,
+  "scope": "Actual default-only source UI / command gate for currently excluded later independent training; no activation, no projected/media/Windows/export claim.",
+  "source": {
+    "baselineCommit": "dbd318521eda8f0247fc14cfa5332a0138e49683",
+    "gameSha256": "ae97698633b095a71f7b195c028f2550dfc56664c031e5297bf415bf77d5e56b",
+    "snapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9"
+  },
+  "sourceBoundaryFixtureSha256": "2fabd2033f2330d4ffb1be035f9c1315d1d4031f5c39c3ff1c0d1281639a6b93",
+  "status": "PASS"
+}

@@ -1,0 +1,46 @@
+# Next ordinary default-only native candidate: private development and Windows proof-only
+
+This is a distinct v2 capability scope, not the earlier delivered ten-route build or an official/public release. No film, candidate A1, new art/music, later training/spare/gear extensions, optional technical modes or automatic save migration. Preserve the already shipped basic warrior ordinary drill. Original ten endings plus 21 proved actual variant routes: 31 actual routes, 10 distinct original endings. Raw closure 63 (38 original PNG +1 exact source-derived raster +11 source-derived SVG +13 original WAV/MP3), plus six embedded original PCM samples. Original atlas/lily/sprites retain exact caBX bytes for the owner-private audience only; opaque payload not examined and no absence-of-metadata or formal/public media approval claim. No raw author snapshot, manuscripts, editor, fixture, logs, proof files or author tools in player PCK.
+
+## Source and evidence inputs
+
+Use an independently frozen, source-consistent repository overlay (complete authorized assets, original generated App/game.html and App/venus.json, source exporter dependencies, current Godot runtime/UI and exact native test inputs). Reproduce on fresh real checkout by running Source/build.cjs before regenerating the clean player projection. Source project and player staging remain separate.
+
+Seven base and scope inputs are pinned independently: fresh G1/G2 core; Story source+projected pure 31 each; canonical QA source-only default ABI; explicit training boundary; portable Player source-host actual31 (binds previous TXT digest, no absolute paths); current media-integrated source-only QA actual ABI/basic/training; one subsequent actual combined live route/save/media proof (three measured sections). Descriptor evidence inputs are noncircular: current core, pure source/projected routes, canonical SOURCE-ONLY default ABI, source host, source training and media-integrated SOURCE-ONLY QA. Separately verified current configured source/projected UI, saves and original media must bind the three final frozen descriptor hashes after their freeze. Old delivery proof, development descriptor, source-only QA proof used as projected-save proof, or missing current evidence must fail.
+
+Track only relative exact proof inputs under Ports/Godot/next-candidate/evidence/: core.json, sourceOrdinary.json, sourceQa.json, trainingBoundaryQa.json, sourceHostAcceptance.json, mediaIntegratedSourceQa.json, productMedia.json, journeyDescriptor.json, chapterDescriptor.json, audioDescriptor.json. Role filenames are exact. Any proof status must reflect actual measured execution; no synthetic PASS. Use checkouts containing exact verified current source and test dependencies; those tests/dependencies remain outside the shipped PCK. Raw original media always copied from authorized repository assets. Only 12 explicitly approved source-derived portable .bin assets tracked under Ports/Godot/next-candidate/portable-media/data/chapter-vectors/ (11) and data/chapter-rasters/ (1); do not copy the full Art QA data tree, private logs, raw fixtures, source transcripts, test caches, old package or local request JSON. Derivation oracle, source-draw/markup SHA, portable/raw SHA and actual native RGBA SHA enforced. Proof paths and contents are relocatable.
+
+## Scope proposal and actual local stage
+
+From the reconciled repo checkout, set REPO to its absolute path, GODOT to the approved actual Godot executable, PYTHON to Python3, OUT to a fresh external scratch parent, LAST_REF to the actual prior remote candidate ancestor (not fictional new source commit). First regenerate separately:
+
+    node Source/exportGodotPlayerG3.cjs --repo "$REPO" --out "$OUT/projection" --mode internal-candidate
+
+Set EVIDENCE to actual measured frozen evidence directory (exact role filenames above). Each role is provided with an independently reviewed actual SHA-256. For example after independently confirming those digests, pass pairs in shell array ROLE_ARGS:
+
+    ROLE_ARGS=()
+    for role in core sourceOrdinary sourceQa trainingBoundaryQa sourceHostAcceptance mediaIntegratedSourceQa productMedia journeyDescriptor chapterDescriptor audioDescriptor; do
+      f="$EVIDENCE/$role.json"
+      h="$(sha256sum "$f" | cut -d' ' -f1)"
+      ROLE_ARGS+=(--"$role" "$f" --"$role-sha" "$h")
+    done
+    node Source/prepareNextDefaultScope.cjs --repo "$REPO" --runtime-root "$REPO/Ports/Godot" --projection "$OUT/projection" --vector-root "$REPO/Ports/Godot/next-candidate/portable-media" --python "$PYTHON" --remote-ancestor-ref "$LAST_REF" --out "$OUT/review" "${ROLE_ARGS[@]}"
+
+This emits scope proposal, role copies and proof index only. Root independently reviews scope SHA, index SHA, exact default runtime closure, raw/source/projection/data/code and all actual proof pin chains. It must not assume the hash computed by the proposer is approval. Set SCOPE_SHA and INDEX_SHA to the separately verified values after review.
+
+    COMMON=(--repo "$REPO" --runtime-root "$REPO/Ports/Godot" --projection "$OUT/projection" --vector-root "$REPO/Ports/Godot/next-candidate/portable-media" --python "$PYTHON" --scope "$OUT/review/reviewed-scope.json" --scope-sha "$SCOPE_SHA" --proof-index "$OUT/review/evidence/proof-index.json" --proof-index-sha "$INDEX_SHA")
+    node Source/stageNextDefaultCandidate.cjs preflight "${COMMON[@]}"
+    node Source/stageNextDefaultCandidate.cjs "${COMMON[@]}" --out "$OUT/player" --evidence "$OUT/local-stage-proof.json" --godot "$GODOT" --mode local-development-only --local-pack-sanity true --local-pck-out "$OUT/verified-local.pck"
+
+Actual source player intro/guild, all native decoder identities, actual state-neutral master mute control (Dummy), unsupported external snapshot and three identity tamper refusals, exact stage path/file hashes, actual Linux pack-only export/audit/boot with original format auditor. No actual Windows or physical sound or all31 exported-PCK gameplay claimed. Keep separately exact PCK and stage proof for root verification. Player capability-specific custom user directory separates old slots; gameplay replay ABI remains default original G3 format, exact source/projection identity and G2 v1/v2 support; optional mode records/namespace never shipped. No automatic migration.
+
+## Separate proof-only Windows approval, after actual local green
+
+1. Review actual local stage, PCK, source QA/current projected+save/media evidence. Commit only reviewed exact next source runtime/UI/tests, descriptor/proof role JSONs, portable12, new package tools/templates and if desired independent QA workflow on private candidate/venus-375-polish. Remove only the four optional runtime adapters from productive source closure as approved. Keep main/A/B, old proof scopes/workflows and historical delivered artifact untouched. Do not activate Windows proof on a routine push. Verify exact resulting actual source commit AND tree ID from repository. 
+2. Produce proposal based on root-reviewed exact local proof and actual source-only commit/tree; set SOURCE_COMMIT and SOURCE_TREE to independently verified IDs, LOCAL_PROOF_SHA to independently reviewed exact proof digest.
+
+    node Source/prepareNextDefaultWindowsProofApproval.cjs "${COMMON[@]}" --reviewed-source-commit "$SOURCE_COMMIT" --reviewed-source-tree "$SOURCE_TREE" --local-stage "$OUT/player" --local-stage-proof "$OUT/local-stage-proof.json" --local-stage-proof-sha "$LOCAL_PROOF_SHA" --local-pck "$OUT/verified-local.pck" --out "$OUT/windows-approval"
+
+The approval commit is an exact DIRECT CHILD of source-only commit. It adds exactly five paths: .github/workflows/godot-next-default-windows-qa.yml, Ports/Godot/next-candidate/windows-proof-approval.json, Ports/Godot/next-candidate/reviewed-scope.json, Ports/Godot/next-candidate/evidence/proof-index.json, Ports/Godot/next-candidate/evidence/local-stage-proof.json. Source code/evidence/portable data are already tracked in parent; do not include any other path in approval commit. Root reviews workflow, approval manifest, parent/tree/SHA and verifies private repository no audience change before push. No self-reference to approval commit hash in tracked metadata.
+
+Proof-only workflow triggers only explicit reviewed approval path on candidate branch. Validates workflow/current exact checkout's direct parent and tree, five allowed delta paths, independent scope/index/local stage pin, builds source & projection again, validates all current role/code/provenance pins and 12 exact portable derived files, then runs actual fresh sanitized stage and uses checksum-pinned official Godot Windows x64 editor+release templates. Actual direct EXE and console wrapper in isolated Windows user dirs test exact intro/guild, bundled raw decoder signatures and state-neutral actual master mute, embedded PCK exact reviewed allowlisted payload plus allowed engine metadata. Separate actual source/projected 31 routes and default save/media proof bound; these are not Windows full-route, Windows disk-save or physical listening tests. No uploads, deployment, signed binary, artifact or public release. User-owned private later delivery requires separate root-reviewed permission/audience/scope and new positive binary proof. No workflows or local candidate packages are activated simply by this guide.

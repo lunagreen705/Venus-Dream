@@ -11,6 +11,7 @@ const PATHS={4:["art","guard","art","art"],8:["rune","rune","rune","art","guard"
 const PROFILE_ATTR={"str":12,"dex":11,"con":11,"int":14,"wis":13,"cha":12}
 const REVERSED_ATTR={"str":11,"dex":11,"con":10,"int":13,"wis":13,"cha":12}
 const BLANK_NOTE_ATTR={"str":11,"dex":12,"con":10,"int":13,"wis":12,"cha":12}
+const COIN_ATTR={"str":11,"dex":11,"con":10,"int":13,"wis":12,"cha":12}
 const PROOFS=["prayerKept","lime","clay","clay","box","neighbor"]
 const BASE_ARGS={"autonomyIntact":true,"weirDestroyed":false,"settled":true,"honestReunion":true,"respectedIdentity":true}
 const LATE_ARGS={"autonomyIntact":true,"weirDestroyed":false,"settled":true,"honestReunion":true,"respectedIdentity":true,"leftRainOpen":true,"vessel":true,"regentDeal":true,"stance":"mediate"}
@@ -66,14 +67,35 @@ func _profile(s:Dictionary,n:int)->String:
 	var reversed:bool=_eq(s.get("attr"),REVERSED_ATTR) and s.get("maxhp")==31 and s.get("hp")==31
 	var original:bool=_eq(s.get("attr"),PROFILE_ATTR) and s.get("maxhp")==33 and s.get("hp")==33
 	var blank_note:bool=_eq(s.get("attr"),BLANK_NOTE_ATTR) and s.get("maxhp")==31 and s.get("hp")==31
-	if blank_note and (not s.get("Knowledge") is Dictionary or s["Knowledge"].get("blank_note")!=true or not s.get("flags") is Dictionary or s["flags"].get("time_rift")!=true or s["flags"].get("endAwake")!=true):return "Missing genuine blank-note source provenance"
+	if not s.get("Knowledge") is Dictionary or not s.get("flags") is Dictionary:return "Missing genuine source provenance"
+	var flags:Dictionary=s["flags"];var knowledge:Dictionary=s["Knowledge"]
+	# Three independently sourced additional provenance profiles, all with
+	# the original negative hearing verdict. A coin is not a combat item
+	# (relics372.combatMenu/use); the saved aide is not a life.team helper
+	# (encounters.encounterScene). The mechanical reducer is unchanged.
+	var coin:bool=flags.get("coin")==true
+	var writ:bool=flags.get("writ")==true
+	var saved_aide:bool=flags.get("Elinor_WitnessVoid")==true
+	if int(coin)+int(writ)+int(saved_aide)>1:return "Unproved combination of distinct hearing origins"
+	if coin or writ or saved_aide:
+		if not s.get("canon336") is Dictionary or not s["canon336"].get("witness") is Dictionary or not s.get("ItemLedger") is Dictionary or not s.get("path") is Dictionary:return "Incomplete unique original source authority"
+		var witness:Dictionary=s["canon336"]["witness"]
+		var path:Dictionary=s["path"]
+		if path.get("track")!=null or not _eq(path.get("fights"),[]) or knowledge.get("private_prayer_kept")!=false:return "Other unique-origin source profile not proved"
+		if coin:
+			blank_note=_eq(s.get("attr"),COIN_ATTR) and s.get("maxhp")==31 and s.get("hp")==31
+			if not blank_note or flags.get("veraMet")!=true or knowledge.get("vera_coin_owned")!=true or not _eq(s["ItemLedger"].get("faceless_coin"),{"owned":1,"currency":false}) or a.get("tax")!="coinPass" or s.get("gold")!=75 or path.get("xp")!=6:return "Unproved Vera coinPass origin"
+		elif writ:
+			if not blank_note or witness.get("courtOrder")!=true or a.get("tax")!="ledger" or s.get("gold")!=61 or path.get("xp")!=8:return "Unproved original writ origin"
+		elif saved_aide:
+			if not original or flags.get("Elinor_Signed")!=true or flags.get("elinMet")!=true or flags.get("endPilgrim")!=true or witness.get("signed")!=true or knowledge.get("ch1_ending")!="pilgrimage" or knowledge.get("blank_note")!=false or a.get("tax")!="ledger" or s.get("gold")!=61 or path.get("xp")!=10:return "Unproved signed Elinor witness origin"
+		if not _eq(s["WorldState"].get("encounters"),{"siege":"negotiated","bellkeeper":"negotiated"} if saved_aide else {"bellkeeper":"negotiated"}) or not _eq(s["WorldState"].get("shortUsed"),[] if saved_aide else [1]):return "Unproved unique-origin chapter history"
+	if blank_note and (knowledge.get("blank_note")!=true or flags.get("time_rift")!=true or flags.get("endAwake")!=true):return "Missing genuine blank-note source provenance"
 	if (not original and not reversed and not blank_note) or not _eq(s["life"].get("team"),[]) or not _eq(s["pack"].get("worn"),{}) or not _eq(s["pack"].get("bag"),{}):return "Other attributes, wounds, equipment and companions not proved"
-	# Two independently traversed genuine source routes. Positive +6
-	# Salvation and blank -4 Sacrifice remain separate exact profiles.
 	var negative:bool=a.get("score")==-4
-	if reversed and negative or blank_note and not negative:return "Unproved first-chapter/hearing profile combination"
-	var held:Array=[false,false,false,false,false,false] if blank_note else [true,false,false,false,false,false] if negative else [true,true,true,true,true,true]
-	var sources:Array=[null,null,null,null,null,null] if blank_note else ["prayerKept",null,null,null,null,null] if negative else PROOFS
+	if reversed and negative or (blank_note or saved_aide) and not negative:return "Unproved first-chapter/hearing profile combination"
+	var held:Array=[false,false,false,false,writ,coin] if blank_note or saved_aide else [true,false,false,false,false,false] if negative else [true,true,true,true,true,true]
+	var sources:Array=[null,null,null,null,"writ" if writ else null,"coinPass" if coin else null] if blank_note or saved_aide else ["prayerKept",null,null,null,null,null] if negative else PROOFS
 	if (not negative and a.get("score")!=6) or a.get("round")!=3 or a.get("flipped")!=(not negative) or not _eq(a.get("pair"),[]) or not _eq(a.get("exhibits"),held) or not _eq(a.get("proofSources"),sources):return "Source hearing provenance absent"
 	var trial:Variant=a.get("trialRecord")
 	if not trial is Array or trial.size()!=3:return "Missing genuine trial history"
@@ -85,16 +107,23 @@ func _profile(s:Dictionary,n:int)->String:
 		if not row is Dictionary or row.get("round")!=i or not _eq(row.get("pair"),pair) or row.get("result")!=result or row.get("delta")!=delta:return "Unverified hearing ruling"
 	if not a.get("cargo") is Dictionary or not a.get("journal") is Array or not a.get("args") is Dictionary or not a.get("fates") is Dictionary or not a.get("anchors") is Dictionary or not a["anchors"].get("2") is Dictionary:return "Missing route state"
 	if _truth(a.get("armor")) or _truth(a.get("edge")) or _truth(a.get("crisis")) or _truth(a.get("pact")):return "Unproved buffs, crisis or campaign support"
+	var cargo_bag:Dictionary={"bm_shadow_coin":1} if coin else {}
 	if n==4:
-		if a.get("part")!=3 or a.get("id")!="breakout" or a.get("stress")!=2 or not _eq(a.get("allies"),[] if negative else ["ally_lantern"]) or not _eq(a.get("rewards"),[]) or not _eq(a.get("args"),BASE_ARGS) or not _eq(a["cargo"],{"bag":{},"heard":{},"guard":1,"tick":24 if negative else 27}):return "Unsupported breakout route profile"
+		var allies:Array=["ally_saved_aide"] if saved_aide else [] if negative else ["ally_lantern"]
+		if a.get("part")!=3 or a.get("id")!="breakout" or a.get("stress")!=2 or not _eq(a.get("allies"),allies) or not _eq(a.get("rewards"),[]) or not _eq(a.get("args"),BASE_ARGS) or not _eq(a["cargo"],{"bag":cargo_bag,"heard":{},"guard":1,"tick":24 if negative else 27}):return "Unsupported breakout route profile"
 		if a.get("secret734")!="none" or _truth(a.get("letter")) or a.has("day") or not _eq(a["fates"],{"ANT_01":"regent" if negative else "challenged","ANT_02":"retained" if negative else "disgraced"}):return "Unsupported breakout provenance"
 	elif n==8:
 		var aid:bool=reversed and a["args"].get("stance")=="aid"
 		var args:Dictionary=LATE_ARGS.duplicate(true)
 		if aid:args["stance"]="aid"
 		var allies:Array=["ally_ward","ally_lantern","cavalry"] if negative else ["ally_lantern","ally_snowline","cavalry"] if aid else ["ally_lantern","ally_ward","cavalry"]
-		if a.get("part")!=4 or a.get("id")!="gate" or a.get("stress")!=5 or not _eq(a.get("allies"),allies) or not _eq(a.get("rewards"),[4]) or not _eq(a.get("args"),args) or not _eq(a["cargo"],{"bag":{},"heard":{},"guard":1,"tick":40 if negative else 43}):return "Unsupported colossus route profile"
-		if a.get("tags")!=true or a.get("roster")!=true or a.get("day")!=3 or a.get("secret734")!="released" or a.get("letter")!=true or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _eq(a["fates"],{"ANT_01":"regent" if negative else "challenged","ANT_02":"retained" if negative else "disgraced","ANT_03":"fled","ANT_04":"fallen_734","ANT_05":"witnessed"}):return "Unsupported colossus provenance"
+		if saved_aide:allies.push_front("ally_saved_aide")
+		if a.get("part")!=4 or a.get("id")!="gate" or a.get("stress")!=5 or not _eq(a.get("allies"),allies) or not _eq(a.get("rewards"),[4]) or not _eq(a.get("args"),args) or not _eq(a["cargo"],{"bag":cargo_bag,"heard":{},"guard":1,"tick":40 if negative else 43}):return "Unsupported colossus route profile"
+		# Actual failed-wax blank-note path obtains the original snow letter
+		# without a 734 secret. Both success and failure require the same
+		# public snow letter, source fate and combat resource profile.
+		var failed_wax:bool=blank_note and negative and a.get("checked")==true and a.get("spot")==false and a.get("secret734")=="none"
+		if a.get("tags")!=true or a.get("roster")!=true or a.get("day")!=3 or (a.get("secret734")!="released" and not failed_wax) or a.get("letter")!=true or a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or not _eq(a["fates"],{"ANT_01":"regent" if negative else "challenged","ANT_02":"retained" if negative else "disgraced","ANT_03":"fled","ANT_04":"fallen_734","ANT_05":"witnessed"}):return "Unsupported colossus provenance"
 	else:
 		# Exact genuine reversed-context road / consent4 throne route only.
 		var args:Dictionary=LATE_ARGS.duplicate(true)

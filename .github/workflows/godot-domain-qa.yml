@@ -1,41 +1,43 @@
+# Archived verified first-candidate reproduction only; immutable 148c7aa856176aba8bad964d36e1553eceb6b7d0.
+# Manual dispatch never tests the current ordinary31 candidate, and does not publish.
 # Preserve independent private resource/pure-domain slices, plus only the
 # separately verified ten complete native source routes and their actual UI.
 # Not all source branches/profiles, player export, physical window, CSS, audio or movie playback.
-name: Venus private Godot domain QA (G1 source resources and G3 pure slices)
+name: Venus archived first candidate domain QA (historical only)
 
 on:
-  push:
-    branches:
-      - candidate/venus-375-polish
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: venus-godot-domain-${{ github.sha }}
+  group: venus-archived-first-domain-148c7aa
   cancel-in-progress: false
 
 jobs:
   private-domain-slices:
-    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish' && github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      HISTORICAL_CHECKOUT_SHA: '148c7aa856176aba8bad964d36e1553eceb6b7d0'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out precise private candidate revision
+      - name: Check out immutable earlier verified source (not current candidate)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, same proven pin
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.HISTORICAL_CHECKOUT_SHA }}
           fetch-depth: 1
           persist-credentials: false
 
       - name: Require independently verified visual and pure-domain slices
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
+          echo "ARCHIVED FIRST CANDIDATE ONLY: $HISTORICAL_CHECKOUT_SHA; not current ordinary31 candidate."
           for f in \
             build.cjs Source/exportHearth337.cjs Source/packageG1Stage.cjs Source/testG1StagePackage.cjs \
             Content/presentation/media-manifest.json \
@@ -84,7 +86,7 @@ jobs:
           done
           dir="$(mktemp -d "$RUNNER_TEMP/venus-domain.XXXXXX")"
           echo "DOMAIN_DIR=$dir" >> "$GITHUB_ENV"
-          echo "Candidate SHA: $GITHUB_SHA"
+          echo "Archived exact source SHA: $HISTORICAL_CHECKOUT_SHA"
 
       - name: Node.js 24
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -474,7 +476,7 @@ jobs:
           marker='PASS actual tenth native source UI: 22 G2 + 64 G3; 4 exact source RNG draws; 13 combat/ 5 empty-hearing views; 8 actual warning cancels; 9 Tab/ShiftTab/Enter focus checks; 2 exact push variants; failed wax blocked; 5 source fates and consent0; native replay/save preserved'
           grep -Fqx "$marker" "$log"
           printf '%s\n' "$marker"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
           git diff --quiet
           git diff --cached --quiet
           echo 'PASS tracked private source intact; ten complete original routes, bounded G3 replay slots, source read-only journal/font and actual parent return, not all original branch combinations, arbitrary rewind or legacy save migration, all combat/gear/party, audio/physical Windows or formal release.'
@@ -485,4 +487,9 @@ jobs:
           set -euo pipefail
           dir="${DOMAIN_DIR:-}"
           if [[ -n "$dir" && "$dir" == "$RUNNER_TEMP"/venus-domain.* ]]; then rm -rf -- "$dir"; fi
+
+      - name: Archived historical scope (not current evidence)
+        if: always()
+        run: echo 'This manual reproduction is pinned to previously verified first-candidate source; it never validates the current ordinary31 candidate.'
+
 

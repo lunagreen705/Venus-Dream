@@ -1,40 +1,34 @@
+# Archived verified first-candidate reproduction only; immutable 7e7da099d78cdc81a6c08811a51b8b8ba6196868.
+# Manual dispatch never tests the current ordinary31 candidate, and does not publish.
 # Explicit native-only internal projected road label + genuine blank-note
 # engine equivalence. Never mutate existing web/player exporter or release.
-name: Venus private G3 clean road projection QA
+name: Venus archived first candidate blank-note road projection QA (historical only)
 
 on:
-  push:
-    branches:
-      - candidate/venus-375-polish
-    paths:
-      - '.github/workflows/godot-g3-road-projection-qa.yml'
-      - 'Source/exportGodotPlayerG3.cjs'
-      - 'Source/projectRoadVariantLabels.cjs'
-      - 'Source/testRoadVariantLabels.cjs'
-      - 'Ports/Godot/runtime/chapter1/events_blank_note.gd'
-      - 'Ports/Godot/tests/chapter1/check_blank_note_projection.gd'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: venus-g3-road-projection-${{ github.sha }}
+  group: venus-archived-first-road-projection-7e7da099
   cancel-in-progress: false
 
 jobs:
   projection-only:
-    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish' && github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      HISTORICAL_CHECKOUT_SHA: '7e7da099d78cdc81a6c08811a51b8b8ba6196868'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out exact private candidate
+      - name: Check out immutable earlier verified source (not current candidate)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.HISTORICAL_CHECKOUT_SHA }}
           fetch-depth: 1
           persist-credentials: false
       - name: Node 24
@@ -45,7 +39,8 @@ jobs:
       - name: Require exact source and make private temporary root
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
+          echo "ARCHIVED FIRST CANDIDATE ONLY: $HISTORICAL_CHECKOUT_SHA; not current ordinary31 candidate."
           for f in Source/exportGodotPlayerG3.cjs Source/projectRoadVariantLabels.cjs Source/testRoadVariantLabels.cjs \
             Source/exportGodotPlayer.cjs Ports/Godot/runtime/chapter1/events_blank_note.gd \
             Ports/Godot/tests/chapter1/generate_blank_note_reference.cjs Ports/Godot/tests/chapter1/generate_blank_note_merchant_reference.cjs \
@@ -154,7 +149,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -d .git ]; then
-            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
             git diff --quiet
             git diff --cached --quiet
           fi
@@ -164,5 +159,10 @@ jobs:
               *) echo 'Refusing unexpected cleanup path' >&2; exit 1 ;;
             esac
           fi
+
+      - name: Archived historical scope (not current evidence)
+        if: always()
+        run: echo 'This manual reproduction is pinned to previously verified first-candidate source; it never validates the current ordinary31 candidate.'
+
 
 # No artifacts, raw private data, source fixtures, deployments or release.

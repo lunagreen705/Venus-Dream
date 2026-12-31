@@ -1,0 +1,291 @@
+# Ordinary source branch expansion, not optional technical validation mode.
+# Prior immutable default-only host and shipped Windows evidence are separate.
+name: Venus private stripped ordinary G3 default production source QA
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+    paths:
+      - '.github/workflows/godot-g3-default-production-qa.yml'
+      - 'Ports/Godot/runtime/journey/**'
+      - 'Ports/Godot/runtime/chapter1/**'
+      - 'Ports/Godot/ui/**'
+      - 'Ports/Godot/tests/journey/**'
+      - 'Ports/Godot/tests/check_g3_save.gd'
+      - 'Ports/Godot/tests/check_g3_income_replay.gd'
+      - 'Ports/Godot/tests/check_drill_host.gd'
+      - 'Ports/contract/export_drill_flow.cjs'
+      - 'Ports/Godot/next-candidate/evidence/sourceQa.json'
+      - 'Ports/Godot/next-candidate/evidence/trainingBoundaryQa.json'
+      - 'Ports/Godot/next-candidate/evidence/mediaIntegratedSourceQa.json'
+      - 'Ports/Godot/next-candidate/evidence/core.json'
+      - 'Ports/Godot/tests/chapter1/check_ordinary_training_scope.gd'
+      - 'Ports/Godot/tests/chapter1/generate_geared_drill_reference.cjs'
+      - 'Source/**'
+      - 'Content/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: venus-g3-default-production-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ordinary-stripped-source-default-replay:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out exact candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require ordinary-source freeze, default ABI and closed technical mode UI
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s  %s\n' \
+            '46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04' 'Ports/Godot/runtime/journey/state.gd' \
+            'ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813' 'Ports/Godot/runtime/journey/late.gd' \
+            'aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30' 'Ports/Godot/runtime/journey/encounters.gd' \
+            '8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666' 'Ports/Godot/runtime/journey/middle.gd' \
+            '3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d' 'Ports/Godot/runtime/journey/travel.gd' \
+            '9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f' 'Ports/Godot/runtime/journey/hearing.gd' \
+            '0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38' 'Ports/Godot/runtime/journey/routes.gd' \
+            'cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299' 'Ports/Godot/runtime/journey/save_replay.gd' \
+            '37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03' 'Ports/Godot/runtime/chapter1/engine.gd' \
+            'f51a0aa56898057a3fc98f50bec9bb046eeaba24e726721aca16c7838b9b535a' 'Ports/Godot/tests/check_drill_host.gd' \
+            '1786df024c65689fddc213a825cafdc51d214ec07c0ec60498bfa0df5e3b4898' 'Ports/Godot/tests/chapter1/generate_geared_drill_reference.cjs' \
+            '8911a5bb80a304bd9246368eae2a33f62aa873ca9e2ed75e4a63ed5ea7cb1bef' 'Ports/Godot/tests/chapter1/check_ordinary_training_scope.gd' | sha256sum --check --status
+          for k in late sacrifice mortal power possession fanaticism pure_love mutual_fall godslayer desecration origin_unique_end origin_failed_wax origin_mortal; do
+            test -s "Ports/Godot/tests/journey/generate_${k}_reference.cjs"
+            test -s "Ports/Godot/tests/journey/check_${k}.gd"
+          done
+          for f in Ports/Godot/tests/journey/{check_origin_encounter_probes.gd,generate_save_reference.cjs} Ports/Godot/tests/{check_g3_save.gd,check_g3_income_replay.gd,check_drill_host.gd} Ports/contract/export_drill_flow.cjs Ports/Godot/tests/chapter1/check_ordinary_training_scope.gd Ports/Godot/tests/chapter1/generate_geared_drill_reference.cjs Ports/Godot/ui/{journey.gd,chapter1.gd}; do test -s "$f"; done
+          grep -Fq 'JourneyReplay.new()' Ports/Godot/ui/journey.gd
+          if grep -REq 'venus-godot-g3-optional-save|g3-recorded-rng-optional-v1|early-narrow-v1|collector-narrow-v1|late-narrow-v1' Ports/Godot/ui; then
+            echo 'FAIL optional technical scope UI is not approved for this ordinary source candidate' >&2; exit 1
+          fi
+          # Canonical source evidence is immutable and predates media UI
+          # integration. Its source reducers still must match, not its old
+          # presentation/UI hashes. Bind the separately measured final UI
+          # proof to exact present runtime/UI bytes and actual test scripts.
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          root=Path('Ports/Godot'); ev=root/'next-candidate/evidence'
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          def get(name,h):
+              p=ev/name; assert sha(p)==h,name;return json.loads(p.read_text())
+          source=get('sourceQa.json','6dce29da7ab85d429ed81dbca0d726e0ba97fc35072fced7f15fec869170e797')
+          boundary=get('trainingBoundaryQa.json','b71724f93537b26465dd608ef25801b58bc3bd323aa87315e32ab3709ecfbf68')
+          final=get('mediaIntegratedSourceQa.json','897ec0b5bc93da273be9254555eb356322e202365067a6ec1e0cf2f281a75e46')
+          core=get('core.json','c610385ef636977a21c8508a22dd575c17445a1e18ae2a9c3d8a9e510108eb4c')
+          assert source['format']=='venus-native-ordinary-default-source-qa' and source['status']=='PASS' and source['ordinarySourceCoverage']=={'routeVariants':31,'distinctOriginalEndings':10,'g2Commands':800,'g3Commands':1741,'battleTurns':307,'recordedDraws':68,'atomicRefusals':6505}
+          assert boundary['format']=='venus-native-ordinary-training-boundary-qa' and boundary['ordinaryDefaultSourceProofSha256']==sha(ev/'sourceQa.json') and boundary['actualExitCode']==0
+          assert final['format']=='venus-native-ordinary-media-integrated-source-qa' and final['status']=='PASS' and final['canonicalSourceQaSha256']==sha(ev/'sourceQa.json') and final['trainingBoundaryQaSha256']==sha(ev/'trainingBoundaryQa.json') and final['canonicalSourceReducerUnchanged'] is True
+          assert source['source']==boundary['source']==final['source'] and source['projectionIdentity']==final['projectionIdentity']
+          assert not source['projectionIdentity']['projectedRouteReplayIncluded'] and source['projectionIdentity']['dataIdentityVerified']
+          assert core['format']=='venus-native-projection-equivalence' and core['status']=='PASS' and core['classification']=='internal-candidate-only' and not core['stageHostMounted'] and not core['nativeExportApproved'] and not core['formalReleaseApproved'] and not core['externalShareAllowed']
+          assert core['sourceSnapshotSha256']==source['source']['snapshotSha256'] and core['sourceGameSha256']==source['source']['gameSha256'] and core['projectedSnapshotSha256']==source['projectionIdentity']['snapshotSha256'] and core['projectionManifestSha256']==source['projectionIdentity']['projectionManifestSha256'] and core['projectedMediaManifestSha256']==source['projectionIdentity']['playerMediaManifestSha256']
+          assert core['g1']=={'paths':4374,'prefixStates':6567,'choiceIds':26} and core['g2a']=={'careerSelections':21,'motiveSelections':63,'seventhCareerSelections':3,'freeVisits':8,'eventTransitions':62,'economyAccepted':30,'economyRejected':27,'combatAccepted':267,'combatRejected':244,'fixedRngChecks':6} and core['verifiedRuntimeMedia']==117
+          for k,h in core['nativeRuntimeSha256'].items(): assert sha(root/k)==h,k
+          assert sha(root/'tests/check_player_projection.gd')==core['equivalenceTestSha256']
+          for k,h in source['runtimeSha256'].items():
+              if k.startswith(('runtime/chapter1/','runtime/journey/')) or k in ['runtime/prologue.gd','runtime/replay_rng.gd','runtime/save_identity.gd']: assert sha(root/k)==h,k
+          for pins in [final['runtimeSha256'],final['uiSha256']]:
+              for k,h in pins.items(): assert sha(root/k)==h,k
+          assert sha(root/'project.godot')==final['projectGodotSha256']
+          for item in source['actualVerifiedChecks']+final['actualVerifiedChecks']:
+              assert sha(Path(item['scriptPath']))==item['scriptSha256'],item['id']
+          assert sha(Path(boundary['checkerPath']))==boundary['checkerSha256'] and sha(Path(boundary['generatorPath']))==boundary['generatorSha256']
+          assert not final['defaultSaveAbi']['optionalModeSlotsCreated'] and final['ordinaryDefaultScope']['laterIndependentTrainingEnabled'] is False
+          print('PASS immutable canonical source/training evidence and exact final media-integrated source-UI proof plus fresh projected core identity; current runtime and UI/test bytes verified in their own scopes')
+          PY
+          d="$(mktemp -d "$RUNNER_TEMP/venus-g3-default-production.XXXXXX")"
+          chmod 0700 "$d"
+          echo "UNIQUE_QA=$d" >> "$GITHUB_ENV"
+          # Reconstruct ONLY the eight shipping-source journey modules. Dev
+          # optional adapters may exist elsewhere in private source, but
+          # cannot be available to, preloaded by, or executed in this project.
+          g="$d/project"
+          mkdir -p "$g/runtime/journey"
+          cp Ports/Godot/project.godot "$g/project.godot"
+          cp -a Ports/Godot/ui Ports/Godot/tests "$g/"
+          cp -a Ports/Godot/runtime/chapter1 "$g/runtime/"
+          cp Ports/Godot/runtime/*.gd "$g/runtime/"
+          for f in encounters.gd hearing.gd late.gd middle.gd routes.gd save_replay.gd state.gd travel.gd; do cp "Ports/Godot/runtime/journey/$f" "$g/runtime/journey/$f"; done
+          python3 - "$g" <<'PY'
+          from pathlib import Path
+          import re,sys
+          root=Path(sys.argv[1]); journey=root/'runtime/journey'
+          expected={'encounters.gd','hearing.gd','late.gd','middle.gd','routes.gd','save_replay.gd','state.gd','travel.gd'}
+          assert {p.name for p in journey.iterdir()}==expected
+          terms=['encounters_expanded.gd','encounters_expansion.gd','encounters_chain.gd','encounters_early_chain.gd','venus-godot-g3-optional-save','g3-recorded-rng-optional-v1','early-narrow-v1','collector-narrow-v1','late-narrow-v1','origin_proof_only','expanded_enabled','early_seasons_enabled','collector_enabled','gated_expansion']
+          for p in list(journey.glob('*.gd'))+list((root/'ui').glob('*.gd')):
+              code=p.read_text(); assert not any(term in code for term in terms),p.name
+          assert 'JourneyReplay.new()' in (root/'ui/journey.gd').read_text()
+          # Default basic warrior drill only. Other later training proof is
+          # separate and must not become an active host constructor here.
+          engine=(root/'runtime/chapter1/engine.gd').read_text()
+          constructors=[re.sub(r'\s+','',i) for i in re.findall(r'\bCombat\.new\(([^)]*)\)',engine)]
+          assert constructors==['book,true,true'],constructors
+          print('PASS exact physically stripped eight-module ordinary source runtime; default basic warrior drill constructor, no technical mode or dormant adapter dependency')
+          PY
+          echo 'PASS unchanged original G3 default replay ABI, no optional-mode UI activation'
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Rebuild actual JS and regenerate independent original source fixtures
+        run: |
+          set -euo pipefail
+          log="$UNIQUE_QA/generate.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0; node build.cjs >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then printf 'FAIL private source build (exit %s)\n' "$rc" >&2; exit "$rc"; fi
+          for k in late sacrifice mortal power possession fanaticism pure_love mutual_fall godslayer desecration save origin_unique_end origin_failed_wax origin_mortal; do
+            test ! -e "$UNIQUE_QA/$k.json"
+            rc=0; node "Ports/Godot/tests/journey/generate_${k}_reference.cjs" "$PWD" >"$UNIQUE_QA/$k.json" 2>"$log" || rc=$?
+            if [ "$rc" -ne 0 ]; then printf 'FAIL original source oracle %s (exit %s)\n' "$k" "$rc" >&2; exit "$rc"; fi
+          done
+          rc=0; node Ports/contract/export_drill_flow.cjs --repo "$PWD" --out "$UNIQUE_QA/legacy-drill-flow.json" --ref dbd318521eda8f0247fc14cfa5332a0138e49683 >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then printf 'FAIL legacy actual drill source oracle (exit %s)\n' "$rc" >&2; exit "$rc"; fi
+          rc=0; node Ports/Godot/tests/chapter1/generate_geared_drill_reference.cjs "$PWD" "$UNIQUE_QA/geared-training-boundary.json" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then printf 'FAIL original gear profile boundary source oracle (exit %s)\n' "$rc" >&2; exit "$rc"; fi
+          node - "$UNIQUE_QA/geared-training-boundary.json" <<'JS'
+          const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          assert.equal(f.format,'venus-g2-geared-drill-source-parity');assert.equal(f.source.snapshotSha256,sha('App/venus.json'));assert.equal(f.source.gameSha256,sha('App/game.html'));assert.equal(f.schemaVersion,1);
+          const rows=f.cases.filter(r=>r.mode==='iron_blood');assert.equal(rows.length,12);assert.equal(rows.flatMap(r=>r.gearSteps).length,48);assert.equal(new Set(rows.map(r=>r.careerId)).size,7);
+          console.log('PASS original gear source boundary oracle: twelve iron profiles, 48 genuine original purchase/equip/location states');
+          JS
+          # Separate genuine callback captures, strictly local and ephemeral.
+          # They are unit-test input only. The continuous native source
+          # checkers above separately reject raw state fixtures.
+          for k in origin_unique_end origin_failed_wax; do
+            rc=0; node "Ports/Godot/tests/journey/generate_${k}_reference.cjs" "$PWD" --synthetic-probes >"$UNIQUE_QA/$k-probes.json" 2>"$log" || rc=$?
+            if [ "$rc" -ne 0 ]; then printf 'FAIL original callback oracle %s (exit %s)\n' "$k" "$rc" >&2; exit "$rc"; fi
+          done
+          node - "$UNIQUE_QA" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const load=k=>{const f=JSON.parse(fs.readFileSync(path.join(process.argv[2],k+'.json'),'utf8'));assert.equal(f.schemaVersion,1);assert.equal(f.source.snapshotSha256,hash('App/venus.json'));assert.equal(f.source.gameSha256,hash('App/game.html'));return f;};
+          const old=[['late','salvation',29,42,31,13],['sacrifice','sacrifice',29,32,31,13],['mortal','mortal',29,24,0,0],['power','power',29,42,32,13],['possession','possession',29,43,32,13],['fanaticism','fanaticism',29,42,32,13],['pure_love','pure_love',29,42,31,13],['mutual_fall','mutual_fall',29,42,31,13],['godslayer','godslayer',29,42,40,21],['desecration','desecration',22,32,32,13]];
+          for(const [id,ending,g2,pre,late,combat] of old){const f=load(id);assert.equal(f.endpoint.id,ending);assert.equal(f.prologue.length,9);assert.equal(f.previous.length,g2);assert.equal(f.steps.length,pre);assert.equal((f.later||[]).length,late);assert.equal((f.later||[]).filter(s=>s.selector.kind==='encounter-key').length,combat);assert(!Object.hasOwn(f,'encounterProbes'));assert(!Object.hasOwn(f,'probes'));}
+          assert.equal(load('save').format,'venus-g3-save-income-parity');
+          const successIds=['vera-coin','writ-document','elin-witness','dragon-1','dragon-2','fae-1','fae-2'];
+          const failedIds=['original-awake-failed-wax','vera-coin','writ-document','dragon-1','dragon-2','fae-1','fae-2'];
+          for(const [id,format,ids,g2,g3,draws,combat] of [
+            ['origin_unique_end','venus-native-origin-unique-final-source-parity',successIds,174,449,24,91],
+            ['origin_failed_wax','venus-native-origin-failed-wax-source-parity',failedIds,169,449,28,91],
+            ['origin_mortal','venus-native-origin-mortal-source-parity',successIds,174,168,12,0]]){
+            const f=load(id);assert.equal(f.format,format);assert.equal(f.synthetic,false);assert.deepEqual(f.cases.map(c=>c.id),ids);assert(!Object.hasOwn(f,'encounterProbes'));
+            const all=f.cases.flatMap(c=>c.steps.concat(c.later));assert(f.cases.every(c=>c.prologue.length===9));
+            assert.equal(f.cases.flatMap(c=>c.steps).length,g2);assert.equal(f.cases.flatMap(c=>c.later).length,g3);assert.equal(all.reduce((n,c)=>n+c.n,0),draws);assert.equal(f.cases.flatMap(c=>c.later).filter(s=>s.selector.kind==='encounter-key').length,combat);
+            assert(f.cases.every(c=>c.tail.ending===(id==='origin_mortal'?'mortal':id==='origin_unique_end'&&c.id==='elin-witness'?'sacrifice':'desecration')));
+            if(id==='origin_mortal')continue;
+            const p=load(id+'-probes');assert.equal(p.synthetic,true);assert.equal(p.encounterProbes.length,14);assert.equal(p.encounterProbes.flatMap(c=>c.afterCommands).length,91);
+            for(let i=0;i<ids.length;i++){const v=p.encounterProbes.filter(c=>c.caseId===ids[i]);assert.deepEqual(v.map(x=>x.n),[4,8]);assert.deepEqual(v.map(x=>x.afterCommands.length),[4,9]);}
+            const stripped={...p};delete stripped.encounterProbes;stripped.synthetic=false;assert.deepEqual(stripped,f);
+          }
+          const canonical=JSON.parse(fs.readFileSync('Ports/Godot/next-candidate/evidence/sourceQa.json','utf8')),boundary=JSON.parse(fs.readFileSync('Ports/Godot/next-candidate/evidence/trainingBoundaryQa.json','utf8')),final=JSON.parse(fs.readFileSync('Ports/Godot/next-candidate/evidence/mediaIntegratedSourceQa.json','utf8'));
+          assert.equal(canonical.source.snapshotSha256,hash('App/venus.json'));assert.equal(canonical.source.gameSha256,hash('App/game.html'));
+          for(const [k,h] of Object.entries(canonical.originalSourceFixtureSha256))assert.equal(hash(path.join(process.argv[2],k+'.json')),h,k);
+          for(const [items,field] of [[canonical.actualVerifiedChecks,'fixtures'],[final.actualVerifiedChecks,'fixtureSha256']])for(const row of items)for(const [k,h] of Object.entries(row[field]))assert.equal(hash(path.join(process.argv[2],k)),h,k);
+          assert.equal(hash(path.join(process.argv[2],'geared-training-boundary.json')),boundary.sourceBoundaryFixtureSha256);
+          console.log('PASS actual source identities: ten prior endings, seven direct Mortal, seven unique successful-wax and seven failed-wax original endings; exactly 28 separate test-only callback starts, current regenerated oracles identical to immutable source/current UI proof inputs');
+          JS
+      - name: Install official checksum-pinned Godot 4.8 Linux
+        run: |
+          set -euo pipefail
+          archive="$UNIQUE_QA/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$UNIQUE_QA/godot"; unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' >"$binary"; chmod 0755 "$binary"; rm -f "$archive"
+          d="$(mktemp -d "$UNIQUE_QA/version.XXXXXX")"
+          export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          test "$("$binary" --version)" = '4.8.stable.official.6b1d9928d'
+          echo "UNIQUE_GODOT=$binary" >> "$GITHUB_ENV"
+      - name: Verify new genuine original routes and all ten prior source endpoints
+        run: |
+          set -euo pipefail
+          log="$UNIQUE_QA/native.log"
+          trap 'rm -f "$log"' EXIT
+          snapshot="$PWD/App/venus.json"
+          run_native() {
+            local id="$1" marker="$2" script="$3";shift 3
+            local d rc=0;d="$(mktemp -d "$UNIQUE_QA/$id.XXXXXX")"
+            export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache" XDG_STATE_HOME="$d/state" XDG_RUNTIME_DIR="$d/runtime"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR";chmod 700 "$XDG_RUNTIME_DIR"
+            timeout 6m "$UNIQUE_GODOT" --headless --path "$UNIQUE_QA/project" --script "$script" -- "$snapshot" "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ] || grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then
+              printf 'FAIL %s: exit %s or exact source coverage/error gate failed\n' "$id" "$rc" >&2; exit 1
+            fi
+            printf '%s\n' "$marker"
+          }
+          run_native unique-success 'PASS default complete genuine unique-origin source endings: 174 G2 commands, 449 G3 commands, 589 source views, 24 exact RNG draws, 1961 atomic refusals; whole-state hashes exact.' res://tests/journey/check_origin_unique_end.gd "$UNIQUE_QA/origin_unique_end.json"
+          run_native unique-failed-wax 'PASS default complete genuine failed-wax original source endings: 169 G2 commands, 449 G3 commands, 587 source views, 28 exact RNG draws, 1883 atomic refusals; whole-state hashes exact.' res://tests/journey/check_origin_failed_wax.gd "$UNIQUE_QA/origin_failed_wax.json"
+          run_native original-direct-mortal 'PASS complete genuine new-origin Mortal routes: 174 G2 commands, 168 G3 commands, 308 source views, 12 exact RNG draws, 1112 atomic refusals; whole-state hashes exact.' res://tests/journey/check_origin_mortal.gd "$UNIQUE_QA/origin_mortal.json"
+          # Exact old source regression markers. Intentionally exposed new
+          # original source choices change rejection counts, not any source
+          # route's state/choices/terminal/inheritance hashes.
+          run_native original-late 'PASS complete genuine G1→G2→G3 native Salvation route: 29 chapter-one + 42 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, source final and inheritance, every full-state fingerprint exact; 161 rejected; all other unproved branches disabled' res://tests/journey/check_late.gd "$UNIQUE_QA/late.json"
+          run_native original-sacrifice 'PASS complete genuine G1→G2→G3 native Sacrifice route: 29 chapter-one + 32 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, one actual held prayer, blank ×3, trust -4, consent 3, original sacrifice final and inheritance=false, every full-state fingerprint exact; 147 rejected; all other unproved branches disabled' res://tests/journey/check_sacrifice.gd "$UNIQUE_QA/sacrifice.json"
+          run_native original-mortal 'PASS complete genuine G1→G2→G3 native Mortal route: 29 chapter-one + 24 original journey commands, actual beginArc, family settlement and original farewell, consent 1, source mortal home/ending and inheritance=false, every full-state fingerprint exact; 38 rejected' res://tests/journey/check_mortal.gd "$UNIQUE_QA/mortal.json"
+          run_native original-power 'PASS complete genuine G1→G2→G3 native Power route: 29 chapter-one + 42 pre-verdict + 32 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, original Power final, dominance inheritance, every full-state fingerprint exact; 163 rejected; all other unproved branches disabled' res://tests/journey/check_power.gd "$UNIQUE_QA/power.json"
+          run_native original-possession 'PASS complete genuine G1→G2→G3 native Possession route: 29 chapter-one + 43 pre-verdict + 32 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 0, original Possession final, dominance inheritance, every full-state fingerprint exact; 165 rejected; all other unproved branches disabled' res://tests/journey/check_possession.gd "$UNIQUE_QA/possession.json"
+          run_native original-fanaticism 'PASS complete genuine G1→G2→G3 native Fanaticism route: 29 chapter-one + 42 pre-verdict + 32 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 3, original Fanaticism final, dominance inheritance, every full-state fingerprint exact; 163 rejected; all other unproved branches disabled' res://tests/journey/check_fanaticism.gd "$UNIQUE_QA/fanaticism.json"
+          run_native original-pure_love 'PASS complete genuine G1→G2→G3 native pure_love route: 29 chapter-one + 42 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 4, actual pure_love final and source inheritance, every full-state fingerprint exact; 161 rejected; all other unproved branches disabled' res://tests/journey/check_pure_love.gd "$UNIQUE_QA/pure_love.json"
+          run_native original-mutual_fall 'PASS complete genuine G1→G2→G3 native mutual_fall route: 29 chapter-one + 42 pre-verdict + 31 later commands (13 encounter turns), actual beginArc, all six proofs, trust +6, consent 4, actual mutual_fall final and source inheritance, every full-state fingerprint exact; 160 rejected; all other unproved branches disabled' res://tests/journey/check_mutual_fall.gd "$UNIQUE_QA/mutual_fall.json"
+          run_native original-godslayer 'PASS complete genuine G1→G2→G3 native Godslayer route: 29 chapter-one + 42 pre-verdict + 40 later commands (21 encounter turns), actual beginArc, all six proofs, trust +6, consent 4, actual Godslayer final and inheritance, every full-state fingerprint exact; 196 rejected; all other unproved branches disabled' res://tests/journey/check_godslayer.gd "$UNIQUE_QA/godslayer.json"
+          run_native original-desecration 'PASS complete genuine G1→G2→G3 native Desecration route: 22 chapter-one + 32 pre-verdict + 32 later commands (13 encounter turns), actual awake blank-note proof link, four source RNG draws, failed perception/no reroll verified, six unheld and three blank trust -4, consent0, original final and dominance inheritance, every full-state fingerprint exact; 195 rejected' res://tests/journey/check_desecration.gd "$UNIQUE_QA/desecration.json"
+          run_native isolated-success-callback 'PASS actual unique-origin combat callbacks: 7 genuine source origins, 14 original squad/colossus starts, 91 actual source commands, 91 exact source views, 4382 exact full-group hashes, 28 settlement-owned shared sync differences, 804 atomic refusals; zero RNG, source-only isolated probes (not live continuity)' res://tests/journey/check_origin_encounter_probes.gd "$UNIQUE_QA/origin_unique_end-probes.json"
+          run_native isolated-failed-callback 'PASS actual failed-wax combat callbacks: 7 genuine source origins, 14 original squad/colossus starts, 91 actual source commands, 91 exact source views, 4382 exact full-group hashes, 28 settlement-owned shared sync differences, 837 atomic refusals; zero RNG, source-only isolated probes (not live continuity)' res://tests/journey/check_origin_encounter_probes.gd "$UNIQUE_QA/origin_failed_wax-probes.json"
+          run_native shipped-basic-warrior-drill 'PASS G2c native drill UI: 15 real iron-mode routes (6 wins / 3 losses / 6 retreats), 54 entry/cancel/return and 54 turn state hashes, 87 live view comparisons, 68 atomic refusals, 3 exact replay save/reloads; zero RNG' res://tests/check_drill_host.gd "$UNIQUE_QA/legacy-drill-flow.json"
+          run_native ordinary-only-refused-training 'PASS ordinary-only training boundary UI: 6 genuine unarmed nonwarrior registrations, 12 real purchased/equipped source profiles, 48 exact source transaction/location hashes, 18 disabled visible source drill labels, 20 atomic later training refusals incl spare/advanced; shipped regular/cancel available; no injected state' res://tests/chapter1/check_ordinary_training_scope.gd "$UNIQUE_QA/geared-training-boundary.json"
+      - name: Verify unchanged default RNG codec and actual default source save
+        run: |
+          set -euo pipefail
+          snapshot="$PWD/App/venus.json"
+          log="$UNIQUE_QA/replay.log"
+          trap 'rm -f "$log"' EXIT
+          run_replay() {
+            local label="$1" marker="$2" script="$3";shift 3
+            local d rc=0;d="$(mktemp -d "$UNIQUE_QA/$label.XXXXXX")"
+            export XDG_DATA_HOME="$d/data" XDG_CONFIG_HOME="$d/config" XDG_CACHE_HOME="$d/cache" XDG_STATE_HOME="$d/state" XDG_RUNTIME_DIR="$d/runtime"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR";chmod 700 "$XDG_RUNTIME_DIR"
+            timeout 8m "$UNIQUE_GODOT" --headless --path "$UNIQUE_QA/project" --script "$script" -- "$snapshot" "$@" >"$log" 2>&1 || rc=$?
+            if [ "$rc" -ne 0 ] || grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log" || ! grep -Fqx "$marker" "$log"; then printf 'FAIL %s: exit %s or exact replay marker/error gate failed\n' "$label" "$rc" >&2; exit 1; fi
+            printf '%s\n' "$marker"
+          }
+          run_replay original-income 'PASS G3 exact native RNG codec and replay: 7 real random-income buckets / 140 source transitions through fourth season; exact binary values and range guards' res://tests/check_g3_income_replay.gd "$UNIQUE_QA/save.json"
+          run_replay actual-existing-default-save 'PASS G3 native recorded-RNG replay save: 3 independent slots, 4 verified writes, 3 active reloads + 3 fresh startup resumes, 19 corrupt/incompatible originals preserved, 1 exact actual RNG draw through 4 seasons, active encounter + Salvation final restored, 4 desktop controls reachable, 8 source warnings; G2 untouched' res://tests/check_g3_save.gd "$UNIQUE_QA/save.json" "$UNIQUE_QA/late.json"
+          node - "$XDG_DATA_HOME" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');let count=0;
+          function walk(dir){for(const ent of fs.readdirSync(dir,{withFileTypes:true})){
+            const p=path.join(dir,ent.name);assert.notEqual(ent.name,'g3-journey-replay-optional-v1');
+            if(ent.isDirectory())walk(p);else if(ent.isFile()&&/^slot-\d+\.json$/.test(ent.name)&&p.split(path.sep).includes('g3-journey-replay')){
+              let r;try{r=JSON.parse(fs.readFileSync(p,'utf8'));}catch(e){continue;}
+              if(r&&r.format==='venus-godot-g3-save'&&r.replayVersion==='g3-recorded-rng-v1'){assert.equal(r.schemaVersion,1);assert(!Object.hasOwn(r,'modeId'));count++;}
+            }
+          }}
+          walk(process.argv[2]);assert(count>=1,'Missing actual original G3 v1 record');console.log('PASS actual default v1 record namespace/format unchanged; no optional-mode directory');
+          JS
+          echo 'PASS ordinary source expansion preserves default replay. New unique-source live host/UI and private Windows/media/export evidence remain additional separate gates.'
+      - name: Preserve tracked source and remove private temporary data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d .git ]; then test "$(git rev-parse HEAD)" = "$GITHUB_SHA"; git diff --quiet; git diff --cached --quiet; fi
+          if [ -n "${UNIQUE_QA:-}" ] && [ -d "$UNIQUE_QA" ]; then
+            case "$UNIQUE_QA" in "$RUNNER_TEMP"/venus-g3-default-production.*) rm -rf -- "$UNIQUE_QA";; *) exit 1;; esac
+          fi
+# No raw fixtures, temporary callbacks, logs, saves, media or artifact uploads.
+# This gate does not replace the immutable earlier seven-origin host evidence
+# or claim updated unique routes are actual native UI / Windows / released.

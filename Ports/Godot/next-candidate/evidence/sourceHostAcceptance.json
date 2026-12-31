@@ -1,0 +1,124 @@
+{
+  "actualMarkers": {
+    "direct": "PASS actual ordinary default-only 31 UI: 7 complete genuine paths; 168 native G3 controls, 743 exact source labels/gates; 0 actual battle panels, 0 original custody panels, 0 exact source RNG bits; 28 warning cancels/confirms, 225 atomic source alternatives; 0 checks/0 actual failed wax, 0 stale no-reroll refusals, 0 failed active native reloads, 0 original public snow letters; 7 genuine G2 actual saved origins, 170 G2 controls+4 noops, 237 source labels, 12 G2 RNG bits, 12 proof views; 7 actual source final reloads, 7 retained parent and 7 fresh startup Returns, source G2/G3 bytes preserved",
+    "failed": "PASS actual ordinary default-only 31 UI: 7 complete genuine paths; 449 native G3 controls, 1580 exact source labels/gates; 91 actual battle panels, 36 original custody panels, 14 exact source RNG bits; 56 warning cancels/confirms, 505 atomic source alternatives; 7 checks/7 actual failed wax, 14 stale no-reroll refusals, 7 failed active native reloads, 7 original public snow letters; 7 genuine G2 actual saved origins, 165 G2 controls+4 noops, 232 source labels, 14 G2 RNG bits, 14 proof views; 7 actual source final reloads, 7 retained parent and 7 fresh startup Returns, source G2/G3 bytes preserved",
+    "legacyBasicDrill": "PASS G2c native drill UI: 15 real iron-mode routes (6 wins / 3 losses / 6 retreats), 54 entry/cancel/return and 54 turn state hashes, 87 live view comparisons, 68 atomic refusals, 3 exact replay save/reloads; zero RNG",
+    "old": "PASS actual ordinary default-only 31 UI: 10 complete genuine paths; 675 native G3 controls, 2589 exact source labels/gates; 125 actual battle panels, 108 original custody panels, 2 exact source RNG bits; 48 warning cancels/confirms, 531 atomic source alternatives; 9 checks/0 actual failed wax, 9 stale no-reroll refusals, 0 failed active native reloads, 0 original public snow letters; 3 genuine G2 actual saved origins, 80 G2 controls+0 noops, 107 source labels, 2 G2 RNG bits, 2 proof views; 10 actual source final reloads, 10 retained parent and 10 fresh startup Returns, source G2/G3 bytes preserved",
+    "success": "PASS actual ordinary default-only 31 UI: 7 complete genuine paths; 449 native G3 controls, 1592 exact source labels/gates; 91 actual battle panels, 36 original custody panels, 12 exact source RNG bits; 56 warning cancels/confirms, 533 atomic source alternatives; 7 checks/0 actual failed wax, 7 stale no-reroll refusals, 0 failed active native reloads, 0 original public snow letters; 7 genuine G2 actual saved origins, 170 G2 controls+4 noops, 237 source labels, 12 G2 RNG bits, 12 proof views; 7 actual source final reloads, 7 retained parent and 7 fresh startup Returns, source G2/G3 bytes preserved",
+    "trainingBoundary": "PASS ordinary-only training boundary UI: 6 genuine unarmed nonwarrior registrations, 12 real purchased/equipped source profiles, 48 exact source transaction/location hashes, 18 disabled visible source drill labels, 20 atomic later training refusals incl spare/advanced; shipped regular/cancel available; no injected state"
+  },
+  "actualOrdinary31": {
+    "actualFailedWaxRoutes": 7,
+    "atomicG3Alternatives": 1794,
+    "battlePanels": 307,
+    "completeRoutes": 31,
+    "custodyPanels": 180,
+    "directRoutes": 7,
+    "failedActiveReloads": 7,
+    "failedWaxChecks": 7,
+    "finalReloads": 31,
+    "freshStartupReturns": 31,
+    "g2Controls": 585,
+    "g2ExactSourceRNGBits": 40,
+    "g2NoOps": 12,
+    "g2ProofViews": 40,
+    "g2SavedOrigins": 24,
+    "g2SourceLabels": 813,
+    "g3Controls": 1741,
+    "g3ExactSourceRNGBits": 28,
+    "g3SourceLabelsAndGates": 6504,
+    "oldRoutes": 10,
+    "originalPublicSnowLetters": 7,
+    "retainedParentReturns": 31,
+    "sourceG2G3SaveBytesPreserved": true,
+    "staleNoRerollRefusals": 30,
+    "uniqueSuccessRoutes": 7,
+    "warningCancelsAndConfirms": 188,
+    "waxChecks": 23
+  },
+  "classification": "internal-candidate-only",
+  "engineSha256": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03",
+  "fixtures": {
+    "legacyBasicDrill": {
+      "checkerPath": "Ports/Godot/tests/check_drill_host.gd",
+      "checkerSha256": "f51a0aa56898057a3fc98f50bec9bb046eeaba24e726721aca16c7838b9b535a",
+      "generatedFileName": "drill-flow-P2a.json",
+      "sha256": "2cf496bc7593764a5994365eff7a4a4cb9a622d503d49bd4611eb0930fad2b95"
+    },
+    "ordinary31": {
+      "checkerPath": "Ports/Godot/tests/journey/check_default_only_31_ui.gd",
+      "checkerSha256": "7c8fc53fc7b634ea10f2a362fdf627d5704392f8cf01aee8ecbf14cf09b8217e",
+      "generatedFileName": "default-only-31-ui-reference.json",
+      "generatorPath": "Ports/Godot/tests/journey/generate_default_only_31_ui_reference.cjs",
+      "generatorSha256": "f5c60e97df23268c46b4fb8059e9220a1e8986f5eacdf9333ea1472995ce53d7",
+      "sha256": "da9cc422e4ecb5a4ab4bf8fff8ce1954e0476d7e60cbb71dd24e436d2ad38357"
+    },
+    "trainingBoundary": {
+      "checkerPath": "Ports/Godot/tests/chapter1/check_ordinary_training_scope.gd",
+      "checkerSha256": "8911a5bb80a304bd9246368eae2a33f62aa873ca9e2ed75e4a63ed5ea7cb1bef",
+      "generatedFileName": "geared.json",
+      "sha256": "2fabd2033f2330d4ffb1be035f9c1315d1d4031f5c39c3ff1c0d1281639a6b93"
+    }
+  },
+  "format": "venus-native-ordinary-source-host-acceptance",
+  "legacyBasicDrill": {
+    "atomicRefusals": 68,
+    "entryCancelReturnHashes": 54,
+    "liveViews": 87,
+    "losses": 3,
+    "replaySaveReloads": 3,
+    "retreats": 6,
+    "rngCalls": 0,
+    "routes": 15,
+    "turnHashes": 54,
+    "wins": 6
+  },
+  "limits": {
+    "externalShareAllowed": false,
+    "formalReleaseApproved": false,
+    "nativeExportApproved": false,
+    "physicalWindowsUserComputerTested": false,
+    "projectedMediaVerifiedByThisProof": false,
+    "sourceHostOnly": true
+  },
+  "originalAcceptanceSha256": "52365ebe3efd84ae3a7d4ec8dd8465a46652a755703cf2adf27eddbc086db813",
+  "preMediaUi": {
+    "chapter1Sha256": "115a0f2bc439adfb3e55f50e4cb83367c20ace086daacbb69dd021d0c112a001",
+    "journeySha256": "49e123183367e7511007840228ecb67ed51476d09c3c84115afb5b025010e526"
+  },
+  "productionFiles": {
+    "Ports/Godot/runtime/chapter1/engine.gd": "37be80c9549cc3a16872609e449248ea4b4f617ebb884ef1203a3741b1767d03",
+    "Ports/Godot/runtime/journey/encounters.gd": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30",
+    "Ports/Godot/runtime/journey/hearing.gd": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f",
+    "Ports/Godot/runtime/journey/late.gd": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813",
+    "Ports/Godot/runtime/journey/middle.gd": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666",
+    "Ports/Godot/runtime/journey/routes.gd": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38",
+    "Ports/Godot/runtime/journey/save_replay.gd": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299",
+    "Ports/Godot/runtime/journey/state.gd": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04",
+    "Ports/Godot/runtime/journey/travel.gd": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d",
+    "Ports/Godot/ui/chapter1.gd": "115a0f2bc439adfb3e55f50e4cb83367c20ace086daacbb69dd021d0c112a001",
+    "Ports/Godot/ui/journey.gd": "49e123183367e7511007840228ecb67ed51476d09c3c84115afb5b025010e526"
+  },
+  "schemaVersion": 1,
+  "scope": {
+    "defaultOnly": true,
+    "laterTrainingEnabled": false,
+    "legacyBasicWarriorDrillOnly": true,
+    "optionalModePickerPresent": false,
+    "physicalJourneyRuntimeScripts": 8
+  },
+  "source": {
+    "gameSha256": "ae97698633b095a71f7b195c028f2550dfc56664c031e5297bf415bf77d5e56b",
+    "snapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9"
+  },
+  "status": "PASS",
+  "trainingBoundary": {
+    "actualPurchasedEquippedProfiles": 12,
+    "actualUnarmedNonwarriorRegistrations": 6,
+    "atomicLaterTrainingRefusals": 20,
+    "disabledVisibleSourceDrillLabels": 18,
+    "injectedState": false,
+    "regularAndCancelAvailable": true,
+    "transactionLocationHashes": 48
+  }
+}

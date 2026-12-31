@@ -1,7 +1,6 @@
 extends RefCounted
-## P2a genuine beginArc + bounded journal/sync transaction. The native
-## chapter-one host has not reached end; this does not manufacture entry
-## or expose a player seed. Only source-verified terminal states may enter.
+## Ordinary continuation from genuine, source-verified chapter-one terminals.
+## Only the default source capabilities are installed; no proof-only adapter.
 const Travel=preload("res://runtime/journey/travel.gd")
 const Hearing=preload("res://runtime/journey/hearing.gd")
 const Routes=preload("res://runtime/journey/routes.gd")
@@ -23,7 +22,6 @@ var middle:RefCounted
 var late:RefCounted
 var encounters:RefCounted
 var last_error:String=""
-
 func _reject(reason:String)->Dictionary:
 	last_error=reason
 	return {"ok":false,"not_supported":true,"error":reason,"rngCalls":0}
@@ -61,7 +59,8 @@ func load_snapshot(path:String,expected_sha256:String)->bool:
 	if not _source_ok():
 		book={};content={};journey={}
 		last_error="Unsupported source snapshot or end/consent configuration";return false
-	travel=Travel.new(book);hearing=Hearing.new(book);routes=Routes.new(book);middle=Middle.new(book);encounters=Encounters.new(book);late=Late.new(book,encounters)
+	encounters=Encounters.new(book)
+	travel=Travel.new(book);hearing=Hearing.new(book);routes=Routes.new(book);middle=Middle.new(book);late=Late.new(book,encounters)
 	snapshot_sha256=expected_sha256
 	return true
 func _source_ok()->bool:
@@ -269,11 +268,20 @@ func _arc_scope(s:Dictionary)->String:
 	if issue!="":return issue
 	if s.get("node")!="journey" or not s.get("arc") is Dictionary:return "Missing actual journey state"
 	var a:Dictionary=s["arc"]
+	var origin:String=continuation_origin(s)
+	if origin=="unverified_combination":return "Unproved source origin combination"
+	if origin in NEW_ORIGINS and not _new_origin_provenance(s,origin):return "New source origin provenance not verified"
+	if origin in NEW_ORIGINS and a.get("part") in [3,4] and not _unique_origin_profile(s):return "This origin has only the independently verified family Mortal route"
+	# Unimplemented original encounter histories are not accepted by ordinary replay.
+	if a.get("rewards") is Array:
+		if a["rewards"].has(10) or a.get("tax")=="collector" or _f(a,"bonds"):return "Original collector history not installed"
+		for id in [1,2,3,5,6,7]:
+			if a["rewards"].has(id):return "Original encounter history not installed"
 	if not ((a.get("part")==2 and a.get("id") in SEASON_NODES) or (a.get("part")==3 and a.get("id") in ["trial","breakout"]) or middle.accepts(s) or late.accepts(s)):return "Unsupported journey transition domain"
 	if _f(a,"sample"):return "Editor sample unsupported"
 	var late_domain:bool=late.accepts(s)
 	var mortal:bool=a.get("part")==2 and a.get("id")=="final" and a.get("final")=="mortal"
-	if not late_domain and (_f(a,"fight") or (_f(a,"final") and not mortal) or a.get("secret734")!="none" or _f(a,"letter") or a.has("day")):return "Later world hooks not installed in this scene"
+	if not late_domain and ((_f(a,"fight")) or (_f(a,"final") and not mortal) or a.get("secret734")!="none" or _f(a,"letter") or a.has("day")):return "Later world hooks not installed in this scene"
 	if late_domain:
 		if _f(a,"fight"):
 			if encounters==null:return "Encounter reducer not installed"
@@ -281,8 +289,9 @@ func _arc_scope(s:Dictionary)->String:
 			if not encounter_view.get("ok",false):return encounter_view.get("error","Unproved encounter state")
 		if a.get("final")!=null and not a.get("final") in ["salvation","sacrifice","power","possession","fanaticism","pure_love","mutual_fall","godslayer","desecration"]:return "Alternate final unsupported"
 		if not a.get("secret734") in ["none","held","released"]:return "Unsupported wax custody"
-		if a.get("id")=="letter" and (a.get("secret734")!="held" or _f(a,"letter")):return "Unproved letter handover"
-		if _f(a,"letter") and (a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or a.get("secret734")!="released"):return "Unproved late letter custody"
+		var failed_snow:bool=late.failed_snow_profile(s)
+		if a.get("id")=="letter" and (a.get("secret734")!="held" or _f(a,"letter")) and not (failed_snow and _f(a,"letter") and a.get("letterFrom")=="snow" and a.get("letterUse")=="held"):return "Unproved letter handover"
+		if _f(a,"letter") and (a.get("letterFrom")!="snow" or a.get("letterUse")!="public" or a.get("secret734")!="released") and not (failed_snow and a.get("letterFrom")=="snow" and (a.get("letterUse")=="public" or a.get("id")=="letter" and a.get("letterUse")=="held")):return "Unproved late letter custody"
 		if a.has("day") and (not a.get("args") is Dictionary or not _int(a["day"]) or a["day"]<0 or a["day"]>3 or not a["args"].get("stance") in ["mediate","aid"]):return "Unproved road tracker"
 	for key in ["args","work","quests","cargo","anchors"]:
 		if not a.get(key) is Dictionary:return "Missing journey authority: "+key
@@ -413,9 +422,169 @@ func _sync(x:Dictionary)->String:
 	return _project_journey(x)
 func _result(x:Dictionary,calls:int=0)->Dictionary:
 	return {"ok":true,"state":x,"error":"","rngCalls":calls,"requiresWorldSync":false,"scope":"verified-journey-entry-season-middle-hearing-late-transaction","snapshotSha256":snapshot_sha256,"stateSha256":fingerprint(x)}
+const NEW_ORIGINS=["signed_witness","vera_coin","writ_document","street_dragon","street_fae"]
+
+func continuation_origin(s:Dictionary)->String:
+	var f:Variant=s.get("flags");var web:Variant=s.get("web");var pack:Variant=s.get("pack")
+	if not f is Dictionary or not web is Dictionary or not pack is Dictionary or not web.get("cases") is Dictionary or not web.get("visits") is Dictionary or not pack.get("bought") is Dictionary:return "unverified_combination"
+	var origins:Array=[]
+	if _bread_trade_origin(s):origins.append("bread_trade")
+	if web["visits"].get("elin")==1 and _f(f,"Elinor_Signed"):origins.append("signed_witness")
+	if _f(f,"coin"):origins.append("vera_coin")
+	if _f(f,"writ"):origins.append("writ_document")
+	var cases:Dictionary=web["cases"]
+	if not cases.is_empty():
+		if cases.size()==1 and cases.has("dragon"):origins.append("street_dragon")
+		elif cases.size()==1 and cases.has("fae"):origins.append("street_fae")
+		else:origins.append("unverified_combination")
+	if origins.size()>1:return "unverified_combination"
+	return "original" if origins.is_empty() else origins[0]
+
+func _source_arc_eligible(s:Dictionary)->bool:
+	if s.get("node")!="end" or not s.get("flags") is Dictionary or not s.get("quill") is Dictionary:return false
+	var f:Dictionary=s["flags"]
+	return content.get("systems",{}).get("endings337",{}).get(s.get("ending")) in ["invite","pilgrimage","awake","reversed"] and not (_f(f,"pennyCase") and not _f(f,"pennyClosed")) and not _f(s["quill"],"final")
+
+func _new_origin_provenance(s:Dictionary,origin:String)->bool:
+	var f:Dictionary=s["flags"];var k:Dictionary=s["Knowledge"];var l:Dictionary=s["ItemLedger"];var q:Dictionary=s["web"]["cases"];var w:Dictionary=s["WorldState"]
+	var ending:Variant=k.get("ch1_ending")
+	match origin:
+		"vera_coin":return ending=="awake" and _f(f,"endAwake") and _f(f,"time_rift") and _f(k,"vera_coin_owned") and l.get("faceless_coin",{}).get("owned")==1 and l.get("faceless_coin",{}).get("currency")==false
+		"writ_document":return ending=="awake" and _f(f,"endAwake") and _f(f,"time_rift") and _f(k,"read_drawer_original") and s["canon336"].get("witness",{}).get("courtOrder")==true
+		"signed_witness":return ending=="pilgrimage" and _f(f,"endPilgrim") and _f(f,"Elinor_WitnessVoid") and _f(f,"truce") and s["canon336"].get("witness",{}).get("signed")==true and s["canon336"].get("report")=="sealed"
+		"street_dragon":
+			var side:Variant=q.get("dragon")
+			return ending=="awake" and _f(f,"endAwake") and _f(f,"time_rift") and side in [-1,1] and w.get("red_scale_debt")==("renewed" if side==1 else "bought_out") and l.get("red_scale_receipt",{}).get("owned")==int(side==1)
+		"street_fae":
+			var side:Variant=q.get("fae")
+			return ending=="awake" and _f(f,"endAwake") and _f(f,"time_rift") and side in [-1,1] and w.get("rain_contract")==("sold" if side==1 else "released") and _f(f,"soldRain")== (side==1)
+	return origin in ["original","bread_trade"]
+
+func _unique_origin_profile(s:Dictionary)->bool:
+	var origin:String=continuation_origin(s)
+	if origin not in NEW_ORIGINS or s.get("job")!="戰士" or not s.get("path") is Dictionary or not s.get("life") is Dictionary or not s.get("WorldState") is Dictionary or not s.get("pack") is Dictionary:return false
+	if s["path"].get("fights")!=[] or s["path"].get("track")!=null or s["life"].get("team")!=[] or not s["life"].get("left",{}).is_empty() or not s["web"].get("posts",{}).is_empty():return false
+	for name in ["bag","worn","bought","sold"]:
+		if s["pack"].get(name)!={}:return false
+	var world:Dictionary=s["WorldState"]
+	if world.get("difficulty")!="iron_blood":return false
+	if origin=="signed_witness":
+		return s.get("attr")=={"str":12,"dex":11,"con":11,"int":14,"wis":13,"cha":12} and s.get("maxhp")==33 and s["path"].get("xp")==10 and world.get("shortUsed")==[] and world.get("encounters")=={"siege":"negotiated","bellkeeper":"negotiated"} and s["web"]["visits"]=={"elin":1}
+	var attrs:Dictionary={"str":11,"dex":11 if origin=="vera_coin" else 12,"con":10,"int":13,"wis":12,"cha":12}
+	var slots:Array=[0,1] if origin in ["street_dragon","street_fae"] else [1]
+	var xp:int=8 if origin=="writ_document" else 6
+	return s.get("attr")==attrs and s.get("maxhp")==31 and s["path"].get("xp")==xp and world.get("shortUsed")==slots and world.get("encounters")=={"bellkeeper":"negotiated"} and s["web"]["visits"]=={}
+
+func origin_status(s:Dictionary)->Dictionary:
+	var origin:String=continuation_origin(s);var source_eligible:bool=_source_arc_eligible(s)
+	var result:Dictionary={"ok":false,"sourceEligible":source_eligible,"origin":origin,"provedRoute":null,"partialOnly":false,"modeId":"default","reason":""}
+	var issue:String=_entry_valid(s)
+	if not issue.is_empty():result["reason"]=issue;return result
+	if origin=="unverified_combination":
+		result["reason"]="第一部終局具原作資格，此來源組合的原生後續尚未驗收。";return result
+	if not _new_origin_provenance(s,origin):
+		result["reason"]="原作具備續行資格；目前來源的完整原生證明尚未符合。";return result
+	if _bread_trade_origin(s) and content["systems"]["endings337"].get(s["ending"])!="pilgrimage":
+		result["reason"]="此交易後的第一部終幕尚未驗收。";return result
+	var x:Dictionary=s.duplicate(true);_project_ch1(x)
+	if fingerprint(x)!=fingerprint(s):
+		result["reason"]="First-chapter authoritative ledger does not reproduce";return result
+	result["ok"]=true
+	if origin in NEW_ORIGINS:
+		result["provedRoute"]="mortal"
+		result["provedRoutes"]=["mortal"]
+		if _unique_origin_profile(s):
+			result["provedRoutes"].append("sacrifice" if origin=="signed_witness" else "desecration")
+			result["uniqueFeatureStatus"]="complete-source-proof"
+			result["reason"]="已驗收原作家業終局及此來源獨有後續的完整旅程；其餘原作分支仍不開放。"
+		else:
+			result["uniqueFeatureStatus"]="source-profile-not-proved"
+			result["reason"]="已驗收此來源的原作家業／凡人終局；此戰鬥或職業來源的其他後續尚未驗收。"
+	elif origin=="bread_trade":result["provedRoute"]="mortal"
+	else:result["provedRoute"]="original-ten"
+	return result
+
+func _new_origin_gate(s:Dictionary)->bool:return continuation_origin(s) in NEW_ORIGINS
+
+func _new_origin_mortal_choice(s:Dictionary)->Dictionary:
+	var selected:Dictionary=_trade_mortal_choice(s)
+	if continuation_origin(s)=="vera_coin" and selected.get("choiceId")=="p2.feast.autumn/ledger":
+		selected["choiceId"]="p2.feast.autumn/coinPass"
+	return selected
+
+func _unique_origin_choice(s:Dictionary)->Dictionary:
+	if not _unique_origin_profile(s):return {}
+	var a:Dictionary=s["arc"];var origin:String=continuation_origin(s);var key:String=""
+	if a.get("part")==3:
+		match a["id"]:
+			"report":key="p3.report/wedding"
+			"wedding":key="p3.wedding/sword"
+			"sword":key="p3.sword/apple" if origin=="signed_witness" else "p3.sword/mirror"
+			"apple":
+				if origin!="signed_witness":return {}
+				key="p3.apple/mirror"
+			"mirror":key="p3.mirror/prepare"
+			"prepare":
+				key="p3.prepare/box" if origin=="writ_document" and not a["exhibits"][4] else "p3.prepare/trial"
+			"trial":
+				if not a["pair"].is_empty():return {}
+				return hearing._selector(a,"pass")
+			"breakout":key="p3.breakout/squad"
+			"wax":key="p3.wax/rain" if _f(a,"checked") else "p3.wax/check"
+			"rain":key="p3.rain/king"
+			"king":key="p3.king/deal"
+			"deal":key="p3.deal/regent"
+			_:return {}
+	elif a.get("part")==4:
+		match a["id"]:
+			"north":key="p4.north/mediate"
+			"crossing":
+				if a["args"].get("stance")!="mediate" or not _int(a.get("day")) or int(a["day"]) not in [0,1,2]:return {}
+				key=late._scene_key(a)+"/safe"
+			"palace":key="p4.palace/letter"
+			"letter":key="p4.letter/horse"
+			"horse":key="p4.horse/gate"
+			"gate":key="p4.gate/giant"
+			"cassius":key="p4.cassius/hearth"
+			"hearth":key="p4.hearth/answer"
+			"answer":key="p4.answer/open"
+			"choice":key="p4.choice/replace" if origin=="signed_witness" else "p4.choice/control"
+			"control":
+				if origin=="signed_witness":return {}
+				key="p4.control/research"
+			_:return {}
+	else:return {}
+	return {"kind":"choice","choiceId":key}
+
+func _new_origin_options(s:Dictionary)->Array:
+	var a:Dictionary=s["arc"];var exact:Array=[]
+	if a.get("part")==2:
+		var familiar:Dictionary=_new_origin_mortal_choice(s)
+		if not familiar.is_empty():exact.append(familiar)
+		if a.get("id")=="call" and _unique_origin_profile(s):exact.append({"kind":"choice","choiceId":"p2.call/capital"})
+	else:
+		var unique:Dictionary=_unique_origin_choice(s)
+		if not unique.is_empty():exact.append(unique)
+	return exact
+
+func _new_origin_view(s:Dictionary,r:Dictionary)->Dictionary:
+	if not _new_origin_gate(s) or not r.get("ok",false) or _f(s["arc"],"fight"):return r
+	var a:Dictionary=s["arc"]
+	var origin:String=continuation_origin(s)
+	var terminal:bool=a.get("id")=="final" and (a.get("final")=="mortal" or _unique_origin_profile(s) and a.get("final")==("sacrifice" if origin=="signed_witness" else "desecration"))
+	var expected:Array=_new_origin_options(s);var shown:Array=[]
+	if expected.is_empty() and not terminal:return _reject("此來源的其他後續尚未完成原生驗收。")
+	for row in r["scene"]["options"]:
+		if not terminal and row["selector"] in expected and row["supported"] and row["available"]:shown.append(row["selector"])
+		else:row["supported"]=false;row["reason"]="此來源僅開放已驗收的原作完整旅程，其餘原作選項保留顯示。"
+	return r if terminal or shown.size()==expected.size() else _reject("已驗收的原作來源路線選項目前不可用。")
+
 func begin_from_chapter1(state:Dictionary)->Dictionary:
 	var issue:String=_entry_valid(state)
 	if issue!="":return _reject(issue)
+	var admission:Dictionary=origin_status(state)
+	if not admission["ok"]:return _reject(admission["reason"])
+	if _bread_trade_origin(state) and content["systems"]["endings337"].get(state["ending"])!="pilgrimage":return _reject("此交易後的第一部終幕尚未驗收。")
 	var x:Dictionary=state.duplicate(true)
 	_project_ch1(x)
 	if fingerprint(x)!=fingerprint(state):return _reject("First-chapter authoritative ledger does not reproduce")
@@ -437,18 +606,81 @@ func _verified(state:Dictionary)->String:
 	if issue!="":return issue
 	if fingerprint(x)!=fingerprint(state):return "Journey state does not match source world projection"
 	return ""
+# The first verified carried-bread trade chain reaches the original Mortal
+# ending. Its original source options remain visible, but other combinations
+# have not yet been proved with this source inventory/ledger history.
+# Historic no-trade state/replay and every ten-ending route remain unchanged.
+func _bread_trade_origin(s:Dictionary)->bool:
+	if not s.get("flags") is Dictionary or not _f(s["flags"],"truce") or not s.get("pack") is Dictionary or not s["pack"].get("bought") is Dictionary:return false
+	for key in s["pack"]["bought"]:
+		if key is String and key.ends_with("-bread"):return true
+	return false
+
+func _trade_mortal_choice(s:Dictionary)->Dictionary:
+	var a:Dictionary=s["arc"]
+	if a.get("part")!=2 or not a.get("season") is int or not a["season"] in [0,1,2,3] or not a.get("work") is Dictionary or not a.get("chores") is Array:return {}
+	var season:int=a["season"]
+	var i:String=["winter","spring","summer","autumn"][season]
+	var key:String=""
+	var w:Dictionary=a["work"]
+	for other in ["inn","craft","cult"]:
+		if w.get(other)!=0:return {}
+	if not a["chores"].is_empty():return {}
+	match a["id"]:
+		"out":
+			if season!=0 or w.get("family")!=0:return {}
+			key="p2.out/cart"
+		"work":
+			if w.get("family")!=season:return {}
+			key="p2.work."+i+"/family"
+		"village":
+			if w.get("family")!=season+1 or not a.get("main") is int or not a["main"] in [0,1,2]:return {}
+			key="p2.village."+i+("/day" if a["main"]>0 else "/feast")
+		"feast":
+			if w.get("family")!=season+1 or a.get("main")!=0:return {}
+			key="p2.feast."+i+("/work" if season<3 else "/ledger")
+		"ledger":
+			if season!=3 or w.get("family")!=4:return {}
+			key="p2.ledger/sea"
+		"sea":
+			if season!=3 or w.get("family")!=4:return {}
+			key="p2.sea/call"
+		"call":
+			if season!=3 or w.get("family")!=4:return {}
+			key="p2.call/farewell"
+		_:return {}
+	return {"kind":"choice","choiceId":key}
+
+func _trade_mortal_view(s:Dictionary,result:Dictionary)->Dictionary:
+	if not _bread_trade_origin(s) or not result.get("ok",false):return result
+	var selector:Dictionary=_trade_mortal_choice(s)
+	var terminal:bool=s["arc"].get("part")==2 and s["arc"].get("id")=="final" and s["arc"].get("final")=="mortal"
+	if selector.is_empty() and not terminal:return _reject("麵包交易後的這個旅程分支尚未驗收。")
+	var found:bool=terminal
+	for row in result["scene"]["options"]:
+		if row["selector"]==selector and row["available"] and row["supported"]:found=true
+		else:
+			row["supported"]=false
+			row["reason"]="停戰後麵包交易僅驗收目前的原始旅程分支；其他選項尚未驗收。"
+	return result if found else _reject("已驗收的原始麵包交易後旅程選項目前不存在。")
+
 func view(state:Dictionary)->Dictionary:
 	var issue:String=_verified(state)
 	if issue!="":return _reject(issue)
-	if _f(state["arc"],"fight"):return encounters.view(state) if encounters!=null else _reject("Encounter reducer not installed")
-	if late.accepts(state):return late.view(state)
-	if middle.accepts(state):return middle.view(state)
-	if state["arc"]["part"]==2:return travel.view(state)
-	if state["arc"]["id"]=="trial":return hearing.view(state)
-	return _reject("Breakout combat not installed")
+	var r:Dictionary
+	if _f(state["arc"],"fight"):
+		r=encounters.view(state) if encounters!=null else _reject("Encounter reducer not installed")
+	elif late.accepts(state):r=late.view(state)
+	elif middle.accepts(state):r=middle.view(state)
+	elif state["arc"]["part"]==2:r=travel.view(state)
+	elif state["arc"]["id"]=="trial":r=hearing.view(state)
+	else:return _reject("Breakout combat not installed")
+	return _new_origin_view(state,_trade_mortal_view(state,r))
 func apply(state:Dictionary,selector:Dictionary,rng:Callable=Callable())->Dictionary:
 	var issue:String=_verified(state)
 	if issue!="":return _reject(issue)
+	if _bread_trade_origin(state) and (selector.is_empty() or selector!=_trade_mortal_choice(state)):return _reject("停戰後麵包交易的其他旅程分支尚未驗收。")
+	if _new_origin_gate(state) and not _f(state["arc"],"fight") and (selector.is_empty() or selector not in _new_origin_options(state)):return _reject("此來源的其他原作分支尚未完成原生等價驗收。")
 	var r:Dictionary
 	if _f(state["arc"],"fight"):
 		if encounters==null:return _reject("Encounter reducer not installed")
@@ -461,6 +693,14 @@ func apply(state:Dictionary,selector:Dictionary,rng:Callable=Callable())->Dictio
 	if not r.get("ok",false):return r
 	if not r.get("requiresWorldSync",false):return _reject("Unverified local transition adapter")
 	var next:Dictionary=r["state"]
+	var before_arc:Dictionary=state["arc"];var next_arc:Dictionary=next["arc"]
+	# Original sync373 grants the snow letter on arrival when the checked
+	# actual perception failed. Preserve the absent secret, original
+	# journal ordering and held custody until player publishes.
+	if before_arc.get("id")=="palace" and next_arc.get("id")=="letter" and late.failed_snow_profile(next) and not _f(next_arc,"letter"):
+		var mail:Dictionary=journey["letter734"]
+		next_arc["letter"]=true;next_arc["letterFrom"]="snow";next_arc["letterUse"]="held";next_arc["fates"]["ANT_04"]="fallen_734"
+		next_arc["journal"].append(mail["sources"]["snow"]+"　·　"+mail["snow"])
 	issue=_sync(next)
 	if issue!="":return _reject(issue)
 	return _result(next,r["rngCalls"])

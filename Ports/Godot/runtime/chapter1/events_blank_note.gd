@@ -4,12 +4,12 @@ extends "res://runtime/chapter1/events_departure.gd"
 ## Do not relax the independent retained-prayer departure adapter.
 const CombatCheck=preload("res://runtime/chapter1/combat.gd")
 const OPENING_IDS=["fire337.01","bowl337.01","spoon337.01","dream1.01","dream2.03","past1.01","past2.02","past3.03","wake.03","guild.01","guild2.01"]
-const NODES_BLANK=["vera","vera2","merchant","merchant2","merchantFail","depart","road","altar","portraitSketch","bargain","resolve","return","pennyDesk","after","lastDream","end"]
-const ENTRY_BLANK={"hub.inn.vera":"vera","hub.market.merchant":"merchant","hub.03":"depart"}
-const CHOICES_BLANK={"vera":"vera.01","vera2":"vera2.01","merchant":"merchant.02","merchant2":"merchant2.01","merchantFail":"merchantFail.01","depart":"depart.01","road":"road.01","altar":"altar.09","portraitSketch":"portraitSketch.01","bargain":"bargain.01","resolve":"resolve.01","return":"return.01","pennyDesk":"pennyDesk.02","after":"after.01","lastDream":"lastDream.03"}
+const NODES_BLANK=["vera","vera2","merchant","merchant2","merchantFail","writ","depart","road","altar","portraitSketch","bargain","resolve","return","pennyDesk","after","lastDream","end"]
+const ENTRY_BLANK={"hub.inn.vera":"vera","hub.market.merchant":"merchant","hub.guild.writ":"writ","hub.03":"depart"}
+const CHOICES_BLANK={"vera":"vera.01","vera2":"vera2.01","merchant":"merchant.02","merchant2":"merchant2.01","merchantFail":"merchantFail.01","writ":"writ.01","depart":"depart.01","road":"road.01","altar":"altar.09","portraitSketch":"portraitSketch.01","bargain":"bargain.01","resolve":"resolve.01","return":"return.01","pennyDesk":"pennyDesk.02","after":"after.01","lastDream":"lastDream.03"}
 const HISTORY_AFTER=["hub.inn.vera","vera.01","vera2.01","hub.market.merchant","merchant.02","merchant2.01","depart.01","road.01","altar.09","portraitSketch.01","bargain.01","resolve.01","return.01","pennyDesk.02","after.01","lastDream.03"]
 const HISTORY_COUNTS={"vera":12,"vera2":13,"merchant":15,"merchant2":16,"merchantFail":16,"depart":17,"road":18,"altar":19,"portraitSketch":20,"bargain":21,"resolve":22,"return":23,"pennyDesk":24,"after":25,"lastDream":26,"end":27}
-const FLAGS_BLANK=["veraMet","shortcut","portraitExamined","portraitMemory","canvasSeal","sawHand","merchantMet","departure","seen_snowDoor","sawAltar","portraitChanged","Encounter_bellkeeper_Negotiated","time_rift","spared","bellLeft","chapel","Loin_PrepaidDeath","published","pennyOffered","pennySkipped","endAwake"]
+const FLAGS_BLANK=["veraMet","shortcut","coin","writ","portraitExamined","portraitMemory","canvasSeal","sawHand","merchantMet","departure","seen_snowDoor","sawAltar","portraitChanged","Encounter_bellkeeper_Negotiated","time_rift","spared","bellLeft","chapel","Loin_PrepaidDeath","published","pennyOffered","pennySkipped","endAwake","street_dragon_a","street_dragon_b","street_fae_a","street_fae_b","C3_ClaimRenewed","C3_ClaimBoughtOut","C3_ClaimReceipt","soldRain"]
 var checker:RefCounted
 
 func _init(snapshot:Dictionary,state_core:RefCounted,city_adapter:RefCounted=null)->void:
@@ -31,9 +31,31 @@ func _valid(s:Dictionary)->bool:
 				last_error="Invalid source relationship";return false
 	return true
 
+# Real independent street-origin branch from source local reducer.
+# Exactly one dragon/fae case at the original opening watch; no other
+# unproved post, artifact, party or market combinations.
+func _street_origin(s:Dictionary)->String:
+	var q:Dictionary=s["web"]["cases"]
+	if q.size()!=1:return ""
+	var key:String=q.keys()[0]
+	if key not in ["dragon","fae"] or q[key] not in [1,-1]:return ""
+	var side:int=q[key]
+	var f:Dictionary=s["flags"]
+	if not _truth(f.get("street_"+key+("_a" if side==1 else "_b"))):return ""
+	if key=="dragon":
+		if s["WorldState"].get("red_scale_debt")!=("renewed" if side==1 else "bought_out") or _truth(f.get("C3_ClaimReceipt"))!=(side==1) or s["ItemLedger"]["red_scale_receipt"]["owned"]!=int(side==1):return ""
+	else:
+		if s["WorldState"].get("rain_contract")!=("sold" if side==1 else "released") or _truth(f.get("soldRain"))!=(side==1):return ""
+	return key
+
+func _street_offset(s:Dictionary)->int:return 0 if _street_origin(s).is_empty() else 2
+func _merchant_closed(s:Dictionary)->bool:return s["WorldState"]["shortUsed"]==([0,1] if _street_offset(s)==2 else [1])
+
 func _literal_label(id:String)->String:
+	if id.begins_with("hub.case_"):
+		return content["world"]["streets"].get(id.trim_prefix("hub.case_"),["","","",""])[3]
 	if id.begins_with("hub."):
-		for place in ["inn","market"]:
+		for place in ["inn","market","guild"]:
 			for c in content["world"]["district"]["routes"].get(place,[]):
 				if c.get("choiceId")==id and c.get("text") is String:return c["text"]
 	else:
@@ -45,14 +67,24 @@ func _literal_label(id:String)->String:
 func _history_ok(s:Dictionary)->bool:
 	var actual:Array=s["history"]
 	var expected:Array=OPENING_IDS+HISTORY_AFTER
+	if _truth(s["flags"].get("coin")):expected[13]="vera2.02"
 	if s["node"]=="merchantFail" or _truth(s["flags"].get("portraitMemory")):expected[16]="merchantFail.01"
+	var writ_branch:bool=_truth(s["flags"].get("writ")) or s["node"]=="writ"
+	if writ_branch:
+		expected.insert(17,"hub.guild.writ");expected.insert(18,"writ.01")
+	var street:String=_street_origin(s)
+	var delta:int=_street_offset(s)
+	if not street.is_empty():
+		expected.insert(11,"hub.case_"+street)
+		expected.insert(12,"case_"+street+(".01" if s["web"]["cases"][street]==1 else ".02"))
 	if actual.size()<11 or actual.size()>expected.size():return false
 	for i in range(actual.size()):
 		var label:String=_literal_label(expected[i])
 		if label.is_empty() or actual[i].get("text")!=label:return false
 	var n:String=s["node"]
-	if n=="hub":return actual.size() in [11,14,17]
-	return HISTORY_COUNTS.get(n,-1)==actual.size()
+	if n=="hub":return actual.size()-delta in ([19] if writ_branch else [11,14,17])
+	if n=="writ":return actual.size()==18
+	return int(HISTORY_COUNTS.get(n,-1))+(2 if writ_branch else 0)+delta==actual.size()
 
 func _short_open(s:Dictionary)->bool:
 	return s["actions"]<6 and not _truth(s["flags"].get("departure")) and not s["WorldState"]["shortUsed"].has(s["actions"])
@@ -64,35 +96,47 @@ func _capability(s:Dictionary)->String:
 	for key in f:
 		if not allowed.has(key):return "Other source event history not verified"
 	if n not in NODES_BLANK+["hub"]:return "Unknown blank-note scene"
-	if s["actions"] not in [0,1] or s["life"]["team"]!=[] or not s["life"]["left"].is_empty():return "Other city/party history not verified"
-	for field in ["visits","posts","cases"]:
+	if s["actions"] not in [0,1,2] or s["life"]["team"]!=[] or not s["life"]["left"].is_empty():return "Other city/party history not verified"
+	for field in ["visits","posts"]:
 		if not s["web"][field].is_empty():return "Other local visits/missions not verified"
 	for key in ["worn","bag","bought","sold"]:
 		if not s["pack"][key].is_empty():return "Other inventory changes not verified"
 	if s["path"]["track"]!=null or not s["path"]["fights"].is_empty() or not s["quill"]["done"].is_empty() or not s["quill"]["tags"].is_empty() or _truth(s["quill"].get("final")):
 		return "Other combat/author history not verified"
-	if not s["life"]["work"].is_empty():return "Unverified companion work"
+	var street:String=_street_origin(s)
+	if not s["web"]["cases"].is_empty():
+		if street.is_empty() or _truth(f.get("coin")) or _truth(f.get("writ")) or n=="writ" or not s["WorldState"]["shortUsed"].has(0):return "Only genuine independent dragon/fae source continuation"
+	elif s["WorldState"]["shortUsed"].has(0):return "Unproved opening short action"
+	var writ:bool=_truth(f.get("writ"))
+	if writ or n=="writ":
+		if _truth(f.get("coin")) or _truth(f.get("portraitMemory")) or not _truth(f.get("portraitExamined")) or not _truth(f.get("shortcut")) or s["WorldState"]["shortUsed"]!=[1]:return "Separate original writ acquisition requires verified successful shortcut/merchant history"
+		if n=="writ" and (writ or s["actions"]!=1 or s["place"]!="guild"):return "Incorrect source writ gate"
+		if writ and (s["actions"]!=2 or s["life"]["work"]!={"cache":true}):return "Missing original second watch writ history"
+	elif s["actions"]==2 or not s["life"]["work"].is_empty():return "Unverified companion work"
 	if n in ["vera","vera2"] and (s["place"]!="inn" or s["actions"]!=0):return "Wrong first Vera site"
 	if n in ["merchant","merchant2","merchantFail"] and (s["place"]!="market" or s["actions"]!=1):return "Wrong merchant site"
 	if n in ["merchant","merchant2","merchantFail"] and not _short_open(s):return "Merchant short action already used"
 	if n in ["depart","road","altar","portraitSketch","bargain","resolve","return","pennyDesk","after","lastDream","end"]:
-		if not _truth(f.get("portraitExamined")) or not _truth(f.get("canvasSeal")) or not _truth(f.get("merchantMet")) or s["WorldState"]["shortUsed"]!=[1]:return "Actual merchant sketch and short-action history required"
+		if not _truth(f.get("portraitExamined")) or not _truth(f.get("canvasSeal")) or not _truth(f.get("merchantMet")) or not _merchant_closed(s):return "Actual merchant sketch and short-action history required"
 		if n!="depart" and f.get("departure")!="early":return "Only original early departure supported"
 		if n in ["bargain","resolve","return","pennyDesk","after","lastDream","end"]:
-			if not _truth(f.get("portraitChanged")) or s["path"]["xp"]!=6 or s["WorldState"]["encounters"]!={"bellkeeper":"negotiated"}:return "Actual portrait-to-bell settlement required"
+			if not _truth(f.get("portraitChanged")) or s["path"]["xp"]!=(8 if writ else 6) or s["WorldState"]["encounters"]!={"bellkeeper":"negotiated"}:return "Actual portrait-to-bell settlement required"
 		if n in ["resolve","return","pennyDesk","after","lastDream","end"] and not _truth(f.get("time_rift")):return "Both original source witnesses must be linked before proceeding"
 		if n=="end" and (s.get("ending")!="醒來的人" or not _truth(f.get("endAwake"))):return "Only original Awake terminal is verified"
 	if s["actions"]==0 and s["path"]["xp"]!=0:return "Invalid initial XP"
-	if s["actions"]==1 and n not in ["bargain","resolve","return","pennyDesk","after","lastDream","end"] and s["path"]["xp"]!=2:return "Invalid first-watch XP"
+	if s["actions"] in [1,2] and n not in ["bargain","resolve","return","pennyDesk","after","lastDream","end"] and s["path"]["xp"]!=2*s["actions"]:return "Invalid first-watch XP"
 	return ""
 
 func _entry_choice(s:Dictionary,sel:Dictionary)->Dictionary:
 	if s["node"]!="hub" or not ENTRY_BLANK.has(sel.get("choiceId")):return {}
 	var id:String=sel["choiceId"]
 	var f:Dictionary=s["flags"]
-	if id=="hub.inn.vera" and (s["actions"]!=0 or s["place"]!="inn" or f.get("veraMet",false) or s["history"].size()!=11):return {}
-	if id=="hub.market.merchant" and (s["actions"]!=1 or s["place"]!="market" or not f.get("veraMet",false) or not _short_open(s) or s["history"].size()!=14):return {}
-	if id=="hub.03" and (s["actions"]!=1 or s["place"]!="market" or not f.get("portraitExamined",false) or not f.get("canvasSeal",false) or not f.get("merchantMet",false) or s["WorldState"]["shortUsed"]!=[1] or s["history"].size()!=17):return {}
+	if id=="hub.inn.vera" and (s["actions"]!=0 or s["place"]!="inn" or f.get("veraMet",false) or s["history"].size()!=11+_street_offset(s)):return {}
+	if id=="hub.market.merchant" and (s["actions"]!=1 or s["place"]!="market" or not f.get("veraMet",false) or not _short_open(s) or s["history"].size()!=14+_street_offset(s)):return {}
+	if id=="hub.guild.writ" and (_street_offset(s)!=0 or s["actions"]!=1 or s["place"]!="guild" or _truth(f.get("coin")) or _truth(f.get("writ")) or _truth(f.get("portraitMemory")) or not _truth(f.get("portraitExamined")) or not _truth(f.get("canvasSeal")) or not _truth(f.get("merchantMet")) or s["history"].size()!=17 or s["WorldState"]["shortUsed"]!=[1]):return {}
+	if id=="hub.03":
+		var writ:bool=_truth(f.get("writ"))
+		if s["actions"]!=(2 if writ else 1) or s["place"]!=("guild" if writ else "market") or not f.get("portraitExamined",false) or not f.get("canvasSeal",false) or not f.get("merchantMet",false) or not _merchant_closed(s) or s["history"].size()!=(19 if writ else 17)+_street_offset(s):return {}
 	var r:Dictionary=city.district_options(s)
 	if not r.get("ok",false):return {}
 	for o in r["options"]:
@@ -171,13 +215,17 @@ func _source_scene(s:Dictionary)->Dictionary:
 		var lines:Array=[content["dialogue"]["night336"]["Loin_PrepaidDeath"]]
 		if not _truth(f.get("palmSeen")):lines.append(content["dialogue"]["night336"]["palmSeen"])
 		sc["text"]="\n".join(lines)+"\n\n"+sc["text"]
+	if n=="after" and not _street_origin(s).is_empty():
+		var id:String=_street_origin(s)
+		sc["text"]+=content["dialogue"]["colorScene"]["after_3"]+content["world"]["streets"][id][9 if s["web"]["cases"][id]>0 else 10]
 	if n=="lastDream":
 		if s["web"]["bonds"]["lily"]["guard"]>=2:
 			sc["text"]+=content["dialogue"]["colorScene"]["lastDream"]
 			sc["raw"]=sc["raw"].filter(func(c):return c.get("ending")!="空座之邀")
-		sc["text"]+=content["dialogue"]["colorScene"]["soldRain_2"]
+		sc["text"]+=content["dialogue"]["colorScene"]["soldRain" if _truth(f.get("soldRain")) else "soldRain_2"]
 	sc["raw"].append_array(_options_for(s,"party"))
 	if n=="depart":sc["text"]+="\n"+content["dialogue"]["withParty"]["depart_2"]
+	if n=="writ":sc["text"]+="\n"+content["dialogue"]["tell336"]["writ"]
 	sc["raw"].append_array(_options_for(s,"goods"))
 	if n=="depart":sc["text"]+=content["dialogue"]["goodsScene"]["depart"]+content["dialogue"]["goodsScene"]["depart_4"]
 	sc["raw"].append_array(_options_for(s,"epilogue"))
@@ -233,7 +281,7 @@ func view(s:Dictionary)->Dictionary:
 	for raw in sc["raw"]:
 		var id:Variant=raw.get("choiceId")
 		if not id is String:return _reject("Unsupported dynamic blank-note choice")
-		var supported:bool=issue.is_empty() and CHOICES_BLANK.get(s["node"])==id
+		var supported:bool=issue.is_empty() and (CHOICES_BLANK.get(s["node"])==id or (s["node"]=="vera2" and id=="vera2.02" and _street_offset(s)==0))
 		if id=="bargain.01" and not _truth(s["flags"].get("time_rift")):supported=false
 		options.append({"selector":_selector(raw),"label":raw["text"],"available":true,"supported":supported,"reason":"" if supported else "Other original branch not verified","to":raw["to"],"rolled":raw.has("roll")})
 	sc.erase("raw");sc["options"]=options;sc["sourceLinks"]=[];sc["linkedSourceProofs"]=[]
@@ -289,7 +337,7 @@ func apply(s:Dictionary,sel:Dictionary,rng:Callable)->Dictionary:
 		if row.is_empty():return _reject("Original source witnesses not both present or already linked")
 		var x:Dictionary=s.duplicate(true);x["flags"][row[0]]=true;x["discovered"].append(row[1]);_refresh_blank(x)
 		return {"ok":true,"state":x,"error":"","rngCalls":0}
-	if not _selector_valid(sel) or CHOICES_BLANK.get(s["node"])!=sel["choiceId"]:return _reject("Only verified blank-note command")
+	if not _selector_valid(sel) or (CHOICES_BLANK.get(s["node"])!=sel["choiceId"] and not (s["node"]=="vera2" and sel["choiceId"]=="vera2.02" and _street_offset(s)==0)):return _reject("Only verified blank-note command")
 	if sel["choiceId"]=="bargain.01" and not _truth(s["flags"].get("time_rift")):return _reject("Link actual time-rift proof before continuing")
 	var sc:Dictionary=_source_scene(s)
 	if sc.is_empty():return _reject(last_error)
@@ -352,6 +400,8 @@ func _refresh_blank(s:Dictionary)->void:
 	k["linked_proofs"]=[]
 	for row in content["systems"]["proofs"]:
 		if _truth(f.get(row[0])):k["linked_proofs"].append(row[0])
+	s["ItemLedger"]["faceless_coin"]["owned"]=int(_truth(f.get("coin")))
+	k["vera_coin_owned"]=_truth(f.get("coin"))
 	k["blank_note"]=_truth(f.get("endAwake")) and _truth(f.get("time_rift"))
 	var tier:int=1 if _truth(f.get("veraMet")) else 0
 	k["tiers"]["vera"]=tier;s["PartyAndCast"]["companions"]["VER"]["tier"]=tier
@@ -371,6 +421,8 @@ func _refresh_blank(s:Dictionary)->void:
 		if _truth(f[id]) and (id.begins_with("C3_") or id.begins_with("Elinor_") or id.begins_with("Philo_") or id.begins_with("Vera_") or id.begins_with("Lucien_") or id.begins_with("Loin_") or id.begins_with("Encounter_") or id.begins_with("street_") or id.begins_with("Ext_") or id.begins_with("NightMarket_") or id.begins_with("Giant_") or id.begins_with("Clay_")):
 			flags.append(id)
 	flags.sort();k["flags"]=flags;s["PartyAndCast"]["carry_flags"]=flags.duplicate()
+	k["read_drawer_original"]=_truth(f.get("writ"))
+	canon["witness"]["courtOrder"]=_truth(f.get("writ"))
 	canon["witness"]["canvas"]=_truth(f.get("canvasSeal"))
 	if _truth(f.get("published")):
 		canon["report"]="published";canon["reportName"]="具名公開"
@@ -421,8 +473,10 @@ func _transition_blank(before:Dictionary,scene:Dictionary,c:Dictionary,raw:Varia
 		var schedule:Dictionary=city.schedule(s)
 		if not schedule.get("ok",false):return _reject("Unverified source headline")
 		s["news"].append({"at":s["actions"],"message":schedule["headline"]})
-		if s["actions"]!=1 or before["actions"]!=0:return _reject("Unsupported paid watch")
-		_diary(s,"elin",content["dialogue"]["liveWatch"]["note"])
+		if s["actions"]==1 and before["actions"]==0:_diary(s,"elin",content["dialogue"]["liveWatch"]["note"])
+		elif c.get("choiceId")=="writ.01" and s["actions"]==2 and before["actions"]==1:
+			if not _watch(s,before):return _reject("Unsupported original writ watch")
+		else:return _reject("Unsupported paid watch")
 		if not _earn(s,scene):return _reject("Unverified source vocation XP")
 	if _truth(c.get("flags",{}).get("departure")):
 		s["news"].append({"at":s["actions"],"message":"離城。"+content["world"]["situations"][s["flags"]["departure"]]})

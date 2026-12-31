@@ -43,7 +43,7 @@ func _source_ok()->bool:
 	if not b3.get("late") is Array or b3["late"].size()!=8:return false
 	for line in b3["late"]:
 		if not line is String:return false
-	var continuity_fields:Dictionary={"spring":["philo","page","copy","vera","ash","lucien","prayer","ward","lorin","scar"],"echo":["alone","scar","loaf"],"follow":["faeSold","faeKept","kiln"]}
+	var continuity_fields:Dictionary={"spring":["philo","page","copy","vera","ash","lucien","prayer","ward","lorin","scar"],"echo":["alone","scar","loaf"],"follow":["faeSold","faeKept","kiln","order"]}
 	for k in continuity_fields:
 		if not b3.get(k) is Dictionary:return false
 		for field in continuity_fields[k]:
@@ -122,6 +122,21 @@ func _spring(s:Dictionary)->String:
 	var f:Dictionary=s["flags"]
 	var copy:bool=_truth(f.get("Philo_Neologism"))
 	return (p["philo"]+(p["page"] if copy else "") if _present(s,"philo") else p["copy"] if copy else "")+(p["vera"] if _present(s,"vera") else p["ash"])
+func _tale_effect(state:Dictionary,key:String)->Dictionary:
+	var x:Dictionary=state.duplicate(true)
+	var a:Dictionary=x["arc"]
+	var j:int=int(a["tale"])
+	var t:Array=journey["tales"][j]
+	var answer:String=t[3] if key=="first" else t[5]
+	a["quests"][str(j)]=("late-" if a["late"] else "")+key
+	a["journal"].append(t[0]+("　·　遲到" if a["late"] else "　·　赴約")+"　"+answer)
+	a["note"]=answer
+	if key=="first":_gain(x,"eth",1 if a["late"] else 3)
+	else:
+		_gain(x,"pol",5)
+		x["gold"]+=12 if j==2 else 15 if j==4 else 0
+	if j==0 and key=="first" and not a["allies"].has("border_respect"):a["allies"].append("border_respect")
+	return x
 func view(s:Dictionary)->Dictionary:
 	var reason:String=_valid(s)
 	if reason!="":return _reject(reason)
@@ -185,8 +200,8 @@ func view(s:Dictionary)->Dictionary:
 			var letter:String=_tale_letter(s,j)
 			var body:String=(letter+"\n\n" if not letter.is_empty() else "")+("來遲一步。"+b3["late"][j] if a["late"] else t[1])+(b3["follow"]["kiln"] if j==5 else "")
 			_show(sc,t[0],body,int(t[7]),"灰堰村與鄰鎮")
-			_opt(options,a,"first",t[2],"",j!=5,"Encounter 2 not installed" if j==5 else "")
-			_opt(options,a,"second",t[4],"",j!=0,"Encounter 1 not installed" if j==0 else "")
+			_opt(options,a,"first",t[2],"",j!=5,"Unproved actual encounter 2 source profile" if j==5 else "")
+			_opt(options,a,"second",t[4],"",j!=0,"Unproved actual encounter 1 source profile" if j==0 else "")
 		"feast":
 			var reversed:bool=s["VenusState"]["ch1_ending"]=="reversed"
 			var second:String="船頭空位多了半塊黑麥麵包。"+("茶攤邊，一角灰斗篷很快轉過去。" if reversed else "")+(b3["echo"]["alone"] if not _present(s,"lorin") else b3["echo"]["scar"] if _truth(f.get("Loin_PrepaidDeath")) else b3["echo"]["loaf"] if _truth(f.get("miloShared")) else "洛茵把麵包分了，船靠岸時，最小的一塊還在她手裡。")
@@ -279,14 +294,10 @@ func apply(s:Dictionary,selector:Dictionary,rng:Callable=Callable())->Dictionary
 					"want":_gain(x,"des",25);a["note"]="字越寫越小。你怕忘記，連她停下來呼吸的地方也圈了起來。"
 					"rest":a["stress"]=0;a["note"]="醒來時衣服已經乾了。"
 		"tale":
+			x=_tale_effect(s,key);a=x["arc"]
 			var j:int=int(a["tale"])
-			var title:String=tales[j][0]
-			var answer:String=tales[j][3] if key=="first" else tales[j][5]
-			a["quests"][str(j)]=("late-" if a["late"] else "")+key
-			a["journal"].append(title+("　·　遲到" if a["late"] else "　·　赴約")+"　"+answer);a["note"]=answer
-			if key=="first":_gain(x,"eth",1 if a["late"] else 3)
-			else:_gain(x,"pol",5);x["gold"]+=12 if j==2 else 15 if j==4 else 0
-			if j==0 and key=="first" and not a["allies"].has("border_respect"):a["allies"].append("border_respect")
+			if j==0 and key=="second":return _reject("Unproved actual encounter 1 source profile")
+			if j==5 and key=="first":return _reject("Unproved actual encounter 2 source profile")
 			a["id"]="village"
 		"feast":
 			a["id"]="work";a["stage"]=2;a["season"]+=1;a["date"]=journey["seasons"][int(a["season"])][0]

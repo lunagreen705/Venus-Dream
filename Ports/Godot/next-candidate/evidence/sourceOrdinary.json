@@ -1,0 +1,189 @@
+{
+  "format": "venus-native-ordinary-production-source-parity",
+  "version": 1,
+  "engine": "Godot 4.8 stable official 6b1d9928d",
+  "sourceBaselineCommit": "dbd318521eda8f0247fc14cfa5332a0138e49683",
+  "sourceSnapshotSha256": "7ff549f9bb3eaba841068d8811297aac1e54017cf06040a40ab0449c28611ff9",
+  "projectedSnapshotSha256": "c891111164e3650feb25409f219ac4f777e1330c7eff9e455eb8679b623a52ef",
+  "projectionBindsAuthorSnapshot": true,
+  "ordinaryRuntimeSha256": {
+    "encounters.gd": "aa999f1a04dcd1808b6d4df04dd0d443480b1563dcfb106ae950fa88742acf30",
+    "hearing.gd": "9a78715b8153ceab24d71b64bd42ded8085d30f92e1b9201826f73130c57402f",
+    "late.gd": "ff924118b457f5c17c19e5111f6caf209275e01b4d19e2c169b4a528fef92813",
+    "middle.gd": "8a4e48852ae3f92393f9bcfee1fb25b9f7fc46a55f1d05ccd6ab53b4eb580666",
+    "routes.gd": "0ae86844aee88c828e399f5e3ba25e503a16d8d6fa9091dd626cb5b2746cbc38",
+    "state.gd": "46dc3efd8542d4f161028deef116c508f0a17ec92b59fa6acae3e73d6fa06c04",
+    "travel.gd": "3f6838437893a6841deedb7cec6b023fd76031dfe8cdd95d55bb83be6ab1066d"
+  },
+  "deployedRegularSaveSha256": "cabdb65c18b71f840ca970bb526d8e70636696c489b0b45893bcec94e4fc7299",
+  "ordinaryRuntimeClosureFileCount": 7,
+  "technicalAdaptersPresent": false,
+  "technicalConstructorsPresent": false,
+  "modeActivationIdsPresent": false,
+  "defaultOriginIdentity": "default",
+  "partialOnly": false,
+  "ordinarySourceRouteCountPerSnapshot": 31,
+  "totalNativeSourceRoutePasses": 62,
+  "atomicRefusalsPerSnapshot": 6505,
+  "oldTen": [
+    {
+      "routeId": "salvation",
+      "fixtureSha256": "a6dd4a018fad072200a9c15b54c5312bc148938d201433166c85715553a2432d",
+      "nativeSourceCheckerSha256": "5a3a1d5d92d208bf9f5b4e16bd991d59a5b870be4d1655d725cff9915f147c97",
+      "nativeProjectedCheckerSha256": "a808477e8c2b0ad65136a79f7ecbd8972aebf8c187e5f889d56c7d28945faa3b",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 161
+    },
+    {
+      "routeId": "sacrifice",
+      "fixtureSha256": "74138b9bf205d934b7443caf62bb2ab34559b9ed6a7030b303d41cbccc8a34ea",
+      "nativeSourceCheckerSha256": "1545b3031fb5245f505589e4f42783f36b930fef1e736ab4212f20e9da15f7e4",
+      "nativeProjectedCheckerSha256": "007ed401f9d8bd5f3fed49bf6be47fb6ae365cdbf4058925155bfd7cb44b2d62",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 147
+    },
+    {
+      "routeId": "mortal",
+      "fixtureSha256": "6dd00a868048f9682eed72a72fe1a77a0a211bcf05751cf6ee37b86d7d2e1fa3",
+      "nativeSourceCheckerSha256": "57b684d476ee20b3d2a02446118c49e215da7ed11139b43ac4707b546579ae2c",
+      "nativeProjectedCheckerSha256": "be40516a1137f58fe5314ad52cd888a0b70bd904805c8b8cc3e8dd427c585012",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 38
+    },
+    {
+      "routeId": "power",
+      "fixtureSha256": "bb005edbd80ee545fe996f754b5a20ea28ff02e4b30e0c871fdc1e3cf50501ff",
+      "nativeSourceCheckerSha256": "bf8e7ff008fc37c4ff58ad6d66d54e82b5c0cd9fe94a621f1f417fa00fdb81af",
+      "nativeProjectedCheckerSha256": "d077f4a1695dacddfbea6ec01bebf48c0ac47f0e68aa9d9ef5e133f06924014b",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 163
+    },
+    {
+      "routeId": "possession",
+      "fixtureSha256": "a965f86a4103c44c5f79aac6966381300c80d72d39ef6088fc5a771f84b8be1d",
+      "nativeSourceCheckerSha256": "1a0665b0cb69dad0a11d224aae245e827b8682464de11905b191c18e5c67f30b",
+      "nativeProjectedCheckerSha256": "288ac81206e266f304bfcf4b6aa18ef6b3a02534bdddde64c4e8ac6fc1e0f257",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 165
+    },
+    {
+      "routeId": "fanaticism",
+      "fixtureSha256": "438fb6d19ddd253d43bdb7f08adf441cdc6865e6d4b3d587aa5b0f417a039a51",
+      "nativeSourceCheckerSha256": "872b23baadfa987d3ea0b360356228a56302e3b28292e3d1529b763ba068a541",
+      "nativeProjectedCheckerSha256": "f1023f6849aa065e0410304c0108e8c6635065006c0d1bd43c63fb5393c05783",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 163
+    },
+    {
+      "routeId": "pure_love",
+      "fixtureSha256": "99afaff6eed0bed390a027d694ab6c17918b926e2e3b254510655845e31d9a0a",
+      "nativeSourceCheckerSha256": "8feb1f4b03b2e6ecb9f2c211bce44dba4230ae77f4d2f3f642d9ce029dd6c3ed",
+      "nativeProjectedCheckerSha256": "2e343310f5c676eda7984cbd500070af8a6c95bf215f9d548a481d4e0c5d92b0",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 161
+    },
+    {
+      "routeId": "mutual_fall",
+      "fixtureSha256": "9efbea72b68913d00e0f3afe33bfc07c8e7881686ddb0c626169aaf8e40a4e11",
+      "nativeSourceCheckerSha256": "5b13976d7c0ae463e7cfe3c7a93d8c0c511a022a5f75ebcb2e26623e717cc98b",
+      "nativeProjectedCheckerSha256": "2f58309cd0ca739b91f65b5d1602f233aedcf7796a563367b56cc80ab92e53a6",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 160
+    },
+    {
+      "routeId": "godslayer",
+      "fixtureSha256": "c1e982a09e4f07fe444f49357ea80af91cb4697d8fcd26e04500a9b75d6ea561",
+      "nativeSourceCheckerSha256": "959c7a47256d16275394d0ee81ddc38d154b0bd488ea18c9fa5b905e3f163ff8",
+      "nativeProjectedCheckerSha256": "3ebda8abcf38bfc9682e8b6a4022eab5c3788c825c1738da77e9010f18481985",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 196
+    },
+    {
+      "routeId": "desecration",
+      "fixtureSha256": "57356a223b2c0fee0a94443bb569187290b201d8e1546fb016c3c4815fb12c30",
+      "nativeSourceCheckerSha256": "494d052f8a55bd37353e6a0c5b708678a4f1814034dc3b0981bb54c448a0383b",
+      "nativeProjectedCheckerSha256": "e7a42cfdb1c6133113306ee68f99346fc58aa52817ddd037e98cc932c3d4128c",
+      "authorPass": true,
+      "projectionPass": true,
+      "atomicRefusalsEach": 195
+    }
+  ],
+  "newOriginProofGroups": [
+    {
+      "proofId": "mortal",
+      "caseIds": [
+        "vera-coin",
+        "writ-document",
+        "elin-witness",
+        "dragon-1",
+        "dragon-2",
+        "fae-1",
+        "fae-2"
+      ],
+      "fixtureSha256": "d3e77bad382e65904d7b22191b137d1a756a173b4a76d08fd54d58eed28b9c30",
+      "nativeSourceCheckerSha256": "3684bf7329bb13fbe8c4b78f858126ae5006bc1ff57276d40b2c62179904cf19",
+      "nativeProjectedCheckerSha256": "e277a4dac2ddf610af125acda5ad084d6a94a1d00e15debb39a9e8a38def2fa1",
+      "authorPass": true,
+      "projectionPass": true,
+      "g2CommandsEach": 174,
+      "g3CommandsEach": 168,
+      "sourceViewsEach": 308,
+      "sourceRngDrawsEach": 12,
+      "atomicRefusalsEach": 1112
+    },
+    {
+      "proofId": "unique",
+      "caseIds": [
+        "vera-coin",
+        "writ-document",
+        "elin-witness",
+        "dragon-1",
+        "dragon-2",
+        "fae-1",
+        "fae-2"
+      ],
+      "fixtureSha256": "47cf0059961fa14066747ea4d8f5f507f99b64bdeb8f8f84f327e8394cedb22c",
+      "nativeSourceCheckerSha256": "fdee9e42a57cb9685bb18b274120cb1f22514d35a38103d9e9e111b8d6e2e29b",
+      "nativeProjectedCheckerSha256": "0443d5fefec7124f2bb78c7fdec9373124cbdc614388ea1e730c7b306f7d2e68",
+      "authorPass": true,
+      "projectionPass": true,
+      "g2CommandsEach": 174,
+      "g3CommandsEach": 449,
+      "sourceViewsEach": 589,
+      "sourceRngDrawsEach": 24,
+      "atomicRefusalsEach": 1961
+    },
+    {
+      "proofId": "failed-wax",
+      "caseIds": [
+        "original-awake-failed-wax",
+        "vera-coin",
+        "writ-document",
+        "dragon-1",
+        "dragon-2",
+        "fae-1",
+        "fae-2"
+      ],
+      "fixtureSha256": "2d89d8f89438ac404da758288572c834b106add2d8ca76217b256ba684698cdc",
+      "nativeSourceCheckerSha256": "5fe06baa2deef011ca8370f13846986b73f3161efdf65129f2bfa3f141dd8172",
+      "nativeProjectedCheckerSha256": "061bbc0701457a3f2a7eca5afc0762bae083a52d4a4bac927403a2581f73d002",
+      "authorPass": true,
+      "projectionPass": true,
+      "g2CommandsEach": 169,
+      "g3CommandsEach": 449,
+      "sourceViewsEach": 587,
+      "sourceRngDrawsEach": 28,
+      "atomicRefusalsEach": 1883
+    }
+  ],
+  "scope": "Genuine G1 source replay -> G2 -> native ordinary G3; source state/selected options/scene/outcome/RNG comparisons and unsupported-command refusals. No source-state seeds, synthetic probes, host UI, export, install, disk save, or release claim."
+}

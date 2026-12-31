@@ -6,9 +6,9 @@ const Routes=preload("res://runtime/journey/routes.gd")
 const P2=["night","ledger","sea","call"]
 const P3=["report","scarlet","wedding","sword","apple","mirror","prepare"]
 const PEERS=["elin","philo","vera","lucien","lorin"]
-# First genuinely connected native route only. Other source offers remain
-# visible and read-only until their own actual source-state parity proof.
-const VERIFIED={"ledger":["sea"],"sea":["call"],"call":["capital"],"report":["wedding"],"wedding":["sword"],"sword":["mirror"],"mirror":["prepare"],"prepare":["lime","clay","box","trial"]}
+# Genuine source-connected middle journey preparation branches. Other
+# source offers remain visible/read-only until native state parity.
+const VERIFIED={"night":["ledger"],"ledger":["sea"],"sea":["call","quiet"],"call":["capital"],"report":["wedding","lodger","officer","scarlet"],"scarlet":["carryMessage","report"],"wedding":["sword","saint"],"sword":["mirror","apple"],"apple":["mirror"],"mirror":["prepare","imitate"],"prepare":["prayer","lime","clay","box","marrow","order","trial"]}
 var book:Dictionary
 var journey:Dictionary
 var b3:Dictionary
@@ -61,7 +61,7 @@ func _valid(s:Dictionary)->String:
 	if a.get("season")!=3 or worked!=4 or a["quests"].size()!=8 or a.get("main")!=0:return "Four seasons incomplete"
 	for i in range(8):
 		if not a["quests"].get(str(i)) in ["first","second","late-first","late-second","missed"]:return "Unresolved seasonal tale"
-	if a["id"]!="night" and not a.get("tax") in ["ledger","cache","barter","coinPass","night","collector"]:return "Missing source levy result"
+	if a["id"]!="night" and not a.get("tax") in ["ledger","cache","barter","coinPass","night"]:return "Missing source levy result"
 	if a.get("round")!=0 or a.get("score")!=journey["hearing"]["initial"] or not a["pair"].is_empty() or not a["trialRecord"].is_empty():return "Hearing must not have started"
 	if a["exhibits"].size()!=6 or a["proofSources"].size()!=6:return "Invalid exhibit inventory"
 	for i in range(6):
@@ -80,7 +80,8 @@ func _valid(s:Dictionary)->String:
 	return ""
 func _mortal_profile(a:Dictionary)->bool:
 	var g:Dictionary=a["args"]
-	return a["part"]==2 and a["work"]["family"]==4 and a.get("tax")=="ledger" and _f(g,"settled") and _f(g,"honestReunion")
+	var levy:bool=a.get("tax")=="ledger" or (a.get("tax")=="coinPass" and a["proofSources"][5]=="coinPass")
+	return a["part"]==2 and a["work"]["family"]==4 and levy and _f(g,"settled") and _f(g,"honestReunion")
 func _key(a:Dictionary)->String:
 	var node:String=a["id"]
 	if node=="final":return "p4.final."+a["final"]
@@ -103,7 +104,8 @@ func view(s:Dictionary)->Dictionary:
 	if node=="feast":
 		var result:Dictionary=season.view(s)
 		for o in result["scene"]["options"]:
-			if o["selector"]["choiceId"].ends_with("/barter") or o["selector"]["choiceId"].ends_with("/ledger"):o["supported"]=true;o["reason"]=""
+			var key:String=o["selector"]["choiceId"].split("/")[-1]
+			if key in ["barter","ledger","cache","night","coinPass"]:o["supported"]=true;o["reason"]=""
 		return result
 	var f:Dictionary=s["flags"];var g:Dictionary=a["args"];var w:Dictionary=a["work"];var opts:Array=[]
 	var sc:Dictionary={"node":node,"journeyKey":_key(a),"actorIds":[],"note":a["note"],"options":opts}
@@ -199,7 +201,7 @@ func view(s:Dictionary)->Dictionary:
 		for k in keys:_opt(opts,a,"back"+str(k),"回到主堰抉擇" if str(k)=="5" else "回到第"+str(k)+"部　"+parts.get(str(k),""),"回溯將替換自動存檔，保留圖鑑和手動存檔。",false,"Native rewind transaction not installed","回溯會替換自動存檔。圖鑑和手動存檔仍保留。")
 	for o in opts:
 		var key:String=o["selector"]["choiceId"].split("/")[-1]
-		if o["supported"] and (not (key in VERIFIED.get(node,[]) or (node=="call" and key=="farewell" and _mortal_profile(a))) or (node=="prepare" and key=="box" and _f(f,"writ")) or (node=="prepare" and key=="clay" and not _present(s,"philo"))):
+		if o["supported"] and (not (key in VERIFIED.get(node,[]) or (node=="call" and key=="farewell" and _mortal_profile(a))) or (node=="prepare" and key=="clay" and not _present(s,"philo"))):
 			o["supported"]=false;o["reason"]="Alternate source branch awaits its own native parity"
 	return {"ok":true,"scene":sc,"error":""}
 func _gain(s:Dictionary,k:String,n:int)->void:s["hidden"][k]=mini(100,int(s["hidden"][k])+n)
@@ -220,6 +222,7 @@ func apply(s:Dictionary,selector:Dictionary,_rng:Callable=Callable())->Dictionar
 	a["note"]=""
 	match node:
 		"feast":
+			if key=="collector":return _reject("Collector encounter not installed")
 			if key=="night":a["id"]="night"
 			else:
 				a["id"]="ledger"

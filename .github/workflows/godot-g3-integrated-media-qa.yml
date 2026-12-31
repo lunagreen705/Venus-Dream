@@ -1,42 +1,31 @@
+# Archived verified first-candidate reproduction only; immutable 4af4bbf74d5ded3953de9f119e7d9e9b0a692154.
+# Manual dispatch never tests the current ordinary31 candidate, and does not publish.
 # Reproduce the separately reviewed internal ten-route static-media product.
 # The reviewed JSON is hash-only evidence, never a replacement for testing.
-name: Venus private G3 integrated static-media QA
+name: Venus archived first candidate integrated static media QA (historical only)
 on:
-  push:
-    branches:
-      - candidate/venus-375-polish
-    paths:
-      - '.github/workflows/godot-g3-integrated-media-qa.yml'
-      - 'Source/checkProjectedJourneyStageQA.py'
-      - 'Source/packageProjectedJourneyStage.py'
-      - 'Ports/Godot/g3-candidate/evidence/**'
-      - 'Ports/Godot/runtime/projected_journey_presentation.gd'
-      - 'Ports/Godot/ui/chapter1.gd'
-      - 'Ports/Godot/ui/journey.gd'
-      - 'Ports/Godot/tests/check_g3_integrated_projected_media.gd'
-      - 'Ports/Godot/tests/check_g3_integrated_projected_save_media.gd'
-      - 'Ports/Godot/tests/check_integrated_projected_host_return.gd'
-      - 'Ports/Godot/tests/check_independent_projected_desktop_ux.gd'
-      - 'Ports/Godot/tests/journey/generate_current_visual_reference.cjs'
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
-  group: venus-g3-integrated-media-${{ github.sha }}
+  group: venus-archived-first-static-media-4af4bbf
   cancel-in-progress: false
 jobs:
   integrated-static-media:
     if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish' && github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      HISTORICAL_CHECKOUT_SHA: '4af4bbf74d5ded3953de9f119e7d9e9b0a692154'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Checkout precise private candidate
+      - name: Check out immutable earlier verified source (not current candidate)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.HISTORICAL_CHECKOUT_SHA }}
           fetch-depth: 1
           persist-credentials: false
       - name: Node.js 24
@@ -51,7 +40,8 @@ jobs:
       - name: Require exact reviewed private source and Pillow RGBA decoder
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"
+          echo "ARCHIVED FIRST CANDIDATE ONLY: $HISTORICAL_CHECKOUT_SHA; not current ordinary31 candidate."
           root="$(mktemp -d "$RUNNER_TEMP/venus-g3-integrated-tools.XXXXXX")"
           echo "MEDIA_TOOLS=$root" >> "$GITHUB_ENV"
           for f in Source/checkProjectedJourneyStageQA.py Source/packageProjectedJourneyStage.py \
@@ -95,9 +85,14 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          if [ -d .git ]; then test "$(git rev-parse HEAD)" = "$GITHUB_SHA"; git diff --quiet; git diff --cached --quiet; fi
+          if [ -d .git ]; then test "$(git rev-parse HEAD)" = "$HISTORICAL_CHECKOUT_SHA"; git diff --quiet; git diff --cached --quiet; fi
           if [ -n "${MEDIA_TOOLS:-}" ] && [ -d "$MEDIA_TOOLS" ]; then
             case "$MEDIA_TOOLS" in "$RUNNER_TEMP"/venus-g3-integrated-tools.*) rm -rf -- "$MEDIA_TOOLS";; *) exit 1;; esac
           fi
+
+      - name: Archived historical scope (not current evidence)
+        if: always()
+        run: echo 'This manual reproduction is pinned to previously verified first-candidate source; it never validates the current ordinary31 candidate.'
+
 # No upload-artifact, raw source/oracle/PNG/media logs, public deployment,
 # Windows export or audio/movie/physical-display claim.

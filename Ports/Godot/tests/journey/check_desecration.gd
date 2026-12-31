@@ -109,8 +109,8 @@ func _run()->void:
 			var alternate:Dictionary=native_step(module,s,failed_case,"actual failed-check test branch")
 			if alternate.is_empty():break
 			if not check(alternate["arc"]["checked"] and not alternate["arc"]["spot"] and digest(s)==failed_case["initialSha"],"Source failed check changed original state"):break
-			if not view_source(module,alternate,failed_case["viewSha"],{},"actual failed-check scene"):break
-			if not refuse(module,alternate,sel,"no reroll") or not refuse(module,alternate,{"kind":"choice","choiceId":"p3.wax/rain"},"unproved failure continuation"):break
+			if not view_source(module,alternate,failed_case["viewSha"],{"kind":"choice","choiceId":"p3.wax/rain"},"actual source failed-check scene"):break
+			if not refuse(module,alternate,sel,"no reroll"):break
 		var next:Dictionary=native_step(module,s,x,"late")
 		if next.is_empty():break
 		s=next;later+=1
