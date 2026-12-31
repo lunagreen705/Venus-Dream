@@ -1,5 +1,6 @@
 extends SceneTree
 const Scene=preload("res://ui/chapter1.tscn")
+const ProjectionBinding=preload("res://tests/player_projection_host_binding.gd")
 var failed: String=""
 var actions: int=0
 var denied: int=0
@@ -31,7 +32,7 @@ func set_inventory(ui:Control,on:bool)->bool:
 	return ui.inventory_open==on
 func _run()->void:
 	var args=OS.get_cmdline_user_args()
-	if args.size()!=2:printerr("Expected snapshot and economy host fixture paths");quit(1);return
+	if args.size()!=2 and args.size()!=6:printerr("Expected snapshot and economy host fixture paths");quit(1);return
 	var file=FileAccess.open(args[1],FileAccess.READ)
 	if file==null:printerr("Missing fixture");quit(1);return
 	var fixture:Dictionary=JSON.parse_string(file.get_as_text())
@@ -39,7 +40,8 @@ func _run()->void:
 		printerr("Wrong fixture");quit(1);return
 	var ui=Scene.instantiate()
 	root.add_child(ui)
-	if not check(ui.configure(args[0],fixture["source"]["App/venus.json"]),"Host configuration failed."):
+	var expected_hash=ProjectionBinding.snapshot_hash(args,fixture["source"]["App/venus.json"])
+	if not check(not expected_hash.is_empty() and ui.configure(args[0],expected_hash),"Host configuration failed."):
 		_finish(fixture);return
 	for sample in fixture["tests"]:
 		var route:String=sample["name"]

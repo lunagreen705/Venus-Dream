@@ -2,6 +2,7 @@ extends SceneTree
 ## Actual separately launched G2b scene; never inject oracle state or execute
 ## fixture commands outside the live button/host gates.
 const Scene=preload("res://ui/chapter1.tscn")
+const ProjectionBinding=preload("res://tests/player_projection_host_binding.gd")
 var failure: String=""
 var transition_count: int=0
 var view_count: int=0
@@ -62,14 +63,15 @@ func register(ui:Control,context:Dictionary)->bool:
 	return compare_state(ui.state,context["initial"],"actual initial temple hub")
 func _run()->void:
 	var args=OS.get_cmdline_user_args()
-	if args.size()!=2:printerr("Need private snapshot and temple source-hash fixture");quit(1);return
+	if args.size()!=2 and args.size()!=6:printerr("Need private snapshot and temple source-hash fixture");quit(1);return
 	var file=FileAccess.open(args[1],FileAccess.READ)
 	if file==null:printerr("Missing temple fixture");quit(1);return
 	var fixture:Dictionary=JSON.parse_string(file.get_as_text())
 	if not check(fixture.get("format")=="venus-g2-temple-sha-parity" and fixture.get("schemaVersion")==1 and fixture["cases"].size()==69,"Wrong fixture"):_finish();return
 	var ui=Scene.instantiate()
 	root.add_child(ui)
-	if not check(ui.configure(args[0],fixture["source"]["snapshotSha256"]),"Host snapshot failed validation"):_finish();return
+	var expected_hash=ProjectionBinding.snapshot_hash(args,fixture["source"]["snapshotSha256"])
+	if not check(not expected_hash.is_empty() and ui.configure(args[0],expected_hash),"Host snapshot failed validation"):_finish();return
 	# True contexts: first registration, seventh career with alternate
 	# prologue/motive, and two prior-Philo authored paths. All 10 temple traces
 	# per context (free cancel, reentry, four reading branches x two responses).

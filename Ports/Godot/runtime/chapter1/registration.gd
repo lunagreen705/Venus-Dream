@@ -14,6 +14,54 @@ func _reject(message: String) -> Dictionary:
 	last_error=message
 	return {"ok":false,"error":message}
 
+## Development source and internal player data are distinct envelopes. Player
+## mode never reads a generic editor record or falls back to the private source.
+func _variant_label(row: Dictionary, variant: String) -> String:
+	var presentation: Variant=book.get("presentation",{})
+	if not presentation is Dictionary:
+		last_error="Invalid presentation envelope."
+		return ""
+	if presentation.has("playerProjection"):
+		var stamp: Variant=presentation["playerProjection"]
+		var table: Variant=presentation.get("playerRegistration")
+		if not stamp is Dictionary or stamp.get("schemaVersion")!=1 or stamp.get("classification")!="internal-candidate-only" or stamp.get("formalReleaseApproved")!=false or stamp.get("externalShareAllowed")!=false or stamp.get("nativeExportApproved")!=false:
+			last_error="Unsupported player projection envelope."
+			return ""
+		if row.has("editor") or not table is Dictionary or table.size()!=2 or table.get("schemaVersion")!=1 or not table.get("labels") is Dictionary:
+			last_error="Player snapshot missing clean runtime registration labels."
+			return ""
+		var allowed: Dictionary={}
+		for career in book["project"]["careers"]:
+			var regular=false
+			for choice in row["choices"]:
+				if choice.get("job")==career["name"]:regular=true;break
+			if regular:continue
+			var id: Variant=book["content"]["actors"]["registration"].get(career["id"],{}).get(career["name"])
+			if not id is String or id.is_empty() or allowed.has(id):
+				last_error="Invalid source variant identity."
+				return ""
+			allowed[id]=true
+		var labels: Dictionary=table["labels"]
+		if labels.size()!=allowed.size():
+			last_error="Player registration label scope differs."
+			return ""
+		for id in labels:
+			if not allowed.has(id) or not labels[id] is String or labels[id].is_empty():
+				last_error="Invalid player registration variant label."
+				return ""
+		return labels.get(variant,"")
+	if presentation.has("playerRegistration"):
+		last_error="Player labels lack explicit projection identity."
+		return ""
+	var editor: Variant=row.get("editor")
+	if not editor is Dictionary or not editor.get("options") is Array:
+		last_error="Missing development variant source."
+		return ""
+	for editor_option in editor["options"]:
+		if editor_option is Dictionary and editor_option.get("choiceId")==variant and editor_option.get("text") is String:
+			return editor_option["text"]
+	return ""
+
 func _choices(state: Dictionary) -> Array:
 	last_error=""
 	if not state_core.valid_registration_state(state):
@@ -48,12 +96,9 @@ func _choices(state: Dictionary) -> Array:
 			if variant.is_empty():
 				last_error="Unsupported additional career."
 				return []
-			var label=""
-			for editor_option in row["editor"]["options"]:
-				if editor_option is Dictionary and editor_option.get("choiceId")==variant:
-					label=editor_option["text"];break
+			var label=_variant_label(row,variant)
 			if label.is_empty():
-				last_error="Missing approved variant label."
+				if last_error.is_empty():last_error="Missing approved variant label."
 				return []
 			chosen={"choiceId":variant,"text":label,"job":name,"to":"guild2"}
 			choices.append(chosen)
