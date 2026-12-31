@@ -1,0 +1,172 @@
+# Independent private resource/pure-domain slices. Does not install either host
+# into the game UI and does not run a complete G3 journey, player export,
+# physical window, CSS/visual parity, audio or movie playback.
+name: Venus private Godot domain QA (G1 source resources and G3 pure slices)
+
+on:
+  push:
+    branches:
+      - candidate/venus-375-polish
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venus-godot-domain-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  private-domain-slices:
+    if: github.repository == 'lunagreen705/Venus-Dream' && github.ref == 'refs/heads/candidate/venus-375-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out precise private candidate revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, same proven pin
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Require independently verified visual and pure-domain slices
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          for f in \
+            build.cjs Source/exportHearth337.cjs Source/packageG1Stage.cjs Source/testG1StagePackage.cjs \
+            Content/presentation/media-manifest.json \
+            Ports/Godot/project.godot Ports/Godot/runtime/media_manifest.gd \
+            Ports/Godot/runtime/g1_presentation.gd Ports/Godot/runtime/hearth_presentation.gd \
+            Ports/Godot/runtime/g1_stage_host.gd \
+            Ports/Godot/tests/check_media_manifest.gd Ports/Godot/tests/check_g1_presentation.gd \
+            Ports/Godot/tests/check_hearth_presentation.gd Ports/Godot/tests/check_g1_stage_host.gd \
+            Ports/Godot/tests/run_private_visual_slices.sh \
+            Ports/Godot/tests/journey/run_ready_slices.sh \
+            Ports/Godot/tests/journey/generate_hearing_reference.cjs Ports/Godot/tests/journey/check_hearing.gd \
+            Ports/Godot/tests/journey/generate_routes_reference.cjs Ports/Godot/tests/journey/check_routes.gd \
+            Ports/Godot/tests/journey/generate_travel_reference.cjs Ports/Godot/tests/journey/check_travel.gd; do
+            if [ ! -s "$f" ]; then
+              echo "Independent private slice source incomplete: $f" >&2
+              exit 1
+            fi
+          done
+          dir="$(mktemp -d "$RUNNER_TEMP/venus-domain.XXXXXX")"
+          echo "DOMAIN_DIR=$dir" >> "$GITHUB_ENV"
+          echo "Candidate SHA: $GITHUB_SHA"
+
+      - name: Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Build the actual private JS candidate
+        run: |
+          set -euo pipefail
+          log="$DOMAIN_DIR/build.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0
+          node build.cjs >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "FAIL exact JS build (exit $rc)" >&2
+            exit "$rc"
+          fi
+          test -s App/game.html && test -s App/venus.json
+          echo "PASS actual built JS and snapshot"
+
+      - name: Install the same official checksum-pinned Godot 4.8 Linux runtime
+        run: |
+          set -euo pipefail
+          archive="$DOMAIN_DIR/godot.zip"
+          curl --fail --show-error --silent --location --proto '=https' --tlsv1.2 --retry 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip' \
+            --output "$archive"
+          printf '%s  %s\n' 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893' "$archive" | sha256sum --check --status
+          binary="$DOMAIN_DIR/godot"
+          unzip -p "$archive" 'Godot_v4.8-stable_linux.x86_64' > "$binary"
+          test -s "$binary"
+          chmod 0755 "$binary"
+          rm -f "$archive"
+          mkdir -p "$DOMAIN_DIR/install-config" "$DOMAIN_DIR/install-data" "$DOMAIN_DIR/install-cache" "$DOMAIN_DIR/install-runtime"
+          chmod 700 "$DOMAIN_DIR/install-runtime"
+          export XDG_CONFIG_HOME="$DOMAIN_DIR/install-config" XDG_DATA_HOME="$DOMAIN_DIR/install-data" XDG_CACHE_HOME="$DOMAIN_DIR/install-cache" XDG_RUNTIME_DIR="$DOMAIN_DIR/install-runtime"
+          version="$("$binary" --version)"
+          test "$version" = '4.8.stable.official.6b1d9928d'
+          echo "Godot: $version"
+          echo "DOMAIN_GODOT=$binary" >> "$GITHUB_ENV"
+
+      - name: G1 private original source resources and independent 12-stage mount
+        run: |
+          set -euo pipefail
+          # The wrapper uses its own temporary code-only Godot project, XDG and
+          # fixtures; it does not modify the integrated G1/G2 UI or create a player pack.
+          log="$DOMAIN_DIR/visual.log"
+          trap 'rm -f "$log"' EXIT
+          rc=0
+          GODOT="$DOMAIN_GODOT" timeout 8m bash Ports/Godot/tests/run_private_visual_slices.sh "$PWD" >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "FAIL private source visual/resource slices (exit $rc)" >&2
+            exit "$rc"
+          fi
+          if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL private source visual/resource slices: unexpected Godot error' >&2
+            exit 1
+          fi
+          require_marker() {
+            if ! grep -Fqx "$1" "$log"; then
+              echo "FAIL expected private source-resource coverage marker absent" >&2
+              exit 1
+            fi
+            printf '%s\n' "$1"
+          }
+          require_marker 'PASS deterministic private stage artifact, exact two-file allowlist, no source writes, synthetic native refusal fixtures'
+          require_marker 'PASS G1 media loader: 6 existing + 4 exact A1 + actual historical film + refusal cases; no release/playback.'
+          require_marker 'PASS native G1 static visual slice: 6,567 metadata prefixes / 4,374 routes / 12 scenes; 7 source-texture stages, 5 unported procedural hearth scenes explicitly blank; native atlas/sprite regions, home/lily textures, actual texture bindings, unknown/missing source and gallery-only refusal; not UI screenshot, film/audio, effect or Windows QA.'
+          require_marker 'PASS native source-derived hearth: 6,567 prefixes / 4,374 routes / 9 hearth prefixes / 5 exact source SVG entries / 3 original glow variants, 800x420 decoded textures & cover TextureRect, altered bytes/fixture/game pins rejected. No CSS/DOM visual parity, audio, film, or Windows window test.'
+          require_marker 'PASS native G1 stage host: 12 distinct mounted scenes (7 original static, 5 source SVG), 6,567 source prefixes / 4,374 paths, original role/atlas mapping, stale stage removed on unknown/missing/old source, broken digest, extra author-like and linked package files rejected; text outside. No CSS/audio/film/window QA.'
+          require_marker 'PASS private native visual source resources + 12 mounted controls and explicit rejection cases. No art/fixture uploads, rendered-window comparison, audio/film playback, Windows or public-release verification.'
+
+      - name: G3 independently verified hearing, outcome and four-season pure slices
+        run: |
+          set -euo pipefail
+          # Deliberately not full G3/transaction host/whole campaign, no saved
+          # author data copied or shared. Only the already-verified local slices.
+          log="$DOMAIN_DIR/journey.log"
+          trap 'rm -f "$log"' EXIT
+          export XDG_CONFIG_HOME="$DOMAIN_DIR/g3-config" XDG_DATA_HOME="$DOMAIN_DIR/g3-data" XDG_CACHE_HOME="$DOMAIN_DIR/g3-cache" XDG_STATE_HOME="$DOMAIN_DIR/g3-state" XDG_RUNTIME_DIR="$DOMAIN_DIR/g3-runtime"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          rc=0
+          GODOT="$DOMAIN_GODOT" timeout 8m bash Ports/Godot/tests/journey/run_ready_slices.sh >"$log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "FAIL independent G3 ready slices (exit $rc)" >&2
+            exit "$rc"
+          fi
+          if grep -Eq '(^|[[:space:]])SCRIPT ERROR:|^ERROR:' "$log"; then
+            echo 'FAIL independent G3 ready slices: unexpected Godot error' >&2
+            exit 1
+          fi
+          for pattern in \
+            '^PASS G3 hearing: 236 source-derived steps / 67 scoped cases; [0-9]+ rejected commands; exact public view and local hearing projection hashes; zero RNG; world sync and breakout explicitly unimplemented$' \
+            '^PASS G3 routes: 54 exact source-conditioned outcomes, 50 actual final fate passages, [0-9]+ rejected malformed states; local evaluator only, zero journey transitions$' \
+            '^PASS G3 four seasons: 263 source-derived local transitions, [0-9]+ blocked commands; exact owned[+]unchanged full-group hashes and source view hashes; five world projection groups deferred$'; do
+            if ! grep -Eq "$pattern" "$log"; then
+              echo 'FAIL expected bounded G3 coverage marker absent' >&2
+              exit 1
+            fi
+            grep -E "$pattern" "$log"
+          done
+          grep -Fqx 'PASS G3 verified local slices only (hearing, outcome evaluation, four seasons)' "$log"
+          echo 'PASS G3 verified local slices only (hearing, outcome evaluation, four seasons)'
+
+      - name: Remove private temporary logs, fixtures and runtime
+        if: always()
+        run: |
+          set -euo pipefail
+          dir="${DOMAIN_DIR:-}"
+          if [[ -n "$dir" && "$dir" == "$RUNNER_TEMP"/venus-domain.* ]]; then rm -rf -- "$dir"; fi
+
